@@ -508,7 +508,7 @@ void AProbeArenaHUD::DrawAnimatedHubLabel(const rpg::presentation::HubHotspot& l
 }
 
 void AProbeArenaHUD::DrawHub(){
-    RequestAndroidOrientation(HubView==HubView::Panoramic);
+    RequestAndroidOrientation((AtlasQaOpen || StoryQaFromLibrary?LibraryView:HubView)==HubView::Panoramic);
     if(Canvas->SizeX<1 || Canvas->SizeY<1){return;}
     const bool focused3D=HubView==HubView::Focused || (HubView==HubView::Auto &&
         (DeviceProfile(Preferences.mode)==Device::Mobile || Canvas->SizeX/float(Canvas->SizeY)<HubAspectThreshold));
@@ -531,12 +531,15 @@ void AProbeArenaHUD::DrawHub(){
     if(AtlasQaOpen && Flow.screen()==UiScreen::Location){
         HideTerminalWorldDock();
         if(StoryCoverPanelOpen){DrawStoryShelf(layout.safe);}
-        else{DrawAtlasQa(layout.safe);}
+        else if(LibraryBooksOpen){DrawLibraryBooks(layout.safe,DeviceProfile(Preferences.mode)==Device::Mobile);}
+        else if(LibraryAtlasOpen){DrawAtlasQa(layout.safe);}
+        else{DrawLibraryPanorama(layout.safe,DeviceProfile(Preferences.mode));}
         return;
     }
     if(Flow.screen()==UiScreen::Hub && FParse::Param(FCommandLine::Get(),TEXT("AtlasQA"))
         && InputWindowActive && PlayerOwner->WasInputKeyJustPressed(EKeys::F4) && Flow.open_location()){
-        AtlasQaOpen=true;Pointer.cancel_until_release();return;
+        AtlasQaOpen=true;LibraryAtlasOpen=true;AtlasTab=AtlasQaTab::Catalog;
+        Pointer.cancel_until_release();return;
     }
     if(StoryQaOpen && Flow.screen()==UiScreen::Location){
         HideTerminalWorldDock();

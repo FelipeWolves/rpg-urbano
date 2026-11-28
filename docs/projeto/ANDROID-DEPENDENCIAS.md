@@ -1,4 +1,4 @@
-> **28/11/2026.** O APK 0.0.0.34.60-pre-alpha, código 2, está instalado no Pixel 7 virtual LOBO_API36_x64. Reteste em jogo pendente. [Pacote e roteiro](2026-11-28_pre-alfa-34-60_v01.md).
+> **28/11/2026.** O APK 0.0.0.34.60-pre-alpha, código 4 com a Estante de contos, está instalado no Pixel 7 virtual LOBO_API36_x64. Inicialização com Vulkan e carregamento do Hub confirmados. Reteste da Estante pendente. [Pacote e roteiro](2026-11-28_pre-alfa-34-60_v01.md).
 
 > **Entrega concluída:** [projeto Unreal estável e guia de abertura](UNREAL-PROJETO-ESTAVEL.md). Controle de tela encerrado por solicitação; nova interação com o editor exige nova liberação. Atualização documental/Git apenas após essa solicitação.
 

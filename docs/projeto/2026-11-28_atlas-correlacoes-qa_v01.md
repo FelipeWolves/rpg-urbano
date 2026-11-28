@@ -14,7 +14,7 @@ Um vínculo aparece como desconhecido, bloqueado, disponível ou resgatado. Cada
 
 ## Prévia da Ala Geral
 
-Abra **Biblioteca** no Hub 2D ou 3D. Atlas Geral, Árvores de Correlação e Recibos de QA têm abas próprias. O botão **Capas do Livro 1 (QA)** abre o mesmo painel de seleção usado na estante. Para diagnóstico, `-AtlasQA` e **F4** continuam disponíveis.
+Abra **Biblioteca** no Hub 2D ou 3D. No panorama, selecione **Atlas Geral** ou **Sociograma**. O painel de consulta também tem a aba **Recibos de QA**. Para trocar a capa, entre em **Compêndios**, selecione o Volume 1 e use **Trocar capa (QA)**. Para diagnóstico, `-AtlasQA` e **F4** continuam disponíveis.
 
 1. Abra a ficha da Guardiã ainda sem registro. Confira biografia, afiliação, motivo da inclusão no Atlas e vínculo com o conto fictício **Último Embarque**.
 2. Em Árvores de Correlação, abra **Juramento** e confira os registros faltantes. Use **Simular registro** nas fichas da Guardiã e dos Vigias.

@@ -60,6 +60,9 @@ Thumbs.db
 /entregas/*/recebidos/**
 !/entregas/*/recebidos/**/
 !/entregas/*/recebidos/**/*.md
+!/entregas/10-universo-conteudo-textos/recebidos/2026-11-28_biblioteca-estante-2d/biblioteca-estante-desktop.png
+!/entregas/10-universo-conteudo-textos/recebidos/2026-11-28_biblioteca-estante-2d/biblioteca-estante-mobile.png
+!/entregas/10-universo-conteudo-textos/recebidos/2026-11-28_biblioteca-estante-2d/biblioteca-panorama.png
 
 # Local presentation copies in the stable editor project (canonical catalog tracked separately).
 /experiments/unreal/**/Content/Presentation/

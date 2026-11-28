@@ -18,6 +18,10 @@ void AProbeArenaHUD::BackFromStoryQa(){
     else if(StoryQaPilotOpen){StoryQaPilotOpen=false;}
     else if(StoryCoverPanelOpen){StoryCoverPanelOpen=false;}
     else if(StoryShelfChapter){StoryShelfChapter.reset();}
+    else if(StoryQaFromLibrary){
+        StoryQaFromLibrary=false;StoryQaOpen=false;StoryShelfBook=0;StoryShelfFirst=0;
+        AtlasQaOpen=true;
+    }
     else if(StoryShelfBook){StoryShelfBook=0;StoryShelfFirst=0;}
     else{
         StoryQaOpen=false;
@@ -149,8 +153,7 @@ void AProbeArenaHUD::DrawStoryShelf(const Rect& safe){
             const Rect card{left,y,cardWidth,cardHeight};
             const bool hover=InputWindowActive && contains(card,Input.x,Input.y);
             DrawRect(hover?FLinearColor(0.10f,0.22f,0.28f):FLinearColor(0.04f,0.075f,0.12f),left,y,cardWidth,cardHeight);
-            auto* texture=book.book==1 && StoryCoverQa.physical_selected()?
-                StoryPhysicalCover.Get():LoadStoryAuthorCover(book.book);
+            auto* texture=LoadStoryDisplayCover(book.book);
             if(texture){
                 const double scale=FMath::Min((cardWidth-12)/texture->GetSizeX(),(cardHeight-48)/texture->GetSizeY());
                 const double coverWidth=texture->GetSizeX()*scale,coverHeight=texture->GetSizeY()*scale;
@@ -191,7 +194,7 @@ void AProbeArenaHUD::DrawStoryShelf(const Rect& safe){
             StoryShelfFirst=FMath::Min(first+capacity,count-capacity);Pointer.cancel_until_release();return;
         }
     }
-    if(button(StoryShelfBook?TEXT("Voltar à estante"):StoryQaFromTerminal?TEXT("Voltar ao Terminal"):TEXT("Voltar ao Hub"),{x,footer,width*0.33,42})){
+    if(button(StoryQaFromLibrary?TEXT("Voltar à Biblioteca"):StoryShelfBook?TEXT("Voltar à estante"):StoryQaFromTerminal?TEXT("Voltar ao Terminal"):TEXT("Voltar ao Hub"),{x,footer,width*0.33,42})){
         BackFromStoryQa();return;
     }
     if(!StoryShelfBook){
@@ -207,5 +210,153 @@ void AProbeArenaHUD::DrawStoryShelf(const Rect& safe){
         if(button(pilot,{x+width*0.36,footer,width*0.64,42})){
             StoryQaPilotOpen=true;Pointer.cancel_until_release();
         }
+    }
+}
+
+UTexture2D* AProbeArenaHUD::LoadStoryDisplayCover(unsigned book){
+    if(book==1 && StoryCoverQa.physical_selected()){
+        if(!StoryPhysicalCoverChecked){
+            StoryPhysicalCoverChecked=true;
+            StoryPhysicalCover=FImageUtils::ImportFileAsTexture2D(FPaths::ProjectContentDir()/
+                TEXT("Presentation/assets/runtime/story/livro-01-edicao-fisica.jpg"));
+        }
+        if(StoryPhysicalCover){return StoryPhysicalCover.Get();}
+    }
+    return LoadStoryAuthorCover(book);
+}
+
+void AProbeArenaHUD::DrawLibraryBooks(const Rect& safe,bool mobile){
+    LoadStoryQaProgress();
+    const auto& books=story_books();
+    if(books.empty()){return;}
+    const bool compact=mobile || safe.width<safe.height*1.22 || safe.width<600;
+    auto& background=compact?LibraryMobileBackground:LibraryDesktopBackground;
+    if(!LibraryBackgroundChecked[compact]){
+        LibraryBackgroundChecked[compact]=true;
+        background=FImageUtils::ImportFileAsTexture2D(FPaths::ProjectContentDir()/(compact?
+            TEXT("Presentation/assets/runtime/story/biblioteca-estante-mobile.png"):
+            TEXT("Presentation/assets/runtime/story/biblioteca-estante-desktop.png")));
+    }
+    DrawRect(FLinearColor(0.017f,0.027f,0.043f),0,0,Canvas->SizeX,Canvas->SizeY);
+    if(background && Canvas->SizeX>0 && Canvas->SizeY>0){
+        const double aspect=double(Canvas->SizeX)/Canvas->SizeY;
+        const double imageAspect=double(background->GetSizeX())/background->GetSizeY();
+        const double u=FMath::Min(1.0,aspect/imageAspect),v=FMath::Min(1.0,imageAspect/aspect);
+        DrawTexture(background.Get(),0,0,Canvas->SizeX,Canvas->SizeY,(1-u)*0.5,(1-v)*0.5,u,v,
+            FLinearColor::White,BLEND_Opaque);
+    }
+    const auto label=[&](const FString& value,const Rect& r,FColor ink,float limit=1.f){
+        float width=0,height=0;GetTextSize(value,width,height,HubBodyFont);
+        const float scale=FMath::Min3(limit,float(r.width)/FMath::Max(width,1.f),float(r.height)/FMath::Max(height,1.f));
+        DrawText(value,ink,r.x,r.y,HubBodyFont,scale);
+    };
+    const auto button=[&](const FString& value,const Rect& r,bool primary=false){
+        const bool hover=InputWindowActive && contains(r,Input.x,Input.y);
+        DrawRect(hover?FLinearColor(0.12f,0.40f,0.48f):primary?FLinearColor(0.04f,0.29f,0.36f):
+            FLinearColor(0.035f,0.07f,0.13f),r.x,r.y,r.width,r.height);
+        label(value,{r.x+10,r.y+9,r.width-20,r.height-15},FColor::White);
+        return pointer_clicked(Input,r);
+    };
+    if(safe.width<220 || safe.height<320){
+        label(TEXT("Amplie a janela para ver a estante."),safe,FColor::White);
+        return;
+    }
+
+    const double x=safe.x+12,y=safe.y+8,width=safe.width-24;
+    const double bodyHeight=safe.height-64;
+    DrawRect(FLinearColor(0.022f,0.047f,0.083f,0.94f),x,y,width,42);
+    if(button(TEXT("Voltar"),{x,y,84,42})){BackFromAtlasQa();return;}
+    label(TEXT("BIBLIOTECA · ESTANTE DE CONTOS"),{x+98,y+8,width-108,27},FColor::Cyan,1.25f);
+    const double panelWidth=compact?width:FMath::Clamp(width*0.42,260.0,560.0);
+    const double shelfWidth=compact?width:width-panelWidth-12;
+    const double shelfHeight=compact?bodyHeight-153:bodyHeight;
+    const Rect shelf{x,y+50,shelfWidth,shelfHeight};
+    const double panelHeight=compact?145:FMath::Min(286.0,bodyHeight);
+    const Rect panel{compact?x:x+shelfWidth+12,
+        compact?shelf.y+shelfHeight+8:shelf.y+(bodyHeight-panelHeight)*0.5,panelWidth,panelHeight};
+    DrawRect(FLinearColor(0.012f,0.024f,0.046f,0.70f),panel.x,panel.y,panel.width,panel.height);
+    for(int32 edge=1;edge<=8;++edge){
+        DrawRect(FLinearColor(0.012f,0.024f,0.046f,float(9-edge)*0.053f),
+            panel.x-edge,panel.y-edge,panel.width+edge*2,1);
+        DrawRect(FLinearColor(0.012f,0.024f,0.046f,float(9-edge)*0.053f),
+            panel.x-edge,panel.y+panel.height+edge-1,panel.width+edge*2,1);
+    }
+
+    const int32 count=static_cast<int32>(books.size());
+    const int32 visible=compact?1:FMath::Min(2,count);
+    const int32 maxFirst=count-visible;
+    const int32 first=LibraryFirstBook=FMath::Clamp(LibraryFirstBook,0,maxFirst);
+    const double dx=Input.x-Input.origin_x,dy=Input.y-Input.origin_y;
+    const double arrowY=shelf.y+(shelf.height-44)*0.5;
+    const bool previous=first>0 && button(TEXT("<"),{shelf.x,arrowY,38,44});
+    const bool next=first<maxFirst && button(TEXT(">"),{shelf.x+shelf.width-38,arrowY,38,44});
+    const bool swipe=Input.released && !Input.cancelled && contains(shelf,Input.origin_x,Input.origin_y) &&
+        FMath::Abs(dx)>=32 && FMath::Abs(dx)>FMath::Abs(dy);
+    if(previous || next || swipe){
+        LibraryFirstBook=FMath::Clamp(first+((previous || (swipe && dx>0))?-1:1),0,maxFirst);
+        if(LibraryFirstBook!=first){
+            LibrarySelectedBook=books[LibraryFirstBook+(next || (swipe && dx<0)?visible-1:0)].book;
+        }
+        Pointer.cancel_until_release();return;
+    }
+
+    const double bookGap=compact?0.0:22.0;
+    const double slotWidth=(shelf.width-88-bookGap*(visible-1))/visible;
+    const double coverHeight=shelf.height*(compact?0.84:0.78);
+    constexpr FLinearColor coverGlows[]={
+        FLinearColor(0.20f,0.38f,1.00f), // Volume 1 · azul
+        FLinearColor(1.00f,0.61f,0.17f), // Volume 2 · âmbar
+        FLinearColor(0.30f,0.77f,0.28f), // Volume 3 · verde
+        FLinearColor(0.62f,0.46f,1.00f), // Volume 4 · violeta
+        FLinearColor(0.97f,0.29f,0.19f)  // Volume 5 · vermelho
+    };
+    for(int32 slot=0;slot<visible;++slot){
+        const auto& book=books[first+slot];
+        auto* texture=LoadStoryDisplayCover(book.book);
+        const double ratio=texture?double(texture->GetSizeX())/texture->GetSizeY():0.70;
+        const double w=0.70*FMath::Min(slotWidth*(compact?0.86:0.92),coverHeight*ratio);
+        const double h=w/ratio;
+        const double centerX=shelf.x+44+slot*(slotWidth+bookGap)+slotWidth*0.5;
+        const Rect cover{centerX-w*0.5,shelf.y+(shelf.height-h)*0.5,w,h};
+        const bool active=LibrarySelectedBook==book.book;
+        const bool hover=InputWindowActive && contains(cover,Input.x,Input.y);
+        const auto& glow=coverGlows[book.book-1];
+        const float glowStrength=active?0.075f:hover?0.040f:0.022f;
+        const int32 haloRadius=active?18:12;
+        for(int32 spread=haloRadius;spread>=2;spread-=2){
+            DrawRect(FLinearColor(0,0,0,0.045f),cover.x-spread+3,cover.y-spread+5,
+                w+2*spread,h+2*spread);
+            const float alpha=glowStrength*FMath::Lerp(1.25f,0.75f,float(spread-2)/float(haloRadius-2));
+            DrawRect(FLinearColor(glow.R,glow.G,glow.B,alpha),cover.x-spread,cover.y-spread,
+                w+2*spread,h+2*spread);
+        }
+        if(texture){
+            DrawTexture(texture,cover.x,cover.y,w,h,0,0,1,1,FLinearColor::White,BLEND_Opaque);
+        }else{
+            DrawRect(FLinearColor(0.035f,0.063f,0.105f,0.88f),cover.x,cover.y,w,h);
+            label(FString::Printf(TEXT("Volume %u"),book.book),{cover.x+8,cover.y+h*0.5,w-16,22},FColor::White);
+        }
+        if(pointer_clicked(Input,cover)){LibrarySelectedBook=book.book;Pointer.cancel_until_release();}
+    }
+
+    const auto& book=books[LibrarySelectedBook-1];
+    const auto chapters=story_chapters(book.book);
+    const double left=panel.x+12,contentWidth=panel.width-24;
+    label(ShelfText(book.title),{left,panel.y+10,contentWidth,26},FColor::White,1.35f);
+    const auto status=book.finished?FString::Printf(TEXT("%d contos · Fases a definir"),static_cast<int32>(chapters.size())):
+        FString(TEXT("Em andamento · Fases a definir"));
+    label(status,{left,panel.y+39,contentWidth,19},FColor::Cyan);
+    label(chapters.empty()?FString(TEXT("Capítulo atual · A definir")):
+        FString(TEXT("Primeiro conto · "))+ShelfText(chapters.front().title),
+        {left,panel.y+63,contentWidth,20},FColor::White);
+    const double actionY=panel.y+panel.height-47;
+    const double actionWidth=book.book==1?contentWidth*0.58:contentWidth;
+    if(button(TEXT("Ir para aventura"),{left,actionY,actionWidth,38},true)){
+        AtlasQaOpen=false;StoryQaOpen=true;StoryQaFromTerminal=false;StoryQaFromLibrary=true;
+        StoryShelfBook=book.book;StoryShelfFirst=0;StoryShelfChapter.reset();
+        Pointer.cancel_until_release();return;
+    }
+    if(book.book==1 && button(TEXT("Trocar capa (QA)"),{left+actionWidth+6,actionY,contentWidth-actionWidth-6,38})){
+        StoryCoverPanelOpen=true;Pointer.cancel_until_release();
     }
 }

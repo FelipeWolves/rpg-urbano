@@ -13,13 +13,14 @@ $run=Join-Path $packageRoot ([Guid]::NewGuid().ToString('N').Substring(0,8))
 $stage=Join-Path $run 'RpgEngineProbe'
 $boundary=[IO.Path]::GetFullPath($packageRoot)+[IO.Path]::DirectorySeparatorChar
 if(![IO.Path]::GetFullPath($stage).StartsWith($boundary,[StringComparison]::OrdinalIgnoreCase)){throw 'Invalid package staging boundary'}
-$files=@('RpgEngineProbe.uproject','Source/RpgEngineProbeEditor.Target.cs','Source/RpgEngineProbe.Target.cs','Source/RpgEngineProbe/RpgEngineProbe.Build.cs','Source/RpgEngineProbe/RpgEngineProbe.cpp','Source/RpgEngineProbe/ProbeArena.h','Source/RpgEngineProbe/ProbeArena.cpp','Source/RpgEngineProbe/ProbeHub.cpp','Source/RpgEngineProbe/ProbeHub3D.cpp','Source/RpgEngineProbe/ProbeTutorial.cpp','Source/RpgEngineProbe/ProbeMedia.cpp','Source/RpgEngineProbe/ProbeMarker.cpp','Source/RpgEngineProbe/CoreProbe.h','Source/RpgEngineProbe/CoreProbe.cpp','Source/RpgEngineProbe/RpgCoreProbeCommandlet.h','Source/RpgEngineProbe/RpgCoreProbeCommandlet.cpp','Config/DefaultEngine.ini','Config/DefaultInput.ini','Config/DefaultEditorSettings.ini','Config/DefaultEditorPerProjectUserSettings.ini','Config/DefaultGame.ini','Content/PrototypeHub.umap')
+$files=@('RpgEngineProbe.uproject','Source/RpgEngineProbeEditor.Target.cs','Source/RpgEngineProbe.Target.cs','Source/RpgEngineProbe/RpgEngineProbe.Build.cs','Source/RpgEngineProbe/RpgEngineProbe.cpp','Source/RpgEngineProbe/ProbeArena.h','Source/RpgEngineProbe/ProbeArena.cpp','Source/RpgEngineProbe/ProbeHub.cpp','Source/RpgEngineProbe/ProbeAtlas.cpp','Source/RpgEngineProbe/ProbeStoryShelf.cpp','Source/RpgEngineProbe/ProbePub.cpp','Source/RpgEngineProbe/ProbeTerminal.cpp','Source/RpgEngineProbe/ProbeHub3D.cpp','Source/RpgEngineProbe/ProbeTutorial.cpp','Source/RpgEngineProbe/ProbeMedia.cpp','Source/RpgEngineProbe/ProbeMarker.cpp','Source/RpgEngineProbe/CoreProbe.h','Source/RpgEngineProbe/CoreProbe.cpp','Source/RpgEngineProbe/RpgCoreProbeCommandlet.h','Source/RpgEngineProbe/RpgCoreProbeCommandlet.cpp','Config/DefaultEngine.ini','Config/Android/AndroidEngine.ini','Config/DefaultInput.ini','Config/DefaultEditorSettings.ini','Config/DefaultEditorPerProjectUserSettings.ini','Config/DefaultGame.ini','Content/PrototypeHub.umap')
 $manifest=@()
 foreach($file in $files){$manifest+=@{Original=('experiments/unreal/RpgEngineProbe/'+$file);StagedRelative=$file}}
-foreach($name in @('battle','ability_profile','local_session','team_selection','save_game','reference_encounter','visual_session','arena_layout','battle_presentation','startup_presentation','hub_style','stage','sequential','shared_boss','pve','pve_visual','tutorial')){
+foreach($name in @('battle','ability_profile','local_session','team_selection','save_game','reference_encounter','visual_session','arena_layout','battle_presentation','startup_presentation','atlas','hub_style','stage','sequential','shared_boss','pve','pve_visual','tutorial')){
     $manifest+=@{Original="src/$name.cpp";StagedRelative="Source/RpgEngineProbe/Private/NativeCore/$name.cpp"}
     $manifest+=@{Original="include/rpg/$name.hpp";StagedRelative="Source/RpgEngineProbe/Public/NativeCore/rpg/$name.hpp"}
 }
+$manifest+=@{Original='include/rpg/hunt_qa.hpp';StagedRelative='Source/RpgEngineProbe/Public/NativeCore/rpg/hunt_qa.hpp'}
 $manifest+=@{Original='include/rpg/persistence.hpp';StagedRelative='Source/RpgEngineProbe/Public/NativeCore/rpg/persistence.hpp'}
 $manifest+=@{Original='include/rpg/damage_pipeline.hpp';StagedRelative='Source/RpgEngineProbe/Public/NativeCore/rpg/damage_pipeline.hpp'}
 $manifest+=@{Original='include/rpg/hit_resolution.hpp';StagedRelative='Source/RpgEngineProbe/Public/NativeCore/rpg/hit_resolution.hpp'}
@@ -55,6 +56,12 @@ foreach($texture in @('title-face.png','title-halo.png','subtitle-face.png','sub
 }
 if(Test-Path -LiteralPath (Join-Path $root $terminalArt)){
     $manifest+=@{Original=$terminalArt;StagedRelative=('Content/Presentation/'+$terminalArt)}
+}
+foreach($file in @('livro-01-autor.png','livro-02-autor.png','livro-03-autor.png','livro-04-autor.png','livro-05-autor.png','livro-01-edicao-fisica.jpg')){
+    $source="entregas/10-universo-conteudo-textos/recebidos/2026-11-28_capas-dos-livros/$file"
+    if(Test-Path -LiteralPath (Join-Path $root $source)){
+        $manifest+=@{Original=$source;StagedRelative="Content/Presentation/assets/runtime/story/$file"}
+    }
 }
 foreach($resource in @('assets/runtime/video/intro-desk.mp4','assets/runtime/video/intro-mobile.mp4')){$manifest+=@{Original=$resource;StagedRelative=('Content/Presentation/'+$resource)}}
 # Validate all inputs before staging; no generated source is treated as canonical.

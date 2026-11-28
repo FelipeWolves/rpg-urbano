@@ -70,14 +70,18 @@ cl.exe %FLAGS% /I"$root/include" "$root/tests/media_flow_tests.cpp" "$build/star
 if errorlevel 1 exit /b 80
 "$build/media_flow_tests.exe"
 if errorlevel 1 exit /b 81
+cl.exe %FLAGS% /I"$root/include" "$root/src/atlas.cpp" "$root/tests/atlas_tests.cpp" /Fo"$build\\" /Fe"$build/atlas_tests.exe" /link /INCREMENTAL:NO
+if errorlevel 1 exit /b 84
+"$build/atlas_tests.exe"
+if errorlevel 1 exit /b 85
 exit /b 0
 "@)
 $batchPath=Join-Path $build 'testar.cmd';$batch | Set-Content $batchPath -Encoding ascii
 $output=@(& $env:ComSpec /d /c $batchPath 2>&1 | ForEach-Object {$_.ToString()});$code=$LASTEXITCODE
 $output | Set-Content (Join-Path $build 'resultado.log') -Encoding utf8
 if($code -ne 0){$output | Select-Object -Last 20 | Write-Output;throw "Presentation test executable/build failed: $code"}
-$passed=$code -eq 0 -and $output -contains 'STARTUP_PRESENTATION_TESTS_RESULT passed=11 total=11'
-[ordered]@{CheckedUtc=[DateTime]::UtcNow.ToString('o');Passed=$passed;ExitCode=$code;Groups=11;Scope='Native hub and media geometry, local metadata, Terminal catalog and return navigation; no media playback/window/device execution';EngineExecuted=$false;DeviceRotationExecuted=$false} | ConvertTo-Json | Set-Content (Join-Path $root 'docs/relatorios/atuais/HUB-01A.json') -Encoding utf8
+$passed=$code -eq 0 -and $output -contains 'STARTUP_PRESENTATION_TESTS_RESULT passed=13 total=13'
+[ordered]@{CheckedUtc=[DateTime]::UtcNow.ToString('o');Passed=$passed;ExitCode=$code;Groups=13;Scope='Native hub and media geometry, Terminal navigation, Story and Hunt QA; no media playback/window/device execution';EngineExecuted=$false;DeviceRotationExecuted=$false} | ConvertTo-Json | Set-Content (Join-Path $root 'docs/relatorios/atuais/HUB-01A.json') -Encoding utf8
 $hotspotsPassed=$code -eq 0 -and $output -contains 'HUB_HOTSPOT_TESTS_RESULT passed=5 total=5'
 [ordered]@{CheckedUtc=[DateTime]::UtcNow.ToString('o');Passed=$hotspotsPassed;Groups=5;ExitCode=$code;Scope='Native hotspot projection/clipping/hit bounds; not Unreal UI acceptance';EngineExecuted=$false} | ConvertTo-Json | Set-Content (Join-Path $root 'docs/relatorios/atuais/HUB-01B.json') -Encoding utf8
 $stylePassed=$code -eq 0 -and $output -contains 'HUB_STYLE_TESTS_RESULT passed=5 total=5'

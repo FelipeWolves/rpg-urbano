@@ -1,3 +1,5 @@
+> **Capas recebidas em 28/11/2026.** O [acervo](recebidos/2026-11-28_capas-dos-livros) contém as edições do autor dos cinco volumes e a edição física do Livro 1. [Regras propostas](../../docs/projeto/2026-11-28_capas-literarias_v01.md).
+
 > **27/11/2026.** Para o piloto, enviar um capítulo e indicar o que conta para a conclusão do livro, incluindo secundários elegíveis. Termos narrativos continuam em avaliação. [Parecer](../../docs/projeto/2026-11-27_parecer-arquitetura-lobo_v01.md).
 
 ## Estado e dependências — 23/11/2026

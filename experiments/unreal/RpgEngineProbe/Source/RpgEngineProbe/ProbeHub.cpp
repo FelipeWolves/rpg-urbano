@@ -240,8 +240,193 @@ void AProbeArenaHUD::DrawPreferences()
     text(TEXT("Voltar"),close.x+8,close.y+10,FColor::White);
     if(pointer_clicked(Input,close) || PlayerOwner->WasInputKeyJustPressed(EKeys::Escape)){Flow.back(false,false);}
 }
+void AProbeArenaHUD::GrantStoryQaLiteraryItem(){
+    auto next=StoryCoverQa;
+    if(grant_story_qa_literary_item(StoryQaProgress,next) && SaveLiteraryQaProgress(next,AtlasProgress)){
+        StoryQaStatus=TEXT("Item literário de QA recebido.");
+        LiteraryQaStatus=StoryQaStatus;
+    }
+}
+
+void AProbeArenaHUD::RecordStoryNode(std::size_t node,unsigned stars){
+    if(!complete_story_node(StoryQaProgress,node,StoryQaLine,stars)){return;}
+    rpg::atlas::register_story_qa_completion(AtlasProgress,story_pilot_nodes()[node].id);
+    UnrealSaveFiles files(FPaths::ProjectSavedDir()/TEXT("QA/Story"),true);
+    const auto keys=StorageKeys(TEXT("station-v1.txt"));
+    if(files.ensure_directory() && files.write(keys.temporary,encode_story_progress(StoryQaProgress))
+        && files.replace(keys.primary,keys.temporary)){
+        StoryQaStatus=TEXT("Estrelas salvas no laboratório.");
+        GrantStoryQaLiteraryItem();
+        return;
+    }
+    files.discard(keys.temporary);
+    StoryQaStatus=TEXT("Falha ao salvar. Estrelas disponíveis nesta sessão.");
+}
+
+bool AProbeArenaHUD::SaveLiteraryQaProgress(const LiteraryCoverQa& cover,const rpg::atlas::QaProgress& atlas){
+    if(LiteraryQaReadFailed){return false;}
+    UnrealSaveFiles files(FPaths::ProjectSavedDir()/TEXT("QA/Literary"),true);
+    const auto keys=StorageKeys(TEXT("progress-v1.txt"));
+    if(!files.ensure_directory() || !files.write(keys.temporary,rpg::atlas::encode_literary_qa(cover,atlas))
+        || !files.replace(keys.primary,keys.temporary)){
+        files.discard(keys.temporary);
+        LiteraryQaStatus=TEXT("Falha ao salvar QA. A alteração não foi aplicada.");
+        return false;
+    }
+    StoryCoverQa=cover;
+    AtlasProgress=atlas;
+    LiteraryQaStatus=TEXT("Progresso de QA salvo.");
+    return true;
+}
+
+void AProbeArenaHUD::LoadStoryQaProgress(){
+    if(!StoryQaLoaded){
+        StoryQaLoaded=true;
+        UnrealSaveFiles literary(FPaths::ProjectSavedDir()/TEXT("QA/Literary"),true);
+        const auto literaryRead=literary.read("progress-v1.txt",4096);
+        if(literaryRead.state!=rpg::storage::ReadState::Missing &&
+            (literaryRead.state!=rpg::storage::ReadState::Ready ||
+             !rpg::atlas::decode_literary_qa(literaryRead.bytes,StoryCoverQa,AtlasProgress))){
+            LiteraryQaReadFailed=true;
+            LiteraryQaStatus=TEXT("Save literário inválido ou ilegível. Arquivo preservado.");
+        }
+        UnrealSaveFiles files(FPaths::ProjectSavedDir()/TEXT("QA/Story"),true);
+        const auto read=files.read("station-v1.txt",128);
+        if(read.state==rpg::storage::ReadState::Ready){
+            if(const auto saved=decode_story_progress(read.bytes)){
+                StoryQaProgress=*saved;
+                const auto& nodes=story_pilot_nodes();
+                for(std::size_t i=0;i<nodes.size();++i){
+                    if(saved->stars[i]>0){rpg::atlas::register_story_qa_completion(AtlasProgress,nodes[i].id);}
+                }
+                GrantStoryQaLiteraryItem();
+            }
+            else{StoryQaStatus=TEXT("Save de QA inválido. Exibindo mapa inicial.");}
+        }else if(read.state==rpg::storage::ReadState::Failed){
+            StoryQaStatus=TEXT("Não foi possível ler o save de QA.");
+        }
+    }
+}
+
+void AProbeArenaHUD::DrawStoryQa(const Rect& safe){
+    LoadStoryQaProgress();
+    const auto fittedText=[&](const FString& label,const Rect& bounds,FColor color,float maxScale=1.f){
+        float width=0,height=0;
+        GetTextSize(label,width,height,HubBodyFont);
+        const float scale=FMath::Min3(maxScale,float(bounds.width)/FMath::Max(1.f,width),float(bounds.height)/FMath::Max(1.f,height));
+        DrawText(label,color,bounds.x,bounds.y,HubBodyFont,scale);
+    };
+    const auto button=[&](const Rect& bounds,const FString& label,bool enabled=true,bool selected=false){
+        const bool hovered=enabled && contains(bounds,Input.x,Input.y);
+        DrawRect(selected || hovered?FLinearColor(0.10f,0.31f,0.42f):FLinearColor(0.055f,0.10f,0.17f),
+            bounds.x,bounds.y,bounds.width,bounds.height);
+        fittedText(label,{bounds.x+6,bounds.y+10,bounds.width-12,bounds.height-16},
+            enabled?FColor::White:FColor(155,172,194));
+        return enabled && pointer_clicked(Input,bounds);
+    };
+    DrawRect(FLinearColor(0.016f,0.029f,0.055f),0,0,Canvas->SizeX,Canvas->SizeY);
+    if(safe.width<230 || safe.height<380){
+        DrawText(TEXT("Amplie a janela para ver o mapa de QA. Esc volta ao Hub."),FColor::White,safe.x,safe.y);
+        return;
+    }
+    fittedText(TEXT("HISTÓRIA • QA / ÚLTIMO EMBARQUE"),{safe.x+10,safe.y+6,safe.width-20,30},FColor::Cyan);
+    const double tabWidth=(safe.width-28)/3;
+    const TCHAR* labels[]={TEXT("Luminosa"),TEXT("Crepuscular"),TEXT("Sombria")};
+    const FLinearColor colors[]={FLinearColor(0.29f,0.88f,0.94f),FLinearColor(0.95f,0.60f,0.27f),FLinearColor(0.66f,0.49f,0.93f)};
+    for(int32 i=0;i<3;++i){
+        const auto line=static_cast<StoryLine>(i);
+        if(button({safe.x+10+i*(tabWidth+4),safe.y+42,tabWidth,42},labels[i],true,StoryQaLine==line)){
+            StoryQaLine=line;StoryQaSelection.reset();Pointer.cancel_until_release();return;
+        }
+    }
+    const auto& nodes=story_pilot_nodes();
+    const Rect map{safe.x+10,safe.y+94,safe.width-20,safe.height-230};
+    const bool narrow=safe.width<620;
+    const auto point=[&](const StoryNode& node){
+        return narrow?FVector2D(map.x+map.width*0.5,map.y+map.height*node.position.x):
+            FVector2D(map.x+map.width*node.position.x,map.y+map.height*node.position.y);
+    };
+    const auto visible=[&](const StoryNode& node){return !node.line || node.line==StoryQaLine;};
+    const auto ink=colors[static_cast<int32>(StoryQaLine)];
+    for(const auto& node:nodes){
+        if(!visible(node)){continue;}
+        for(const auto& next:nodes){
+            if(!visible(next) || std::ranges::find(node.next,next.id)==node.next.end()){continue;}
+            const auto from=point(node),to=point(next);
+            DrawLine(from.X,from.Y,to.X,to.Y,ink,2.f);
+        }
+    }
+    unsigned visibleStars=0;
+    std::array<std::string_view,7> visiblePhases{},completedPhases{};
+    std::size_t visibleCount=0,completedCount=0;
+    for(std::size_t i=0;i<nodes.size();++i){
+        const auto& node=nodes[i];
+        if(!visible(node)){continue;}
+        const auto center=point(node);
+        const double width=narrow?FMath::Min(230.0,map.width-10):FMath::Min(154.0,map.width*0.17);
+        const double height=narrow?FMath::Min(36.0,map.height*0.17):44.0;
+        const Rect bounds{center.X-width*0.5,center.Y-height*0.5,width,height};
+        const unsigned stars=StoryQaProgress.stars[i];
+        visibleStars+=stars;
+        visiblePhases[visibleCount++]=node.id;
+        if(stars>0){completedPhases[completedCount++]=node.id;}
+        const FString label=FString(UTF8_TO_TCHAR(node.title))+
+            (stars?FString::Printf(TEXT(" • %u/3"),stars):story_node_available(StoryQaProgress,i,StoryQaLine)?TEXT(""):TEXT(" • Bloq."));
+        if(button(bounds,label,story_node_available(StoryQaProgress,i,StoryQaLine),StoryQaSelection==i)){
+            StoryQaSelection=i;Pointer.cancel_until_release();return;
+        }
+    }
+    const double bottom=safe.y+safe.height-126;
+    const auto chapter=chapter_completion(std::span(visiblePhases).first(visibleCount),
+        std::span(completedPhases).first(completedCount));
+    fittedText(FString::Printf(TEXT("Fases: %d/%d • %.0f%% | Estrelas: %u/%d"),
+        static_cast<int32>(chapter.completed),static_cast<int32>(chapter.total),
+        chapter.percentage().value_or(0),visibleStars,static_cast<int32>(chapter.total*3)),{safe.x+10,bottom,safe.width-20,20},FColor::Yellow);
+    if(StoryQaSelection){
+        const auto index=*StoryQaSelection;
+        const auto& node=nodes[index];
+        const bool dialogue=node.kind==StoryNodeKind::Dialogue;
+        const TCHAR* description=dialogue?TEXT("A estação aguarda seu próximo passo."):node.kind==StoryNodeKind::Hybrid?
+            TEXT("O acesso está bloqueado. Passe pela patrulha para avançar."):TEXT("Encontro local de teste.");
+        fittedText(description,{safe.x+10,bottom+22,safe.width-20,22},FColor::White);
+        if(button({safe.x+10,bottom+48,safe.width*0.54,46},dialogue?TEXT("Concluir diálogo"):TEXT("Iniciar combate"))){
+            if(dialogue){RecordStoryNode(index,1);StoryQaSelection.reset();}
+            else{
+                auto session=std::make_unique<PveVisualSession>(pve_lab_definition(node.kind==StoryNodeKind::Boss?PveLabKind::Phased:PveLabKind::Ritual));
+                if(Flow.enter_arena(false)){
+                    StoryQaBattle=MoveTemp(session);
+                    SelectedPveLab=node.kind==StoryNodeKind::Boss?PveLabKind::Phased:PveLabKind::Ritual;
+                    PveActive=true;SelectedSlot=0;SelectedTarget.Empty();HasActionFeedback=false;
+                    Gesture.cancel();HideTerminalWorldDock();RefreshArenaActors();
+                    NextAutomatic=GetWorld()->GetTimeSeconds()+0.5;
+                }
+            }
+            Pointer.cancel_until_release();return;
+        }
+    }
+    if(button({safe.x+safe.width*0.65,bottom+48,safe.width*0.32,46},TEXT("Voltar à estante"))){
+        StoryQaSelection.reset();BackFromStoryQa();return;
+    }
+    fittedText(StoryQaStatus,{safe.x+10,bottom+100,safe.width-20,20},FColor::Cyan);
+}
+
 void AProbeArenaHUD::ReturnToHub(){
     if(Flow.screen()!=UiScreen::Hub && !Flow.return_hub()){return;}HasActionFeedback=false;Gesture.cancel();PopupLines.Empty();SelectedSlot=0;SelectedTarget.Empty();
+    if(PubQaBattle){
+        const auto result=PubQaBattle->observation();
+        const bool victory=result.finished && result.objective_met;
+        const bool awarded=PubBoard.finish(victory);
+        PubStatus=awarded?TEXT("Caçada concluída. Recibo de QA registrado."):
+            victory?TEXT("Caçada concluída. O recibo já foi registrado nesta sessão."):
+            TEXT("Tentativa encerrada. O objetivo da caçada continua disponível.");
+        PubQaBattle.reset();PubSelection.reset();PveActive=false;
+        Flow.acknowledge_new_attempt();Flow.open_location();Pointer.cancel_until_release();return;
+    }
+    if(StoryQaBattle){
+        if(StoryQaSelection && StoryQaBattle->observation().objective_met){RecordStoryNode(*StoryQaSelection,3);}
+        StoryQaBattle.reset();StoryQaSelection.reset();PveActive=false;
+        Flow.acknowledge_new_attempt();Flow.open_location();Pointer.cancel_until_release();return;
+    }
     if(PveActive || WavesActive || SequenceActive || SharedActive || TutorialActive){Flow.acknowledge_new_attempt();PveActive=false;WavesActive=false;SequenceActive=false;SharedActive=false;TutorialActive=false;RefreshArenaActors();}
     if(HubPanelRoute==HubRoute::Terminal && TerminalNav.return_to_labs(Flow)){Pointer.cancel_until_release();}
     UE_LOG(LogTemp,Display,TEXT("HUB_RETURN attempt=%llu"),static_cast<unsigned long long>(Session.state().progress.attempt));
@@ -302,7 +487,7 @@ void AProbeArenaHUD::SelectLabScenario(bool felipe){
 void AProbeArenaHUD::DrawAnimatedHubLabel(const rpg::presentation::HubHotspot& link,std::size_t index,const FString& labelText,float tx,float ty,float ts,float tw,float th,bool hover,float opacity)
 {
     using namespace rpg::presentation;
-    const bool future=link.route==HubRoute::Unavailable && link.id!="arena-pvp";
+    const bool future=link.route==HubRoute::Unavailable && link.id!="arena-pvp" && link.id!="library" && link.id!="pub";
     float& hoverAmount=HubLabelHover.FindOrAdd(Text(link.id));
     hoverAmount=HubReducedMotion?(hover?1.f:0.f):FMath::FInterpTo(hoverAmount,hover?1.f:0.f,FMath::Min(GetWorld()->GetDeltaSeconds(),0.1f),8.f);
     const auto motion=label_motion(GetWorld()->GetTimeSeconds(),HubReducedMotion,static_cast<double>(index)*0.65);
@@ -342,6 +527,28 @@ void AProbeArenaHUD::DrawHub(){
         DrawText(label,FColor::White,static_cast<float>(rect.x+8),static_cast<float>(rect.y+6),HubBodyFont,scale);
         return clicked && pointer_clicked(Input,rect);
     };
+    if(PubQaOpen && Flow.screen()==UiScreen::Location){HideTerminalWorldDock();DrawPubQa(layout.safe);return;}
+    if(AtlasQaOpen && Flow.screen()==UiScreen::Location){
+        HideTerminalWorldDock();
+        if(StoryCoverPanelOpen){DrawStoryShelf(layout.safe);}
+        else{DrawAtlasQa(layout.safe);}
+        return;
+    }
+    if(Flow.screen()==UiScreen::Hub && FParse::Param(FCommandLine::Get(),TEXT("AtlasQA"))
+        && InputWindowActive && PlayerOwner->WasInputKeyJustPressed(EKeys::F4) && Flow.open_location()){
+        AtlasQaOpen=true;Pointer.cancel_until_release();return;
+    }
+    if(StoryQaOpen && Flow.screen()==UiScreen::Location){
+        HideTerminalWorldDock();
+        if(StoryQaPilotOpen){DrawStoryQa(layout.safe);}
+        else{DrawStoryShelf(layout.safe);}
+        return;
+    }
+    if(Flow.screen()==UiScreen::Hub && FParse::Param(FCommandLine::Get(),TEXT("StoryQA"))){
+        if(InputWindowActive && PlayerOwner->WasInputKeyJustPressed(EKeys::F3) && Flow.open_location()){
+            StoryQaOpen=true;Pointer.cancel_until_release();return;
+        }
+    }
     const auto enterBattle=[&](){
         if(Flow.screen()!=UiScreen::Hub && Flow.screen()!=UiScreen::Location){return;}
         if(Flow.new_attempt_required()){Session.reset();}
@@ -575,6 +782,21 @@ void AProbeArenaHUD::DrawHub(){
         if(result==1){Flow.back(false,false);}else if(result==2){SelectLabScenario(HubPanelRoute==HubRoute::Battle);enterBattle();}return;
     }
     const auto openDestination=[&](const HubHotspot& link){
+        if(link.id=="pub"){
+            if(Flow.open_location()){
+                HubPanelRoute=link.route;
+                PubQaOpen=true;PubSelection.reset();Pointer.cancel_until_release();
+            }
+            return;
+        }
+        if(link.id=="library"){
+            if(Flow.open_location()){
+                HubPanelRoute=link.route;
+                AtlasQaOpen=true;
+                Pointer.cancel_until_release();
+            }
+            return;
+        }
         if(link.route==HubRoute::Battle){enterBattle();return;}
         HubPanelRoute=link.route;HubPanelTitle=Text(link.label);
         if(link.id=="arena-pvp"){HubPanelRoute=HubRoute::Battle;HubPanelTitle=TEXT("Arena PvP — piloto local temporario");HubPanelBody=TEXT("Acesso de teste ao piloto Felipe contra ECO-1 e ECO-2 controlados localmente. A1 ativa, A2 passiva e A3 em area. Nao e PvP, nao ha jogadores remotos ou servico online. Progresso e save separados do laboratorio do Terminal.");}
@@ -630,7 +852,7 @@ void AProbeArenaHUD::DrawHub(){
         float tw=0,th=0;GetTextSize(text,tw,th,HubBodyFont);
         const float scale=static_cast<float>(std::min(0.85,(tile.width-12)/std::max(1.0,static_cast<double>(tw))));
         DrawText(text,(hover?HubAmber:FLinearColor::White).ToFColorSRGB(),static_cast<float>(tile.x+(tile.width-tw*scale)/2),static_cast<float>(tile.y+4),HubBodyFont,scale);
-        DrawText(link.id=="arena-pvp"?TEXT("Teste local"):link.route==HubRoute::Unavailable?TEXT("Em breve"):TEXT("Abrir"),FColor(180,190,200),static_cast<float>(tile.x+6),static_cast<float>(tile.y+25),HubBodyFont,0.55f);
+        DrawText(link.id=="pub"?TEXT("Caçadas / QA"):link.id=="library"?TEXT("Atlas / QA"):link.id=="arena-pvp"?TEXT("Teste local"):link.route==HubRoute::Unavailable?TEXT("Em breve"):TEXT("Abrir"),FColor(180,190,200),static_cast<float>(tile.x+6),static_cast<float>(tile.y+25),HubBodyFont,0.55f);
         if(pointer_clicked(Input,tile)){openDestination(link);return;}
     }
     if(button(layout.navigation[0],TEXT("Esquerda")) || PlayerOwner->WasInputKeyJustPressed(EKeys::Left)){HubArea=rpg::presentation::HubArea::Left;HubView=rpg::presentation::HubView::Focused;SavePresentationPreferences();}

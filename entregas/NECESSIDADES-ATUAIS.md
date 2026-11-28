@@ -1,3 +1,5 @@
+> **28/11/2026 — revisão da Pré-Alfa.** A demo integrada foi reestimada em **34,60%**. O Terminal compartilhado, a História, a Biblioteca, as capas e o Quadro Negro estão integrados no recorte de QA. Retestes de jogo e conteúdo definitivo seguem em aberto.
+
 > **Terminal — materiais e aceites.** A arte atual sustenta o piloto 2D, e o molde atual sustenta a câmera por setor e o atalho. A arte final em camadas e o mapa editável ficam para as próximas entregas dessas frentes. O aceite visual do piloto e do novo fluxo em jogo segue no [roteiro de pendências](../docs/projeto/PENDENCIAS.md).
 
 > **Terminal 2D — 27/11/2026.** A composição visual já chegou e libera a prévia funcional. Camadas separadas são opcionais para esta etapa e úteis no acabamento. [Recebimento e critérios de teste](../docs/projeto/2026-11-27_terminal-2d-referencia-visual_v01.md).

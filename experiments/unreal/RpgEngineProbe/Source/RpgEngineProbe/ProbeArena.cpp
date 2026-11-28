@@ -163,8 +163,19 @@ void AProbeArenaHUD::DrawHUD()
         if(!InspectionMode && Flow.screen()==rpg::presentation::UiScreen::Arena){
             if(cue->phase==rpg::presentation::CuePhase::Begin){
                 CombatCueTime=GetWorld()->GetTimeSeconds();
-                CombatCueImpact=false;
-            }else if(cue->phase==rpg::presentation::CuePhase::Impact && !CombatCueImpact){
+                CombatCueImpact=CombatCueEnded=false;
+                CombatCueActor.clear();CombatCueTarget.clear();
+            }
+            if(cue->event){
+                const auto& event=*cue->event;
+                if(CombatCueActor.empty() && event.action_context){CombatCueActor=event.action_context->actor;}
+                if(CombatCueActor.empty()){CombatCueActor=event.actor;}
+                if(cue->phase==rpg::presentation::CuePhase::Impact && !event.target.empty()){
+                    CombatCueTarget=event.target;
+                }
+            }
+            if(cue->phase==rpg::presentation::CuePhase::End){CombatCueEnded=true;}
+            if(cue->phase==rpg::presentation::CuePhase::Impact && !CombatCueImpact){
                 CombatCueImpact=true;
                 if(FParse::Param(FCommandLine::Get(),TEXT("CombatCueAudio"))){
                     auto* ping=LoadObject<USoundBase>(nullptr,TEXT("/Engine/EngineSounds/1kSineTonePing.1kSineTonePing"));
@@ -182,6 +193,7 @@ void AProbeArenaHUD::DrawHUD()
         if(DrawInfoPanel(PopupTitle,PopupLines,PopupPage)==1){PopupLines.Empty();Pointer.cancel_until_release();}
         return;
     }
+    if(Flow.in_hub()){CombatCueTime=-1;}
     if(!InspectionMode && ActiveFinished()){Flow.finish();}
     if(!InspectionMode && PlayerOwner->WasInputKeyJustPressed(EKeys::Escape)){HandleBack();return;}
     if(HubEnabled && Flow.in_hub()){DrawHub();return;}
@@ -269,6 +281,9 @@ void AProbeArenaHUD::DrawHUD()
         DrawText(TEXT("Proximo ataque local: ")+Label(hud.next_local_front.value_or("nenhuma")),FColor::Orange,20,122,nullptr,0.7f);
         DrawText(Label(hud.status),hud.finished?FColor::Yellow:FColor::White,20,142,nullptr,0.75f);
     }
+    const double cueAge=now-CombatCueTime;
+    const bool showCue=CombatCueTime>=0 && cueAge>=0 && cueAge<0.72;
+    const bool showImpact=showCue && CombatCueImpact && (HubReducedMotion || cueAge>=0.10) && cueAge<0.42;
     TArray<FBox2D> occupied;
     std::vector<rpg::presentation::TargetHitRegion> targetRegions;
     const FVector cameraPosition=PlayerOwner->PlayerCameraManager?PlayerOwner->PlayerCameraManager->GetCameraLocation():FVector::ZeroVector;
@@ -303,9 +318,14 @@ void AProbeArenaHUD::DrawHUD()
                 const auto front=std::ranges::find(sharedHud->fronts,fighter.definition.front_id,&rpg::presentation::SharedFrontHud::id);
                 if(front!=sharedHud->fronts.end()){frontTag=FString::Printf(TEXT(" [F%d]"),static_cast<int32>(front-sharedHud->fronts.begin())+1);}
             }
-            const FString name=(active?TEXT("> "):TEXT(""))+id+frontTag;
+            const bool hit=showImpact && CombatCueTarget==fighter.definition.id;
+            if(active || hit){
+                DrawRect(FLinearColor(0.025f,0.045f,0.075f,0.90f),x-3,y-2,width+6,43);
+                DrawRect(hit?FLinearColor(1.f,0.45f,0.19f):FLinearColor(0.18f,0.83f,0.93f),x-3,y-2,3,43);
+            }
+            const FString name=(hit?TEXT("IMPACTO · "):active?TEXT("VEZ · "):TEXT(""))+id+frontTag;
             float nameWidth=0,nameHeight=0;GetTextSize(name,nameWidth,nameHeight);
-            DrawText(name,active?FColor::Yellow:FColor::White,x,y,nullptr,FMath::Min(1.f,(width-30)/FMath::Max(1.f,nameWidth)));
+            DrawText(name,hit?FColor::Orange:active?FColor::Cyan:FColor::White,x,y,nullptr,FMath::Min(1.f,(width-30)/FMath::Max(1.f,nameWidth)));
             DrawText(FString::Printf(TEXT("%lld / %lld"),static_cast<long long>(fighter.health),static_cast<long long>(fighter.definition.max_health)),FColor::White,x,y+14);
             const auto shield=rpg::presentation::shield_display(fighter);
             DrawRect(FLinearColor(0.04f,0.04f,0.05f),x,y+31,width,7);
@@ -345,11 +365,17 @@ void AProbeArenaHUD::DrawHUD()
         }
     }
     if(InspectionMode){DrawInspectionControls();return;}
-    const double cueAge=now-CombatCueTime;
-    if(CombatCueTime>=0 && cueAge>=0 && cueAge<0.32){
-        const float alpha=HubReducedMotion?0.6f:static_cast<float>(1.0-cueAge/0.32);
-        const auto color=CombatCueImpact?FLinearColor(0.95f,0.49f,0.1f,alpha):FLinearColor(0.15f,0.63f,0.82f,alpha);
-        DrawRect(color,20,48,FMath::Min(112.f,Canvas->SizeX*0.25f),3);
+    if(showCue && !CombatCueActor.empty()){
+        const bool ended=CombatCueEnded && (HubReducedMotion?!showImpact:cueAge>=0.42);
+        const TCHAR* phase=showImpact?TEXT("Impacto"):ended?TEXT("Ação resolvida"):TEXT("Início da ação");
+        FString caption=FString(phase)+TEXT(" · ")+Label(CombatCueActor);
+        if(showImpact && !CombatCueTarget.empty()){caption+=TEXT(" → ")+Label(CombatCueTarget);}
+        const float width=FMath::Min(290.f,Canvas->SizeX*0.46f);
+        const float x=Canvas->SizeX-width-10.f;
+        float textWidth=0,textHeight=0;GetTextSize(caption,textWidth,textHeight);
+        DrawRect(FLinearColor(0.025f,0.045f,0.075f,0.94f),x,12,width,25);
+        DrawText(caption,showImpact?FColor::Orange:FColor::Cyan,x+6,16,nullptr,
+            FMath::Min(0.85f,(width-12)/FMath::Max(1.f,textWidth)));
     }
     const float bottom=FMath::Max(280.f,Canvas->SizeY-135.f);
     DrawRect(FLinearColor(0.025f,0.035f,0.06f,0.9f),0,bottom-12,Canvas->SizeX,135);
@@ -424,7 +450,7 @@ void AProbeArenaHUD::DrawHUD()
             Message=classic?TEXT("Choose a valid target."):TEXT("Target suggested. Change it or confirm.");return;
         }
     }
-    if(HubEnabled && PopupLines.IsEmpty() && button(20.f,bottom-42,130,30,running?TEXT("Pausar / Voltar"):TerminalNav.labs_open()?TEXT("Voltar ao Terminal"):TEXT("Voltar ao hub"),true)){if(running){HandleBack();}else{Flow.finish();ReturnToHub();}return;}
+    if(HubEnabled && PopupLines.IsEmpty() && button(20.f,bottom-42,130,30,running?TEXT("Pausar / Voltar"):PubQaBattle?TEXT("Voltar ao Pub"):StoryQaBattle?TEXT("Voltar à trilha"):TerminalNav.labs_open()?TEXT("Voltar ao Terminal"):TEXT("Voltar ao hub"),true)){if(running){HandleBack();}else{Flow.finish();ReturnToHub();}return;}
     const rpg::presentation::Rect messageArea{20,bottom+52,std::max(48.0,static_cast<double>(Canvas->SizeX)-245),48};
     const float messageScale=0.75f;float ellipsisWidth=0,ellipsisHeight=0;GetTextSize(TEXT("..."),ellipsisWidth,ellipsisHeight,HubBodyFont);
     const std::string messageText=TCHAR_TO_UTF8(*Message);
@@ -527,6 +553,17 @@ void AProbeArenaHUD::DrawInspectionControls()
 
 void AProbeArenaHUD::HandleBack()
 {
+    if(PubQaOpen && Flow.screen()==rpg::presentation::UiScreen::Location && PopupLines.IsEmpty()){
+        BackFromPubQa();return;
+    }
+    if(AtlasQaOpen && Flow.screen()==rpg::presentation::UiScreen::Location && PopupLines.IsEmpty()){
+        BackFromAtlasQa();
+        return;
+    }
+    if(StoryQaOpen && Flow.screen()==rpg::presentation::UiScreen::Location && PopupLines.IsEmpty()){
+        BackFromStoryQa();
+        return;
+    }
     if(Flow.screen()==rpg::presentation::UiScreen::Location && HubPanelRoute==rpg::presentation::HubRoute::Terminal && TerminalNav.labs_open() && PopupLines.IsEmpty()){
         TerminalNav.close_labs();
         Pointer.cancel_until_release();

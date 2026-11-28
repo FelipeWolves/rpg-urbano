@@ -2,6 +2,8 @@
 #include "CoreMinimal.h"
 #include "GameFramework/HUD.h"
 #include "GameFramework/GameModeBase.h"
+#include "rpg/atlas.hpp"
+#include "rpg/hunt_qa.hpp"
 #include "rpg/battle_presentation.hpp"
 #include "rpg/pve_visual.hpp"
 #include "rpg/tutorial.hpp"
@@ -44,6 +46,45 @@ private:
     const rpg::presentation::SharedVisualSession* ActiveShared()const{return SharedLabs[SharedGlobalSpecial?1:0].get();}
     std::vector<std::string> ActiveTargets(const rpg::presentation::VisualState& view,std::uint32_t slot)const{return SharedActive?ActiveShared()->targets(slot):rpg::presentation::target_candidates(view,slot);}
     std::array<std::unique_ptr<rpg::presentation::PveVisualSession>,4> PveLabs;
+    std::unique_ptr<rpg::presentation::PveVisualSession> StoryQaBattle,PubQaBattle;
+    rpg::hunt::QaBoard PubBoard;
+    std::optional<std::size_t> PubSelection;
+    bool PubQaOpen=false;
+    int32 PubDetailPage=0;
+    FString PubStatus;
+    void DrawPubQa(const rpg::presentation::Rect& safe);
+    void BackFromPubQa();
+    rpg::presentation::StoryProgress StoryQaProgress;
+    rpg::presentation::StoryLine StoryQaLine=rpg::presentation::StoryLine::Luminous;
+    std::optional<std::size_t> StoryQaSelection;
+    bool StoryQaOpen=false,StoryQaLoaded=false;
+    enum class AtlasQaTab { Catalog, Correlations, Receipts };
+    AtlasQaTab AtlasTab=AtlasQaTab::Catalog;
+    rpg::atlas::QaProgress AtlasProgress;
+    std::optional<std::size_t> AtlasSelection;
+    int32 AtlasDetailPage=0;
+    bool AtlasQaOpen=false;
+    void DrawAtlasQa(const rpg::presentation::Rect& safe);
+    void BackFromAtlasQa();
+    FString StoryQaStatus;
+    void DrawStoryQa(const rpg::presentation::Rect& safe);
+    void DrawStoryShelf(const rpg::presentation::Rect& safe);
+    void BackFromStoryQa();
+    unsigned StoryShelfBook=0;
+    int32 StoryShelfFirst=0,StoryShelfDetailPage=0;
+    std::optional<std::size_t> StoryShelfChapter;
+    bool StoryQaPilotOpen=false,StoryQaFromTerminal=false,StoryCoverPanelOpen=false;
+    rpg::presentation::LiteraryCoverQa StoryCoverQa;
+    UPROPERTY(Transient) TObjectPtr<UTexture2D> StoryPhysicalCover;
+    bool StoryPhysicalCoverChecked=false,LiteraryQaReadFailed=false;
+    FString LiteraryQaStatus;
+    bool SaveLiteraryQaProgress(const rpg::presentation::LiteraryCoverQa&,const rpg::atlas::QaProgress&);
+    UPROPERTY(Transient) TArray<TObjectPtr<UTexture2D>> StoryShelfCovers;
+    std::array<bool,5> StoryShelfCoverChecked{};
+    UTexture2D* LoadStoryAuthorCover(unsigned book);
+    void RecordStoryNode(std::size_t node,unsigned stars);
+    void LoadStoryQaProgress();
+    void GrantStoryQaLiteraryItem();
     std::array<std::unique_ptr<rpg::presentation::SequentialVisualSession>,2> SequenceLabs;
     bool SequenceActive=false,SequencePhased=true;
     int32 SequenceGeometryIndex=-1;
@@ -53,8 +94,8 @@ private:
     bool PveActive=false,WavesActive=false;
     rpg::presentation::PveLabKind SelectedPveLab=rpg::presentation::PveLabKind::Ritual;
     int32 WaveGeometryIndex=-1;
-    rpg::presentation::PveVisualSession* ActivePve(){return PveLabs[static_cast<std::size_t>(SelectedPveLab)].get();}
-    const rpg::presentation::PveVisualSession* ActivePve()const{return PveLabs[static_cast<std::size_t>(SelectedPveLab)].get();}
+    rpg::presentation::PveVisualSession* ActivePve(){return PubQaBattle?PubQaBattle.get():StoryQaBattle?StoryQaBattle.get():PveLabs[static_cast<std::size_t>(SelectedPveLab)].get();}
+    const rpg::presentation::PveVisualSession* ActivePve()const{return PubQaBattle?PubQaBattle.get():StoryQaBattle?StoryQaBattle.get():PveLabs[static_cast<std::size_t>(SelectedPveLab)].get();}
     rpg::presentation::VisualState ActiveState()const{return TutorialActive?Tutorial->state():SharedActive?ActiveShared()->state():SequenceActive?ActiveSequence()->state():WavesActive?Waves->state():PveActive?ActivePve()->state():Session.state();}
     bool ActiveFinished()const{return TutorialActive?Tutorial->finished():SharedActive?ActiveShared()->finished():SequenceActive?ActiveSequence()->finished():WavesActive?Waves->finished():PveActive?ActivePve()->finished():Session.state().combat.battle.phase==rpg::Phase::Finished;}
     void ResetActiveBattle(){if(TutorialActive){Tutorial->reset();}else if(SharedActive){ActiveShared()->reset();}else if(SequenceActive){ActiveSequence()->reset();}else if(WavesActive){Waves->reset();}else if(PveActive){ActivePve()->reset();}else{Session.reset();}HasActionFeedback=false;}
@@ -152,7 +193,8 @@ private:
     UPROPERTY(Transient) TObjectPtr<UTexture2D> TerminalArt=nullptr;
     UPROPERTY(Transient) TArray<TObjectPtr<UTexture2D>> TerminalSignTextures;
     double CombatCueTime=-1;
-    bool CombatCueImpact=false;
+    bool CombatCueImpact=false,CombatCueEnded=false;
+    std::string CombatCueActor,CombatCueTarget;
     std::optional<rpg::presentation::HubPlan> PanoramaFrom, PanoramaTarget;
     double PanoramaStarted=0;
     std::optional<rpg::presentation::HubPlan> PanoramaLabels, PanoramaDragBase, PanoramaDragPlan;

@@ -1,6 +1,8 @@
-> **28/11/2026 — Terminal na Pré-Alfa.** O [TerminalCore](2026-11-28_terminalcore-mapa-navegacao_v01.md) compartilha catálogo e retorno de sessões entre 2D e 3D. O usuário aceitou o visual das faixas e a seta Voltar com mouse nos dois moldes. O [piloto 2D de QA](2026-11-28_terminal-2d-piloto-qa_v01.md) e a [câmera por setor com atalho 2D](2026-11-28_terminal-3d-setores-atalho_v01.md) compilaram em Win64. Os retestes em jogo, o toque e a geração de novos pacotes continuam na fila. A estimativa ponderada continua em 28,43%. Estas entregas ampliaram o protótipo e seguem com aceites de execução pendentes.
+> **28/11/2026 — História QA e AUT-13.** O piloto narrativo usa um mapa fictício, as sessões PvE existentes e save separado. O acabamento de combate mostra ator, alvo e fases da ação. O aceite visual e de áudio e o teste de retomada em jogo seguem no [roteiro de reteste](2026-11-28_historia-qa-e-aut13_v01.md).
 
-> **27/11/2026 — Terminal e arquitetura.** A [revisão técnica](2026-11-27_parecer-arquitetura-lobo_v01.md) separa o código existente das novas frentes. AUT-13, QA em janela e Hub 3D provisório seguem disponíveis com os recursos atuais. A revisão orientou os primeiros cortes do Terminal. Os novos pacotes seguem em etapa futura. A interface final do Terminal depende da arte. Hardware mínimo, regras comerciais, provedor, dados de conta e cupons ainda precisam de validação ou decisão. A estimativa da demo segue em 28,43%.
+> **28/11/2026 — Terminal na Pré-Alfa.** O [TerminalCore](2026-11-28_terminalcore-mapa-navegacao_v01.md) compartilha catálogo e retorno de sessões entre 2D e 3D. O usuário aceitou o visual das faixas e a seta Voltar com mouse nos dois moldes. O [piloto 2D de QA](2026-11-28_terminal-2d-piloto-qa_v01.md) e a [câmera por setor com atalho 2D](2026-11-28_terminal-3d-setores-atalho_v01.md) compilaram em Win64. Os retestes em jogo, o toque e a geração de novos pacotes continuam na fila. Essas entregas entraram na revisão ponderada de 34,60%. Os aceites de execução continuam pendentes.
+
+> **27/11/2026 — Terminal e arquitetura.** A [revisão técnica](2026-11-27_parecer-arquitetura-lobo_v01.md) separa o código existente das novas frentes. AUT-13, QA em janela e Hub 3D provisório seguem disponíveis com os recursos atuais. A revisão orientou os primeiros cortes do Terminal. Os novos pacotes seguem em etapa futura. A interface final do Terminal depende da arte. Hardware mínimo, regras comerciais, provedor, dados de conta e cupons ainda precisam de validação ou decisão. Naquele levantamento, a estimativa da demo era 28,43%.
 
 > **Prioridades vigentes em 23/11/2026.** Apresentação de combate por AUT-13, preparação dos aceites em janela e refinamento do Hub 3D avançam com o material atual. A tela final do Terminal depende da imagem. O mapa editável segue após o aceite dos materiais provisórios e a decisão de formato. Os [afazeres](FILA-DESENVOLVIMENTO-INDEPENDENTE.md) e a [central de entregas](../../entregas/NECESSIDADES-ATUAIS.md) separam execução, materiais e aceites.
 
@@ -34,28 +36,28 @@
 
 # Progresso geral do projeto
 
-Atualizado em **22/11/2026**, após os aceites visuais de fe6060b e alinhamento e1197d5.
+Atualizado em **28/11/2026**, após a integração do Terminal, História, Atlas, capas e Pub.
 
-**Demo integrada: aproximadamente 28% (faixa orientativa 26–30%).** Soma ponderada: **28,43%**. Anterior: 28,03%. A validação no Pixel 7 virtual elevou Mobile de 5% para 15% com o mesmo peso de 4%.
+**Demo integrada: aproximadamente 35% (faixa orientativa 32–37%).** Soma ponderada: **34,60%**. Estimativa anterior: 28,43%. Os pesos foram preservados. A revisão considera as entregas compiladas, os cenários de QA e os limites dos aceites pendentes.
 
 O denominador é a primeira demo com Felipe, uma arena, apresentação e teste em celular-alvo. Não mede o jogo comercial, elenco/campanha completos, multiplayer ou lojas. Estimativas de maturidade; não são medição de horas nem promessa de prazo.
 
 | Área | Progresso | Peso | Evidência / limite |
 |---|---:|---:|---|
-| Código core | 60% | 20% | ESC/SIS/PvE testados; catálogo completo e integração dos modos pendentes |
-| Integração Unreal | 50% | 10% | Dois laboratórios compilados, placeholders e entrada aceitos; pacote limpo e plataformas pendentes |
-| Front / interface | 30% | 10% | Cliques, seleção, painéis e seletor aceitos no recorte testado; HUD PvE, fluidez e matriz ampla pendentes |
-| Hub / navegação | 30% | 7% | Terminal e piloto Felipe acessíveis pelo hub e aceitos; sete destinos não significam sete sistemas |
-| Arte 2D | 25% | 5% | Panorama e recursos autorais recebidos/conectados; sem nova produção ou aceite integral de arte final |
-| Cenários 3D | 5% | 10% | Arena geométrica provisória; sem cenário 3D final |
-| Personagens / rig / animação | 0% | 12% | Sem personagem, rig ou animações finais integrados |
-| VFX / cinematics / vídeo | 15% | 5% | Player, primeiro clique, hover e skip aceitos no Windows; vídeo por compilação; mobile/legendas/VFX pendentes |
-| Áudio / música | 0% | 5% | Direção recebida; sem mixer, música ou voz finais integrados |
-| Conteúdo / tutorial | 15% | 5% | Tutorial técnico Felipe implementado; sem aceite específico do roteiro/tutorial completo |
-| Progressão / save | 25% | 5% | Save v1 e sessões isoladas; persistência real e recuperação via UI ainda não aceitas |
-| Mobile / otimização | 15% | 4% | APK ARM64 instalado no Pixel 7 virtual, com toque, rotação, vídeo e uma ação de combate validados. Aparelho físico, áudio, persistência e desempenho pendentes. |
-| QA integrado | 38% | 1% | Retestes Windows aceitos e regressões pertinentes aprovadas; save/resoluções/Shipping/mobile pendentes |
-| Documentação | 85% | 1% | Estado reconciliado com commits e aceites; fila por dependência e recebíveis atualizados |
+| Código core | 65% | 20% | Núcleo de combate e PvE testados, com catálogo narrativo, Atlas e caçadas em QA. Conteúdo de produção pendente. |
+| Integração Unreal | 58% | 10% | Terminal, Biblioteca, História e Pub ligados aos Hubs em Win64. Aceites integrados e plataformas pendentes. |
+| Front / interface | 40% | 10% | Terminal, Ala Geral, estante, capas e Pub jogáveis na prévia. Reteste visual e toque pendentes. |
+| Hub / navegação | 45% | 7% | Acessos 2D e 3D, cinco bilhetes, câmera por setor e retorno integrados. Aceites recentes em jogo pendentes. |
+| Arte 2D | 32% | 5% | Panorama, arte provisória do Terminal e seis capas autorais integrados. Arte final em camadas pendente. |
+| Cenários 3D | 10% | 10% | Molde do Hub com materiais e sinais provisórios, além da arena. Mapa editável e cenas finais pendentes. |
+| Personagens / rig / animação | 0% | 12% | Nenhum personagem com rig ou animações finais integrados. |
+| VFX / cinematics / vídeo | 15% | 5% | Player, hover e skip aceitos no recorte anterior. Novos pacotes e apresentação final a validar. |
+| Áudio / música | 5% | 5% | Sinal provisório de impacto por AUT-13. Áudio autoral, música e teste auditivo pendentes. |
+| Conteúdo / tutorial | 25% | 5% | Tutoriais existentes, sete nós fictícios de História, 55 contos catalogados e caçadas de QA. Fases oficiais pendentes. |
+| Progressão / save | 37% | 5% | História, capas, item único e recibos do Atlas com formatos de QA. Retomada pela Unreal e economia final pendentes. |
+| Mobile / otimização | 15% | 4% | APK anterior validado no Pixel 7 virtual. Nova compilação e aparelho físico exigem reteste. |
+| QA integrado | 45% | 1% | Suítes nativas cobrem Terminal, História, Atlas, capas e Pub. Percursos em jogo ainda precisam de aceite. |
+| Documentação | 90% | 1% | Roteiros, catálogo, pendências por rota e política de distribuição reconciliados. |
 
 ## Concluído no recorte atual
 

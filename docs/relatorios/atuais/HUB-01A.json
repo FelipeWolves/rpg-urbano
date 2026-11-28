@@ -1,9 +1,9 @@
 {
-  "CheckedUtc": "2026-11-28T03:33:37.9589269Z",
+  "CheckedUtc": "2026-11-28T17:10:42.4002645Z",
   "Passed": true,
   "ExitCode": 0,
-  "Groups": 11,
-  "Scope": "Native hub and media geometry, local metadata, Terminal catalog and return navigation; no media playback/window/device execution",
+  "Groups": 13,
+  "Scope": "Native hub and media geometry, Terminal navigation, Story and Hunt QA; no media playback/window/device execution",
   "EngineExecuted": false,
   "DeviceRotationExecuted": false
 }

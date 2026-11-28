@@ -6,6 +6,8 @@
 
 **Verificação:** a bateria nativa de apresentação passou nas 12 suítes, incluindo catálogo, recusa de embarque, retorno de batalha e tutorial e reinício de página. O módulo Win64 do RpgEngineProbe compilou sem abrir o Editor.
 
+> **Acesso de teste posterior.** O bilhete do Trem Regional oferece **História (QA)** no RpgEngineProbe. O retorno conserva a lista de bilhetes e a apresentação 2D ou 3D de origem. O catálogo de produção ainda classifica a rota como futura. Os demais bilhetes futuros e as abas Trilhas e Expedição seguem bloqueados.
+
 ## Bilhetes
 
 | Bilhete | Estado atual | Ação atual | Destino planejado |

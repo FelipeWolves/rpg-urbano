@@ -1,10 +1,12 @@
+> **28/11/2026 — História QA e AUT-13.** O piloto narrativo usa um mapa fictício, as sessões PvE existentes e save separado. O acabamento de combate mostra ator, alvo e fases da ação. O aceite visual e de áudio e o teste de retomada em jogo seguem no [roteiro de reteste](2026-11-28_historia-qa-e-aut13_v01.md).
+
 > **Mapa editável do Hub 3D — adiado em 28/11/2026.** Retomar quando solicitado. O molde com acabamentos e sinalização ambiental aprovados serve de base. O primeiro corte do TerminalCore está integrado e aguarda reteste em jogo.
 
-> **Prioridade vigente — 27/11/2026.** Retomar mais adiante os pacotes Windows/Android com o Terminal 2D, o reteste de navegação e toque do Terminal e o acabamento de apresentação do combate sobre AUT-13. O aceite de enquadramento do Terminal no RpgEngineProbe segue registrado. Os acabamentos provisórios dos sete destinos do Hub 3D foram compilados e receberam aceite visual. [Registro do Hub 3D](HUB-PREVIA-3D.md). A sinalização ambiental do Hub 3D recebeu aceite visual em 28/11/2026. A presença 3D do Felipe, inclusive o placeholder, foi adiada. Para o mapa editável, falta definir o formato. O catálogo e o retorno do Monotrilho já estão integrados no TerminalCore.
+> **Prioridade vigente — 27/11/2026.** Validar os pacotes Windows e Android de 28/11 e retestar navegação, toque e acabamento provisório de combate. As rotas de História, Biblioteca e Pub têm roteiros próprios. O aceite de enquadramento do Terminal no RpgEngineProbe segue registrado. Os acabamentos provisórios dos sete destinos do Hub 3D foram compilados e receberam aceite visual. [Registro do Hub 3D](HUB-PREVIA-3D.md). A sinalização ambiental do Hub 3D recebeu aceite visual em 28/11/2026. A presença 3D do Felipe, inclusive o placeholder, foi adiada. Para o mapa editável, falta definir o formato. O catálogo e o retorno do Monotrilho já estão integrados no TerminalCore.
 
 > **Terminal 2D — 27/11/2026.** A prévia funcional dos cinco bilhetes está implementada. Monotrilho abre os laboratórios e o tutorial já disponíveis. A seleção do layout conforme o parâmetro de apresentação foi aceita no RpgEngineProbe. O reteste de toque em um novo APK segue pendente. Camadas separadas, retrato dinâmico e economia ficam para o acabamento. [Recebimento e critérios de teste](2026-11-27_terminal-2d-referencia-visual_v01.md).
 
-> **27/11/2026 — Terminal e arquitetura.** A [revisão técnica](2026-11-27_parecer-arquitetura-lobo_v01.md) separa o código existente das novas frentes. AUT-13, QA em janela e Hub 3D provisório seguem disponíveis com os recursos atuais. A revisão orientou os primeiros cortes do Terminal. Os novos pacotes seguem em etapa futura. A interface final do Terminal depende da arte. Hardware mínimo, regras comerciais, provedor, dados de conta e cupons ainda precisam de validação ou decisão. A estimativa da demo segue em 28,43%.
+> **27/11/2026 — Terminal e arquitetura.** A [revisão técnica](2026-11-27_parecer-arquitetura-lobo_v01.md) separa o código existente das novas frentes. AUT-13, QA em janela e Hub 3D provisório seguem disponíveis com os recursos atuais. A revisão orientou os primeiros cortes do Terminal. A interface final do Terminal depende da arte. Hardware mínimo, regras comerciais, provedor, dados de conta e cupons ainda precisam de validação ou decisão. Naquele levantamento, a estimativa da demo era 28,43%.
 
 > **Execução e dependências.** O próximo trabalho independente é a apresentação de combate sobre AUT-13. Validação em janela e refinamento dos materiais e do movimento do Hub 3D são frentes paralelas. A arte final libera a tela do Terminal. O usuário valida o visual, a persistência e o aparelho físico depois dos roteiros. [Central de entregas e aceites](../../entregas/NECESSIDADES-ATUAIS.md).
 
@@ -21,7 +23,7 @@ Esta ordem substitui as prioridades de execução do histórico abaixo. LAB-PVE-
 | Validado | HUB / VIS — Fade do panorama | Fazer os letreiros da área atual desaparecerem na saída. Exibir por fade apenas os destinos visíveis depois do encaixe. Reutilizar o comportamento para botões e arraste. Retomar cliques dos letreiros quando a vista estiver estável e legível. Movimento reduzido usa troca imediata. |
 | Validado | HUB / VIS — Arraste e encaixe | Permitir arraste horizontal com mouse e toque, usando o recorte atual. A imagem acompanha o gesto. Ao soltar, distância e velocidade horizontal determinam encaixe na área vizinha ou retorno à área atual. Preservar os três botões, o clique único e a distinção entre toque curto e arraste. Tratar cancelamento, perda de foco, bordas e redimensionamento. Pressão do toque fica fora do gesto. |
 | Reteste pontual | VIS / QA — Validação em janela | Verificar arraste curto, rápido, cancelado e nos extremos, sequência de cliques rápidos, fade após encaixe e movimento reduzido. Compilar a prévia para aceite em janela horizontal e vertical, com teste de mouse. Calibrar toque físico na etapa mobile. |
-| 1 | VIS / AUD / ENG — Apresentação de combate | Rever os eventos já expostos por AUT-13 e ligar som e animação provisórios ao início, impacto e fim da ação, sem reaplicar efeitos de combate. Arte, rig e áudio finais podem chegar em paralelo. |
+| Reteste | VIS / AUD / ENG — Apresentação de combate | Feedback provisório de ator, alvo e fases processado pelos eventos AUT-13. Conferir legibilidade, som opcional e Movimento Reduzido em jogo. Arte, rig e áudio finais podem chegar em paralelo. |
 | Com entrega de arte | HUB — Tela do Terminal | Integrar a composição visual quando o material chegar. Reusar as rotas existentes para laboratório, tutorial padrão e demais encontros. O trabalho de apresentação pode avançar enquanto a arte do Terminal está pendente. |
 
 ## Aceites em paralelo
@@ -47,17 +49,17 @@ Conferir os dois tutoriais, os novos modos PvE do Terminal, a navegação, a HUD
 - **Limites.** Preservar as regras de combate e os fluxos vigentes. Customização completa de roupas, clima avançado e mini-player de DJ ficam fora desta etapa.
 - **Aceite da entrega.** Testar navegação por botões e deslize em telas largas e estreitas. Conferir Movimento Reduzido, reação e fallback do protagonista, hover/foco, clique único, toque e saída livre do cursor. Registrar o que foi animado ou ajustado, o que ficou pendente e como reproduzir os testes.
 
-### Modo História — piloto de trilhas a fazer
+### Modo História — piloto integrado e reteste pendente
 
-Preparar para uma etapa futura um capítulo orientado a dados com 6 a 8 nós, partes opcionais e variação entre linhas narrativas. Integrar ao combate existente e ao save isolado de QA após definir o contrato da Campanha. [Contrato proposto e critérios de aceite](2026-11-23_trilhas-modo-historia_v01.md).
+A estante, o catálogo de contos e Último Embarque estão acessíveis pelo Trem Regional. O piloto usa o combate existente e save isolado. A divisão em fases e encontros oficiais aguarda o roteiro. [Contrato proposto e critérios de aceite](2026-11-23_trilhas-modo-historia_v01.md).
 
-### Biblioteca, Atlas e Lab - Exp — frente futura
+### Biblioteca, Atlas e Lab - Exp
 
-Ao iniciar a Biblioteca, definir primeiro os contratos do Atlas Geral e das Árvores de Correlação. A Ala Privada entra como módulo experimental. O Lab - Exp mantém uma âncora independente no Hub. [Escopo e critérios de aceite](2026-11-23_arquitetura-biblioteca-atlas-lab-exp_v01.md).
+O [núcleo de QA do Atlas e das Árvores de Correlação](2026-11-28_atlas-correlacoes-qa_v01.md) já tem catálogo fictício, estados e recibos de resgate. A tela de consulta da Ala Geral está implementada no modo QA. Reteste em jogo pendente. A ligação História → Atlas está implementada com os dados fictícios de Último Embarque e aguarda reteste em jogo. O catálogo oficial depende da lista por livro e conto. A Ala Privada entra como módulo experimental. O Lab - Exp mantém uma âncora independente no Hub. [Escopo e critérios de aceite](2026-11-23_arquitetura-biblioteca-atlas-lab-exp_v01.md).
 
-### Pub e Games — frente futura
+### Pub e Games — piloto do Quadro Negro integrado
 
-Planejar Quadro Negro, caçadas com ameaça e requisitos visíveis e instrumentos com efeitos de jogo. A posição dos dois acessos pode mudar no Hub. Balcão e consumíveis seguem em aberto. [Diretriz e aceite](2026-11-23_pub-cacadas-instrumentos-games_v01.md).
+O piloto do Quadro Negro está integrado aos Hubs 2D e 3D. Tem três caçadas fictícias, ameaça por nível, requisitos visíveis, sessões PvE e recibo por contrato. Reteste em jogo pendente. Instrumentos com efeitos de jogo seguem em etapa própria. A posição dos dois acessos pode mudar no Hub. Balcão e consumíveis seguem em aberto. [Diretriz e aceite](2026-11-23_pub-cacadas-instrumentos-games_v01.md).
 
 ### Personagem ativo, equipamentos, Praça e PvP — design futuro
 

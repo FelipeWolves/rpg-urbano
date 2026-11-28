@@ -130,6 +130,18 @@ void AProbeArenaHUD::DrawTerminalTickets(const Rect& safe, bool worldDock, bool 
         Pointer.cancel_until_release();
         return true;
     };
+    const auto ticketAction=[&](const rpg::presentation::TerminalTicket& ticket,const Rect& action){
+        if(ticket.route==rpg::presentation::TerminalRoute::RegionalTrain){
+            if(!button(TEXT("História (QA)"),action)){return false;}
+            StoryQaOpen=true;
+            StoryQaFromTerminal=true;
+            HideTerminalWorldDock();
+            Pointer.cancel_until_release();
+            return true;
+        }
+        if(!ticket.available){unavailable(action);return false;}
+        return button(TEXT("Embarcar"),action) && embark(ticket.route);
+    };
     const auto close=[&](){
         if(TerminalShortcutOpen){ToggleTerminalShortcut();return;}
         Flow.back(false,false);
@@ -212,15 +224,14 @@ void AProbeArenaHUD::DrawTerminalTickets(const Rect& safe, bool worldDock, bool 
             const double center=style.ArtTop+135;
             const double nameWidth=670*scale;
             const double ticketHeight=330*scale;
-            if(!ticket.available){box({artX(294),artY(style.ArtTop-35),1418*scale,335*scale},FLinearColor(0.f,0.f,0.f,0.38f));}
+            if(!ticket.available && ticket.route!=rpg::presentation::TerminalRoute::RegionalTrain){box({artX(294),artY(style.ArtTop-35),1418*scale,335*scale},FLinearColor(0.f,0.f,0.f,0.38f));}
             ticketName(ticket,style.Accent,{artX(660),artY(center-130),nameWidth,ticketHeight*0.23});
             text(UTF8_TO_TCHAR(ticket.subtitle),{artX(660),artY(center-24),nameWidth,ticketHeight*0.18},FColor(195,212,233),2.f);
             qaNote(ticket.route,{artX(660),artY(center+45),nameWidth,ticketHeight*0.17});
             const Rect action{artX(1410),artY(center)-actionHeight/2,274*scale,actionHeight};
             // Mask the entire baked action label, including the arrows, before drawing the real state.
             box({artX(1398),artY(center-86),296*scale,172*scale},FLinearColor(0.04f,0.075f,0.14f));
-            if(!ticket.available){unavailable(action);}
-            else if(button(TEXT("Embarcar"),action) && embark(ticket.route)){return;}
+            if(ticketAction(ticket,action)){return;}
         }
         tabs({scene.x,scene.y+scene.height+4,scene.width,44});
         return;
@@ -300,14 +311,13 @@ void AProbeArenaHUD::DrawTerminalTickets(const Rect& safe, bool worldDock, bool 
         }else{
             box({x+7,y+8,artSize,rowHeight-16},accent);
         }
-        if(!ticket.available){box(row,FLinearColor(0.f,0.f,0.f,0.38f));}
+        if(!ticket.available && ticket.route!=rpg::presentation::TerminalRoute::RegionalTrain){box(row,FLinearColor(0.f,0.f,0.f,0.38f));}
         ticketName(ticket,style.Accent,{labelX,y+rowHeight*0.12,labelWidth,rowHeight*0.23});
         text(UTF8_TO_TCHAR(ticket.subtitle),{labelX,y+rowHeight*0.44,labelWidth,rowHeight*0.18},FColor(183,202,223),2.f);
         qaNote(ticket.route,{labelX,y+rowHeight*0.68,labelWidth,rowHeight*0.20});
         const Rect action{x+width-actionWidth-7,y+(rowHeight-44)*0.5,actionWidth,44};
         DrawLine(action.x-5,y+6,action.x-5,y+rowHeight-6,accent,1.0f);
-        if(!ticket.available){unavailable(action);}
-        else if(button(TEXT("Embarcar"),action) && embark(ticket.route)){return;}
+        if(ticketAction(ticket,action)){return;}
     }
     if(maxFirst>0){
         if(button(TEXT("Anterior"),{x,footer-48,width*0.32,44},firstTicket>0)){--firstTicket;}

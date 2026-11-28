@@ -1,5 +1,6 @@
 #pragma once
 #include <array>
+#include <span>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -78,6 +79,76 @@ struct Point2 { double x,y; };
 [[nodiscard]] std::optional<Point2> viewport_to_canvas(double x,double y,const CanvasMapping& mapping) noexcept;
 [[nodiscard]] std::optional<Point2> canvas_to_viewport(double x,double y,const CanvasMapping& mapping) noexcept;
 [[nodiscard]] bool same_canvas_mapping(const CanvasMapping& a,const CanvasMapping& b) noexcept;
+enum class StoryLine { Luminous, Twilight, Shadow };
+enum class StoryNodeKind { Dialogue, Combat, Hybrid, Boss };
+struct StoryNode {
+    std::string_view id;
+    const char8_t* title;
+    StoryNodeKind kind;
+    std::optional<StoryLine> line;
+    unsigned part;
+    Point2 position;
+    std::array<std::string_view,3> next;
+};
+struct StoryBookSummary {
+    unsigned book;
+    std::u8string_view title;
+    std::optional<unsigned> entries; // Published total counting each part or scene separately.
+    std::array<unsigned,3> multi_part_chapters; // Counts for 2, 3 and 4 parts respectively.
+    bool finished;
+};
+[[nodiscard]] const std::array<StoryBookSummary,5>& story_books() noexcept;
+struct StoryChapter {
+    std::string_view id;
+    std::u8string_view title;
+    std::span<const std::u8string_view> part_titles; // Empty title means pending editorial input.
+    bool dedicated;
+    bool scene_division;
+};
+[[nodiscard]] std::span<const StoryChapter> story_chapters(unsigned book) noexcept;
+struct ChapterCompletion {
+    std::size_t completed=0,total=0;
+    [[nodiscard]] bool complete() const noexcept {return total>0 && completed==total;}
+    [[nodiscard]] std::optional<double> percentage() const noexcept;
+};
+[[nodiscard]] ChapterCompletion chapter_completion(std::span<const std::string_view> phases,
+    std::span<const std::string_view> completed) noexcept;
+class LiteraryCoverQa {
+public:
+    bool book_complete=false;
+    bool has_item=false;
+    [[nodiscard]] bool unlocked() const noexcept {return unlocked_;}
+    [[nodiscard]] bool physical_selected() const noexcept {return physical_selected_;}
+    bool unlock() noexcept {
+        if(unlocked_ || !book_complete || !has_item){return false;}
+        has_item=false;
+        unlocked_=true;
+        return true;
+    }
+    bool select_physical(bool physical) noexcept {
+        if(physical && !unlocked_){return false;}
+        physical_selected_=physical;
+        return true;
+    }
+private:
+    bool unlocked_=false,physical_selected_=false;
+};
+struct StoryProgress {
+    std::array<unsigned,7> stars{};
+    bool operator==(const StoryProgress&) const=default;
+};
+[[nodiscard]] const std::array<StoryNode,7>& story_pilot_nodes() noexcept;
+struct StoryQaVolumeProgress {
+    std::array<ChapterCompletion,2> chapters;
+    [[nodiscard]] unsigned completed_chapters() const noexcept;
+    [[nodiscard]] bool complete() const noexcept {return completed_chapters()==chapters.size();}
+};
+[[nodiscard]] StoryQaVolumeProgress story_qa_volume_progress(const StoryProgress&) noexcept;
+bool grant_story_qa_literary_item(const StoryProgress&,LiteraryCoverQa&) noexcept;
+[[nodiscard]] bool story_node_available(const StoryProgress&,std::size_t node,StoryLine) noexcept;
+bool complete_story_node(StoryProgress&,std::size_t node,StoryLine,unsigned stars) noexcept;
+[[nodiscard]] std::string encode_story_progress(const StoryProgress&);
+[[nodiscard]] std::optional<StoryProgress> decode_story_progress(std::string_view) noexcept;
 struct PointerContext { std::uint64_t revision=0; std::uint8_t screen=0; bool allow_drag=false; bool operator==(const PointerContext&) const = default; };
 struct PointerFrame {
     PointerSource source=PointerSource::None;

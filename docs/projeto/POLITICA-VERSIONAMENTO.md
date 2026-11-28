@@ -15,6 +15,6 @@ O ID da conta Patreon vincula a marca permanente **BETA_SUPPORTER** à participa
 
 ## Compilações de teste
 
-A versão oficial atual é **v0.28-pre-alpha**. Os pacotes já registrados como version_pre_alfa_0.0.0.28.43 preservam o identificador histórico, derivado da estimativa de 28,43% para a demo integrada. O painel da demo continua útil para planejar esse recorte. As futuras mudanças de fase usam a medição do escopo completo e seus critérios de entrada.
+A versão oficial atual é **v0.28-pre-alpha**. Os pacotes já registrados como version_pre_alfa_0.0.0.28.43 preservam o identificador histórico, derivado da estimativa de 28,43% para a demo integrada. O identificador de pacote 0.0.0.34.60 usa a estimativa revisada de 34,60% da demo integrada. O painel da demo continua útil para planejar esse recorte. As futuras mudanças de fase usam a medição do escopo completo e seus critérios de entrada.
 
 O contrato de autenticação, elegibilidade, persistência de Beta e resgate na Stable descreve marcos futuros. A versão atual usa save técnico local.

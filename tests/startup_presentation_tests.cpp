@@ -1,4 +1,5 @@
 #include "rpg/startup_presentation.hpp"
+#include "rpg/hunt_qa.hpp"
 #include <cmath>
 #include <iostream>
 #include <limits>
@@ -44,4 +45,94 @@ void terminal_navigation(){
     check(!terminal.return_to_labs(flow) && !terminal.labs_open());
     check(terminal.embark(TerminalRoute::Monorail) && terminal.lab_page()==0);
 }
-int main(){try{landscape();portrait_desktop();rotate();portrait_mobile();hub_areas();hub_wide();resize();assets();paths();configuration();terminal_navigation();std::cout<<"STARTUP_PRESENTATION_TESTS_RESULT passed=11 total=11\n";return 0;}catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}
+void story_pilot(){
+    LiteraryCoverQa cover;
+    check(!cover.unlock() && !cover.select_physical(true));
+    cover.has_item=true;
+    check(!cover.unlock() && cover.has_item);
+    cover.has_item=false;cover.book_complete=true;
+    check(!cover.unlock());
+    cover.has_item=true;
+    check(cover.unlock() && cover.unlocked() && !cover.has_item);
+    check(!cover.unlock() && cover.select_physical(true) && cover.physical_selected());
+    check(cover.select_physical(false) && cover.unlocked() && !cover.physical_selected() && !cover.has_item);
+    const auto& books=story_books();
+    check(books[0].entries==22u && books[0].multi_part_chapters==std::array<unsigned,3>{0,2,0});
+    check(books[1].entries==22u && books[1].multi_part_chapters==std::array<unsigned,3>{3,0,1});
+    check(books[2].entries==15u && books[2].multi_part_chapters==std::array<unsigned,3>{2,2,0});
+    check(books[3].entries==20u && books[3].multi_part_chapters==std::array<unsigned,3>{1,0,2});
+    check(books[4].book==5 && !books[4].finished && !books[4].entries);
+    constexpr std::array<std::size_t,4> chapterCounts{18,16,9,12};
+    for(std::size_t i=0;i<chapterCounts.size();++i){
+        const auto chapters=story_chapters(books[i].book);
+        check(chapters.size()==chapterCounts[i] && !books[i].title.empty());
+        unsigned entries=0;
+        for(const auto& chapter:chapters){
+            check(!chapter.id.empty() && !chapter.title.empty());
+            entries+=chapter.part_titles.empty()?1u:static_cast<unsigned>(chapter.part_titles.size());
+        }
+        check(books[i].entries==entries);
+    }
+    check(story_chapters(5).empty());
+    check(story_chapters(1)[2].scene_division && story_chapters(1)[2].part_titles[0].empty());
+    check(story_chapters(4)[6].part_titles[1]==u8"“Arduum”");
+    constexpr std::array<std::string_view,5> phases{"a","b","c","d","e"};
+    constexpr std::array<std::string_view,5> repeat{"a","b","c","c","extra"};
+    const auto partial=chapter_completion(phases,repeat);
+    check(partial.completed==3 && partial.total==5 && partial.percentage()==60 && !partial.complete());
+    const auto full=chapter_completion(phases,phases);
+    check(full.complete() && full.percentage()==100);
+    check(!chapter_completion({},repeat).percentage() && !chapter_completion({},{}).complete());
+    const auto& nodes=story_pilot_nodes();
+    check(nodes.size()==7 && nodes[4].kind==StoryNodeKind::Hybrid && nodes[5].kind==StoryNodeKind::Boss);
+    StoryProgress progress;
+    const auto light=StoryLine::Luminous;
+    const auto shadow=StoryLine::Shadow;
+    check(story_node_available(progress,0,light) && !story_node_available(progress,1,light));
+    check(!complete_story_node(progress,5,light,3) && !complete_story_node(progress,0,light,0));
+    check(complete_story_node(progress,0,light,1));
+    check(!story_node_available(progress,3,light) && story_node_available(progress,3,shadow));
+    check(complete_story_node(progress,3,shadow,3) && !story_node_available(progress,4,light));
+    check(complete_story_node(progress,4,shadow,2) && !complete_story_node(progress,4,shadow,1));
+    check(complete_story_node(progress,5,shadow,3) && story_node_available(progress,6,shadow));
+    check(decode_story_progress(encode_story_progress(progress))==progress);
+    check(!decode_story_progress("story-qa-station-v1:0000030"));
+    check(!decode_story_progress("story-qa-station-v1:4000000"));
+    const auto initial=story_qa_volume_progress({});
+    check(!initial.complete() && initial.chapters[0].total==2 && initial.chapters[1].total==3);
+    const auto incomplete=story_qa_volume_progress(progress);
+    check(incomplete.completed_chapters()==1 && !incomplete.complete());
+    check(complete_story_node(progress,6,shadow,1));
+    auto volume=story_qa_volume_progress(progress);
+    check(volume.complete() && volume.completed_chapters()==2);
+    check(complete_story_node(progress,1,light,3));
+    check(story_qa_volume_progress(progress).chapters[0].completed==2);
+    const auto saved=decode_story_progress(encode_story_progress(progress));
+    check(saved && story_qa_volume_progress(*saved).complete());
+    LiteraryCoverQa integration;
+    check(!grant_story_qa_literary_item({},integration) && !integration.has_item);
+    check(grant_story_qa_literary_item(progress,integration));
+    check(!grant_story_qa_literary_item(progress,integration) && integration.has_item);
+    integration.book_complete=incomplete.complete();
+    check(!integration.unlock() && integration.has_item);
+    integration.book_complete=volume.complete();
+    check(integration.unlock() && !integration.has_item && !integration.unlock());
+    check(!grant_story_qa_literary_item(*saved,integration) && !integration.has_item);
+}
+void hunt_board(){
+    using namespace rpg::hunt;
+    constexpr Profile profile{12,12};
+    check(assess(qa_contracts[0],profile).team==Threat::Below);
+    check(assess(qa_contracts[1],profile).account==Threat::Balanced);
+    const auto blocked=assess(qa_contracts[2],profile);
+    check(blocked.team==Threat::Risky && !blocked.account_met && !blocked.team_met);
+    check(assess(qa_contracts[2],{20,15}).team==Threat::Risky && assess(qa_contracts[2],{20,15}).account_met);
+    QaBoard board;
+    check(!board.start(2,profile) && !board.start(99,profile) && !board.finish(true));
+    check(board.start(0,profile) && !board.start(1,profile) && !board.finish(false) && !board.received(0));
+    check(board.start(0,profile) && board.finish(true) && board.received(0));
+    check(board.start(0,profile) && !board.finish(true) && !board.received(1));
+    check(board.start(1,profile) && board.finish(true) && board.received(1));
+    check(!QaBoard{}.received(0));
+}
+int main(){try{landscape();portrait_desktop();rotate();portrait_mobile();hub_areas();hub_wide();resize();assets();paths();configuration();terminal_navigation();story_pilot();hunt_board();std::cout<<"STARTUP_PRESENTATION_TESTS_RESULT passed=13 total=13\n";return 0;}catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

@@ -20,7 +20,7 @@ O ponto de acesso está representado na área externa da Biblioteca no Hub atual
 
 ## Ordem de implementação e aceite
 
-Quando a frente Biblioteca começar, definir primeiro o contrato de dados do Atlas e das Árvores de Correlação. A Ala Privada entra como camada modular testável.
+O primeiro [contrato de dados do Atlas e das Árvores de Correlação](2026-11-28_atlas-correlacoes-qa_v01.md) está implementado no recorte nativo de QA. A Ala Privada entra como camada modular testável.
 
 - Verificar que o Atlas pode apresentar uma entidade ainda bloqueada com seu estado de registro.
 - Validar que o progresso dos nós concede as recompensas declaradas e que o acervo acompanha o avanço na História.

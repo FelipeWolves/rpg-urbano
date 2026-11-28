@@ -57,6 +57,204 @@ bool TerminalNavigation::return_to_labs(ScreenFlow& flow) const noexcept {
     return labs_open_ && flow.open_location();
 }
 
+const std::array<StoryBookSummary,5>& story_books() noexcept {
+    static constexpr std::array<StoryBookSummary,5> books{{
+        {1,u8"Contos de um Lobo na Cidade - Vol. 1",22,{0,2,0},true},
+        {2,u8"Contos de um Lobo na Cidade - Vol. 2 - História não contadas",22,{3,0,1},true},
+        {3,u8"Contos de um Lobo na Cidade - Vol. 3 - Histórias de Vidas Paralelas",15,{2,2,0},true},
+        {4,u8"Contos de um Lobo na Cidade - Vol. 4 - Os Mundos e seus Seres -Vivos-",20,{1,0,2},true},
+        {5,u8"Contos de um Lobo na Cidade - Vol. 5 - Histórias do passado.",std::nullopt,{},false},
+    }};
+    return books;
+}
+
+std::span<const StoryChapter> story_chapters(unsigned book) noexcept {
+    static constexpr std::array<std::u8string_view,3> cenas{u8"",u8"",u8""};
+    static constexpr std::array<std::u8string_view,3> wanttz{u8"O reconhecimento do Lugar",u8"Vencedores São Aqueles que Sabem Reconhecer a sua Derrota",u8"O Vencedor é….?"};
+    static constexpr std::array<std::u8string_view,4> mundus{u8"A Cidade de Ouro",u8"Cidade de “Não-Humanos”",u8"Imãos Unidos",u8"Decisão"};
+    static constexpr std::array<std::u8string_view,2> perseguicao{u8"‘Aquilo’ que me foi Roubado",u8"“Arduum”"};
+    static constexpr std::array<std::u8string_view,2> duas{u8"",u8""};
+    static constexpr std::array<std::u8string_view,3> tres{u8"",u8"",u8""};
+    static constexpr std::array<std::u8string_view,4> quatro{u8"",u8"",u8"",u8""};
+    static constexpr std::array book1{
+        StoryChapter{"a-bola-perdida",u8"A Bola Perdida",{},false,false},
+        StoryChapter{"sonhando",u8"“Sonhando”",{},false,false},
+        StoryChapter{"3-cenas",u8"3 Cenas",cenas,false,true},
+        StoryChapter{"diferenca-entre-sonho-e-realidade",u8"Diferença entre Sonho e Realidade",{},false,false},
+        StoryChapter{"o-circo-dos-palhacos-pulantes",u8"O Circo dos Palhaços Pulantes",{},false,false},
+        StoryChapter{"uma-tarde-de-inverno-em-plena-primavera",u8"Uma Tarde de Inverno em Plena Primavera",{},false,false},
+        StoryChapter{"mais-um-concerto",u8"Mais Um Concerto",{},false,false},
+        StoryChapter{"um-belo-sonho",u8"Um Belo Sonho",{},false,false},
+        StoryChapter{"sonhos-de-uma-noite",u8"Sonhos de Uma Noite",{},false,false},
+        StoryChapter{"um-corrida-no-reino-de-wanttz",u8"Um Corrida no Reino de Wanttz",wanttz,false,false},
+        StoryChapter{"pesadelos-do-coracao",u8"Pesadelos do Coração",{},false,false},
+        StoryChapter{"momento-de-reprise",u8"Momento de Reprise",{},true,false},
+        StoryChapter{"branco-mais-branco",u8"Branco Mais Branco",{},true,false},
+        StoryChapter{"cacando-a-noite",u8"Caçando a Noite",{},true,false},
+        StoryChapter{"por-do-sol",u8"Pôr-do-Sol",{},true,false},
+        StoryChapter{"miraculoso-mundo",u8"Miraculoso Mundo",{},true,false},
+        StoryChapter{"o-numero-dois",u8"O Número Dois",{},true,false},
+        StoryChapter{"ignis",u8"Ignis",{},true,false},
+    };
+    static constexpr std::array book2{
+        StoryChapter{"finados",u8"Finados",duas,false,false},
+        StoryChapter{"dezembro",u8"Dezembro",{},false,false},
+        StoryChapter{"promessas",u8"Promessas",{},false,false},
+        StoryChapter{"acordando-de-um-sonho",u8"Acordando de Um Sonho",{},false,false},
+        StoryChapter{"mundus-sine-velum-um-mundo-sem-veu",u8"Mundus Sine Velum – Um Mundo Sem Véu",mundus,false,false},
+        StoryChapter{"entre-amigos",u8"Entre Amigos",{},false,false},
+        StoryChapter{"resgate",u8"Resgate",duas,false,false},
+        StoryChapter{"escape",u8"Escape",{},false,false},
+        StoryChapter{"descanso",u8"Descanso",{},false,false},
+        StoryChapter{"uma-noite-de-lucidez-em-meio-a-um-sonho-de-verao",u8"Uma Noite de Lucidez em Meio a Um Sonho de Verão",{},false,false},
+        StoryChapter{"surfe-na-praia",u8"Surfe na Praia",{},true,false},
+        StoryChapter{"a-frente-na-esquina",u8"A Frente Na Esquina",{},true,false},
+        StoryChapter{"aguardando",u8"Aguardando",{},true,false},
+        StoryChapter{"chuvisco",u8"Chuvisco",{},true,false},
+        StoryChapter{"lua",u8"Lua",{},true,false},
+        StoryChapter{"final-feliz",u8"Final Feliz",duas,true,false},
+    };
+    static constexpr std::array book3{
+        StoryChapter{"parecidos-nao-iguais",u8"Parecidos Não Iguais",{},false,false},
+        StoryChapter{"memorias-nao-lembrancas",u8"Memórias não Lembranças",duas,false,false},
+        StoryChapter{"o-dever-sempre-chama",u8"O Dever Sempre Chama",{},false,false},
+        StoryChapter{"a-floresta-vermelha",u8"A Floresta Vermelha",tres,false,false},
+        StoryChapter{"tempo-de-uma-amizade",u8"Tempo de Uma Amizade",duas,false,false},
+        StoryChapter{"o-casamento",u8"O Casamento",tres,false,false},
+        StoryChapter{"carta-a-um-anjo",u8"Carta a Um Anjo",{},true,false},
+        StoryChapter{"coisas",u8"“Coisas”",{},true,false},
+        StoryChapter{"desastres-naturais",u8"Desastres “Naturais”",{},true,false},
+    };
+    static constexpr std::array book4{
+        StoryChapter{"premonicao",u8"Premonição",{},false,false},
+        StoryChapter{"almas-acalentadas",u8"Almas Acalentadas",{},false,false},
+        StoryChapter{"disputa-por-uma-alma",u8"Disputa Por Uma Alma",duas,false,false},
+        StoryChapter{"o-viajante",u8"O Viajante",quatro,false,false},
+        StoryChapter{"pilares-da-existencia-de-um-lobo",u8"Pilares da Existência de Um Lobo",{},false,false},
+        StoryChapter{"luas",u8"Luas",{},false,false},
+        StoryChapter{"perseguicao",u8"Perseguição",perseguicao,false,false},
+        StoryChapter{"uma-vida-varias-vidas",u8"Uma Vida, Varias Vidas",quatro,false,false},
+        StoryChapter{"reminiscencia",u8"Reminiscência",{},false,false},
+        StoryChapter{"pequenos-fatos-ocorridos-na-linha-corrida-do-tempo",u8"Pequenos Fatos Ocorridos na Linha Corrida do Tempo",{},false,false},
+        StoryChapter{"obscuro-escuro-solitario-sozinho",u8"Obscuro, Escuro – Solitário, Sozinho",{},true,false},
+        StoryChapter{"floresta",u8"Floresta",{},true,false},
+    };
+    switch(book){
+    case 1:return book1;
+    case 2:return book2;
+    case 3:return book3;
+    case 4:return book4;
+    default:return {};
+    }
+}
+
+std::optional<double> ChapterCompletion::percentage() const noexcept {
+    if(total==0){return std::nullopt;}
+    return 100.0*static_cast<double>(completed)/static_cast<double>(total);
+}
+
+ChapterCompletion chapter_completion(std::span<const std::string_view> phases,
+    std::span<const std::string_view> completed) noexcept {
+    ChapterCompletion progress;
+    for(std::size_t i=0;i<phases.size();++i){
+        const auto phase=phases[i];
+        const auto previous=phases.first(i);
+        if(phase.empty() || std::ranges::find(previous,phase)!=previous.end()){continue;}
+        ++progress.total;
+        if(std::ranges::find(completed,phase)!=completed.end()){++progress.completed;}
+    }
+    return progress;
+}
+
+const std::array<StoryNode,7>& story_pilot_nodes() noexcept {
+    using Kind=StoryNodeKind;
+    static constexpr std::array<StoryNode,7> nodes{{
+        {"entrada",u8"Chegada à estação",Kind::Dialogue,{},1,{0.12,0.50},{"luz","crepusculo","sombra"}},
+        {"luz",u8"Passagem iluminada",Kind::Combat,StoryLine::Luminous,1,{0.31,0.25},{"acesso"}},
+        {"crepusculo",u8"Passagem crepuscular",Kind::Combat,StoryLine::Twilight,1,{0.31,0.50},{"acesso"}},
+        {"sombra",u8"Passagem sombria",Kind::Combat,StoryLine::Shadow,1,{0.31,0.75},{"acesso"}},
+        {"acesso",u8"Portão de serviço",Kind::Hybrid,{},2,{0.50,0.50},{"chefe"}},
+        {"chefe",u8"Guardião da plataforma",Kind::Boss,{},2,{0.69,0.50},{"saida"}},
+        {"saida",u8"Último embarque",Kind::Dialogue,{},2,{0.88,0.50},{}},
+    }};
+    return nodes;
+}
+
+unsigned StoryQaVolumeProgress::completed_chapters() const noexcept {
+    return static_cast<unsigned>(std::ranges::count_if(chapters,&ChapterCompletion::complete));
+}
+
+StoryQaVolumeProgress story_qa_volume_progress(const StoryProgress& progress) noexcept {
+    StoryQaVolumeProgress volume{};
+    std::array<bool,2> has_route{},route_completed{};
+    const auto& nodes=story_pilot_nodes();
+    for(std::size_t i=0;i<nodes.size();++i){
+        const auto part=nodes[i].part-1;
+        if(nodes[i].line){
+            has_route[part]=true;
+            route_completed[part]|=progress.stars[i]>0;
+        }else{
+            ++volume.chapters[part].total;
+            volume.chapters[part].completed+=progress.stars[i]>0;
+        }
+    }
+    for(std::size_t i=0;i<volume.chapters.size();++i){
+        volume.chapters[i].total+=has_route[i];
+        volume.chapters[i].completed+=route_completed[i];
+    }
+    return volume;
+}
+
+bool grant_story_qa_literary_item(const StoryProgress& progress,LiteraryCoverQa& cover) noexcept {
+    if(cover.has_item || cover.unlocked()){return false;}
+    const auto& nodes=story_pilot_nodes();
+    const auto boss=std::ranges::find(nodes,"chefe",&StoryNode::id);
+    if(boss==nodes.end() || progress.stars[static_cast<std::size_t>(boss-nodes.begin())]==0){return false;}
+    cover.has_item=true;
+    return true;
+}
+
+bool story_node_available(const StoryProgress& progress,std::size_t node,StoryLine line) noexcept {
+    const auto& nodes=story_pilot_nodes();
+    if(node>=nodes.size() || (nodes[node].line && nodes[node].line!=line)){return false;}
+    if(node==0 || progress.stars[node]>0){return true;}
+    for(std::size_t i=0;i<nodes.size();++i){
+        if(progress.stars[i]>0 && (!nodes[i].line || nodes[i].line==line) &&
+            std::ranges::find(nodes[i].next,nodes[node].id)!=nodes[i].next.end()){return true;}
+    }
+    return false;
+}
+
+bool complete_story_node(StoryProgress& progress,std::size_t node,StoryLine line,unsigned stars) noexcept {
+    if(stars<1 || stars>3 || !story_node_available(progress,node,line) || stars<=progress.stars[node]){return false;}
+    progress.stars[node]=stars;
+    return true;
+}
+
+std::string encode_story_progress(const StoryProgress& progress){
+    std::string encoded="story-qa-station-v1:";
+    for(const auto stars:progress.stars){
+        if(stars>3){throw std::invalid_argument("Invalid story stars");}
+        encoded+=static_cast<char>('0'+stars);
+    }
+    return encoded;
+}
+
+std::optional<StoryProgress> decode_story_progress(std::string_view encoded) noexcept {
+    constexpr std::string_view prefix="story-qa-station-v1:";
+    StoryProgress progress;
+    if(!encoded.starts_with(prefix) || encoded.size()!=prefix.size()+progress.stars.size()){return {};}
+    encoded.remove_prefix(prefix.size());
+    for(std::size_t i=0;i<encoded.size();++i){
+        if(encoded[i]<'0' || encoded[i]>'3'){return {};}
+        progress.stars[i]=static_cast<unsigned>(encoded[i]-'0');
+    }
+    if((progress.stars[1] || progress.stars[2] || progress.stars[3]) && !progress.stars[0]){return {};}
+    if((progress.stars[4] && !(progress.stars[1] || progress.stars[2] || progress.stars[3])) ||
+        (progress.stars[5] && !progress.stars[4]) || (progress.stars[6] && !progress.stars[5])){return {};}
+    return progress;
+}
+
 ScreenFlow::ScreenFlow(UiScreen start):screen_(start){if(start!=UiScreen::Hub && start!=UiScreen::Arena){throw std::invalid_argument("Invalid initial screen");}}
 bool ScreenFlow::in_hub() const noexcept {return screen_==UiScreen::Hub || screen_==UiScreen::Location || screen_==UiScreen::Options || screen_==UiScreen::TeamSetup;}
 bool ScreenFlow::open_location() noexcept {if(screen_!=UiScreen::Hub){return false;}screen_=UiScreen::Location;return true;}

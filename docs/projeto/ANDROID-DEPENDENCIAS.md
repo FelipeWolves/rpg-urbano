@@ -1,3 +1,5 @@
+> **28/11/2026.** O APK 0.0.0.34.60-pre-alpha, código 2, está instalado no Pixel 7 virtual LOBO_API36_x64. Reteste em jogo pendente. [Pacote e roteiro](2026-11-28_pre-alfa-34-60_v01.md).
+
 > **Entrega concluída:** [projeto Unreal estável e guia de abertura](UNREAL-PROJETO-ESTAVEL.md). Controle de tela encerrado por solicitação; nova interação com o editor exige nova liberação. Atualização documental/Git apenas após essa solicitação.
 
 > **23/11/2026.** SDK validado pelo Turnkey e APK de desenvolvimento testado no Pixel 7 virtual. As notas anteriores preservam o histórico. O resultado vigente está nas seções de teste e orientação abaixo.

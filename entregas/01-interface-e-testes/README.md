@@ -1,3 +1,14 @@
+## Quadro vigente — 29/11/2026
+
+- **Blocos** — VIS / AUT-16 / LAB-QA.
+- **Desenvolvimento independente** — Ampliar feedback e acessibilidade sobre os eventos vigentes. Preparar os casos de navegação, foco e persistência de QA.
+- **Validação pendente** — Janelas horizontal e vertical, Movimento Reduzido, alvo, toque, recuperação e reabertura dos saves.
+- **Sua contribuição ou decisão** — Resultados de teste por rota e configuração. Os aceites anteriores continuam registrados.
+
+[Fila por bloco](../../docs/projeto/2026-11-29_fila-tecnica-por-blocos_v01.md#vis--aut-16--lab-qa) · [Central de recebíveis](../NECESSIDADES-ATUAIS.md)
+
+## Orientações anteriores e histórico
+
 ## Estado e dependências — 23/11/2026
 
 - **O que posso fazer.** Preparar validação em janela, acessibilidade e QA de navegação, HUD, tutoriais e PvE.

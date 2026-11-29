@@ -126,7 +126,7 @@ void AProbeArenaHUD::StopIntro(){
 #endif
     IntroSound=nullptr;IntroTexture=nullptr;IntroPlayer=nullptr;IntroActive=false;IntroHold=-1;IntroFlow.cancel();IntroStartGate.reset();
 }
-void AProbeArenaHUD::EndPlay(const EEndPlayReason::Type reason){DestroyTargetMarker();StopIntro();Super::EndPlay(reason);}
+void AProbeArenaHUD::EndPlay(const EEndPlayReason::Type reason){CloseStoryVideo(false);CloseStorySearch(false);StopRhythmAudio();DestroyTargetMarker();StopIntro();Super::EndPlay(reason);}
 void AProbeArenaHUD::DrawIntro(){
     const double now=FPlatformTime::Seconds();
     const bool focused=InputWindowActive;

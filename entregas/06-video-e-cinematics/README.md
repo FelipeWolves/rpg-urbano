@@ -1,3 +1,14 @@
+## Quadro vigente — 29/11/2026
+
+- **Blocos** — AUT-10 / AUT-11 / EXP.
+- **Desenvolvimento independente** — Implementar o controle de volume da abertura local e reaproveitar o player existente. O catálogo de prévias do YouTube já está ligado à História.
+- **Validação pendente** — Abertura, áudio, retorno e marcador por plataforma. Reprodução e incorporação do vídeo do YouTube seguem pendentes.
+- **Sua contribuição ou decisão** — Texto e marcações de tempo apenas se houver legendas. Abertura automática e arte lateral dependem de decisão.
+
+[Fila por bloco](../../docs/projeto/2026-11-29_fila-tecnica-por-blocos_v01.md#aut-10--aut-11) · [Central de recebíveis](../NECESSIDADES-ATUAIS.md)
+
+## Orientações anteriores e histórico
+
 ## Estado e dependências — 23/11/2026
 
 - **O que posso fazer.** Manter o player atual e investigar persistência da marca de vídeo assistido em ambiente de teste.

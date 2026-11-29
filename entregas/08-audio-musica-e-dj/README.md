@@ -1,3 +1,14 @@
+## Quadro vigente — 29/11/2026
+
+- **Blocos** — AUD / AUT-11 / AUT-13 / EXP.
+- **Desenvolvimento independente** — Preparar controle de volume da abertura e usar os eventos de combate existentes para sinalização provisória.
+- **Validação pendente** — Aceite auditivo e comportamento de áudio no Windows e no Android. Ritmo visual já foi testado na prévia.
+- **Sua contribuição ou decisão** — A música de Ritmo está pausada. Retomar com faixa autorizada, mapa de quatro faixas e calibração. Áudio autoral de combate em paralelo.
+
+[Fila por bloco](../../docs/projeto/2026-11-29_fila-tecnica-por-blocos_v01.md#art--aud) · [Central de recebíveis](../NECESSIDADES-ATUAIS.md)
+
+## Orientações anteriores e histórico
+
 ## Estado e dependências — 23/11/2026
 
 - **O que posso fazer.** Ligar som provisório e animação ao início, impacto e fim dos eventos existentes.

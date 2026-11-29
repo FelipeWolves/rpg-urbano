@@ -1,3 +1,14 @@
+## Quadro vigente — 29/11/2026
+
+- **Blocos** — COM / TIME / RES / SIS / ESC / REG / HAB / AUT-13.
+- **Desenvolvimento independente** — Refinar o feedback de ação e efeitos usando os eventos do combate. Organizar fichas de kits e inspeção com o contrato atual.
+- **Validação pendente** — Legibilidade do ator e alvo, efeitos, escudos, Movimento Reduzido e fidelidade à resolução do combate.
+- **Sua contribuição ou decisão** — Novos kits, duração de efeitos, limites de chefes ou regras inéditas precisam de fichas aprovadas.
+
+[Fila por bloco](../../docs/projeto/2026-11-29_fila-tecnica-por-blocos_v01.md#sis--esc--reg--hab) · [Central de recebíveis](../NECESSIDADES-ATUAIS.md)
+
+## Orientações anteriores e histórico
+
 ## Estado e dependências — 23/11/2026
 
 - **O que posso fazer.** Consumir os eventos AUT-13 na apresentação, com sinais provisórios e regras atuais.

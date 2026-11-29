@@ -1,3 +1,9 @@
+# Quadro vigente — 29/11/2026
+
+A [fila técnica por blocos](2026-11-29_fila-tecnica-por-blocos_v01.md) é a referência atual. A ordem de implementação começa por AUT-11 / AUD e AUT-13 / VIS. Consulte cada bloco para ver tarefas disponíveis, aceites e dependências. Abaixo ficam os registros anteriores.
+
+## Histórico e referências
+
 > **28/11/2026 — revisão por família.** Estimativas revistas com as entregas de Terminal, História, Atlas, capas, Pub e AUT-13. Famílias de combate mantêm as estimativas onde o contrato central já estava estável. Os percentuais por família não são somáveis.
 
 > **28/11/2026 — Terminal na Pré-Alfa.** O [TerminalCore](2026-11-28_terminalcore-mapa-navegacao_v01.md) compartilha catálogo e retorno de sessões entre 2D e 3D. O usuário aceitou o visual das faixas e a seta Voltar com mouse nos dois moldes. O [piloto 2D de QA](2026-11-28_terminal-2d-piloto-qa_v01.md) e a [câmera por setor com atalho 2D](2026-11-28_terminal-3d-setores-atalho_v01.md) compilaram em Win64. Os retestes em jogo, o toque e a geração de novos pacotes continuam na fila.

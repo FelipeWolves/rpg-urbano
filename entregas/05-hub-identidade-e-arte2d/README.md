@@ -1,3 +1,14 @@
+## Quadro vigente — 29/11/2026
+
+- **Blocos** — HUB / VIS / ENG.
+- **Desenvolvimento independente** — Manter as rotas do Hub, Terminal, Biblioteca e Games e consolidar estados de navegação.
+- **Validação pendente** — O panorama da Biblioteca e o acabamento da estante foram aprovados na prévia. Retestar integração, foco e toque nos próximos pacotes.
+- **Sua contribuição ou decisão** — Camadas e arte final do Terminal para acabamento. A arte atual já suporta o piloto.
+
+[Fila por bloco](../../docs/projeto/2026-11-29_fila-tecnica-por-blocos_v01.md#hub--vis) · [Central de recebíveis](../NECESSIDADES-ATUAIS.md)
+
+## Orientações anteriores e histórico
+
 > **Terminal 2D.** A arte provisória está integrada no [piloto de QA](../../docs/projeto/2026-11-28_terminal-2d-piloto-qa_v01.md). A arte final em camadas é uma entrega de acabamento. Os aceites em jogo e por toque seguem no roteiro.
 
 > **Terminal 2D — 27/11/2026.** A composição visual já chegou e libera a prévia funcional. Camadas separadas são opcionais para esta etapa e úteis no acabamento. [Recebimento e critérios de teste](../../docs/projeto/2026-11-27_terminal-2d-referencia-visual_v01.md).

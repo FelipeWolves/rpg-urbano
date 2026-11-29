@@ -1,3 +1,14 @@
+## Quadro vigente — 29/11/2026
+
+- **Blocos** — EXP / CIC.
+- **Desenvolvimento independente** — Manter acervo, catálogo de fases e prévias por conto ou fase de QA. O acervo já tem busca e filtros e o Pub já tem histórico local.
+- **Validação pendente** — Validar catálogo, histórico, busca e teclado virtual. Validação do vídeo incorporado permanece pendente.
+- **Sua contribuição ou decisão** — Personagens-chave por livro e conto, nomes de partes, adaptação em fases e capítulos do Volume 5.
+
+[Fila por bloco](../../docs/projeto/2026-11-29_fila-tecnica-por-blocos_v01.md#exp) · [Central de recebíveis](../NECESSIDADES-ATUAIS.md)
+
+## Orientações anteriores e histórico
+
 > **Capas recebidas em 28/11/2026.** O [acervo](recebidos/2026-11-28_capas-dos-livros) contém as edições do autor dos cinco volumes e a edição física do Livro 1. [Regras propostas](../../docs/projeto/2026-11-28_capas-literarias_v01.md).
 
 > **27/11/2026.** Para o piloto, enviar um capítulo e indicar o que conta para a conclusão do livro, incluindo secundários elegíveis. Termos narrativos continuam em avaliação. [Parecer](../../docs/projeto/2026-11-27_parecer-arquitetura-lobo_v01.md).

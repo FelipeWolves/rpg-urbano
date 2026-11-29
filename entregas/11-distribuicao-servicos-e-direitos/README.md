@@ -1,3 +1,14 @@
+## Quadro vigente — 29/11/2026
+
+- **Blocos** — AMB / ENG.
+- **Desenvolvimento independente** — Manter a preparação dos pacotes internos e o registro de autoria. Os pacotes recentes e as prévias têm recortes distintos.
+- **Validação pendente** — Novos EXE e APK ficam para a retomada do empacotamento. Aceite Android físico permanece separado.
+- **Sua contribuição ou decisão** — Direitos dos arquivos distribuídos, canal de publicação e decisões de infraestrutura. Lojas, Patreon e backend são frentes futuras.
+
+[Fila por bloco](../../docs/projeto/2026-11-29_fila-tecnica-por-blocos_v01.md#amb--distribuição) · [Central de recebíveis](../NECESSIDADES-ATUAIS.md)
+
+## Orientações anteriores e histórico
+
 > **27/11/2026.** Contas, lojas e cupom externo dependem de decisão comercial, revisão jurídica por mercado, canal de distribuição e autorização para infraestrutura. [Parecer](../../docs/projeto/2026-11-27_parecer-arquitetura-lobo_v01.md).
 
 ## Estado e dependências — 23/11/2026

@@ -13,7 +13,7 @@ $run=Join-Path $packageRoot ([Guid]::NewGuid().ToString('N').Substring(0,8))
 $stage=Join-Path $run 'RpgEngineProbe'
 $boundary=[IO.Path]::GetFullPath($packageRoot)+[IO.Path]::DirectorySeparatorChar
 if(![IO.Path]::GetFullPath($stage).StartsWith($boundary,[StringComparison]::OrdinalIgnoreCase)){throw 'Invalid package staging boundary'}
-$files=@('RpgEngineProbe.uproject','Source/RpgEngineProbeEditor.Target.cs','Source/RpgEngineProbe.Target.cs','Source/RpgEngineProbe/RpgEngineProbe.Build.cs','Source/RpgEngineProbe/RpgEngineProbe.cpp','Source/RpgEngineProbe/ProbeArena.h','Source/RpgEngineProbe/ProbeArena.cpp','Source/RpgEngineProbe/ProbeHub.cpp','Source/RpgEngineProbe/ProbeAtlas.cpp','Source/RpgEngineProbe/ProbeStoryShelf.cpp','Source/RpgEngineProbe/ProbePub.cpp','Source/RpgEngineProbe/ProbeTerminal.cpp','Source/RpgEngineProbe/ProbeHub3D.cpp','Source/RpgEngineProbe/ProbeTutorial.cpp','Source/RpgEngineProbe/ProbeMedia.cpp','Source/RpgEngineProbe/ProbeMarker.cpp','Source/RpgEngineProbe/CoreProbe.h','Source/RpgEngineProbe/CoreProbe.cpp','Source/RpgEngineProbe/RpgCoreProbeCommandlet.h','Source/RpgEngineProbe/RpgCoreProbeCommandlet.cpp','Config/DefaultEngine.ini','Config/Android/AndroidEngine.ini','Config/Android/AndroidDeviceProfiles.ini','Config/Android/AndroidGame.ini','Config/Android/AndroidInput.ini','Config/DefaultInput.ini','Config/DefaultEditorSettings.ini','Config/DefaultEditorPerProjectUserSettings.ini','Config/DefaultGame.ini','Content/PrototypeHub.umap')
+$files=@('RpgEngineProbe.uproject','Source/RpgEngineProbeEditor.Target.cs','Source/RpgEngineProbe.Target.cs','Source/RpgEngineProbe/RpgEngineProbe.Build.cs','Source/RpgEngineProbe/RpgEngineProbe.cpp','Source/RpgEngineProbe/ProbeArena.h','Source/RpgEngineProbe/ProbeArena.cpp','Source/RpgEngineProbe/ProbeHub.cpp','Source/RpgEngineProbe/ProbeAtlas.cpp','Source/RpgEngineProbe/ProbeStoryShelf.cpp','Source/RpgEngineProbe/ProbePub.cpp','Source/RpgEngineProbe/ProbeGames.cpp','Source/RpgEngineProbe/ProbeStoryVideo.cpp','Source/RpgEngineProbe/ProbeTerminal.cpp','Source/RpgEngineProbe/ProbeHub3D.cpp','Source/RpgEngineProbe/ProbeTutorial.cpp','Source/RpgEngineProbe/ProbeMedia.cpp','Source/RpgEngineProbe/ProbeMarker.cpp','Source/RpgEngineProbe/CoreProbe.h','Source/RpgEngineProbe/CoreProbe.cpp','Source/RpgEngineProbe/RpgCoreProbeCommandlet.h','Source/RpgEngineProbe/RpgCoreProbeCommandlet.cpp','Config/DefaultEngine.ini','Config/Android/AndroidEngine.ini','Config/Android/AndroidDeviceProfiles.ini','Config/Android/AndroidGame.ini','Config/Android/AndroidInput.ini','Config/DefaultInput.ini','Config/DefaultEditorSettings.ini','Config/DefaultEditorPerProjectUserSettings.ini','Config/DefaultGame.ini','Content/PrototypeHub.umap')
 $manifest=@()
 foreach($file in $files){$manifest+=@{Original=('experiments/unreal/RpgEngineProbe/'+$file);StagedRelative=$file}}
 foreach($name in @('battle','ability_profile','local_session','team_selection','save_game','reference_encounter','visual_session','arena_layout','battle_presentation','startup_presentation','atlas','hub_style','stage','sequential','shared_boss','pve','pve_visual','tutorial')){
@@ -43,6 +43,16 @@ if(!$hubPath.StartsWith('assets/runtime/hub/') -or $hubPath -match '[\\:"?*<>|#]
 $assetRoot=[IO.Path]::GetFullPath((Join-Path $root 'assets/runtime/hub'))+[IO.Path]::DirectorySeparatorChar
 if(![IO.Path]::GetFullPath((Join-Path $root $hubPath)).StartsWith($assetRoot,[StringComparison]::OrdinalIgnoreCase)){throw 'Hub asset outside local hub folder'}
 $manifest+=@{Original='data/presentation/startup.json';StagedRelative='Content/Presentation/data/presentation/startup.json'}
+$manifest+=@{Original='data/presentation/rhythm-pilot.json';StagedRelative='Content/Presentation/data/presentation/rhythm-pilot.json'}
+$manifest+=@{Original='data/presentation/story-previews.json';StagedRelative='Content/Presentation/data/presentation/story-previews.json'}
+$manifest+=@{Original='data/presentation/story-phase-plan.json';StagedRelative='Content/Presentation/data/presentation/story-phase-plan.json'}
+$rhythmChart=Get-Content -LiteralPath (Join-Path $root 'data/presentation/rhythm-pilot.json') -Raw | ConvertFrom-Json
+if($rhythmChart.audioFile){
+    if($rhythmChart.audioFile -isnot [string] -or $rhythmChart.audioFile.Length -gt 96 -or
+        $rhythmChart.audioFile -cnotmatch '^[A-Za-z0-9._-]+\.(mp4|mp3)$'){throw 'Invalid rhythm audio filename'}
+    $audio='assets/runtime/games/'+$rhythmChart.audioFile
+    $manifest+=@{Original=$audio;StagedRelative=('Content/Presentation/'+$audio)}
+}
 $manifest+=@{Original=$hubPath;StagedRelative=('Content/Presentation/'+$hubPath)}
 foreach($resource in @('assets/runtime/hub/logo-lobo.png','assets/runtime/fonts/CormorantGaramond.ttf','assets/runtime/fonts/CormorantGaramond-OFL.txt','assets/runtime/fonts/Lora.ttf','assets/runtime/fonts/Lora-OFL.txt')){
     $manifest+=@{Original=$resource;StagedRelative=('Content/Presentation/'+$resource)}

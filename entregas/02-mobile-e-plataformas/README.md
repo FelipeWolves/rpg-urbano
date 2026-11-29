@@ -1,3 +1,14 @@
+## Quadro vigente — 29/11/2026
+
+- **Blocos** — AMB / ENG / AUT-16.
+- **Desenvolvimento independente** — Preparar a matriz por plataforma e reaproveitar a configuração Vulkan validada no AVD.
+- **Validação pendente** — Windows, Pixel 7 virtual e aparelho físico têm aceites próprios. Conferir toque, áreas seguras, rotação, som, save e desempenho.
+- **Sua contribuição ou decisão** — Modelo, versão do Android e disponibilidade de aparelho físico quando retomarmos os pacotes.
+
+[Fila por bloco](../../docs/projeto/2026-11-29_fila-tecnica-por-blocos_v01.md#amb--distribuição) · [Central de recebíveis](../NECESSIDADES-ATUAIS.md)
+
+## Orientações anteriores e histórico
+
 > **Terminal no Android.** O toque da versão com catálogo compartilhado, piloto 2D e atalho 3D continua pendente. Ver [Pendências](../../docs/projeto/PENDENCIAS.md).
 
 > **27/11/2026.** Para a próxima rodada, indicar os aparelhos físicos disponíveis. Os limites de RAM, API gráfica e espaço são alvos a validar antes de declarar requisitos. [Parecer](../../docs/projeto/2026-11-27_parecer-arquitetura-lobo_v01.md).

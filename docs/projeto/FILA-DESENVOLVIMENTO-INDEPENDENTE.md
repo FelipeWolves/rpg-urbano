@@ -1,3 +1,9 @@
+# Quadro vigente — 29/11/2026
+
+A [fila técnica por blocos](2026-11-29_fila-tecnica-por-blocos_v01.md) é a referência atual. A ordem de implementação começa por AUT-11 / AUD e AUT-13 / VIS. Consulte cada bloco para ver tarefas disponíveis, aceites e dependências. Abaixo ficam os registros anteriores.
+
+## Histórico e referências
+
 > **28/11/2026 — História QA e AUT-13.** O piloto narrativo usa um mapa fictício, as sessões PvE existentes e save separado. O acabamento de combate mostra ator, alvo e fases da ação. O aceite visual e de áudio e o teste de retomada em jogo seguem no [roteiro de reteste](2026-11-28_historia-qa-e-aut13_v01.md).
 
 > **Mapa editável do Hub 3D — adiado em 28/11/2026.** Retomar quando solicitado. O molde com acabamentos e sinalização ambiental aprovados serve de base. O primeiro corte do TerminalCore está integrado e aguarda reteste em jogo.

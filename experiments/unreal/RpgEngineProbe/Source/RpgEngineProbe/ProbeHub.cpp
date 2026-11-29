@@ -329,7 +329,13 @@ void AProbeArenaHUD::DrawStoryQa(const Rect& safe){
         DrawText(TEXT("Amplie a janela para ver o mapa de QA. Esc volta ao Hub."),FColor::White,safe.x,safe.y);
         return;
     }
-    fittedText(TEXT("HISTÓRIA • QA / ÚLTIMO EMBARQUE"),{safe.x+10,safe.y+6,safe.width-20,30},FColor::Cyan);
+    const auto chapterPreview=FindStoryPreview("ultimo-embarque-qa");
+    const double titleWidth=chapterPreview.IsEmpty()?safe.width-20:safe.width*0.60-16;
+    fittedText(TEXT("HISTÓRIA • QA / ÚLTIMO EMBARQUE"),{safe.x+10,safe.y+6,titleWidth,30},FColor::Cyan);
+    if(!chapterPreview.IsEmpty() &&
+        button({safe.x+safe.width*0.60,safe.y+4,safe.width*0.40-10,34},TEXT("Assistir prévia"))){
+        OpenStoryVideo(chapterPreview);return;
+    }
     const double tabWidth=(safe.width-28)/3;
     const TCHAR* labels[]={TEXT("Luminosa"),TEXT("Crepuscular"),TEXT("Sombria")};
     const FLinearColor colors[]={FLinearColor(0.29f,0.88f,0.94f),FLinearColor(0.95f,0.60f,0.27f),FLinearColor(0.66f,0.49f,0.93f)};
@@ -388,7 +394,13 @@ void AProbeArenaHUD::DrawStoryQa(const Rect& safe){
         const bool dialogue=node.kind==StoryNodeKind::Dialogue;
         const TCHAR* description=dialogue?TEXT("A estação aguarda seu próximo passo."):node.kind==StoryNodeKind::Hybrid?
             TEXT("O acesso está bloqueado. Passe pela patrulha para avançar."):TEXT("Encontro local de teste.");
-        fittedText(description,{safe.x+10,bottom+22,safe.width-20,22},FColor::White);
+        const auto phasePreview=FindStoryPreview(node.id,true);
+        fittedText(description,{safe.x+10,bottom+22,
+            phasePreview.IsEmpty()?safe.width-20:safe.width*0.60-16,22},FColor::White);
+        if(!phasePreview.IsEmpty() &&
+            button({safe.x+safe.width*0.60,bottom+18,safe.width*0.40-10,28},TEXT("Prévia da fase"))){
+            OpenStoryVideo(phasePreview);return;
+        }
         if(button({safe.x+10,bottom+48,safe.width*0.54,46},dialogue?TEXT("Concluir diálogo"):TEXT("Iniciar combate"))){
             if(dialogue){RecordStoryNode(index,1);StoryQaSelection.reset();}
             else{
@@ -416,6 +428,9 @@ void AProbeArenaHUD::ReturnToHub(){
         const auto result=PubQaBattle->observation();
         const bool victory=result.finished && result.objective_met;
         const bool awarded=PubBoard.finish(victory);
+        if(PubSelection){
+            RecordPubAttempt(*PubSelection,victory?TEXT("Vitória"):result.finished?TEXT("Derrota"):TEXT("Abandono"),awarded);
+        }
         PubStatus=awarded?TEXT("Caçada concluída. Recibo de QA registrado."):
             victory?TEXT("Caçada concluída. O recibo já foi registrado nesta sessão."):
             TEXT("Tentativa encerrada. O objetivo da caçada continua disponível.");
@@ -527,6 +542,7 @@ void AProbeArenaHUD::DrawHub(){
         DrawText(label,FColor::White,static_cast<float>(rect.x+8),static_cast<float>(rect.y+6),HubBodyFont,scale);
         return clicked && pointer_clicked(Input,rect);
     };
+    if(GamesOpen && Flow.screen()==UiScreen::Location){HideTerminalWorldDock();DrawGames(layout.safe);return;}
     if(PubQaOpen && Flow.screen()==UiScreen::Location){HideTerminalWorldDock();DrawPubQa(layout.safe);return;}
     if(AtlasQaOpen && Flow.screen()==UiScreen::Location){
         HideTerminalWorldDock();
@@ -573,7 +589,7 @@ void AProbeArenaHUD::DrawHub(){
     if(!preview3D){DrawRect(FLinearColor(0.015f,0.02f,0.03f),0,0,Canvas->SizeX,Canvas->SizeY);}
     if(Flow.screen()==UiScreen::TeamSetup){DrawTeamSetup();return;}
     if(!HubTexture){
-        if(button({layout.safe.x+20,layout.safe.y+170,180,48},TEXT("Equipe / Save"))){if(Flow.new_attempt_required()){Session.reset();Flow.acknowledge_new_attempt();}TeamMenuPage=0;HubPanelPage=0;DraftTeam=Session.team().selected;Flow.open_team();return;}
+        if(button({layout.safe.x+20,layout.safe.y+170,180,48},TEXT("Equipe / Save"))){if(Flow.new_attempt_required()){Session.reset();Flow.acknowledge_new_attempt();}TeamFormationsOpen=false;TeamMenuPage=0;HubPanelPage=0;DraftTeam=Session.team().selected;Flow.open_team();return;}
         DrawText(TEXT("Hub indisponível. A batalha continua acessível."),FColor::White,static_cast<float>(layout.safe.x+20),static_cast<float>(layout.safe.y+40));
         DrawText(HubError,FColor::Orange,static_cast<float>(layout.safe.x+20),static_cast<float>(layout.safe.y+65));
         if(button({layout.safe.x+20,layout.safe.y+110,180,48},TEXT("Abrir batalha"))){enterBattle();}return;
@@ -714,7 +730,7 @@ void AProbeArenaHUD::DrawHub(){
     if(Flow.screen()==UiScreen::Hub && button({layout.safe.x+184,layout.header.y+60,160,48},TEXT("Rever abertura"))){Message=TEXT("Preparando abertura local...");StartIntro();return;}
     if(Flow.screen()==UiScreen::Hub && button({layout.safe.x+12,layout.header.y+60,160,48},TEXT("Equipe / Save"))){
         if(Flow.new_attempt_required()){Session.reset();Flow.acknowledge_new_attempt();}
-        TeamMenuPage=0;HubPanelPage=0;DraftTeam=Session.team().selected;TeamStatus=TEXT("Seleção atual. Aplicar inicia nova tentativa; salvar usa a equipe já aplicada.");Flow.open_team();return;
+        TeamFormationsOpen=false;TeamMenuPage=0;HubPanelPage=0;DraftTeam=Session.team().selected;TeamStatus=TEXT("Seleção atual. Aplicar inicia nova tentativa; salvar usa a equipe já aplicada.");Flow.open_team();return;
     }
     if(Flow.screen()==UiScreen::Location && HubPanelRoute==HubRoute::SpecialEvent){
         TArray<FString> text={TEXT("A BOLA PERDIDA — EVENTO CLASSICO"),TEXT("Nas nuvens, um garoto chuta e o jovem Lobo espalma a bola para a Terra. Com as maes proibindo a descida, as criancas organizam uma busca secreta."),TEXT("Recupere a bola antes que a tempestade atinja100%. Tres acoes proprias de busca; nao altera o combate padrao."),TEXT("Parametros provisorios do laboratorio: busca+25; concentracao+25na proxima busca; tempestade+15poracao; avancar reduz20antes do avanco. Dialogo em50%. Sem economia ou save de combate; conclusao local em arquivo proprio.")};
@@ -785,6 +801,13 @@ void AProbeArenaHUD::DrawHub(){
         if(result==1){Flow.back(false,false);}else if(result==2){SelectLabScenario(HubPanelRoute==HubRoute::Battle);enterBattle();}return;
     }
     const auto openDestination=[&](const HubHotspot& link){
+        if(link.id=="games"){
+            if(Flow.open_location()){
+                HubPanelRoute=link.route;
+                GamesOpen=true;Pointer.cancel_until_release();
+            }
+            return;
+        }
         if(link.id=="pub"){
             if(Flow.open_location()){
                 HubPanelRoute=link.route;
@@ -855,7 +878,7 @@ void AProbeArenaHUD::DrawHub(){
         float tw=0,th=0;GetTextSize(text,tw,th,HubBodyFont);
         const float scale=static_cast<float>(std::min(0.85,(tile.width-12)/std::max(1.0,static_cast<double>(tw))));
         DrawText(text,(hover?HubAmber:FLinearColor::White).ToFColorSRGB(),static_cast<float>(tile.x+(tile.width-tw*scale)/2),static_cast<float>(tile.y+4),HubBodyFont,scale);
-        DrawText(link.id=="pub"?TEXT("Caçadas / QA"):link.id=="library"?TEXT("Atlas / QA"):link.id=="arena-pvp"?TEXT("Teste local"):link.route==HubRoute::Unavailable?TEXT("Em breve"):TEXT("Abrir"),FColor(180,190,200),static_cast<float>(tile.x+6),static_cast<float>(tile.y+25),HubBodyFont,0.55f);
+        DrawText(link.id=="games"?TEXT("Minijogos"):link.id=="pub"?TEXT("Caçadas / QA"):link.id=="library"?TEXT("Atlas / QA"):link.id=="arena-pvp"?TEXT("Teste local"):link.route==HubRoute::Unavailable?TEXT("Em breve"):TEXT("Abrir"),FColor(180,190,200),static_cast<float>(tile.x+6),static_cast<float>(tile.y+25),HubBodyFont,0.55f);
         if(pointer_clicked(Input,tile)){openDestination(link);return;}
     }
     if(button(layout.navigation[0],TEXT("Esquerda")) || PlayerOwner->WasInputKeyJustPressed(EKeys::Left)){HubArea=rpg::presentation::HubArea::Left;HubView=rpg::presentation::HubView::Focused;SavePresentationPreferences();}
@@ -884,7 +907,7 @@ void AProbeArenaHUD::DrawTeamSetup(){
     const double width=std::max(48.0,safe.width-24);
     const double row=52;
     const int32 capacity=FMath::Max(1,static_cast<int32>((safe.height-140)/row));
-    const int32 pages=(6+capacity-1)/capacity;
+    const int32 pages=((TeamFormationsOpen?6:7)+capacity-1)/capacity;
     TeamMenuPage=FMath::Clamp(TeamMenuPage,0,pages-1);
     const auto footer=[&](int index,const FString& label){
         Rect rect{safe.x+12+index*(width/3),safe.y+safe.height-56,width/3-4,48};
@@ -893,7 +916,7 @@ void AProbeArenaHUD::DrawTeamSetup(){
         DrawText(label,FColor::White,static_cast<float>(rect.x+4),static_cast<float>(rect.y+12),HubBodyFont,scale);
         return pointer_clicked(Input,rect);
     };
-    if(footer(0,TEXT("Voltar"))){Flow.back(false,false);return;}
+    if(footer(0,TEXT("Voltar"))){if(TeamFormationsOpen){TeamFormationsOpen=false;TeamMenuPage=0;}else{Flow.back(false,false);}return;}
     if(footer(1,TEXT("Anterior"))){TeamMenuPage=FMath::Max(0,TeamMenuPage-1);return;}
     if(footer(2,TEXT("Próxima"))){TeamMenuPage=FMath::Min(pages-1,TeamMenuPage+1);return;}
     DrawText(FString::Printf(TEXT("Rascunho: %d | Página %d/%d"),static_cast<int32>(DraftTeam.size()),TeamMenuPage+1,pages),FColor::White,static_cast<float>(safe.x+12),static_cast<float>(safe.y+28),HubBodyFont,0.7f);
@@ -907,6 +930,40 @@ void AProbeArenaHUD::DrawTeamSetup(){
         DrawText(label,FColor::White,static_cast<float>(rect.x+6),static_cast<float>(rect.y+10),HubBodyFont,scale);
         return pointer_clicked(Input,rect);
     };
+    if(TeamFormationsOpen){
+        UnrealSaveFiles files(FPaths::ProjectSavedDir()/TEXT("QA/Formations"),true);
+        const auto valid=[&](const std::vector<std::string>& ids){
+            return ids.size()==3 && ids[0]!=ids[1] && ids[0]!=ids[2] && ids[1]!=ids[2] &&
+                std::ranges::all_of(ids,[&](const auto& id){return std::ranges::find(team.available,id)!=team.available.end();});
+        };
+        for(int32 slot=0;slot<3;++slot){
+            const auto keys=StorageKeys(FString::Printf(TEXT("%s-%d-v1.txt"),SessionIsFelipe?(PilotTutorial?TEXT("tutorial"):TEXT("felipe")):
+                ReferenceProfile==rpg::CombatProfile::Classic?TEXT("classico"):TEXT("equipe"),slot+1));
+            if(button(slot*2,FString::Printf(TEXT("Salvar rascunho na formação %d"),slot+1))){
+                if(!valid(DraftTeam)){TeamStatus=TEXT("Escolha três personagens distintos antes de salvar.");}
+                else{
+                    const auto bytes=DraftTeam[0]+"\n"+DraftTeam[1]+"\n"+DraftTeam[2];
+                    const bool saved=files.ensure_directory() && files.write(keys.temporary,bytes) &&
+                        files.replace(keys.primary,keys.temporary);
+                    TeamStatus=saved?TEXT("Formação salva."):TEXT("Não foi possível salvar a formação.");
+                }
+                OpenInfo(TEXT("Formações"),{Utf8(TeamStatus)});return;
+            }
+            if(button(slot*2+1,FString::Printf(TEXT("Carregar formação %d"),slot+1))){
+                const auto stored=rpg::storage::bounded_read(files,keys.primary,4096);
+                TArray<FString> lines;
+                FString(UTF8_TO_TCHAR(stored.bytes.c_str())).ParseIntoArrayLines(lines,false);
+                std::vector<std::string> ids;
+                for(const auto& line:lines){ids.push_back(Utf8(line));}
+                if(stored.state==rpg::storage::ReadState::Ready && valid(ids)){
+                    DraftTeam=MoveTemp(ids);TeamFormationsOpen=false;TeamMenuPage=0;
+                    TeamStatus=TEXT("Formação carregada no rascunho. Use Aplicar equipe para jogar com ela.");
+                }else{TeamStatus=TEXT("Formação vazia ou incompatível com este elenco.");}
+                OpenInfo(TEXT("Formações"),{Utf8(TeamStatus)});return;
+            }
+        }
+        return;
+    }
     if(count>0){
         const auto& id=team.available[HubPanelPage];const auto found=std::ranges::find(DraftTeam,id);
         const bool selected=found!=DraftTeam.end();
@@ -936,5 +993,31 @@ void AProbeArenaHUD::DrawTeamSetup(){
             RefreshArenaActors();SelectedSlot=0;SelectedTarget.Empty();Gesture.cancel();DraftTeam=Session.team().selected;TeamStatus=TEXT("Progresso carregado. Nova tentativa; batalha anterior não é restaurada.");
         }catch(const std::exception& e){TeamStatus=Text(e.what());}OpenInfo(TEXT("Equipe / Save"),{Utf8(TeamStatus)});return;
     }
+    if(button(6,TEXT("Formações de equipe"))){TeamFormationsOpen=true;TeamMenuPage=0;return;}
     if(button(5,TEXT("Ver mensagem / resultado da operação"))){OpenInfo(TEXT("Equipe / Save"),{Utf8(TeamStatus)});return;}
+}
+
+void AProbeArenaHUD::LoadPubHistory(){
+    if(PubHistoryLoaded){return;}
+    PubHistoryLoaded=true;
+    UnrealSaveFiles files(FPaths::ProjectSavedDir()/TEXT("QA/Pub"),true);
+    const auto keys=StorageKeys(TEXT("history-v1.txt"));
+    const auto stored=rpg::storage::bounded_read(files,keys.primary,16384);
+    if(stored.state==rpg::storage::ReadState::Ready){
+        FString(UTF8_TO_TCHAR(stored.bytes.c_str())).ParseIntoArrayLines(PubHistory);
+        if(PubHistory.Num()>40){PubHistory.SetNum(40);}
+    }
+}
+
+void AProbeArenaHUD::RecordPubAttempt(std::size_t contract,const TCHAR* result,bool receipt){
+    LoadPubHistory();
+    PubHistory.Insert(FString(UTF8_TO_TCHAR(rpg::hunt::qa_contracts[contract].title))+TEXT(" · ")+result+
+        (receipt?TEXT(" · Recibo de QA"):TEXT("")),0);
+    if(PubHistory.Num()>40){PubHistory.SetNum(40);}
+    UnrealSaveFiles files(FPaths::ProjectSavedDir()/TEXT("QA/Pub"),true);
+    const auto keys=StorageKeys(TEXT("history-v1.txt"));
+    if(!(files.ensure_directory() && files.write(keys.temporary,Utf8(FString::Join(PubHistory,TEXT("\n")))) &&
+        files.replace(keys.primary,keys.temporary))){
+        UE_LOG(LogTemp,Warning,TEXT("Não foi possível gravar o histórico local do Pub."));
+    }
 }

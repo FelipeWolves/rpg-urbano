@@ -1,3 +1,14 @@
+## Quadro vigente — 29/11/2026
+
+- **Blocos** — PvE / LAB-PVE / WAVE / SEQ / PAR.
+- **Desenvolvimento independente** — Reutilizar os encontros de QA e integrar formações apenas nas preparações que já aceitam seleção de equipe.
+- **Validação pendente** — Aceites por modo LAB-PVE-02 a 06, tutoriais e retornos ao Terminal. O código de laboratório já existe.
+- **Sua contribuição ou decisão** — Fichas de encontros finais, composição, condição de vitória e limites quando a troca dos dados de QA for priorizada.
+
+[Fila por bloco](../../docs/projeto/2026-11-29_fila-tecnica-por-blocos_v01.md#pve--lab-pve--wave--seq--par) · [Central de recebíveis](../NECESSIDADES-ATUAIS.md)
+
+## Orientações anteriores e histórico
+
 ## Estado e dependências — 23/11/2026
 
 - **O que posso fazer.** Manter laboratórios e tutoriais existentes e preparar roteiro por modo.

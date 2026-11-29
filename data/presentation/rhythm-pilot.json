@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "notes": [
+    { "timeMs": 1200, "lane": 1 },
+    { "timeMs": 1800, "lane": 2 },
+    { "timeMs": 2400, "lane": 3 },
+    { "timeMs": 3000, "lane": 4 },
+    { "timeMs": 3600, "lane": 2 },
+    { "timeMs": 4200, "lane": 3 },
+    { "timeMs": 4800, "lane": 1 },
+    { "timeMs": 5400, "lane": 4 },
+    { "timeMs": 6000, "lane": 3 },
+    { "timeMs": 6600, "lane": 1 },
+    { "timeMs": 7200, "lane": 4 },
+    { "timeMs": 7800, "lane": 2 }
+  ]
+}

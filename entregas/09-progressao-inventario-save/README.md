@@ -1,3 +1,14 @@
+## Quadro vigente — 29/11/2026
+
+- **Blocos** — SIS / CIC / AUT-09 / LAB-QA.
+- **Desenvolvimento independente** — Construir o Inventário de QA e preparar a integração do item literário com consumo único. Formações locais já existem.
+- **Validação pendente** — Retestar formações, capas, recibos, reabertura e recuperação no save de QA.
+- **Sua contribuição ou decisão** — Economia, equipamento, loja e presets de produção dependem das regras finais.
+
+[Fila por bloco](../../docs/projeto/2026-11-29_fila-tecnica-por-blocos_v01.md#cic--aut-09) · [Central de recebíveis](../NECESSIDADES-ATUAIS.md)
+
+## Orientações anteriores e histórico
+
 > **27/11/2026.** Quando a frente entrar na fila, confirmar tipos de moeda, drops, XP, custos, câmbio e capacidade. O saldo de laboratório continua isolado. [Parecer](../../docs/projeto/2026-11-27_parecer-arquitetura-lobo_v01.md).
 
 ## Estado e dependências — 23/11/2026

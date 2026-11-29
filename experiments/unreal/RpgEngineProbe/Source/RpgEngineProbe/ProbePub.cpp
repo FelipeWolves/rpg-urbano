@@ -18,13 +18,22 @@ const TCHAR* ThreatLabel(Threat threat){
 }
 
 void AProbeArenaHUD::BackFromPubQa(){
-    if(PubSelection){PubSelection.reset();}
+    if(PubHistoryOpen){PubHistoryOpen=false;}
+    else if(PubSelection){PubSelection.reset();}
     else{PubQaOpen=false;Flow.back(false,false);}
     Pointer.cancel_until_release();
 }
 
 void AProbeArenaHUD::DrawPubQa(const Rect& safe){
     DrawRect(FLinearColor(0.042f,0.024f,0.020f),0,0,Canvas->SizeX,Canvas->SizeY);
+    if(PubHistoryOpen){
+        TArray<FString> rows=PubHistory;
+        if(rows.IsEmpty()){rows.Add(TEXT("Nenhuma caçada registrada."));}
+        if(DrawInfoPanel(TEXT("Histórico de caçadas · QA"),rows,PubHistoryPage,false,{},TEXT("Voltar ao quadro"))==1){
+            BackFromPubQa();
+        }
+        return;
+    }
     if(PubSelection){
         const auto index=*PubSelection;
         const auto& contract=qa_contracts[index];
@@ -88,5 +97,9 @@ void AProbeArenaHUD::DrawPubQa(const Rect& safe){
         }
     }
     label(PubStatus,{x,top+150,width,25},FColor::Orange);
-    if(button(TEXT("Voltar ao Hub"),{x,safe.y+safe.height-48,width,44})){BackFromPubQa();}
+    const double half=(width-6)*0.5;
+    if(button(TEXT("Voltar ao Hub"),{x,safe.y+safe.height-48,half,44})){BackFromPubQa();return;}
+    if(button(TEXT("Histórico de caçadas"),{x+half+6,safe.y+safe.height-48,half,44})){
+        LoadPubHistory();PubHistoryOpen=true;PubHistoryPage=0;Pointer.cancel_until_release();
+    }
 }

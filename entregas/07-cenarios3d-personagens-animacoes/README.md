@@ -1,3 +1,14 @@
+## Quadro vigente — 29/11/2026
+
+- **Blocos** — ART / HUB / AUT-13.
+- **Desenvolvimento independente** — Aproveitar os materiais e sinais já aprovados e avançar no feedback provisório compatível com Movimento Reduzido.
+- **Validação pendente** — Rever enquadramento e leitura nos próximos pacotes.
+- **Sua contribuição ou decisão** — Mapa editável e Felipe 3D estão adiados. Quando retomados, definir o formato do mapa e entregar modelo, rig e animações.
+
+[Fila por bloco](../../docs/projeto/2026-11-29_fila-tecnica-por-blocos_v01.md#art--aud) · [Central de recebíveis](../NECESSIDADES-ATUAIS.md)
+
+## Orientações anteriores e histórico
+
 > **Terminal 3D.** O molde atual já tem [câmera por setor e atalho 2D](../../docs/projeto/2026-11-28_terminal-3d-setores-atalho_v01.md), compilados em Win64. Reteste em jogo pendente. Modelo do Felipe e mapa editável continuam adiados.
 
 > **27/11/2026.** O refinamento provisório do Hub pode avançar. Para o Terminal futuro, avaliar câmeras por setor e um atalho para os bilhetes. Cena final e pacote opcional ficam para prova de conceito. [Parecer](../../docs/projeto/2026-11-27_parecer-arquitetura-lobo_v01.md).

@@ -1,3 +1,14 @@
+## Quadro vigente — 29/11/2026
+
+- **Blocos** — FUN / ENG.
+- **Desenvolvimento independente** — Manter decisões, regras vigentes e dependências sincronizadas com o quadro por siglas.
+- **Validação pendente** — Confirmar mudanças de escopo e registrar aceites com a plataforma e a versão testadas.
+- **Sua contribuição ou decisão** — Somente decisões novas ou correções dos contratos, com indicação do trecho substituído.
+
+[Fila por bloco](../../docs/projeto/2026-11-29_fila-tecnica-por-blocos_v01.md#fun--eng) · [Central de recebíveis](../NECESSIDADES-ATUAIS.md)
+
+## Orientações anteriores e histórico
+
 > **27/11/2026.** A especificação consolidada de 27/11 está em recebidos. A revisão técnica cobre as sete perguntas do documento. [Parecer](../../docs/projeto/2026-11-27_parecer-arquitetura-lobo_v01.md).
 
 ## Estado e dependências — 23/11/2026

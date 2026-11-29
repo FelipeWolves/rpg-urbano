@@ -1,13 +1,14 @@
 # Pendências por rota e necessidade
 
-**Atualizado em 28/11/2026.** Use este quadro para planejar a próxima execução. Os registros e decisões anteriores continuam abaixo para consulta.
+**Atualizado em 29/11/2026.** Consulte as [pendências por bloco e sigla](2026-11-29_fila-tecnica-por-blocos_v01.md), com distinção entre implementação, validação e dependência. Esta tabela complementa a fila técnica com os percursos em jogo.
 
 | Rota ou frente | Reteste / aceite em jogo | Trabalho que pode avançar sozinho | Material, decisão ou etapa posterior |
 | --- | --- | --- | --- |
 | Hub 2D e Hub 3D | Entrar e voltar de Biblioteca, Terminal e Lab - Exp nos dois Hubs. Conferir janela estreita, foco e Movimento Reduzido. | Preparar roteiro de regressão por destino e critérios de navegação. | Mapa editável e presença 3D do Felipe seguem adiados. Arte e áudio finais são entregas próprias. |
 | Terminal 2D e 3D | Percurso pelos dois Hubs, estados dos bilhetes, piloto 2D com e sem saldo, contorno de câmera por setor, atalho 2D e retorno. A seta Voltar já teve aceite com mouse em ambos os moldes. | Organizar regressão e revisar dados de QA. | [Pacotes de desenvolvimento prontos](2026-11-28_pre-alfa-34-60_v01.md). APK atualizado no emulador. Reteste visual, toque e aparelho físico continuam no roteiro. Arte final em camadas e economia para acabamento. |
 | Terminal → Monotrilho | Entrar nos laboratórios e no tutorial, sair para a mesma página e embarcar novamente na primeira página. | Reutilizar os encontros e preparar regressão das variantes já integradas. | Novos encontros e aceites específicos conforme a fila de PvE. |
-| Terminal → Trem Regional → História | Conferir estante, capas, Livro → Conto → Fases, *Último Embarque*, estrelas, save e retorno ao Terminal. | Reaproveitar catálogo e piloto para testar fase, capítulo e progressão sem dados canônicos. | Divisão oficial em fases e batalhas, nomes faltantes das partes, conteúdo do Livro 5, arte final e vínculos por conto. |
+| Terminal → Trem Regional → História | Conferir estante, capas, Livro → Conto → Fases, *Último Embarque*, estrelas, save e retorno ao Terminal. | Catálogo editável da divisão oficial integrado aos detalhes dos contos. [Formato das fases](2026-11-28_catalogo-fases-historia_v01.md). | Divisão oficial em fases e batalhas, nomes faltantes das partes, conteúdo do Livro 5, arte final e vínculos por conto. |
+| História → Prévia do YouTube | Retestar abertura, reprodução e retorno ao capítulo no Windows e Android. | Catálogo por conto e fase de QA integrado. Atribuir vídeos adicionais conforme forem selecionados. | [Registro da prévia](2026-11-28_previa-youtube-historia_v01.md). |
 | Terminal → Ônibus, Metrô e Loja | Conferir indicação **Em breve** e ausência de embarque. Trilhas e Expedição seguem bloqueadas. | Desenhar estados e destinos em QA quando priorizados. | Chefes de equipamentos, recursos, Torre, loja reservada e conteúdo próprio das abas precisam de regras. |
 | Biblioteca → Panorama | Letreiros, posições e modo focado aprovados na prévia. Retestar destinos, deslize, toque e Movimento Reduzido nos próximos pacotes. | Preparar regressão por rota para o próximo empacotamento. | [Roteiro da Biblioteca](2026-11-28_biblioteca-estante-2d_v01.md). |
 | Biblioteca → Atlas Geral e Sociograma | Fichas antes/depois de registrar, ligação História → Atlas, dependências, resgate único, recibos e retorno ao Hub. | Preparar testes com catálogo fictício e validar dados do acervo. | Personagens-chave por livro e conto, arte, recompensas e buffs definitivos. Ala Privada experimental. |
@@ -16,10 +17,16 @@
 | Lab - Exp e Arena PvP | Validar tutorial clássico e piloto local do Felipe nos acessos atuais. | Registrar casos de navegação, apresentação e QA com as sessões locais. | Conteúdo de eventos e PvP real seguem etapas próprias. |
 | Combate, HUD e AUT-13 | Conferir quem age, alvo, ações em área e reações, áudio opcional, Movimento Reduzido e HUD em outras proporções. | Refinar feedback sobre eventos já existentes e ampliar regressão. | Animações, rig, efeitos e áudio autorais. Novas regras de combate por contrato. |
 | Pub → Quadro Negro | Conferir acesso pelos dois Hubs, caçada bloqueada, vitória, derrota, abandono, repetição e recibo. | Ampliar os testes do catálogo e do retorno da batalha com dados de QA. | Caçadas oficiais, recompensas reais, instrumentos, balcão e consumíveis. |
-| Games, Praça, inventário e formações | Aceites conforme cada piloto entrar na fila. | Preparar contratos de dados e fluxos isolados. | Economia, equipamentos, conteúdo de Games, personagem ativo e regras finais de presets. |
+| Games → Conexão de Trilhos | Piloto aprovado pelo usuário na prévia. Testes de toque e do próximo pacote seguem pendentes. | Evoluir o tabuleiro original e detalhar os próximos minijogos. | [Pesquisa e escopo de Games](2026-11-28_games-mecanicas_v01.md). |
+| Games → Cobrinha | Aceite confirmado na prévia. Conferir controles por toque nos próximos pacotes. | Conferir os controles de Cobrinha nos próximos pacotes. | A versão musical de Ritmo depende de faixa autorizada e mapa de notas. |
+| Games → Ritmo | Piloto original aceito. Revisão de quatro faixas compilada. Retestar D, F, J, K, toque e Movimento Reduzido. | Mapa editável e relógio sincronizado à posição da mídia integrados em código. | Versão musical pausada a pedido. Retomar com faixa autorizada, mapa de notas e calibração. |
+| Equipe / Save → Formações | Retestar salvamento e reaplicação de três IDs do elenco de QA. | Três espaços locais por perfil de teste. | [Registro da entrega](2026-11-29_formacoes-pub-acervo_v01.md). |
+| Pub → Histórico de caçadas | Retestar vitória, derrota, abandono e retomada. | Histórico local em QA integrado. | Regras de recibos seguem o contrato do Quadro Negro. |
+| Biblioteca → Busca do acervo | Retestar título, filtros combinados, navegação e teclado virtual. | Busca integrada a Compêndios e à estante de História. | Usa os títulos disponíveis no catálogo atual. |
+| Praça e inventário | Aceites conforme cada piloto entrar na fila. | Preparar contratos de dados e fluxos isolados. | Economia, equipamentos, conteúdo de Games, personagem ativo e regras finais de presets. |
 | Save, plataformas e distribuição | Recuperação e I/O da Unreal em QA, retomada, toque físico no Android, áreas seguras, áudio, rotação e desempenho. | Preparar cenários e roteiro por plataforma. | Aparelho físico e novos pacotes na retomada. Shipping, lojas, Patreon, backend e MCP em etapas próprias. |
 
-**Entrega mais recente:** piloto do **Quadro Negro do Pub** integrado ao Hub, com reteste em jogo na fila. [Roteiro do Pub](2026-11-23_pub-cacadas-instrumentos-games_v01.md).
+**Últimas entregas na prévia.** [Formações, histórico de caçadas e busca do acervo](2026-11-29_formacoes-pub-acervo_v01.md) compilaram. Aceite em jogo pendente.
 
 ---
 

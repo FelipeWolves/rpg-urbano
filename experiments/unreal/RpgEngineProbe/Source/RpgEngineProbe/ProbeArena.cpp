@@ -158,6 +158,14 @@ void AProbeArenaHUD::DrawHUD()
     if(TutorialActive && WaveGeometryIndex!=static_cast<int32>(Tutorial->wave_index())){RefreshArenaActors();}
     if(WavesActive && WaveGeometryIndex!=static_cast<int32>(Waves->wave_index())){RefreshArenaActors();}
     HideTargetMarker();ReadPointer();
+    if(StorySearchOverlay){
+        if(PlayerOwner->WasInputKeyJustPressed(EKeys::Escape)){CloseStorySearch();}
+        return;
+    }
+    if(StoryVideoOverlay){
+        if(PlayerOwner->WasInputKeyJustPressed(EKeys::Escape)){CloseStoryVideo();}
+        return;
+    }
     // Optional visual consumers never gate command dispatch or mutate the battle.
     for(int32 i=0;i<64;++i){const auto cue=TutorialActive?Tutorial->next_visual_cue():SharedActive?ActiveShared()->next_visual_cue():SequenceActive?ActiveSequence()->next_visual_cue():WavesActive?Waves->next_visual_cue():PveActive?ActivePve()->next_visual_cue():Session.next_visual_cue();if(!cue){break;}
         if(!InspectionMode && Flow.screen()==rpg::presentation::UiScreen::Arena){
@@ -553,6 +561,12 @@ void AProbeArenaHUD::DrawInspectionControls()
 
 void AProbeArenaHUD::HandleBack()
 {
+    if(TeamFormationsOpen && Flow.screen()==rpg::presentation::UiScreen::TeamSetup && PopupLines.IsEmpty()){
+        TeamFormationsOpen=false;TeamMenuPage=0;Pointer.cancel_until_release();return;
+    }
+    if(GamesOpen && Flow.screen()==rpg::presentation::UiScreen::Location && PopupLines.IsEmpty()){
+        BackFromGames();return;
+    }
     if(PubQaOpen && Flow.screen()==rpg::presentation::UiScreen::Location && PopupLines.IsEmpty()){
         BackFromPubQa();return;
     }

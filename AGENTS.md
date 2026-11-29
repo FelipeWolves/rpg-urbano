@@ -1,3 +1,5 @@
+> **Fila vigente — 29/11/2026.** Consulte o [quadro técnico por blocos](docs/projeto/2026-11-29_fila-tecnica-por-blocos_v01.md) para selecionar a próxima implementação e localizar validações e recebíveis por sigla. Os registros abaixo preservam os contratos e evidências históricas.
+
 > **Diretrizes LOBO vigentes.** A fila e os contratos existentes têm prioridade. Consulte o [alinhamento de desenvolvimento e design](docs/projeto/2026-11-23_diretrizes-desenvolvimento-lobo_v01.md) para planejar telas, organizar entregas e relatar verificações.
 
 > **Versionamento vigente.** Para preparar versões ou planejar acesso, saves e recompensas, siga a [política oficial de versionamento](docs/projeto/POLITICA-VERSIONAMENTO.md). A fase vigente é v0.28-pre-alpha.

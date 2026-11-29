@@ -1,5 +1,15 @@
 #include "ProbeArena.h"
 #include "Engine/Canvas.h"
+#include "Engine/GameViewportClient.h"
+#include "Engine/World.h"
+#include "Framework/Application/SlateApplication.h"
+#include "Widgets/Input/SButton.h"
+#include "Widgets/Input/SEditableTextBox.h"
+#include "Widgets/Layout/SBorder.h"
+#include "Widgets/SBoxPanel.h"
+#include "Dom/JsonObject.h"
+#include "Misc/FileHelper.h"
+#include "Serialization/JsonSerializer.h"
 #include "Engine/Texture2D.h"
 #include "ImageUtils.h"
 #include "Misc/Paths.h"
@@ -18,6 +28,10 @@ void AProbeArenaHUD::BackFromStoryQa(){
     else if(StoryQaPilotOpen){StoryQaPilotOpen=false;}
     else if(StoryCoverPanelOpen){StoryCoverPanelOpen=false;}
     else if(StoryShelfChapter){StoryShelfChapter.reset();}
+    else if(StoryArchiveOpen){
+        StoryArchiveOpen=false;StoryShelfBook=0;
+        if(StoryQaFromLibrary){StoryQaFromLibrary=false;StoryQaOpen=false;AtlasQaOpen=true;}
+    }
     else if(StoryQaFromLibrary){
         StoryQaFromLibrary=false;StoryQaOpen=false;StoryShelfBook=0;StoryShelfFirst=0;
         AtlasQaOpen=true;
@@ -42,9 +56,10 @@ UTexture2D* AProbeArenaHUD::LoadStoryAuthorCover(unsigned book){
     return StoryShelfCovers[index].Get();
 }
 
-void AProbeArenaHUD::DrawStoryShelf(const Rect& safe){
+void AProbeArenaHUD::DrawStoryShelf(const rpg::presentation::Rect& safe){
     LoadStoryQaProgress();
     const auto& books=story_books();
+    if(StoryArchiveOpen && !StoryShelfChapter){DrawStoryArchive(safe);return;}
     const auto chapters=story_chapters(StoryShelfBook);
     DrawRect(FLinearColor(0.017f,0.027f,0.043f),0,0,Canvas->SizeX,Canvas->SizeY);
     if(StoryShelfChapter){
@@ -56,22 +71,29 @@ void AProbeArenaHUD::DrawStoryShelf(const Rect& safe){
             details.Add(FString::Printf(TEXT("%s %d — %s"),chapter.scene_division?TEXT("Cena"):TEXT("Parte"),
                 static_cast<int32>(i+1),part.empty()?TEXT("Nome a definir"):*ShelfText(part)));
         }
-        details.Add(TEXT("Fases a definir. Os encontros deste conto serão abertos aqui."));
-        if(DrawInfoPanel(ShelfText(chapter.title),details,StoryShelfDetailPage,false,{},TEXT("Voltar aos contos"))==1){
-            BackFromStoryQa();
+        if(StoryShelfPhaseDetails.IsEmpty()){
+            details.Add(TEXT("Fases a definir. Os encontros deste conto serão abertos aqui."));
+        }else{
+            details.Add(FString::Printf(TEXT("Fases planejadas: %d"),StoryShelfPhaseDetails.Num()));
+            details.Append(StoryShelfPhaseDetails);
         }
+        const auto preview=FindStoryPreview(chapter.id);
+        const int32 result=DrawInfoPanel(ShelfText(chapter.title),details,StoryShelfDetailPage,
+            !preview.IsEmpty(),TEXT("Assistir prévia"),TEXT("Voltar aos contos"));
+        if(result==1){BackFromStoryQa();}
+        if(result==2){OpenStoryVideo(preview);Pointer.cancel_until_release();}
         return;
     }
     if(safe.width<235 || safe.height<345){
         DrawText(TEXT("Amplie a janela para ver os livros. Esc volta."),FColor::White,safe.x,safe.y);
         return;
     }
-    const auto label=[&](const FString& value,const Rect& bounds,FColor ink,float limit=1.f){
+    const auto label=[&](const FString& value,const rpg::presentation::Rect& bounds,FColor ink,float limit=1.f){
         float width=0,height=0;GetTextSize(value,width,height,HubBodyFont);
         const float scale=FMath::Min3(limit,float(bounds.width)/FMath::Max(width,1.f),float(bounds.height)/FMath::Max(height,1.f));
         DrawText(value,ink,bounds.x,bounds.y,HubBodyFont,scale);
     };
-    const auto button=[&](const FString& value,const Rect& r){
+    const auto button=[&](const FString& value,const rpg::presentation::Rect& r){
         const bool hover=InputWindowActive && contains(r,Input.x,Input.y);
         DrawRect(hover?FLinearColor(0.11f,0.28f,0.34f):FLinearColor(0.052f,0.09f,0.15f),r.x,r.y,r.width,r.height);
         label(value,{r.x+8,r.y+10,r.width-16,r.height-16},FColor::White);
@@ -141,7 +163,10 @@ void AProbeArenaHUD::DrawStoryShelf(const Rect& safe){
         return;
     }
     if(!StoryShelfBook){
-        label(TEXT("MODO HISTÓRIA · ESTANTE"),{x,safe.y+10,width,32},FColor::Cyan,1.15f);
+        label(TEXT("MODO HISTÓRIA · ESTANTE"),{x,safe.y+10,width*0.58,32},FColor::Cyan,1.15f);
+        if(button(TEXT("Buscar no acervo"),{x+width*0.60,safe.y+7,width*0.40,42})){
+            StoryArchiveOpen=true;StoryArchivePage=0;Pointer.cancel_until_release();return;
+        }
         const int32 columns=width>=640?5:3;
         const int32 rows=(static_cast<int32>(books.size())+columns-1)/columns;
         const double cardWidth=(width-(columns-1)*8)/columns;
@@ -150,7 +175,7 @@ void AProbeArenaHUD::DrawStoryShelf(const Rect& safe){
             const auto& book=books[i];
             const double left=x+(i%columns)*(cardWidth+8);
             const double y=top+(i/columns)*(cardHeight+8);
-            const Rect card{left,y,cardWidth,cardHeight};
+            const rpg::presentation::Rect card{left,y,cardWidth,cardHeight};
             const bool hover=InputWindowActive && contains(card,Input.x,Input.y);
             DrawRect(hover?FLinearColor(0.10f,0.22f,0.28f):FLinearColor(0.04f,0.075f,0.12f),left,y,cardWidth,cardHeight);
             auto* texture=LoadStoryDisplayCover(book.book);
@@ -184,7 +209,8 @@ void AProbeArenaHUD::DrawStoryShelf(const Rect& safe){
             FString title=ShelfText(chapter.title);
             if(chapter.dedicated){title+=TEXT(" · Dedicado");}
             if(button(title,{x,top+(i-first)*step,width,39})){
-                StoryShelfChapter=static_cast<std::size_t>(i);StoryShelfDetailPage=0;Pointer.cancel_until_release();return;
+                StoryShelfChapter=static_cast<std::size_t>(i);StoryShelfDetailPage=0;
+                LoadStoryPhasePlan(chapter);Pointer.cancel_until_release();return;
             }
         }
         if(first>0 && button(TEXT("Anteriores"),{x+width*0.36,footer,width*0.28,42})){
@@ -225,7 +251,7 @@ UTexture2D* AProbeArenaHUD::LoadStoryDisplayCover(unsigned book){
     return LoadStoryAuthorCover(book);
 }
 
-void AProbeArenaHUD::DrawLibraryBooks(const Rect& safe,bool mobile){
+void AProbeArenaHUD::DrawLibraryBooks(const rpg::presentation::Rect& safe,bool mobile){
     LoadStoryQaProgress();
     const auto& books=story_books();
     if(books.empty()){return;}
@@ -245,12 +271,12 @@ void AProbeArenaHUD::DrawLibraryBooks(const Rect& safe,bool mobile){
         DrawTexture(background.Get(),0,0,Canvas->SizeX,Canvas->SizeY,(1-u)*0.5,(1-v)*0.5,u,v,
             FLinearColor::White,BLEND_Opaque);
     }
-    const auto label=[&](const FString& value,const Rect& r,FColor ink,float limit=1.f){
+    const auto label=[&](const FString& value,const rpg::presentation::Rect& r,FColor ink,float limit=1.f){
         float width=0,height=0;GetTextSize(value,width,height,HubBodyFont);
         const float scale=FMath::Min3(limit,float(r.width)/FMath::Max(width,1.f),float(r.height)/FMath::Max(height,1.f));
         DrawText(value,ink,r.x,r.y,HubBodyFont,scale);
     };
-    const auto button=[&](const FString& value,const Rect& r,bool primary=false){
+    const auto button=[&](const FString& value,const rpg::presentation::Rect& r,bool primary=false){
         const bool hover=InputWindowActive && contains(r,Input.x,Input.y);
         DrawRect(hover?FLinearColor(0.12f,0.40f,0.48f):primary?FLinearColor(0.04f,0.29f,0.36f):
             FLinearColor(0.035f,0.07f,0.13f),r.x,r.y,r.width,r.height);
@@ -266,13 +292,19 @@ void AProbeArenaHUD::DrawLibraryBooks(const Rect& safe,bool mobile){
     const double bodyHeight=safe.height-64;
     DrawRect(FLinearColor(0.022f,0.047f,0.083f,0.94f),x,y,width,42);
     if(button(TEXT("Voltar"),{x,y,84,42})){BackFromAtlasQa();return;}
-    label(TEXT("BIBLIOTECA · ESTANTE DE CONTOS"),{x+98,y+8,width-108,27},FColor::Cyan,1.25f);
+    const double searchWidth=FMath::Clamp(width*0.26,62.0,135.0);
+    label(TEXT("BIBLIOTECA · ESTANTE DE CONTOS"),{x+92,y+8,width-100-searchWidth,27},FColor::Cyan,1.25f);
+    if(button(TEXT("Buscar"),{x+width-searchWidth,y,searchWidth,42})){
+        AtlasQaOpen=false;StoryQaOpen=true;StoryQaFromTerminal=false;StoryQaFromLibrary=true;
+        StoryArchiveOpen=true;StoryArchivePage=0;StoryShelfBook=0;StoryShelfChapter.reset();
+        Pointer.cancel_until_release();return;
+    }
     const double panelWidth=compact?width:FMath::Clamp(width*0.42,260.0,560.0);
     const double shelfWidth=compact?width:width-panelWidth-12;
     const double shelfHeight=compact?bodyHeight-153:bodyHeight;
-    const Rect shelf{x,y+50,shelfWidth,shelfHeight};
+    const rpg::presentation::Rect shelf{x,y+50,shelfWidth,shelfHeight};
     const double panelHeight=compact?145:FMath::Min(286.0,bodyHeight);
-    const Rect panel{compact?x:x+shelfWidth+12,
+    const rpg::presentation::Rect panel{compact?x:x+shelfWidth+12,
         compact?shelf.y+shelfHeight+8:shelf.y+(bodyHeight-panelHeight)*0.5,panelWidth,panelHeight};
     DrawRect(FLinearColor(0.012f,0.024f,0.046f,0.70f),panel.x,panel.y,panel.width,panel.height);
     for(int32 edge=1;edge<=8;++edge){
@@ -317,7 +349,7 @@ void AProbeArenaHUD::DrawLibraryBooks(const Rect& safe,bool mobile){
         const double w=0.70*FMath::Min(slotWidth*(compact?0.86:0.92),coverHeight*ratio);
         const double h=w/ratio;
         const double centerX=shelf.x+44+slot*(slotWidth+bookGap)+slotWidth*0.5;
-        const Rect cover{centerX-w*0.5,shelf.y+(shelf.height-h)*0.5,w,h};
+        const rpg::presentation::Rect cover{centerX-w*0.5,shelf.y+(shelf.height-h)*0.5,w,h};
         const bool active=LibrarySelectedBook==book.book;
         const bool hover=InputWindowActive && contains(cover,Input.x,Input.y);
         const auto& glow=coverGlows[book.book-1];
@@ -358,5 +390,149 @@ void AProbeArenaHUD::DrawLibraryBooks(const Rect& safe,bool mobile){
     }
     if(book.book==1 && button(TEXT("Trocar capa (QA)"),{left+actionWidth+6,actionY,contentWidth-actionWidth-6,38})){
         StoryCoverPanelOpen=true;Pointer.cancel_until_release();
+    }
+}
+void AProbeArenaHUD::LoadStoryPhasePlan(const rpg::presentation::StoryChapter& chapter){
+    StoryShelfPhaseDetails.Reset();
+    FString text;
+    TSharedPtr<FJsonObject> root;
+    double version=0;
+    if(!FFileHelper::LoadFileToString(text,*(FPaths::ProjectContentDir()/
+        TEXT("Presentation/data/presentation/story-phase-plan.json"))) ||
+        !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(text),root) || !root ||
+        !root->TryGetNumberField(TEXT("schemaVersion"),version) || version!=1){return;}
+
+    const TSharedPtr<FJsonObject>* chapters=nullptr;
+    if(!root->TryGetObjectField(TEXT("chapters"),chapters) || !chapters || !*chapters){return;}
+    const FUTF8ToTCHAR converted(chapter.id.data(),static_cast<int32>(chapter.id.size()));
+    const FString chapterId(converted.Length(),converted.Get());
+    const TArray<TSharedPtr<FJsonValue>>* phases=nullptr;
+    if(!(*chapters)->TryGetArrayField(chapterId,phases) || !phases){return;}
+
+    TArray<FString> details;
+    TSet<FString> phaseIds;
+    for(const auto& value:*phases){
+        const TSharedPtr<FJsonObject>* phase=nullptr;
+        FString id,title;
+        double part=0;
+        if(!value || !value->TryGetObject(phase) || !phase || !*phase ||
+            !(*phase)->TryGetStringField(TEXT("id"),id) || id.IsEmpty() || phaseIds.Contains(id) ||
+            !(*phase)->TryGetStringField(TEXT("title"),title) || title.TrimStartAndEnd().IsEmpty()){return;}
+        if((*phase)->HasField(TEXT("part")) &&
+            (!(*phase)->TryGetNumberField(TEXT("part"),part) || !FMath::IsFinite(part) ||
+             part<1 || part>chapter.part_titles.size() || FMath::FloorToDouble(part)!=part)){return;}
+        phaseIds.Add(id);
+        const FString suffix=part>0?FString::Printf(TEXT(" · %s %d"),chapter.scene_division?TEXT("Cena"):TEXT("Parte"),
+            static_cast<int32>(part)):FString();
+        details.Add(FString::Printf(TEXT("%d. %s%s"),details.Num()+1,*title,*suffix));
+    }
+    StoryShelfPhaseDetails=MoveTemp(details);
+}
+void AProbeArenaHUD::DrawStoryArchive(const rpg::presentation::Rect& safe){
+    using namespace rpg::presentation;
+    DrawRect(FLinearColor(0.024f,0.038f,0.065f),0,0,Canvas->SizeX,Canvas->SizeY);
+    if(safe.width<235 || safe.height<300){return;}
+    const double width=FMath::Min(900.0,safe.width-24),x=safe.x+(safe.width-width)*0.5,y=safe.y+8;
+    const double footer=safe.y+safe.height-48,third=(width-8)/3;
+    const auto label=[&](const FString& title,const rpg::presentation::Rect& r,FLinearColor color){
+        float w=0,h=0;GetTextSize(title,w,h,HubBodyFont);
+        const float scale=FMath::Min3(1.f,float(r.width)/FMath::Max(1.f,w),float(r.height)/FMath::Max(1.f,h));
+        DrawText(title,color,r.x,r.y,HubBodyFont,scale);
+    };
+    const auto button=[&](const FString& title,const rpg::presentation::Rect& r){
+        const bool hover=InputWindowActive && contains(r,Input.x,Input.y);
+        DrawRect(hover?FLinearColor(0.17f,0.34f,0.39f):FLinearColor(0.08f,0.15f,0.24f),r.x,r.y,r.width,r.height);
+        label(title,{r.x+6,r.y+8,r.width-12,r.height-15},FLinearColor::White);
+        return pointer_clicked(Input,r);
+    };
+    label(TEXT("ACERVO · CONTOS"),{x,y,width,26},FLinearColor(0.48f,0.89f,0.95f));
+    if(button(TEXT("Buscar título"),{x,y+31,third,40})){OpenStorySearch();return;}
+    if(button(StoryArchiveVolume?FString::Printf(TEXT("Volume %u"),StoryArchiveVolume):FString(TEXT("Todos os volumes")),
+        {x+third+4,y+31,third,40})){
+        StoryArchiveVolume=(StoryArchiveVolume+1)%static_cast<unsigned>(story_books().size()+1);
+        StoryArchivePage=0;Pointer.cancel_until_release();return;
+    }
+    if(button(StoryArchiveDedicated?TEXT("Só dedicados"):TEXT("Todos os contos"),{x+2*(third+4),y+31,third,40})){
+        StoryArchiveDedicated=!StoryArchiveDedicated;StoryArchivePage=0;Pointer.cancel_until_release();return;
+    }
+    struct Match { unsigned volume; std::size_t index; FString title; };
+    TArray<Match> matches;
+    for(const auto& book:story_books()){
+        if(StoryArchiveVolume && StoryArchiveVolume!=book.book){continue;}
+        const auto chapters=story_chapters(book.book);
+        for(std::size_t i=0;i<chapters.size();++i){
+            const auto& chapter=chapters[i];
+            if(StoryArchiveDedicated && !chapter.dedicated){continue;}
+            auto title=ShelfText(chapter.title);
+            if(!StoryArchiveQuery.IsEmpty() && !title.Contains(StoryArchiveQuery,ESearchCase::IgnoreCase)){continue;}
+            matches.Add({book.book,i,MoveTemp(title)});
+        }
+    }
+    label(FString::Printf(TEXT("%d resultado(s)%s%s"),matches.Num(),StoryArchiveQuery.IsEmpty()?TEXT(""):TEXT(" · "),
+        *StoryArchiveQuery),{x,y+78,width,22},FLinearColor(0.54f,0.84f,0.88f));
+    constexpr double step=43;
+    const int32 capacity=FMath::Max(1,FMath::FloorToInt((footer-y-109)/step));
+    const int32 lastPage=FMath::Max(0,(matches.Num()-1)/capacity);
+    StoryArchivePage=FMath::Clamp(StoryArchivePage,0,lastPage);
+    const int32 first=StoryArchivePage*capacity;
+    for(int32 i=first;i<FMath::Min(first+capacity,matches.Num());++i){
+        const auto& item=matches[i];
+        if(button(FString::Printf(TEXT("Vol. %u · %s"),item.volume,*item.title),{x,y+105+(i-first)*step,width,39})){
+            StoryShelfBook=item.volume;StoryShelfChapter=item.index;StoryShelfDetailPage=0;
+            LoadStoryPhasePlan(story_chapters(item.volume)[item.index]);Pointer.cancel_until_release();return;
+        }
+    }
+    if(button(TEXT("Voltar"),{x,footer,third,42})){BackFromStoryQa();return;}
+    if(StoryArchivePage>0 && button(TEXT("Anteriores"),{x+third+4,footer,third,42})){
+        --StoryArchivePage;Pointer.cancel_until_release();return;
+    }
+    if(StoryArchivePage<lastPage && button(TEXT("Mais contos"),{x+2*(third+4),footer,third,42})){
+        ++StoryArchivePage;Pointer.cancel_until_release();
+    }
+}
+
+void AProbeArenaHUD::OpenStorySearch(){
+    auto* viewport=GetWorld()->GetGameViewport();
+    if(!viewport || StorySearchOverlay){return;}
+    const auto input=SNew(SEditableTextBox).Text(FText::FromString(StoryArchiveQuery))
+        .HintText(FText::FromString(TEXT("Título do conto")));
+    StorySearchOverlay=SNew(SBorder).Padding(FMargin(20)).VAlign(VAlign_Center)
+        [
+            SNew(SVerticalBox)
+            + SVerticalBox::Slot().AutoHeight()[input]
+            + SVerticalBox::Slot().AutoHeight().Padding(0,8,0,0)
+            [
+                SNew(SButton).Text(FText::FromString(TEXT("Aplicar busca"))).OnClicked_Lambda([this,input]{
+                    StoryArchiveQuery=input->GetText().ToString().TrimStartAndEnd().Left(100);
+                    StoryArchivePage=0;CloseStorySearch();return FReply::Handled();
+                })
+            ]
+            + SVerticalBox::Slot().AutoHeight().Padding(0,6,0,0)
+            [
+                SNew(SButton).Text(FText::FromString(TEXT("Limpar busca"))).OnClicked_Lambda([this]{
+                    StoryArchiveQuery.Reset();StoryArchivePage=0;CloseStorySearch();return FReply::Handled();
+                })
+            ]
+            + SVerticalBox::Slot().AutoHeight().Padding(0,6,0,0)
+            [
+                SNew(SButton).Text(FText::FromString(TEXT("Cancelar"))).OnClicked_Lambda([this]{
+                    CloseStorySearch();return FReply::Handled();
+                })
+            ]
+        ];
+    Pointer.cancel_until_release();
+    viewport->AddViewportWidgetContent(StorySearchOverlay.ToSharedRef(),90);
+    FSlateApplication::Get().SetKeyboardFocus(input);
+}
+
+void AProbeArenaHUD::CloseStorySearch(bool restoreFocus){
+    if(!StorySearchOverlay){return;}
+    if(auto* world=GetWorld()){
+        if(auto* viewport=world->GetGameViewport()){viewport->RemoveViewportWidgetContent(StorySearchOverlay.ToSharedRef());}
+    }
+    StorySearchOverlay.Reset();
+    if(restoreFocus){
+        Pointer.cancel_until_release();
+        if(FSlateApplication::IsInitialized()){FSlateApplication::Get().SetAllUserFocusToGameViewport();}
     }
 }

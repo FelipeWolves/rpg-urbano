@@ -36,30 +36,30 @@
 
 # Progresso geral do projeto
 
-Atualizado em **29/11/2026**, após os avanços nos cenários 3D, na edição pela Unreal e nos aceites de navegação.
+Atualizado em **30/11/2026**, após a integração do Lobo 3D na batalha e o aceite da galeria do Atlas na prévia local.
 
-**Demo integrada: aproximadamente 38% (faixa orientativa de 35% a 41%).** Soma ponderada de **38,25%**, um avanço de **3,65 pontos percentuais** desde a estimativa de 34,60% de 28/11. Os pesos e o escopo da demo foram preservados. As notas por área são estimativas de maturidade baseadas nos avanços da prévia e nos aceites em jogo.
+**Demo integrada: aproximadamente 43% (faixa orientativa de 40% a 46%).** Soma ponderada de **42,90%**, um avanço de **4,65 pontos percentuais** desde a estimativa de 38,25% de 29/11. Os pesos e o escopo da demo foram preservados.
 
 O denominador é a primeira demo com Felipe, uma arena, apresentação e teste em celular-alvo. Não mede o jogo comercial, elenco/campanha completos, multiplayer ou lojas. Estimativas de maturidade; não são medição de horas nem promessa de prazo.
 
 | Área | Progresso | Peso | Evidência / limite |
 |---|---:|---:|---|
 | Código core | 65% | 20% | Núcleo de combate e PvE testados, com catálogo narrativo, Atlas e caçadas em QA. Conteúdo de produção pendente. |
-| Integração Unreal | 64% | 10% | Hub e arena editáveis, interiores 3D ligados às rotas existentes e prévia Win64 recompilada. A integração da arena ao fluxo regular ainda está pendente. |
-| Front / interface | 44% | 10% | Alternância 2D/3D em interiores e opções de horário e clima simulado no Hub. HUD de combate revisada e retestes de toque pendentes. |
+| Integração Unreal | 69% | 10% | Lobo 3D carregado na batalha de Felipe, no tutorial e no Atlas na prévia Win64. Alertas de rebuild e falha ao abrir a aba de animação no Editor seguem em investigação. |
+| Front / interface | 49% | 10% | Galeria 3D no Atlas com rotação, animação por toque e dois perfis provisórios de atributos. Escala e barra de vida ajustadas na arena. |
 | Hub / navegação | 56% | 7% | Terminal panorâmico e retorno aprovados. Biblioteca e Pub 3D mantêm seus acessos e a navegação focada. Clima real por cidade pendente. |
 | Arte 2D | 32% | 5% | Panorama, arte provisória do Terminal e seis capas autorais integrados. Arte final em camadas pendente. |
 | Cenários 3D | 28% | 10% | Hub com fachadas e praça detalhadas, interiores provisórios de Biblioteca e Pub e arena editável com 11 posições. Câmera híbrida e acabamento final pendentes. |
-| Personagens / rig / animação | 0% | 12% | Nenhum personagem com rig ou animações finais integrados. |
+| Personagens / rig / animação | 30% | 12% | Felipe provisório com rig de 29 ossos, asas e cauda animadas e modelo integrado à arena e ao Atlas. Remodelagem, acabamento, animações de combate e otimização seguem pendentes. |
 | VFX / cinematics / vídeo | 15% | 5% | Player, hover e skip aceitos no recorte anterior. Novos pacotes e apresentação final a validar. |
 | Áudio / música | 5% | 5% | Sinal provisório de impacto por AUT-13. Áudio autoral, música e teste auditivo pendentes. |
 | Conteúdo / tutorial | 25% | 5% | Tutoriais existentes, sete nós fictícios de História, 55 contos catalogados e caçadas de QA. Fases oficiais pendentes. |
 | Progressão / save | 37% | 5% | História, capas, item único e recibos do Atlas com formatos de QA. Retomada pela Unreal e economia final pendentes. |
 | Mobile / otimização | 15% | 4% | APK anterior validado no Pixel 7 virtual. Nova compilação e aparelho físico exigem reteste. |
-| QA integrado | 53% | 1% | Aceites do Terminal panorâmico e do botão Voltar, das telas do Pub, da Biblioteca 3D e do clima simulado do Hub 3D. Regressões de batalha, toque e pacotes pendentes. |
+| QA integrado | 58% | 1% | Aceites anteriores de navegação preservados. Usuário validou a prévia do Lobo e a galeria. A orientação corrigida na arena foi conferida em captura da prévia vertical. |
 | Documentação | 90% | 1% | Roteiros, catálogo, pendências por rota e política de distribuição reconciliados. |
 
-A revisão acrescenta 1,80 ponto em cenários 3D, 0,77 em Hub e navegação, 0,60 em integração Unreal, 0,40 em interface e 0,08 em QA. A revisão mantém as notas de rig, conteúdo oficial e mobile. Os pacotes Windows e Android continuam na entrega de 28/11.
+A revisão acrescenta 3,60 pontos em personagens, rig e animação, 0,50 em integração Unreal, 0,50 em interface e 0,05 em QA. Mobile e otimização seguem em 15%. Os pacotes Windows e Android continuam na entrega de 28/11.
 
 ## Concluído no recorte atual
 

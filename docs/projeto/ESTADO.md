@@ -1,4 +1,4 @@
-> **29/11/2026 — progresso da Pré-Alfa.** A demo integrada foi reestimada em **38,25%** após os avanços nos cenários 3D, na edição pela Unreal e na navegação. Os pacotes Windows e Android ainda são da rodada anterior.
+> **30/11/2026 — progresso da Pré-Alfa.** A demo integrada foi reestimada em **42,90%** após a integração do Lobo 3D na batalha e o aceite da galeria do Atlas. Os pacotes Windows e Android ainda são da rodada anterior.
 
 > **28/11/2026 — revisão da Pré-Alfa.** A demo integrada foi reestimada em **34,60%**. O Terminal compartilhado, a História, a Biblioteca, as capas e o Quadro Negro estão integrados no recorte de QA. Retestes de jogo e conteúdo definitivo seguem em aberto.
 

@@ -1,6 +1,6 @@
 # Fila técnica do LOBO por blocos
 
-**Atualizado em 30/11/2026 · v0.28-pre-alpha.** Este quadro consolida a fila vigente. As siglas e IDs dos contratos foram preservados. Compilação, teste em jogo e aceite do usuário são evidências distintas. A [estimativa ponderada da demo](PROGRESSO-GERAL.md) foi atualizada para **38,25%**.
+**Atualizado em 30/11/2026 · v0.28-pre-alpha.** Este quadro consolida a fila vigente. As siglas e IDs dos contratos foram preservados. Compilação, teste em jogo e aceite do usuário são evidências distintas. A [estimativa ponderada da demo](PROGRESSO-GERAL.md) foi atualizada para **42,90%**.
 
 ## Ordem de implementação disponível
 

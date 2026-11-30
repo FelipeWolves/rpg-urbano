@@ -1,6 +1,12 @@
 # Quadro vigente — 29/11/2026
 
-A [fila técnica por blocos](2026-11-29_fila-tecnica-por-blocos_v01.md) é a referência atual. A ordem de implementação começa por AUT-11 / AUD e AUT-13 / VIS. Consulte cada bloco para ver tarefas disponíveis, aceites e dependências. Abaixo ficam os registros anteriores.
+A [fila técnica por blocos](2026-11-29_fila-tecnica-por-blocos_v01.md) é a referência atual. A ordem e o estado de cada bloco estão na fila técnica. Consulte cada bloco para ver tarefas disponíveis, aceites e dependências. Abaixo ficam os registros anteriores.
+
+**HUB / VIS.** Pub e Terminal panorâmico 3D aprovados pelo usuário. Botão Voltar ao Hub 3D validado pelo usuário.
+
+**VIS / AUT-13.** Arena BattleArena e âncoras editáveis disponíveis na prévia dedicada. O próximo corte é a câmera híbrida, seguido da HUD e dos aceites por tipo de encontro. A fila técnica detalha a regressão do Clássico lateral. Produção de assets e mapa editável continuam adiados.
+
+**VIS / ART / AUT-13.** Recebidos seis fundos de combate e três retratos. Próxima integração visual pelo par de fundos genéricos. Os pares de A Bola Perdida aguardam associação às fases.
 
 ## Histórico e referências
 

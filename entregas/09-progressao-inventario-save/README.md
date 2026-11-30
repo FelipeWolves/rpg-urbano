@@ -1,11 +1,13 @@
 ## Quadro vigente — 29/11/2026
 
 - **Blocos** — SIS / CIC / AUT-09 / LAB-QA.
-- **Desenvolvimento independente** — Construir o Inventário de QA e preparar a integração do item literário com consumo único. Formações locais já existem.
+- **Desenvolvimento independente** — O Inventário de QA consulta o saldo do item literário. A troca de capa continua aplicando o consumo único. Formações locais já existem.
 - **Validação pendente** — Retestar formações, capas, recibos, reabertura e recuperação no save de QA.
 - **Sua contribuição ou decisão** — Economia, equipamento, loja e presets de produção dependem das regras finais.
 
 [Fila por bloco](../../docs/projeto/2026-11-29_fila-tecnica-por-blocos_v01.md#cic--aut-09) · [Central de recebíveis](../NECESSIDADES-ATUAIS.md)
+
+**Recebido em 29/11/2026.** Catálogos de equipamentos Padrão e Clássico. A prévia expõe os IDs e permite experimentar nomes locais por perfil. [Registro e uso da tela](../../docs/projeto/2026-11-29_catalogos-equipamentos_v01.md).
 
 ## Orientações anteriores e histórico
 

@@ -1,28 +1,89 @@
 # Fila técnica do LOBO por blocos
 
-**Atualizado em 29/11/2026 · v0.28-pre-alpha.** Este quadro consolida a fila vigente. As siglas e IDs dos contratos foram preservados. Compilação, teste em jogo e aceite do usuário são evidências distintas. A estimativa de 34,60% é a última publicada e não foi recalculada nesta revisão.
+**Atualizado em 30/11/2026 · v0.28-pre-alpha.** Este quadro consolida a fila vigente. As siglas e IDs dos contratos foram preservados. Compilação, teste em jogo e aceite do usuário são evidências distintas. A [estimativa ponderada da demo](PROGRESSO-GERAL.md) foi atualizada para **38,25%**.
 
 ## Ordem de implementação disponível
 
-1. **AUT-11 / AUD** — controle de volume da abertura local com as mídias atuais.
-2. **AUT-13 / VIS / AUD** — acabamento provisório de ator, alvo, ação e impacto sobre os eventos existentes.
-3. **SIS / CIC / AUT-09** — Inventário de QA e integração do consumo único do item literário.
-4. **LAB-PVE / CIC** — reaproveitar formações nas preparações PvE que já aceitam elenco configurável.
-5. **EXP / CIC** — quando priorizado, ligar seleção e conclusão de fases a um recorte de QA usando o catálogo já entregue.
+1. **AUT-11 / AUD** — controle de volume da abertura local integrado à prévia. Aceite auditivo pendente.
+2. **AUT-13 / VIS / AUD** — tipo de ação e destaque de múltiplos alvos integrados à HUD. Aceite visual pendente.
+3. **SIS / CIC / AUT-09** — consulta inicial do Inventário de QA integrada ao saldo literário existente. Aceite em jogo pendente.
+4. **LAB-PVE / CIC** — Ritual com Felipe e Ritual do Chefe testados com sucesso pelo usuário. As três formações salvas seguem para teste específico.
+5. **EXP / CIC** — trilha de fases de QA ligada ao catálogo, combate e save separado. Aceite em jogo pendente.
 
-Os aceites abaixo podem ocorrer em paralelo. EXE e APK ficam para a retomada do empacotamento, conforme combinado.
+**HUB / VIS — Aceites e retorno.** Telas do Pub e Terminal panorâmico 3D aprovados na prévia. O Terminal ganhou o botão Voltar na barra superior quando acessado pelo Hub 3D. Retorno pelo botão Voltar confirmado pelo usuário. Verificar atalho 2D, toque e outras proporções no próximo pacote.
+
+**Próximo bloco de implementação · VIS / AUT-13 / AUT-16 / LAB-QA.** Campo de batalha e HUD provisórios. A sequência está detalhada abaixo. Os aceites das entregas anteriores podem ocorrer em paralelo. EXE e APK ficam para a retomada do empacotamento, conforme combinado.
+
+## HUB / VIS — Fundo panorâmico do Terminal (adiado)
+
+Usar o fundo urbano noturno da tela 2D de bilhetes como base do Terminal em vista panorâmica. Estender a composição pelas laterais com arquitetura, pontes, trilhos e iluminação coerentes com a arte atual. Preservar as proporções da área central e manter letreiros, bilhetes e navegação como elementos interativos. Retomar quando solicitado.
+
+## HUB / VIS — Interior do Pub 3D
+
+- **Prévia.** Pub em tijolo e madeira com quadro, balcão e palco. A entrada pelo Hub 3D abre o salão no desktop. O cabeçalho alterna o salão e o panorama 2D.
+- **Aceite.** Conferir os três acessos na visão geral e individualmente no foco, transições e retorno ao Hub, além do retorno do Quadro Negro e das telas provisórias de Bar e Performance.
+
+## HUB / VIS — Acabamento da praça 3D
+
+- **Prévia.** O Hub principal recebeu pavimento em placas, água na fonte, árvores floridas, postes, detalhes no vidro e na marquise do Terminal, escadaria e estandartes da Biblioteca e toldo listrado no Pub, guiados pela arte do panorama.
+- **Aceite.** Conferir a leitura dos destinos durante o dia, à noite e nos recortes focados. Os detalhes são montados ao jogar, inclusive quando a prévia parte do EditableHub.
+
+## HUB / VIS — Interior da Biblioteca 3D
+
+- **Prévia.** Salão de leitura provisório com estantes, pilares, claraboia e porta de Compêndios. Entrar pelo Hub 3D no desktop abre o salão. Na Biblioteca desktop, o botão do cabeçalho alterna 2D e 3D. Mobile conserva o panorama.
+- **Aceite.** Salão 3D aprovado pelo usuário. Acabamento rústico acrescentado com arcos e alvenaria, carvalho escuro, ferragens de latão e peças de leitura. Conferir o acabamento no panorama e nos três recortes focados.
+
+## HUB / VIS — Horário e clima no panorama
+
+- **Prévia local.** Relógio do dispositivo alterna amanhecer (05h–07h), dia (07h–17h), entardecer (17h–19h) e noite (19h–05h). O entardecer usa a arte de amanhecer com tonalidade mais quente.
+- **Teste em jogo.** No Hub, abra Opções para percorrer os horários e simular céu limpo, chuva ou tempestade. À noite, chuva e tempestade compartilham a arte chuvosa. Confirme o alinhamento dos acessos nos três recortes focados e no panorama. Os controles valem pela sessão atual.
+- **Hub 3D.** Compartilha o relógio e os controles de teste do panorama. Luz, cor e chuva mudam em jogo. Movimento Reduzido aplica as trocas de imediato e mantém a chuva estática. Conferir no Hub editável e na prévia 3D, nos enquadramentos focado e panorâmico.
+- **Próximo corte.** Seleção de cidade e consulta de clima real, com fallback para o relógio e sem uso de GPS.
+
+## HUB / VIS — Edição na Unreal
+
+- **Disponível.** Abrir-Editor.cmd abre EditableHub. Cenário 3D, luzes e sete pontos de navegação podem ser movidos no Editor. BattleArena abre separadamente no Navegador de Conteúdo. Compilação e abertura sem janela passaram.
+- **Primeiro corte em UMG.** A barra inferior usa Content/UI/WBP_HubNavigation. No Designer, editar rótulos, aparência, ordem e espaçamento dos cinco botões. Os nomes internos Nav_Left, Nav_Center, Nav_Right, Nav_View e Nav_Options ligam os botões ao Hub. O asset foi salvo e reaberto em uma segunda execução da Unreal. Verificar clique e toque em jogo.
+- **Próximos cortes de edição.** Migrar a faixa de destinos e os menus 2D para UMG, seguidos da HUD e das telas internas por rota. Preservar as ligações com o núcleo de combate, catálogos, saves e regras de validação. Conferir o modo Jogar no Editor e a edição seguida de reabertura.
+- **Roteiro atual.** [Como abrir e editar](../../entregas/07-cenarios3d-personagens-animacoes/README.md#projeto-jogável-no-editor).
+
+## VIS / ART / AUT-13 — Artes de combate recebidas em 30/11
+
+1. **Fundo genérico.** Usar primeiro as variantes desktop (1678 × 937) e mobile (937 × 1679) como fundo das arenas de teste Padrão e Clássica na prévia. Conferir enquadramento, contraste e áreas livres da HUD.
+2. **A Bola Perdida.** Quatro fundos em pares desktop (2752 × 1536) e mobile (1536 × 2752), identificados como campo 1–3 e campo 2–6. Na prévia, o tutorial Padrão usa o primeiro par na onda Centelha e o segundo em Rajada e Trovão. A associação ao catálogo definitivo de fases continua pendente.
+3. **Retratos.** Filhote, Igor/Dálmata e Michel/Tigre Branco, todos em 1254 × 1254. Visíveis no Atlas Geral e associados aos IDs correspondentes para aparecer no painel do turno quando fizerem parte do elenco ativo.
+
+[Fundos](../../entregas/07-cenarios3d-personagens-animacoes/README.md#artes-de-batalha-recebidas) · [Retratos](../../entregas/05-hub-identidade-e-arte2d/README.md#retratos-recebidos).
+
+## VIS / AUT-13 / AUT-16 / LAB-QA — Campo de batalha e HUD
+
+**Base disponível.** A prévia já tem arena Padrão em profundidade, câmera lateral Clássica, marcadores provisórios, leitura de HP/escudo e efeitos, controles de habilidades e indicadores locais de chefe e turnos. Usar esses fluxos como base da adaptação.
+
+1. **VIS / ART — Arena e âncoras.** Mapa editável BattleArena salvo e carregado na Unreal. Inclui piso, iluminação, estrado de chefe e 11 pontos editáveis. No Padrão, o mapa usa os pontos para posicionar as esferas provisórias. A apresentação consulta os sockets da malha, quando disponíveis, com posições calculadas a partir do volume do marcador como apoio. Falta conferir o enquadramento em jogo e validar a troca por malha e animação com a arte final.
+2. **VIS / AUT-16 — Câmera híbrida.** Adaptar a câmera Padrão para 9:16 e 16:9, com chefe no terço superior, aliados na base, área segura e espaço para o rodapé. Preservar o enquadramento e os comandos do Clássico lateral. Verificar cinco combatentes por lado, janelas estreitas, toque e Movimento Reduzido.
+3. **AUT-13 / VIS — HUD.** No topo, ligar HP percentual, limiares de fase, passivas inspecionáveis, ciclos, ondas e controles disponíveis. No campo, ligar o anel do turno aos pés, impactos ao torso e placas ao topo da cabeça, com nível, elemento, HP, escudo distinto e contadores de status. No rodapé Padrão, exibir retrato, nome, nível, A1/A2/A3 com passiva, recarga ou bloqueio, e iniciativa prevista por AP. Reusar o estado e os eventos C++20 para que a apresentação preserve AP, resultado e relógio de combate.
+4. **LAB-QA / AUT-16 — Aceite.** Cobrir encontro de equipe, ondas e chefe em 9:16 e 16:9. Conferir sobreposição entre HUD e alvos, transições de turno e fase, pausa e velocidade, inspeção de passivas, escudo, estados e retorno. Verificar equivalência do resultado com Movimento Reduzido e regressão do Clássico.
+
+**Primeiro corte da HUD na prévia.** O modo Padrão tem painel de chefe com HP percentual, escudo em faixa separada no painel e no campo, rodapé de AP atual e cartões de habilidade ajustados para telas estreitas. A fila de AP mostra valores atuais em ordem decrescente. Ainda faltam previsão de turnos, limiares e inspeção de passivas do chefe, nível e elemento, e validação da leitura em jogo.
+
+A montagem provisória pode começar com os recursos atuais. Malhas, rigs, clipes finais e mapa editável do Hub seguem adiados. [Especificação recebida](../../entregas/07-cenarios3d-personagens-animacoes/recebidos/2026-11-29_especificacao-campo-de-batalha-e-hud_v01.md).
+
+## VIS / AUT-13 — Fatia 3D
+
+- **Pode avançar.** Preparar o roteiro de importação e aceite de uma arena pequena e um personagem. Cobrir câmera Padrão e Clássica, contato dos pés, materiais escaláveis e eventos de início, impacto e fim da animação. Verificar que velocidade visual e pulo preservam o resultado e o relógio de combate.
+- **Adiado.** Produção e integração do Terraço da Vigília e de Felipe/Umbra. Para retomar, conferir formato editável, vistas em pose neutra, malha com esqueleto, materiais, clipes e direitos de uso. O mapa editável do Hub segue como frente própria. [Entrega 3D](../../entregas/07-cenarios3d-personagens-animacoes/README.md).
 
 ## AUT-10 / AUT-11
 
-- **Entregue.** Contrato de mídia local, player de abertura, retorno ao Hub, variantes e marcador implementados. O Pixel 7 virtual executou a abertura no recorte documentado.
-- **Pode avançar.** Adicionar controle de volume do player local. Preparar a integração de legendas quando o roteiro tiver texto e marcações.
+- **Entregue.** Contrato de mídia local, player de abertura, volume local persistente de 0 a 100%, retorno ao Hub, variantes e marcador implementados. O Pixel 7 virtual executou a abertura no recorte documentado.
+- **Pode avançar.** Preparar a integração de legendas quando o roteiro tiver texto e marcações.
 - **Validação.** Volume, áudio, pulo, revisão, falha, segundo plano e retomada do marcador por plataforma.
 - **Depende de decisão ou material.** Legendas finais, arte lateral e abertura automática. A prévia YouTube da História é um fluxo separado no bloco EXP. [Player local](AUT-11-PLAYER-LOCAL.md).
 
 ## AUT-13
 
-- **Entregue.** Fila de eventos consumida pela HUD com feedback provisório de ator, alvo e fases da ação.
-- **Pode avançar.** Refinar a legibilidade e sinais provisórios de início, impacto e fim sobre os eventos existentes.
+- **Entregue.** Fila de eventos consumida pela HUD com ator, tipo de ação, fases e destaque dos alvos atingidos. A HUD mostra o nome de um alvo ou a quantidade quando houver vários.
+- **Pode avançar.** Refinar sinais provisórios adicionais conforme a leitura da HUD em jogo.
 - **Validação.** Ações em área, efeitos, cancelamento, som opcional, outras proporções e Movimento Reduzido.
 - **Depende de material.** Rig, animações, VFX e áudio autorais para acabamento. [Eventos visuais](AUT-13-EVENTOS-VISUAIS.md).
 
@@ -50,14 +111,15 @@ Os aceites abaixo podem ocorrer em paralelo. EXE e APK ficam para a retomada do 
 ## PvE / LAB-PVE / WAVE / SEQ / PAR
 
 - **Entregue.** LAB-PVE-01 a 06 em código. Ritual, Ondas, Pontuação, Sobrevivência, Equipes Sequenciais e Três Frentes acessíveis nas rotas de QA.
-- **Pode avançar.** Ligar formações às preparações que já aceitam seleção, reaproveitar encontros isolados e melhorar a leitura dos resultados conforme o modo.
+- **Aceite em jogo.** Ritual com Felipe, Ritual do Chefe, Laboratório de Equipe e Três Frentes aprovados pelo usuário no recorte testado. As três frentes foram testadas com sucesso.
+- **Pode avançar.** Reaproveitar encontros isolados e melhorar a leitura dos resultados. A preparação do Ritual é o primeiro acesso a formações. As demais composições de laboratório conservam os contratos atuais.
 - **Validação.** LAB-PVE-02 a 06 por modo, com composição, transição, contadores, resultado e retorno ao Terminal. Tutoriais padrão e clássico têm aceites próprios.
 - **Depende de ficha.** Chefes, composições, limiares, recompensas e encontros oficiais. [Fila histórica por laboratório](FILA-DESENVOLVIMENTO-INDEPENDENTE.md).
 
 ## CIC / AUT-09
 
 - **Entregue.** Formações com três espaços por elenco de QA na preparação, histórico local do Pub e persistência isolada de História, capas e Atlas.
-- **Pode avançar.** Catálogo, consulta e quantidades no Inventário de QA. Primeiro item integrado é o de desbloqueio da capa, preservando consumo único e save compatível.
+- **Pode avançar.** Inventário de QA consulta o item de desbloqueio da capa no save literário. O consumo único segue no fluxo da capa. Ampliação do catálogo aguarda novos itens definidos.
 - **Validação.** Salvar, carregar e aplicar formação. Reabrir histórico e conferir vitória, derrota, abandono e recibos. Conferir recuperação de saves e retomada de capa e correlação.
 - **Depende de regra.** Economia, drops, equipamentos, recompensas reais e presets de produção compartilhados. [Formações, Pub e acervo](2026-11-29_formacoes-pub-acervo_v01.md).
 
@@ -71,7 +133,7 @@ Os aceites abaixo podem ocorrer em paralelo. EXE e APK ficam para a retomada do 
 ## EXP
 
 - **Entregue.** Piloto História QA, busca do acervo com filtros, catálogos de fases e vídeos, histórico do Pub e cinco pilotos de Games. Ritmo tem quatro faixas e relógio de áudio em código.
-- **Pode avançar.** Ligar seleção e conclusão de fases a um recorte de QA. Associar conteúdo recebido por ID.
+- **Pode avançar.** Associar conteúdo recebido por ID. A trilha de QA já exercita entrada em combate, desbloqueio e conclusão por fases.
 - **Validação.** Fluxos História → Atlas, histórico do Pub e busca em Windows e Android. O YouTube segue com teste de reprodução e incorporação pendente. Em Games, verificar toque e os cinco jogos nos próximos pacotes.
 - **Depende de conteúdo.** Fases oficiais, personagens-chave, nomes de partes, Volume 5 e caçadas definitivas. A versão musical de Ritmo permanece pausada até faixa, mapa e calibração.
 

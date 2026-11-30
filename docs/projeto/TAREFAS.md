@@ -1,6 +1,8 @@
 # Quadro vigente — 29/11/2026
 
-A [fila técnica por blocos](2026-11-29_fila-tecnica-por-blocos_v01.md) é a referência atual. A ordem de implementação começa por AUT-11 / AUD e AUT-13 / VIS. Consulte cada bloco para ver tarefas disponíveis, aceites e dependências. Abaixo ficam os registros anteriores.
+A [fila técnica por blocos](2026-11-29_fila-tecnica-por-blocos_v01.md) é a referência atual. A ordem e o estado de cada bloco estão na fila técnica. Consulte cada bloco para ver tarefas disponíveis, aceites e dependências. Abaixo ficam os registros anteriores.
+
+**Próximo bloco · VIS / AUT-13 / AUT-16 / LAB-QA.** Campo de batalha provisório com âncoras, câmera Padrão em 9:16 e 16:9, HUD ligada ao núcleo e regressão do Clássico. [Sequência e critérios de aceite](2026-11-29_fila-tecnica-por-blocos_v01.md#vis--aut-13--aut-16--lab-qa--campo-de-batalha-e-hud).
 
 ## Histórico e referências
 

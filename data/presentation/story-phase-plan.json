@@ -1,4 +1,8 @@
 {
   "schemaVersion": 1,
-  "chapters": {}
+  "chapters": {},
+  "qaPilot": [
+    { "id": "qa-ritual", "title": "Patrulha de teste", "encounter": "ritual" },
+    { "id": "qa-phased", "title": "Guardião de teste", "encounter": "phased" }
+  ]
 }

@@ -1,6 +1,6 @@
 # Quadro vigente — 29/11/2026
 
-A [fila técnica por blocos](2026-11-29_fila-tecnica-por-blocos_v01.md) é a referência atual. A ordem de implementação começa por AUT-11 / AUD e AUT-13 / VIS. Consulte cada bloco para ver tarefas disponíveis, aceites e dependências. Abaixo ficam os registros anteriores.
+A [fila técnica por blocos](2026-11-29_fila-tecnica-por-blocos_v01.md) é a referência atual. A ordem e o estado de cada bloco estão na fila técnica. Consulte cada bloco para ver tarefas disponíveis, aceites e dependências. Abaixo ficam os registros anteriores.
 
 ## Histórico e referências
 

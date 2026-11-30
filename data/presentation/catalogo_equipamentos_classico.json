@@ -1,0 +1,601 @@
+{
+  "$schema": "mundus-lupis-disco/equipment-classic-v1",
+  "catalogMetadata": {
+    "catalogId": "CAT_EQUIP_CLASSIC_V1",
+    "catalogVersion": "1.0.0",
+    "project": "Mundus Lupis Disco (LOBO)",
+    "combatProfile": "Classic",
+    "languageDefault": "pt-BR",
+    "namingAndLocalizationPolicy": {
+      "immutableKeyField": "itemId / abilityId / characterTag",
+      "editableDisplayFields": [
+        "displayName",
+        "displayDescription",
+        "loreNote"
+      ],
+      "rule": "O núcleo C++20 e o progresso de maestria de habilidades (AP aprendido) referenciam EXCLUSIVAMENTE os IDs imutáveis ('itemId' e 'abilityId'). Você pode alterar livremente 'displayName', 'displayDescription' e 'loreNote' sem perder o progresso de AP aprendido dos personagens."
+    }
+  },
+  "globalRules": {
+    "slotsPerCharacter": 5,
+    "abilityLearningSystem": {
+      "inspiredBy": "Final Fantasy IX (AP Mastery)",
+      "activeWhileEquipped": true,
+      "permanentOnMastery": true,
+      "apSource": "Confrontos da Linha de Evento Especial em Modo Clássico (-CombatProfile=Classic)."
+    },
+    "supportedElementalAffinities": [
+      "Umbra",
+      "Luz",
+      "Natureza"
+    ],
+    "classicDefenseRule": "O comando ativo 'Defesa' no Modo Clássico aplica floor(dano / 2) até ser consumido ou expirar na próxima oportunidade natural, mantendo-se separado de DEF/RES dos equipamentos e de StandardShield."
+  },
+  "slots": [
+    {
+      "slotId": "CLS_SLOT_WEAPON",
+      "displayName": "Arma",
+      "localizationKey": "LOC_SLOT_CLS_WEAPON"
+    },
+    {
+      "slotId": "CLS_SLOT_HEAD",
+      "displayName": "Cabeça",
+      "localizationKey": "LOC_SLOT_CLS_HEAD"
+    },
+    {
+      "slotId": "CLS_SLOT_ARM",
+      "displayName": "Braço",
+      "localizationKey": "LOC_SLOT_CLS_ARM"
+    },
+    {
+      "slotId": "CLS_SLOT_BODY",
+      "displayName": "Corpo",
+      "localizationKey": "LOC_SLOT_CLS_BODY"
+    },
+    {
+      "slotId": "CLS_SLOT_ACCESSORY",
+      "displayName": "Acessório",
+      "localizationKey": "LOC_SLOT_CLS_ACCESSORY"
+    }
+  ],
+  "playableCharacterTags": [
+    {
+      "tag": "WOLF_FELIPE",
+      "displayName": "Felipe, O Lobo da Cidade",
+      "role": "Protagonista / Observador"
+    },
+    {
+      "tag": "WOLF_PUP",
+      "displayName": "O Filhote",
+      "role": "Aliado / Protegido"
+    },
+    {
+      "tag": "CHAR_MICHEL",
+      "displayName": "Michel",
+      "role": "Aliado / Elo Urbano"
+    },
+    {
+      "tag": "CHAR_DALMATIAN",
+      "displayName": "O Dálmata",
+      "role": "Aliado / Companheiro de Vigília"
+    }
+  ],
+  "items": [
+    {
+      "itemId": "EQ_CLS_WPN_01",
+      "slotId": "CLS_SLOT_WEAPON",
+      "tier": 1,
+      "displayName": "Garras do Asfalto Noturno",
+      "displayDescription": "Manoplas urbanas reforçadas para combate próximo sob a garoa.",
+      "localizationKeyName": "LOC_ITEM_EQ_CLS_WPN_01_NAME",
+      "localizationKeyDesc": "LOC_ITEM_EQ_CLS_WPN_01_DESC",
+      "allowedTags": [
+        "WOLF_FELIPE"
+      ],
+      "stats": {
+        "ATK": 28,
+        "MAG": 10,
+        "SPD": 2,
+        "CRIT_RATE_PCT": 5.0
+      },
+      "elementalAffinities": {
+        "attackElement": "Umbra",
+        "boostElementDamagePct": {
+          "Umbra": 15.0
+        },
+        "resistElementPct": {}
+      },
+      "teachableAbilities": [
+        {
+          "abilityId": "CLS_ABL_ASPHALT_CLAW",
+          "displayName": "Golpe da Garoa",
+          "type": "ActiveSkill",
+          "requiredAP": 25,
+          "description": "Ataque físico de elemento Umbra contra um alvo."
+        },
+        {
+          "abilityId": "CLS_PAS_NIGHT_INSTINCT",
+          "displayName": "Instinto Noturno",
+          "type": "PassiveSupport",
+          "requiredAP": 40,
+          "description": "Aumenta a taxa de contra-ataque físico em +15% no Modo Clássico."
+        }
+      ],
+      "acquisitionSource": "Inicial / Loja de Fichas Clássicas (Tier 1)"
+    },
+    {
+      "itemId": "EQ_CLS_WPN_02",
+      "slotId": "CLS_SLOT_WEAPON",
+      "tier": 2,
+      "displayName": "Lâmina do Eclipse Urbano",
+      "displayDescription": "Forjada com fragmentos de frequência crepuscular que cortam sombras.",
+      "localizationKeyName": "LOC_ITEM_EQ_CLS_WPN_02_NAME",
+      "localizationKeyDesc": "LOC_ITEM_EQ_CLS_WPN_02_DESC",
+      "allowedTags": [
+        "WOLF_FELIPE"
+      ],
+      "stats": {
+        "ATK": 54,
+        "MAG": 24,
+        "SPD": 4,
+        "CRIT_RATE_PCT": 10.0
+      },
+      "elementalAffinities": {
+        "attackElement": "Umbra",
+        "boostElementDamagePct": {
+          "Umbra": 20.0,
+          "Luz": 10.0
+        },
+        "resistElementPct": {}
+      },
+      "teachableAbilities": [
+        {
+          "abilityId": "CLS_ABL_ECLIPSE_SLASH",
+          "displayName": "Corte do Eclipse",
+          "type": "ActiveSkill",
+          "requiredAP": 65,
+          "description": "Dano híbrido Umbra/Luz que ignora 25% da DEF inimiga."
+        },
+        {
+          "abilityId": "CLS_PAS_SHADOW_KILLER",
+          "displayName": "Caçador de Dissonâncias",
+          "type": "PassiveSupport",
+          "requiredAP": 50,
+          "description": "+25% de dano físico contra inimigos do tipo Dissonância/Sombra."
+        }
+      ],
+      "acquisitionSource": "Loja de Fichas Clássicas (Tier 2)"
+    },
+    {
+      "itemId": "EQ_CLS_WPN_03",
+      "slotId": "CLS_SLOT_WEAPON",
+      "tier": 1,
+      "displayName": "Bastão de Raiz Serena",
+      "displayDescription": "Cajado leve entalhado com veios luminosos da Natureza.",
+      "localizationKeyName": "LOC_ITEM_EQ_CLS_WPN_03_NAME",
+      "localizationKeyDesc": "LOC_ITEM_EQ_CLS_WPN_03_DESC",
+      "allowedTags": [
+        "WOLF_PUP"
+      ],
+      "stats": {
+        "ATK": 16,
+        "MAG": 30,
+        "SPR": 6,
+        "SPD": 3
+      },
+      "elementalAffinities": {
+        "attackElement": "Natureza",
+        "boostElementDamagePct": {
+          "Natureza": 20.0
+        },
+        "resistElementPct": {}
+      },
+      "teachableAbilities": [
+        {
+          "abilityId": "CLS_ABL_VERDANT_PULSE",
+          "displayName": "Pulso Verdejante",
+          "type": "ActiveSkill",
+          "requiredAP": 25,
+          "description": "Restaura HP de um aliado e remove Veneno."
+        },
+        {
+          "abilityId": "CLS_PAS_MP_CONSERVATION",
+          "displayName": "Eco Econômico",
+          "type": "PassiveSupport",
+          "requiredAP": 45,
+          "description": "Reduz em 20% o custo de SP/MP das habilidades mágicas."
+        }
+      ],
+      "acquisitionSource": "Inicial / Loja de Fichas Clássicas (Tier 1)"
+    },
+    {
+      "itemId": "EQ_CLS_WPN_04",
+      "slotId": "CLS_SLOT_WEAPON",
+      "tier": 1,
+      "displayName": "Tonfa Tática da Vigília",
+      "displayDescription": "Equipamento urbano equilibrado para defesa rápida e precisão.",
+      "localizationKeyName": "LOC_ITEM_EQ_CLS_WPN_04_NAME",
+      "localizationKeyDesc": "LOC_ITEM_EQ_CLS_WPN_04_DESC",
+      "allowedTags": [
+        "CHAR_MICHEL"
+      ],
+      "stats": {
+        "ATK": 24,
+        "DEF": 6,
+        "MAG": 14,
+        "SPD": 4
+      },
+      "elementalAffinities": {
+        "attackElement": "Luz",
+        "boostElementDamagePct": {
+          "Luz": 15.0
+        },
+        "resistElementPct": {}
+      },
+      "teachableAbilities": [
+        {
+          "abilityId": "CLS_ABL_TACTICAL_BREAK",
+          "displayName": "Quebra de Guarda",
+          "type": "ActiveSkill",
+          "requiredAP": 30,
+          "description": "Ataque físico que reduz a DEF do alvo por 2 turnos."
+        },
+        {
+          "abilityId": "CLS_PAS_FIRST_STRIKE_CLASSIC",
+          "displayName": "Prontidão Urbana",
+          "type": "PassiveSupport",
+          "requiredAP": 40,
+          "description": "Inicia o combate clássico com +35% da barra ATB preenchida."
+        }
+      ],
+      "acquisitionSource": "Inicial / Loja de Fichas Clássicas (Tier 1)"
+    },
+    {
+      "itemId": "EQ_CLS_WPN_05",
+      "slotId": "CLS_SLOT_WEAPON",
+      "tier": 1,
+      "displayName": "Alabarda do Sentinela",
+      "displayDescription": "Haste metálica de longo alcance usada pelos guardiões da vigília.",
+      "localizationKeyName": "LOC_ITEM_EQ_CLS_WPN_05_NAME",
+      "localizationKeyDesc": "LOC_ITEM_EQ_CLS_WPN_05_DESC",
+      "allowedTags": [
+        "CHAR_DALMATIAN"
+      ],
+      "stats": {
+        "ATK": 32,
+        "DEF": 4,
+        "MAG": 12,
+        "SPD": 2
+      },
+      "elementalAffinities": {
+        "attackElement": "Luz",
+        "boostElementDamagePct": {
+          "Luz": 20.0
+        },
+        "resistElementPct": {}
+      },
+      "teachableAbilities": [
+        {
+          "abilityId": "CLS_ABL_VIGIL_THRUST",
+          "displayName": "Investida da Vigília",
+          "type": "ActiveSkill",
+          "requiredAP": 30,
+          "description": "Golpe perfurante de Luz que causa dano extra contra Umbra."
+        },
+        {
+          "abilityId": "CLS_PAS_COVER_ALLY",
+          "displayName": "Guarda Leal",
+          "type": "PassiveSupport",
+          "requiredAP": 50,
+          "description": "Intercepta ataques físicos de alvo único dirigidos a aliados com HP abaixo de 30%."
+        }
+      ],
+      "acquisitionSource": "Inicial / Loja de Fichas Clássicas (Tier 1)"
+    },
+    {
+      "itemId": "EQ_CLS_HEAD_01",
+      "slotId": "CLS_SLOT_HEAD",
+      "tier": 1,
+      "displayName": "Visor de Frequência Lunar",
+      "displayDescription": "Lente polarizada que filtra ilusões e estabiliza o foco mental.",
+      "localizationKeyName": "LOC_ITEM_EQ_CLS_HEAD_01_NAME",
+      "localizationKeyDesc": "LOC_ITEM_EQ_CLS_HEAD_01_DESC",
+      "allowedTags": [
+        "WOLF_FELIPE",
+        "CHAR_MICHEL",
+        "CHAR_DALMATIAN"
+      ],
+      "stats": {
+        "DEF": 12,
+        "SPR": 14,
+        "ACC_PCT": 10.0
+      },
+      "elementalAffinities": {
+        "attackElement": null,
+        "boostElementDamagePct": {},
+        "resistElementPct": {
+          "Umbra": 20.0
+        }
+      },
+      "teachableAbilities": [
+        {
+          "abilityId": "CLS_PAS_SILENCE_IMMUNITY",
+          "displayName": "Mente Blindada",
+          "type": "PassiveSupport",
+          "requiredAP": 35,
+          "description": "Concede imunidade ao estado Silêncio no Modo Clássico."
+        }
+      ],
+      "acquisitionSource": "Loja de Fichas Clássicas (Tier 1)"
+    },
+    {
+      "itemId": "EQ_CLS_HEAD_02",
+      "slotId": "CLS_SLOT_HEAD",
+      "tier": 1,
+      "displayName": "Capuz da Folha Orvalhada",
+      "displayDescription": "Tecido leve que amplifica a sintonia espiritual e a regeneração.",
+      "localizationKeyName": "LOC_ITEM_EQ_CLS_HEAD_02_NAME",
+      "localizationKeyDesc": "LOC_ITEM_EQ_CLS_HEAD_02_DESC",
+      "allowedTags": [
+        "WOLF_PUP",
+        "WOLF_FELIPE"
+      ],
+      "stats": {
+        "DEF": 10,
+        "SPR": 18,
+        "MAG": 8
+      },
+      "elementalAffinities": {
+        "attackElement": null,
+        "boostElementDamagePct": {
+          "Natureza": 15.0
+        },
+        "resistElementPct": {
+          "Natureza": 25.0
+        }
+      },
+      "teachableAbilities": [
+        {
+          "abilityId": "CLS_PAS_AUTO_REGEN_CLASSIC",
+          "displayName": "Sopro Regenerativo",
+          "type": "PassiveSupport",
+          "requiredAP": 55,
+          "description": "Recupera 5% do HP Máximo no início de cada turno próprio no Modo Clássico."
+        }
+      ],
+      "acquisitionSource": "Loja de Fichas Clássicas (Tier 1)"
+    },
+    {
+      "itemId": "EQ_CLS_ARM_01",
+      "slotId": "CLS_SLOT_ARM",
+      "tier": 1,
+      "displayName": "Braçadeira do Terraço",
+      "displayDescription": "Proteção articulada para aparar golpes diretos em combate.",
+      "localizationKeyName": "LOC_ITEM_EQ_CLS_ARM_01_NAME",
+      "localizationKeyDesc": "LOC_ITEM_EQ_CLS_ARM_01_DESC",
+      "allowedTags": [
+        "WOLF_FELIPE",
+        "WOLF_PUP",
+        "CHAR_MICHEL",
+        "CHAR_DALMATIAN"
+      ],
+      "stats": {
+        "DEF": 16,
+        "SPR": 10,
+        "ATK": 6
+      },
+      "elementalAffinities": {
+        "attackElement": null,
+        "boostElementDamagePct": {},
+        "resistElementPct": {
+          "Luz": 15.0
+        }
+      },
+      "teachableAbilities": [
+        {
+          "abilityId": "CLS_PAS_GUARD_BOOST",
+          "displayName": "Postura Firme",
+          "type": "PassiveSupport",
+          "requiredAP": 30,
+          "description": "Aumenta a mitigação do comando Defesa Clássica de 50% para 65%."
+        }
+      ],
+      "acquisitionSource": "Loja de Fichas Clássicas (Tier 1)"
+    },
+    {
+      "itemId": "EQ_CLS_ARM_02",
+      "slotId": "CLS_SLOT_ARM",
+      "tier": 2,
+      "displayName": "Manopla do Círculo Sonoro",
+      "displayDescription": "Canaliza vibrações harmônicas que aceleram a recuperação de ATB.",
+      "localizationKeyName": "LOC_ITEM_EQ_CLS_ARM_02_NAME",
+      "localizationKeyDesc": "LOC_ITEM_EQ_CLS_ARM_02_DESC",
+      "allowedTags": [
+        "WOLF_FELIPE",
+        "CHAR_MICHEL",
+        "CHAR_DALMATIAN"
+      ],
+      "stats": {
+        "DEF": 22,
+        "SPR": 18,
+        "SPD": 4,
+        "ATK": 10
+      },
+      "elementalAffinities": {
+        "attackElement": null,
+        "boostElementDamagePct": {
+          "Luz": 15.0,
+          "Umbra": 15.0
+        },
+        "resistElementPct": {}
+      },
+      "teachableAbilities": [
+        {
+          "abilityId": "CLS_PAS_AUTO_HASTE_CLASSIC",
+          "displayName": "Ritmo Acelerado",
+          "type": "PassiveSupport",
+          "requiredAP": 80,
+          "description": "Aumenta a velocidade de preenchimento da barra ATB em +20% durante toda a batalha."
+        }
+      ],
+      "acquisitionSource": "Loja de Fichas Clássicas (Tier 2)"
+    },
+    {
+      "itemId": "EQ_CLS_BODY_01",
+      "slotId": "CLS_SLOT_BODY",
+      "tier": 1,
+      "displayName": "Sobretudo da Vigília Noturna",
+      "displayDescription": "Casaco escuro resistente à garoa e às distorções sombrias da metrópole.",
+      "localizationKeyName": "LOC_ITEM_EQ_CLS_BODY_01_NAME",
+      "localizationKeyDesc": "LOC_ITEM_EQ_CLS_BODY_01_DESC",
+      "allowedTags": [
+        "WOLF_FELIPE",
+        "CHAR_MICHEL",
+        "CHAR_DALMATIAN"
+      ],
+      "stats": {
+        "DEF": 24,
+        "SPR": 16,
+        "HP": 120
+      },
+      "elementalAffinities": {
+        "attackElement": null,
+        "boostElementDamagePct": {},
+        "resistElementPct": {
+          "Umbra": 30.0
+        }
+      },
+      "teachableAbilities": [
+        {
+          "abilityId": "CLS_PAS_HP_PLUS_15",
+          "displayName": "Vigor da Metrópole",
+          "type": "PassiveSupport",
+          "requiredAP": 35,
+          "description": "Aumenta o HP Máximo em +15% no Modo Clássico."
+        }
+      ],
+      "acquisitionSource": "Inicial / Loja de Fichas Clássicas (Tier 1)"
+    },
+    {
+      "itemId": "EQ_CLS_BODY_02",
+      "slotId": "CLS_SLOT_BODY",
+      "tier": 1,
+      "displayName": "Túnica do Bosque Silencioso",
+      "displayDescription": "Veste leve tecida com fibras naturais que absorvem energia elemental.",
+      "localizationKeyName": "LOC_ITEM_EQ_CLS_BODY_02_NAME",
+      "localizationKeyDesc": "LOC_ITEM_EQ_CLS_BODY_02_DESC",
+      "allowedTags": [
+        "WOLF_PUP",
+        "CHAR_MICHEL"
+      ],
+      "stats": {
+        "DEF": 18,
+        "SPR": 26,
+        "HP": 100,
+        "MAG": 10
+      },
+      "elementalAffinities": {
+        "attackElement": null,
+        "boostElementDamagePct": {},
+        "resistElementPct": {
+          "Natureza": 50.0
+        }
+      },
+      "teachableAbilities": [
+        {
+          "abilityId": "CLS_PAS_FREEZE_IMMUNITY",
+          "displayName": "Calor Interior",
+          "type": "PassiveSupport",
+          "requiredAP": 40,
+          "description": "Concede imunidade ao estado Congelamento no Modo Clássico."
+        }
+      ],
+      "acquisitionSource": "Loja de Fichas Clássicas (Tier 1)"
+    },
+    {
+      "itemId": "EQ_CLS_ACC_01",
+      "slotId": "CLS_SLOT_ACCESSORY",
+      "tier": 1,
+      "displayName": "Pingente do Disco Lunar",
+      "displayDescription": "Amuleto sonoro que ressoa com as frequências purificadas do Estúdio.",
+      "localizationKeyName": "LOC_ITEM_EQ_CLS_ACC_01_NAME",
+      "localizationKeyDesc": "LOC_ITEM_EQ_CLS_ACC_01_DESC",
+      "allowedTags": [
+        "WOLF_FELIPE",
+        "WOLF_PUP",
+        "CHAR_MICHEL",
+        "CHAR_DALMATIAN"
+      ],
+      "stats": {
+        "SPR": 12,
+        "MAG": 8,
+        "RESIST_PCT": 15.0
+      },
+      "elementalAffinities": {
+        "attackElement": null,
+        "boostElementDamagePct": {
+          "Luz": 10.0,
+          "Umbra": 10.0,
+          "Natureza": 10.0
+        },
+        "resistElementPct": {
+          "Luz": 20.0
+        }
+      },
+      "teachableAbilities": [
+        {
+          "abilityId": "CLS_PAS_AP_UP_20",
+          "displayName": "Sintonia de Aprendizado",
+          "type": "PassiveSupport",
+          "requiredAP": 50,
+          "description": "Aumenta em +20% os Pontos de Habilidade (AP) obtidos ao vencer batalhas clássicas."
+        }
+      ],
+      "acquisitionSource": "Recompensa de Capítulo / Loja de Fichas Clássicas (Tier 1)"
+    },
+    {
+      "itemId": "EQ_CLS_ACC_02",
+      "slotId": "CLS_SLOT_ACCESSORY",
+      "tier": 2,
+      "displayName": "Anel da Três Sintonias",
+      "displayDescription": "Relíquia rara que harmoniza Umbra, Luz e Natureza em equilíbrio.",
+      "localizationKeyName": "LOC_ITEM_EQ_CLS_ACC_02_NAME",
+      "localizationKeyDesc": "LOC_ITEM_EQ_CLS_ACC_02_DESC",
+      "allowedTags": [
+        "WOLF_FELIPE",
+        "WOLF_PUP",
+        "CHAR_DALMATIAN"
+      ],
+      "stats": {
+        "ATK": 12,
+        "MAG": 12,
+        "DEF": 12,
+        "SPR": 12,
+        "SPD": 3
+      },
+      "elementalAffinities": {
+        "attackElement": null,
+        "boostElementDamagePct": {
+          "Umbra": 15.0,
+          "Luz": 15.0,
+          "Natureza": 15.0
+        },
+        "resistElementPct": {
+          "Umbra": 25.0,
+          "Luz": 25.0,
+          "Natureza": 25.0
+        }
+      },
+      "teachableAbilities": [
+        {
+          "abilityId": "CLS_PAS_LIMIT_CHARGE_UP",
+          "displayName": "Ressonância Limite",
+          "type": "PassiveSupport",
+          "requiredAP": 75,
+          "description": "Aumenta em +25% a velocidade de carga da barra de Especial / Limit Break."
+        }
+      ],
+      "acquisitionSource": "Loja de Fichas Clássicas (Tier 2)"
+    }
+  ]
+}

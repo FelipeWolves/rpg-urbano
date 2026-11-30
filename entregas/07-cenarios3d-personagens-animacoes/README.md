@@ -7,6 +7,25 @@
 
 [Fila por bloco](../../docs/projeto/2026-11-29_fila-tecnica-por-blocos_v01.md#art--aud) · [Central de recebíveis](../NECESSIDADES-ATUAIS.md)
 
+## Projeto jogável no Editor
+
+Abra Abrir-Editor.cmd na raiz do projeto. O atalho abre o mapa EditableHub no RpgEngineProbe. Na lista de atores, use a vista de referência para localizar o cenário. Mova a geometria e as luzes para ajustar a composição. Os sete atores Destino controlam onde aparecem os acessos quando você clica em Jogar. Preserve as tags de cada destino para que o acesso continue ligado à rota.
+
+Durante Jogar, navegue pelo Terminal, Biblioteca, Pub, Games e demais entradas do Hub ou alterne para o panorama. Abra BattleArena no Navegador de Conteúdo quando quiser editar o campo de batalha separadamente. Use os arquivos do projeto para ajustar áreas que ainda são desenhadas pelo C++, como telas 2D, HUD e minijogos. Os catálogos de apresentação ficam em data/presentation na raiz do repositório. Alterações nas cópias em Content/Presentation servem para testes locais e podem ser substituídas no próximo preparo.
+
+## Artes de batalha recebidas
+
+- Campo genérico nas variantes [desktop](recebidos/BG-generico/) e mobile, para validar fundo e contraste da HUD.
+- [A Bola Perdida](recebidos/bg-a-bola-perdda/) com os campos identificados como 1–3 e 2–6, cada um em desktop e mobile. A associação aos IDs de fase está pendente.
+
+## Campo de batalha e HUD
+
+O mapa de combate editável está em [BattleArena.umap](../../experiments/unreal/RpgEngineProbe/Content/BattleArena.umap). No Editor, abra BattleArena no navegador de conteúdo e ajuste piso, luzes e pontos Ally_01 a Ally_05, Enemy_01 a Enemy_05 e Boss_01. Para iniciar uma batalha de prévia diretamente no mapa, execute `.scriptsabrir-preview.ps1 -BattleArena` a partir da raiz do projeto. Use `-Editor -BattleArena` para abrir o mapa para edição. A entrada padrão da prévia continua no Hub.
+
+Especificação recebida em 29/11/2026. Arena neutra, pontos de ancoragem, câmera híbrida e HUD podem avançar com manequins provisórios. Modelos finais e mapa editável seguem como entregas posteriores.
+
+[Especificação](recebidos/2026-11-29_especificacao-campo-de-batalha-e-hud_v01.md) · [Fila técnica e critérios de aceite](../../docs/projeto/2026-11-29_fila-tecnica-por-blocos_v01.md#vis--aut-13--aut-16--lab-qa--campo-de-batalha-e-hud).
+
 ## Orientações anteriores e histórico
 
 > **Terminal 3D.** O molde atual já tem [câmera por setor e atalho 2D](../../docs/projeto/2026-11-28_terminal-3d-setores-atalho_v01.md), compilados em Win64. Reteste em jogo pendente. Modelo do Felipe e mapa editável continuam adiados.

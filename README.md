@@ -1,3 +1,5 @@
+> **29/11/2026 — progresso da Pré-Alfa.** A demo integrada foi reestimada em **38,25%** após os avanços nos cenários 3D, na edição pela Unreal e na navegação. Os pacotes Windows e Android ainda são da rodada anterior.
+
 > **28/11/2026 — revisão da Pré-Alfa.** A demo integrada foi reestimada em **34,60%**. O Terminal compartilhado, a História, a Biblioteca, as capas e o Quadro Negro estão integrados no recorte de QA. Retestes de jogo e conteúdo definitivo seguem em aberto.
 
 > **28/11/2026 — Terminal.** Catálogo compartilhado, piloto 2D de QA e câmera 3D por setor com atalho 2D disponíveis no RpgEngineProbe. Consulte a [fila vigente](docs/projeto/FILA-DESENVOLVIMENTO-INDEPENDENTE.md) e os [retestes pendentes](docs/projeto/PENDENCIAS.md).

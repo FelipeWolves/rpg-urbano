@@ -7,8 +7,16 @@
 #include "Misc/ConfigCacheIni.h"
 #include "rpg/arena_layout.hpp"
 #include "Components/StaticMeshComponent.h"
+#include "Animation/AnimSequence.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
+#include "Engine/TargetPoint.h"
 #include "Materials/MaterialInterface.h"
 #include "Engine/Canvas.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "ImageUtils.h"
+#include "Misc/Paths.h"
+#include "Math/RotationMatrix.h"
 #include "Kismet/GameplayStatics.h"
 #include "Sound/SoundBase.h"
 #include "Widgets/SViewport.h"
@@ -26,6 +34,60 @@
 #include "InputCoreTypes.h"
 #include "UObject/ConstructorHelpers.h"
 namespace {
+constexpr double BattleLoboHeight=300.0;
+const FName FeetSocket(TEXT("Socket_Feet"));
+const FName ChestSocket(TEXT("Socket_Chest"));
+const FName HeadSocket(TEXT("Socket_HeadTop"));
+const FName BattleSlotTag(TEXT("BattleArenaSlot"));
+const FName BackdropHiddenFloorTag(TEXT("BattleBackdropHiddenFloor"));
+
+FName BattleSlotName(bool ally,int32 index){
+    return FName(*FString::Printf(TEXT("%s_%02d"),ally?TEXT("Ally"):TEXT("Enemy"),index));
+}
+
+FVector AnchorLocation(const AStaticMeshActor& fighter,FName socket){
+    const auto* mesh=fighter.GetStaticMeshComponent();
+    if(const auto* visual=fighter.FindComponentByClass<USkeletalMeshComponent>()){
+        if(socket==HeadSocket){return visual->GetComponentLocation()+FVector(0,0,BattleLoboHeight);}
+    }
+    const double height=mesh->Bounds.BoxExtent.Z;
+    if(mesh->DoesSocketExist(socket)){return mesh->GetSocketLocation(socket);}
+    const auto center=mesh->Bounds.Origin;
+    if(socket==FeetSocket){return center-FVector(0,0,height);}
+    if(socket==HeadSocket){return center+FVector(0,0,height+30);}
+    return center;
+}
+
+void ShowLoboPilot(AStaticMeshActor& actor, bool reducedMotion)
+{
+    auto* model=LoadObject<USkeletalMesh>(nullptr,TEXT("/Game/Characters/Lobo/Refino06/SK_Lobo_Refino06.SK_Lobo_Refino06"));
+    if(!model){return;}
+
+    auto* visual=NewObject<USkeletalMeshComponent>(&actor,TEXT("LoboPilotVisual"));
+    auto* anchor=actor.GetStaticMeshComponent();
+    actor.AddInstanceComponent(visual);
+    visual->SetupAttachment(anchor);
+    visual->SetSkeletalMeshAsset(model);
+    visual->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+    const auto bounds=model->GetBounds();
+    const double scale=BattleLoboHeight/FMath::Max(1.0,2.0*bounds.BoxExtent.Z);
+    const double floorOffset=-anchor->GetStaticMesh()->GetBounds().BoxExtent.Z;
+    visual->SetRelativeLocation(FVector(0,0,floorOffset+(bounds.BoxExtent.Z-bounds.Origin.Z)*scale));
+    // The imported mesh faces local -Y, while the battle slot faces local +X.
+    visual->SetRelativeRotation(FRotator(0,90,0));
+    visual->SetRelativeScale3D(FVector(scale));
+    visual->RegisterComponent();
+    anchor->SetVisibility(false,false);
+
+    auto* idle=LoadObject<UAnimSequence>(nullptr,TEXT("/Game/Characters/Lobo/Refino06/AN_Lobo_Refino06.AN_Lobo_Refino06"));
+    if(idle && !reducedMotion){
+        visual->PlayAnimation(idle,true);
+        visual->SetPlayRate(0.55f);
+    }
+    UE_LOG(LogTemp,Display,TEXT("ARENA_LOBO_VISUAL id=%s animated=%s"),*actor.Tags[0].ToString(),idle && !reducedMotion?TEXT("yes"):TEXT("no"));
+}
+
 FString Label(const std::string& value){return UTF8_TO_TCHAR(value.c_str());}
 rpg::CombatProfile SelectedCombatProfile(){FString name;if(FParse::Value(FCommandLine::Get(),TEXT("CombatProfile="),name) && name==TEXT("Classic")){return rpg::CombatProfile::Classic;}if(!name.IsEmpty() && name!=TEXT("Team")){UE_LOG(LogTemp,Warning,TEXT("Unknown CombatProfile; using Team"));}return rpg::CombatProfile::Team;}
 rpg::EncounterSetup SelectedEncounter(){if(SelectedCombatProfile()==rpg::CombatProfile::Classic){return rpg::classic_reference_setup();}if(FParse::Param(FCommandLine::Get(),TEXT("FelipePilot"))){return rpg::felipe_pilot_setup(FParse::Param(FCommandLine::Get(),TEXT("FelipeTutorial")));}return rpg::terminal_lab_setup();}
@@ -67,9 +129,9 @@ void AProbeArenaHUD::BeginPlay()
     HubEnabled=true;bool startInHub=true;
     GConfig->GetBool(TEXT("RpgPrototype"),TEXT("StartInHub"),startInHub,GGameIni);
     if(FParse::Param(FCommandLine::Get(),TEXT("Hub"))){startInHub=true;}
-    if(FParse::Param(FCommandLine::Get(),TEXT("Arena"))){startInHub=false;}
+    if(GetWorld()->GetMapName().EndsWith(TEXT("BattleArena")) || FParse::Param(FCommandLine::Get(),TEXT("Arena"))){startInHub=false;}
     Flow=rpg::presentation::ScreenFlow(startInHub?rpg::presentation::UiScreen::Hub:rpg::presentation::UiScreen::Arena);
-    Hub3DEnabled=FParse::Param(FCommandLine::Get(),TEXT("Hub3D"));
+    Hub3DEnabled=GetWorld()->GetMapName().EndsWith(TEXT("EditableHub")) || FParse::Param(FCommandLine::Get(),TEXT("Hub3D"));
     LoadHubCatalog();LoadUiResources();LoadTutorialProgress();
     FString inspection;
     const bool namedInspection=FParse::Value(FCommandLine::Get(),TEXT("Inspection="),inspection);
@@ -84,6 +146,16 @@ void AProbeArenaHUD::BeginPlay()
         }
     }
     LoadPresentationPreferences();
+#if WITH_EDITOR
+    if(!InspectionMode && FParse::Param(FCommandLine::Get(),TEXT("AtlasGalleryQA")) && Flow.open_location()){
+        AtlasQaOpen=true;LibraryAtlasOpen=true;AtlasGalleryOpen=true;
+    }
+    if(!InspectionMode && !startInHub && FParse::Param(FCommandLine::Get(),TEXT("BattleArtTutorial"))){
+        Tutorial=std::make_unique<rpg::presentation::TutorialSession>();
+        TutorialActive=true;
+        Tutorial->acknowledge();
+    }
+#endif
     RefreshArenaActors();
 }
 void AProbeArenaHUD::RefreshArenaActors()
@@ -95,10 +167,34 @@ void AProbeArenaHUD::RefreshArenaActors()
     for(const auto& fighter:snapshot.fighters){roster.push_back(fighter.definition);}
     auto* mesh=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Sphere.Sphere"));
     const auto placements=SharedActive?rpg::presentation::shared_arena_placements(ActiveShared()->observation()):rpg::presentation::arena_placements(roster,*layout);
+    TMap<FName,FTransform> slots;
+    if(*layout==rpg::presentation::ArenaLayout::StandardDepth && !SharedActive){
+        for(TActorIterator<ATargetPoint> it(GetWorld());it;++it){
+            if(it->Tags.Num()==2 && it->Tags[0]==BattleSlotTag){slots.Add(it->Tags[1],it->GetActorTransform());}
+        }
+    }
+    int32 allySlot=0,enemySlot=0;
     for(const auto& placement:placements){
+        const bool ally=placement.side==rpg::Team::A;
+        const FName slot=BattleSlotName(ally,ally?++allySlot:++enemySlot);
+        const auto fighter=std::ranges::find_if(snapshot.fighters,[&](const rpg::Fighter& unit){
+            return unit.definition.id==placement.fighter_id;
+        });
+        const FTransform* anchor=slots.Find(fighter!=snapshot.fighters.end() && fighter->definition.is_boss?
+            FName(TEXT("Boss_01")):slot);
+        FVector position(placement.x,placement.y,placement.z);
+        FRotator facing(0,placement.facing_yaw,0);
+        if(anchor && mesh){
+            position=anchor->GetLocation()+FVector(0,0,mesh->GetBounds().BoxExtent.Z);
+            facing=anchor->Rotator();
+        }
         FActorSpawnParameters spawn;spawn.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-        auto* sphere=GetWorld()->SpawnActor<AStaticMeshActor>(FVector(placement.x,placement.y,placement.z),FRotator(0,placement.facing_yaw,0),spawn);
-        if(sphere && mesh){sphere->GetStaticMeshComponent()->SetMobility(EComponentMobility::Movable);sphere->GetStaticMeshComponent()->SetStaticMesh(mesh);sphere->GetStaticMeshComponent()->UpdateBounds();sphere->GetStaticMeshComponent()->SetCollisionEnabled(ECollisionEnabled::QueryOnly);sphere->GetStaticMeshComponent()->SetCollisionResponseToAllChannels(ECR_Ignore);sphere->GetStaticMeshComponent()->SetCollisionResponseToChannel(ECC_Visibility,ECR_Block);sphere->Tags.Add(FName(*Label(placement.fighter_id)));sphere->Tags.Add(FName(TEXT("RpgPrototypeActor")));}
+        auto* sphere=GetWorld()->SpawnActor<AStaticMeshActor>(position,facing,spawn);
+        if(sphere && mesh){sphere->GetStaticMeshComponent()->SetMobility(EComponentMobility::Movable);sphere->GetStaticMeshComponent()->SetStaticMesh(mesh);sphere->GetStaticMeshComponent()->UpdateBounds();sphere->GetStaticMeshComponent()->SetCollisionEnabled(ECollisionEnabled::QueryOnly);sphere->GetStaticMeshComponent()->SetCollisionResponseToAllChannels(ECR_Ignore);sphere->GetStaticMeshComponent()->SetCollisionResponseToChannel(ECC_Visibility,ECR_Block);sphere->Tags.Add(FName(*Label(placement.fighter_id)));sphere->Tags.Add(FName(TEXT("RpgPrototypeActor")));
+            if(placement.fighter_id=="FELIPE" || placement.fighter_id=="CHAR_FELIPE_JOVEM"){
+                ShowLoboPilot(*sphere,HubReducedMotion);
+            }
+        }
     }
     if(TutorialActive){WaveGeometryIndex=static_cast<int32>(Tutorial->wave_index());}else if(WavesActive){WaveGeometryIndex=static_cast<int32>(Waves->wave_index());}
     if(SequenceActive){SequenceGeometryIndex=static_cast<int32>(ActiveSequence()->squad_index());}
@@ -148,18 +244,148 @@ void AProbeArenaHUD::ReadPointer()
     const bool focused=InputWindowActive;
     const std::uint8_t screen=SearchActive?180:TutorialActive && Tutorial->awaiting_lesson()?181:IntroActive?128:InspectionMode?(!PopupLines.IsEmpty()?201:200):static_cast<std::uint8_t>(Flow.screen())+(!PopupLines.IsEmpty()?16:0);
     Input=Pointer.update({PlayerOwner->IsInputKeyDown(EKeys::LeftMouseButton),mouseValid && mouse.has_value() && CanvasCoordinatesKnown,mouse?mouse->x:0,mouse?mouse->y:0},
-        {touched,inViewport(LastTouchX,LastTouchY) && touch.has_value() && CanvasCoordinatesKnown,touch?touch->x:0,touch?touch->y:0},focused,GetWorld()->GetTimeSeconds(),{SearchActive?Search.state().revision:InspectionMode?static_cast<std::uint64_t>(InspectionIndex):ActiveState().revision,screen,HubEnabled && !IntroActive && !InspectionMode && PopupLines.IsEmpty() && (Flow.screen()==rpg::presentation::UiScreen::Hub || (Flow.screen()==rpg::presentation::UiScreen::Location && ((AtlasQaOpen && !LibraryAtlasOpen && !StoryCoverPanelOpen) || (HubPanelRoute==rpg::presentation::HubRoute::Terminal && !TerminalNav.labs_open()))))});
+        {touched,inViewport(LastTouchX,LastTouchY) && touch.has_value() && CanvasCoordinatesKnown,touch?touch->x:0,touch?touch->y:0},focused,GetWorld()->GetTimeSeconds(),{SearchActive?Search.state().revision:InspectionMode?static_cast<std::uint64_t>(InspectionIndex):ActiveState().revision,screen,HubEnabled && !IntroActive && !InspectionMode && PopupLines.IsEmpty() && (Flow.screen()==rpg::presentation::UiScreen::Hub || (Flow.screen()==rpg::presentation::UiScreen::Location && ((PubQaOpen && !PubBoardOpen && PubPreview==INDEX_NONE) || (AtlasQaOpen && (!LibraryAtlasOpen || AtlasGalleryOpen) && !StoryCoverPanelOpen) || (HubPanelRoute==rpg::presentation::HubRoute::Terminal && !TerminalNav.labs_open()))))});
     if(Input.cancelled){Gesture.cancel();}
 }
+UTexture2D* AProbeArenaHUD::BattleArtTexture(FName file)
+{
+    auto* cached=BattleArt.Find(file);
+    if(!cached){
+        cached=&BattleArt.Add(file,FImageUtils::ImportFileAsTexture2D(FPaths::ProjectContentDir()/
+            TEXT("Presentation/assets/runtime/battle")/file.ToString()));
+    }
+    return cached->Get();
+}
+
+UTexture2D* AProbeArenaHUD::BattlePortrait(const FString& actor)
+{
+    if(actor.Equals(TEXT("CHAR_MICHEL")) || actor.Equals(TEXT("MICHEL"))){
+        return BattleArtTexture(TEXT("portrait-michel-tigre-branco-01.png"));
+    }
+    if(actor.Equals(TEXT("CHAR_DALMATIAN")) || actor.Equals(TEXT("CHAR_IGOR")) || actor.Equals(TEXT("IGOR"))){
+        return BattleArtTexture(TEXT("portrait-igor-dalmata-01.png"));
+    }
+    if(actor.Equals(TEXT("CHAR_FILHOTE")) || actor.Equals(TEXT("CHAR_CUB")) || actor.Equals(TEXT("FILHOTE"))){
+        return BattleArtTexture(TEXT("portrait-filhote-v01.png"));
+    }
+    return actor.Contains(TEXT("FELIPE")) || actor.Contains(TEXT("JOVEM"))?UiTexture(TEXT("avatar-felipe-v01")):nullptr;
+}
+
+void AProbeArenaHUD::HideBattleBackdrop()
+{
+    if(!BattleBackdrop || !BattleBackdrop->IsVisible()){return;}
+    BattleBackdrop->SetVisibility(false);
+    for(TActorIterator<AStaticMeshActor> it(GetWorld());it;++it){
+        if(it->Tags.Remove(BackdropHiddenFloorTag)>0){it->SetActorHiddenInGame(false);}
+    }
+}
+
+bool AProbeArenaHUD::UpdateBattleBackdrop()
+{
+    const auto mapping=SelectedLayout();
+    if(!mapping ||
+        !CanvasCoordinatesKnown || !PlayerOwner->PlayerCameraManager){
+        HideBattleBackdrop();
+        return false;
+    }
+    using rpg::presentation::PresentationMode;
+    const auto entryView=PubQaBattle?PubView:StoryQaBattle && StoryQaFromLibrary?LibraryView:HubView;
+    const bool mobile=entryView==rpg::presentation::HubView::Focused || Preferences.mode==PresentationMode::Mobile ||
+        (Preferences.mode==PresentationMode::Auto && Canvas->SizeY>Canvas->SizeX);
+    const TCHAR* file=TutorialActive?
+        (Tutorial->wave_index()==0?(mobile?TEXT("bola-1-mobile.jpg"):TEXT("bola-1-desktop.jpg")):
+            (mobile?TEXT("bola-2-mobile.jpg"):TEXT("bola-2-desktop.jpg"))):
+        (mobile?TEXT("generic-mobile.png"):TEXT("generic-desktop.png"));
+    auto* texture=BattleArtTexture(FName(file));
+    if(!texture){HideBattleBackdrop();return false;}
+    if(!BattleBackdrop){
+        auto* mesh=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Plane.Plane"));
+        auto* base=LoadObject<UMaterialInterface>(nullptr,
+            TEXT("/Engine/EngineMaterials/Widget3DPassThrough_Opaque.Widget3DPassThrough_Opaque"));
+        if(!mesh || !base){return false;}
+        // The HUD actor is hidden in the world, so the backdrop needs a scene actor.
+        auto* backdropActor=GetWorld()->SpawnActor<AStaticMeshActor>();
+        if(!backdropActor){return false;}
+        BattleBackdrop=backdropActor->GetStaticMeshComponent();
+        BattleBackdrop->SetMobility(EComponentMobility::Movable);
+        BattleBackdrop->SetStaticMesh(mesh);
+        BattleBackdrop->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        BattleBackdrop->SetCastShadow(false);
+        BattleBackdrop->SetVisibility(false);
+        BattleBackdropMaterial=UMaterialInstanceDynamic::Create(base,BattleBackdrop);
+        BattleBackdropMaterial->SetVectorParameterValue(TEXT("TintColorAndOpacity"),FLinearColor::White);
+        BattleBackdrop->SetMaterial(0,BattleBackdropMaterial);
+    }
+    const bool changed=BattleBackdropTexture!=texture;
+    if(changed){
+        BattleBackdropTexture=texture;
+        BattleBackdropMaterial->SetTextureParameterValue(TEXT("SlateUI"),texture);
+    }
+    const auto* camera=PlayerOwner->PlayerCameraManager.Get();
+    const auto location=camera->GetCameraLocation();
+    const auto rotation=camera->GetCameraRotation();
+    const auto forward=rotation.Vector();
+    constexpr double depth=4000.0;
+    const auto pointOnPlane=[&](double x,double y,FVector& point){
+        const auto pixel=rpg::presentation::canvas_to_viewport(x,y,CanvasCoordinates);
+        FVector origin,direction;
+        if(!pixel || !PlayerOwner->DeprojectScreenPositionToWorld(pixel->x,pixel->y,origin,direction)){return false;}
+        const double alignment=FVector::DotProduct(direction,forward);
+        if(alignment<=0.01){return false;}
+        point=origin+direction*((depth-FVector::DotProduct(origin-location,forward))/alignment);
+        return true;
+    };
+    FVector topLeft,bottomRight,center;
+    if(!pointOnPlane(0,0,topLeft) || !pointOnPlane(Canvas->SizeX,Canvas->SizeY,bottomRight) ||
+        !pointOnPlane(Canvas->SizeX*0.5,Canvas->SizeY*0.5,center)){
+        HideBattleBackdrop();return false;
+    }
+    const FRotationMatrix axes(rotation);
+    const FVector diagonal=bottomRight-topLeft;
+    const FVector right=axes.GetUnitAxis(EAxis::Y);
+    const double viewportWidth=FMath::Abs(FVector::DotProduct(diagonal,right));
+    const double viewportHeight=FMath::Abs(FVector::DotProduct(diagonal,axes.GetUnitAxis(EAxis::Z)));
+    const double aspect=double(texture->GetSizeX())/texture->GetSizeY();
+    const double height=FMath::Max(viewportHeight,viewportWidth/aspect)*1.01;
+    const auto dimensions=BattleBackdrop->GetStaticMesh()->GetBounds().BoxExtent*2.0;
+    const auto facing=FRotationMatrix::MakeFromXZ(right,-forward).ToQuat();
+    BattleBackdrop->SetWorldLocationAndRotation(center,facing);
+    BattleBackdrop->SetWorldScale3D(FVector(height*aspect/dimensions.X,height/dimensions.Y,1));
+    const bool showing=!BattleBackdrop->IsVisible();
+    if(showing){
+        // The stock floor extends behind the roster and intersects the camera-facing art.
+        // Keep fighter geometry and hit targets, and hide only the floor supplied by the arena.
+        for(TActorIterator<AStaticMeshActor> it(GetWorld());it;++it){
+            const UStaticMesh* mesh=it->GetStaticMeshComponent()->GetStaticMesh();
+            if(!it->IsHidden() && ((mesh && mesh->GetFName()==TEXT("SM_Template_Map_Floor")) ||
+                it->GetActorNameOrLabel()==TEXT("Piso da Arena"))){
+                it->Tags.AddUnique(BackdropHiddenFloorTag);
+                it->SetActorHiddenInGame(true);
+            }
+        }
+        BattleBackdrop->SetVisibility(true);
+    }
+    if(showing || changed){
+
+        UE_LOG(LogTemp,Display,TEXT("BATTLE_BACKDROP_READY art=%s"),file);
+    }
+    return true;
+}
+
 void AProbeArenaHUD::DrawHUD()
 {
     Super::DrawHUD();if(!Canvas || !PlayerOwner){return;}
+    if(!HubEnabled || IntroActive || InspectionMode || SearchActive || LocalTextOverlay || StoryVideoOverlay ||
+        !PopupLines.IsEmpty() || Flow.screen()!=rpg::presentation::UiScreen::Hub){
+        HideHubNavigation();
+    }
     if(SequenceActive && SequenceGeometryIndex!=static_cast<int32>(ActiveSequence()->squad_index())){RefreshArenaActors();}
     if(TutorialActive && WaveGeometryIndex!=static_cast<int32>(Tutorial->wave_index())){RefreshArenaActors();}
     if(WavesActive && WaveGeometryIndex!=static_cast<int32>(Waves->wave_index())){RefreshArenaActors();}
     HideTargetMarker();ReadPointer();
-    if(StorySearchOverlay){
-        if(PlayerOwner->WasInputKeyJustPressed(EKeys::Escape)){CloseStorySearch();}
+    if(Flow.in_hub() || IntroActive || SearchActive){HideBattleBackdrop();}
+    if(LocalTextOverlay){
+        if(PlayerOwner->WasInputKeyJustPressed(EKeys::Escape)){CloseLocalTextOverlay();}
         return;
     }
     if(StoryVideoOverlay){
@@ -172,14 +398,17 @@ void AProbeArenaHUD::DrawHUD()
             if(cue->phase==rpg::presentation::CuePhase::Begin){
                 CombatCueTime=GetWorld()->GetTimeSeconds();
                 CombatCueImpact=CombatCueEnded=false;
-                CombatCueActor.clear();CombatCueTarget.clear();
+                CombatCueActor.clear();CombatCueTargets.Reset();CombatCueAction.reset();
             }
             if(cue->event){
                 const auto& event=*cue->event;
-                if(CombatCueActor.empty() && event.action_context){CombatCueActor=event.action_context->actor;}
+                if(event.action_context && !CombatCueAction){
+                    CombatCueActor=event.action_context->actor;
+                    CombatCueAction=event.action_context->type;
+                }
                 if(CombatCueActor.empty()){CombatCueActor=event.actor;}
                 if(cue->phase==rpg::presentation::CuePhase::Impact && !event.target.empty()){
-                    CombatCueTarget=event.target;
+                    CombatCueTargets.AddUnique(event.target);
                 }
             }
             if(cue->phase==rpg::presentation::CuePhase::End){CombatCueEnded=true;}
@@ -205,7 +434,18 @@ void AProbeArenaHUD::DrawHUD()
     if(!InspectionMode && ActiveFinished()){Flow.finish();}
     if(!InspectionMode && PlayerOwner->WasInputKeyJustPressed(EKeys::Escape)){HandleBack();return;}
     if(HubEnabled && Flow.in_hub()){DrawHub();return;}
+    RestoreInteriorCamera();
     RestoreHub3DCamera();
+    const bool backdropReady=UpdateBattleBackdrop();
+    SetSceneFogHidden(backdropReady);
+#if WITH_EDITOR
+    if(backdropReady){
+        static FString capture;
+        static const bool captureRequested=FParse::Value(FCommandLine::Get(),TEXT("BattleArtCapture="),capture);
+        static int32 renderedFrames=0;
+        if(captureRequested && ++renderedFrames==12){FScreenshotRequest::RequestScreenshot(capture,false,false);}
+    }
+#endif
     if(!InspectionMode && (Flow.screen()==rpg::presentation::UiScreen::Pause || Flow.screen()==rpg::presentation::UiScreen::AbandonConfirm)){DrawBattleMenu();return;}
     if(TutorialActive && Tutorial->awaiting_lesson()){DrawTutorialLesson();return;}
     auto view=ActiveState();
@@ -244,6 +484,17 @@ void AProbeArenaHUD::DrawHUD()
         return clicked && enabled && rpg::presentation::pointer_clicked(Input,{x,y,w,h});
     };
     const FString actor=view.combat.battle.current_actor?Label(*view.combat.battle.current_actor):TEXT("-");
+    const bool standardHud=!classic && !classicRules && Canvas->SizeX>=320 && Canvas->SizeY>=470;
+    const auto& fighters=view.combat.battle.fighters;
+    const auto boss=std::ranges::find_if(fighters,[](const rpg::Fighter& fighter){
+        return fighter.definition.team==rpg::Team::B && fighter.definition.is_boss;
+    });
+    const bool bossPanel=standardHud && boss!=fighters.end() && (running || PveActive || SequenceActive || SharedActive);
+    const auto fittedText=[&](const FString& line,FLinearColor color,float x,float y,float width,float preferred){
+        float measured=0,height=0;
+        GetTextSize(line,measured,height,HubBodyFont);
+        DrawText(line,color,x,y,HubBodyFont,FMath::Min(preferred,width/FMath::Max(1.f,measured)));
+    };
     const auto pveHud=PveActive?std::optional<rpg::presentation::PveHud>{rpg::presentation::pve_hud(ActivePve()->observation())}:std::nullopt;
     const auto sharedHud=SharedActive?std::optional<rpg::presentation::SharedHud>{ActiveShared()->hud()}:std::nullopt;
     const FString sceneTitle=SharedActive?FString(TEXT("3 FRENTES LOCAIS / HP unico")):SequenceActive?FString(TEXT("EQUIPES SEQUENCIAIS / 3 times")):WavesActive?FString(TEXT("ONDAS LOCAIS / Felipe")):PveActive?Label(pveHud->mode_label)+TEXT(" / Felipe e ecos"):classic?FString(TEXT("RPG URBANO / Classic lateral arena")):FString(TEXT("RPG URBANO / Standard depth arena"));
@@ -289,6 +540,21 @@ void AProbeArenaHUD::DrawHUD()
         DrawText(TEXT("Proximo ataque local: ")+Label(hud.next_local_front.value_or("nenhuma")),FColor::Orange,20,122,nullptr,0.7f);
         DrawText(Label(hud.status),hud.finished?FColor::Yellow:FColor::White,20,142,nullptr,0.75f);
     }
+    if(bossPanel){
+        const float x=20.f,y=166.f,width=FMath::Min(600.f,Canvas->SizeX-40.f);
+        const auto health=rpg::presentation::shield_display(*boss);
+        const int32 percent=FMath::RoundToInt(100.0*health.health_fraction);
+        DrawRect(FLinearColor(0.048f,0.028f,0.052f,0.96f),x,y,width,52);
+        DrawRect(FLinearColor(0.72f,0.27f,0.33f),x,y,3,52);
+        fittedText(TEXT("CHEFE  ·  ")+Label(boss->definition.id),FLinearColor(1.f,0.76f,0.78f),
+            x+12,y+5,width*0.65f,0.83f);
+        fittedText(FString::Printf(TEXT("HP %d%%"),percent),FLinearColor::White,x+width-86,y+5,76,0.82f);
+        DrawRect(FLinearColor(0.12f,0.08f,0.13f),x+12,y+28,width-24,10);
+        DrawRect(FLinearColor(0.83f,0.22f,0.31f),x+12,y+28,(width-24)*health.health_fraction,10);
+        if(health.overlay_fraction>0){
+            DrawRect(FLinearColor(0.30f,0.80f,0.98f),x+12,y+42,(width-24)*health.overlay_fraction,4);
+        }
+    }
     const double cueAge=now-CombatCueTime;
     const bool showCue=CombatCueTime>=0 && cueAge>=0 && cueAge<0.72;
     const bool showImpact=showCue && CombatCueImpact && (HubReducedMotion || cueAge>=0.10) && cueAge<0.42;
@@ -303,12 +569,12 @@ void AProbeArenaHUD::DrawHUD()
             it->SetActorHiddenInGame(fighter.health<=0);
             it->GetStaticMeshComponent()->SetCollisionEnabled(fighter.health>0?ECollisionEnabled::QueryOnly:ECollisionEnabled::NoCollision);
             FVector2D screen;
-            if(!PlayerOwner->ProjectWorldLocationToScreen(it->GetActorLocation()+FVector(0,0,80),screen)){continue;}
+            if(!PlayerOwner->ProjectWorldLocationToScreen(AnchorLocation(**it,HeadSocket),screen)){continue;}
             const auto labelPosition=rpg::presentation::viewport_to_canvas(screen.X,screen.Y,CanvasCoordinates);
             if(!labelPosition){continue;}screen=FVector2D(labelPosition->x,labelPosition->y);
             const float width=150.f;
             const float x=FMath::Clamp(static_cast<float>(screen.X)-width/2,4.f,FMath::Max(4.f,Canvas->SizeX-width-4));
-            const float labelMin=(SharedActive?174.f:(PveActive || WavesActive || SequenceActive || TutorialActive)?154.f:66.f)+(fighter.statuses.empty()?0.f:24.f);
+            const float labelMin=bossPanel?225.f+(fighter.statuses.empty()?0.f:24.f):(SharedActive?174.f:(PveActive || WavesActive || SequenceActive || TutorialActive)?154.f:66.f)+(fighter.statuses.empty()?0.f:24.f);
             const float labelMax=FMath::Max(labelMin,Canvas->SizeY-175);
             const float idealY=FMath::Clamp(static_cast<float>(screen.Y)-25,labelMin,labelMax);
             float y=idealY;
@@ -326,7 +592,7 @@ void AProbeArenaHUD::DrawHUD()
                 const auto front=std::ranges::find(sharedHud->fronts,fighter.definition.front_id,&rpg::presentation::SharedFrontHud::id);
                 if(front!=sharedHud->fronts.end()){frontTag=FString::Printf(TEXT(" [F%d]"),static_cast<int32>(front-sharedHud->fronts.begin())+1);}
             }
-            const bool hit=showImpact && CombatCueTarget==fighter.definition.id;
+            const bool hit=showImpact && CombatCueTargets.Contains(fighter.definition.id);
             if(active || hit){
                 DrawRect(FLinearColor(0.025f,0.045f,0.075f,0.90f),x-3,y-2,width+6,43);
                 DrawRect(hit?FLinearColor(1.f,0.45f,0.19f):FLinearColor(0.18f,0.83f,0.93f),x-3,y-2,3,43);
@@ -338,7 +604,10 @@ void AProbeArenaHUD::DrawHUD()
             const auto shield=rpg::presentation::shield_display(fighter);
             DrawRect(FLinearColor(0.04f,0.04f,0.05f),x,y+31,width,7);
             DrawRect(fighter.definition.team==rpg::Team::A?FLinearColor(0.1f,0.85f,0.7f):FLinearColor(0.95f,0.25f,0.4f),x,y+31,width*static_cast<float>(shield.health_fraction),7);
-            DrawRect(FLinearColor(0.65f,0.9f,1.f),x,y+31,width*static_cast<float>(shield.overlay_fraction),7);
+            if(shield.overlay_fraction>0){
+                DrawRect(FLinearColor(0.55f,0.90f,1.f),x,standardHud?y+39:y+31,
+                    width*static_cast<float>(shield.overlay_fraction),standardHud?3.f:7.f);
+            }
             int32 effectIndex=0;for(const auto& status:fighter.statuses){
                 FString effectName;switch(status.kind){case rpg::EffectKind::Bleed:effectName=TEXT("bleed");break;case rpg::EffectKind::Poison:effectName=TEXT("poison");break;case rpg::EffectKind::StandardShield:effectName=TEXT("shield_standard");break;case rpg::EffectKind::SilverShield:effectName=TEXT("shield_silver");break;case rpg::EffectKind::Silence:effectName=TEXT("silence");break;case rpg::EffectKind::Suppression:effectName=TEXT("suppression");break;case rpg::EffectKind::Freeze:effectName=TEXT("freeze");break;case rpg::EffectKind::Petrify:effectName=TEXT("petrification");break;case rpg::EffectKind::Invincible:case rpg::EffectKind::DebuffImmunity:effectName=TEXT("immunity_invincible");break;default:break;}
                 if(!effectName.IsEmpty() && effectIndex<5){if(auto* texture=UiTexture(TEXT("ico_status_")+effectName)){const float ex=x+effectIndex*22;DrawTexture(texture,ex,y-24,22,22,0,0,1,1,FLinearColor::White,BLEND_Translucent);if(status.remaining>0){DrawText(FString::FromInt(status.remaining),FColor::White,ex+13,y-16,nullptr,0.6f);}++effectIndex;}}
@@ -349,7 +618,7 @@ void AProbeArenaHUD::DrawHUD()
             if(manual && validTarget(fighter.definition.id)){
                 const double depth=FVector::DistSquared(cameraPosition,it->GetActorLocation());
                 targetRegions.push_back({fighter.definition.id,{x,y,width-28,40},depth,true});
-                FVector center,extent;it->GetActorBounds(false,center,extent);
+                FVector center,extent;center=it->GetStaticMeshComponent()->Bounds.Origin;extent=it->GetStaticMeshComponent()->Bounds.BoxExtent;
                 double left=1e20,top=1e20,right=-1e20,bottomEdge=-1e20;int projected=0;
                 for(int corner=0;corner<8;++corner){
                     FVector2D viewportPoint;
@@ -365,9 +634,9 @@ void AProbeArenaHUD::DrawHUD()
                 FString style;FParse::Value(FCommandLine::Get(),TEXT("TargetMarker="),style);
                 const int32 segments=style==TEXT("Diamond")?4:28;
                 // World-depth lines sit at the model's feet instead of painting over its silhouette.
-                FVector center,extent;it->GetActorBounds(false,center,extent);
+                FVector center,extent;center=it->GetStaticMeshComponent()->Bounds.Origin;extent=it->GetStaticMeshComponent()->Bounds.BoxExtent;
                 const float radius=rpg::presentation::marker_radius(static_cast<float>(extent.X),static_cast<float>(extent.Y));
-                const FVector base(center.X,center.Y,center.Z-extent.Z+1.f);
+                const FVector base=AnchorLocation(**it,FeetSocket)+FVector(0,0,1);
                 UpdateTargetMarker(base,radius,segments);
             }
         }
@@ -377,7 +646,16 @@ void AProbeArenaHUD::DrawHUD()
         const bool ended=CombatCueEnded && (HubReducedMotion?!showImpact:cueAge>=0.42);
         const TCHAR* phase=showImpact?TEXT("Impacto"):ended?TEXT("Ação resolvida"):TEXT("Início da ação");
         FString caption=FString(phase)+TEXT(" · ")+Label(CombatCueActor);
-        if(showImpact && !CombatCueTarget.empty()){caption+=TEXT(" → ")+Label(CombatCueTarget);}
+        if(CombatCueAction){
+            switch(*CombatCueAction){
+            case rpg::ActionType::Attack:caption+=TEXT(" · Ataque");break;
+            case rpg::ActionType::Guard:caption+=TEXT(" · Guarda");break;
+            case rpg::ActionType::Skill:caption+=TEXT(" · Habilidade");break;
+            case rpg::ActionType::Skip:caption+=TEXT(" · Passou a vez");break;
+            }
+        }
+        if(showImpact && CombatCueTargets.Num()==1){caption+=TEXT(" → ")+Label(CombatCueTargets[0]);}
+        if(showImpact && CombatCueTargets.Num()>1){caption+=FString::Printf(TEXT(" → %d alvos"),CombatCueTargets.Num());}
         const float width=FMath::Min(290.f,Canvas->SizeX*0.46f);
         const float x=Canvas->SizeX-width-10.f;
         float textWidth=0,textHeight=0;GetTextSize(caption,textWidth,textHeight);
@@ -387,7 +665,38 @@ void AProbeArenaHUD::DrawHUD()
     }
     const float bottom=FMath::Max(280.f,Canvas->SizeY-135.f);
     DrawRect(FLinearColor(0.025f,0.035f,0.06f,0.9f),0,bottom-12,Canvas->SizeX,135);
-    if(!classic){
+    if(standardHud){
+        const float panelWidth=Canvas->SizeX>=840?Canvas->SizeX-690.f:Canvas->SizeX>=640?118.f:0.f;
+        if(panelWidth>0){
+            DrawRect(FLinearColor(0.06f,0.12f,0.2f,0.98f),20,bottom,panelWidth,50);
+            auto* portrait=BattlePortrait(actor);
+            if(portrait){
+                DrawTexture(portrait,24,bottom+5,40,40,0,0,1,1,FLinearColor::White,BLEND_Translucent);
+            }
+            const float offset=portrait?49.f:9.f;
+            fittedText(TEXT("TURNO ATUAL"),FLinearColor(0.35f,0.83f,0.93f),20+offset,bottom+5,panelWidth-offset-5,0.72f);
+            fittedText(actor,FLinearColor::White,20+offset,bottom+23,panelWidth-offset-5,0.88f);
+        }
+        if(running){
+            std::vector<const rpg::Fighter*> living;
+            for(const auto& fighter:fighters){if(fighter.health>0){living.push_back(&fighter);}}
+            std::ranges::stable_sort(living,[](const rpg::Fighter* a,const rpg::Fighter* b){return a->ap>b->ap;});
+            const float trackWidth=Canvas->SizeX-40.f;
+            const int32 count=FMath::Min(static_cast<int32>(living.size()),Canvas->SizeX<650?5:10);
+            const float chipWidth=(trackWidth-42.f)/FMath::Max(1,count);
+            DrawRect(FLinearColor(0.035f,0.066f,0.10f,0.99f),20,bottom+97,trackWidth,24);
+            fittedText(TEXT("AP"),FLinearColor(0.39f,0.82f,0.95f),27,bottom+100,32,0.8f);
+            for(int32 index=0;index<count;++index){
+                const auto& fighter=*living[index];
+                const bool active=view.combat.battle.current_actor==fighter.definition.id;
+                const float chipX=58.f+index*chipWidth;
+                DrawRect(active?FLinearColor(0.07f,0.29f,0.34f):FLinearColor(0.09f,0.13f,0.18f),
+                    chipX,bottom+99,chipWidth-3,20);
+                fittedText(FString::Printf(TEXT("%s %lld"),*Label(fighter.definition.id),static_cast<long long>(fighter.ap)),
+                    active?FLinearColor(0.59f,1.f,0.97f):FLinearColor::White,chipX+4,bottom+101,chipWidth-10,0.67f);
+            }
+        }
+    }else if(!classic){
         const float portraitX=Canvas->SizeX-795.f;DrawRect(FLinearColor(0.06f,0.12f,0.2f),portraitX,bottom-20,120,95);
         DrawText(TEXT("ACTIVE UNIT"),FColor::Cyan,portraitX+8,bottom-12);DrawText(actor,FColor::White,portraitX+15,bottom+8,nullptr,2.f);if((actor.Contains(TEXT("FELIPE")) || actor.Contains(TEXT("JOVEM"))) && UiTexture(TEXT("avatar-felipe-v01"))){DrawTexture(UiTexture(TEXT("avatar-felipe-v01")),portraitX,bottom-20,95,95,0,0,1,1,FLinearColor::White,BLEND_Translucent);}else{DrawText(TEXT("Retrato provisório"),FColor::White,portraitX+8,bottom+55);}
     }
@@ -423,17 +732,20 @@ void AProbeArenaHUD::DrawHUD()
         const float cardStart=Canvas->SizeX>=840?Canvas->SizeX-660.f:Canvas->SizeX>=640?140.f:20.f;
         const float cardWidth=FMath::Max(48.f,(Canvas->SizeX-cardStart-20.f)/3.f-8.f);
         const float x=cardStart+(ability.slot.position-1)*(cardWidth+8.f);
-        const FString text=FString::Printf(TEXT("%u / %s"),ability.slot.position,*Label(card.kind));
+        const FString text=FString::Printf(TEXT("%s%u %s %s"),standardHud?TEXT("A"):TEXT(""),ability.slot.position,standardHud?TEXT("·"):TEXT("/"),*Label(card.kind));
         button(x,bottom,cardWidth,50,TEXT(""),ready);
-        float textW=0,textH=0;GetTextSize(text,textW,textH);DrawText(text,FColor::White,x+54,bottom+6,nullptr,FMath::Min(0.8f,FMath::Max(0.25f,(cardWidth-58)/FMath::Max(1.f,textW))));
+        const float iconSize=standardHud?FMath::Clamp(cardWidth*0.29f,22.f,44.f):44.f;
+        const float textOffset=iconSize+10.f;
+        fittedText(text,FLinearColor::White,x+textOffset,bottom+6,cardWidth-textOffset-5.f,0.8f);
         const bool young=actor.Contains(TEXT("JOVEM"));
         const bool felipe=young || actor.Contains(TEXT("FELIPE"));
         FString icon=young?FString::Printf(TEXT("ico_skill_jovem_lobo_a%u"),ability.slot.position):FString::Printf(TEXT("ico_skill_felipe_a%u"),ability.slot.position);
         if(ability.slot.position==2){const auto unit=std::ranges::find(view.combat.battle.fighters,view.combat.battle.current_actor.value_or(""),[](const rpg::Fighter& f){return f.definition.id;});if((VigilFlashActor==actor && now<VigilFlashUntil) || (unit!=view.combat.battle.fighters.end()&&unit->definition.vigil&&unit->vigil_charges>=unit->definition.vigil->max_party_size)){icon+=TEXT("_active");}}
-        if(felipe){if(auto* texture=UiTexture(icon)){DrawTexture(texture,x+6,bottom+3,44,44,0,0,1,1,ready?FLinearColor::White:FLinearColor(0.5f,0.5f,0.6f,1.f),BLEND_Translucent);}}
+        if(felipe){if(auto* texture=UiTexture(icon)){DrawTexture(texture,x+6,bottom+(50-iconSize)*0.5f,iconSize,iconSize,0,0,1,1,ready?FLinearColor::White:FLinearColor(0.5f,0.5f,0.6f,1.f),BLEND_Translucent);}}
         const FColor color=card.badge==rpg::presentation::AbilityBadge::Passive?FColor(180,130,240):card.badge==rpg::presentation::AbilityBadge::Ready?FColor::Cyan:card.badge==rpg::presentation::AbilityBadge::Unavailable?FColor(180,180,180):FColor(245,158,11);
         const bool selected=ready && SelectedSlot==static_cast<int32>(ability.slot.position);
-        DrawText(selected?TEXT("Selecionada"):Label(card.status),color,x+54,bottom+30,nullptr,Canvas->SizeX<640?0.5f:0.75f);
+        fittedText(selected?TEXT("Selecionada"):Label(card.status),FLinearColor(color),
+            x+textOffset,bottom+30,cardWidth-textOffset-(card.cooldown>0?31.f:5.f),0.75f);
         const float cx=x+cardWidth-16,cy=bottom+15;
         if(card.cooldown>0){
             const FString timer=FString::FromInt(card.cooldown);float width=0,height=0;GetTextSize(timer,width,height);
@@ -561,6 +873,9 @@ void AProbeArenaHUD::DrawInspectionControls()
 
 void AProbeArenaHUD::HandleBack()
 {
+    if(RitualFormationMenu && Flow.screen()==rpg::presentation::UiScreen::Location && PopupLines.IsEmpty()){
+        RitualFormationMenu=false;Pointer.cancel_until_release();return;
+    }
     if(TeamFormationsOpen && Flow.screen()==rpg::presentation::UiScreen::TeamSetup && PopupLines.IsEmpty()){
         TeamFormationsOpen=false;TeamMenuPage=0;Pointer.cancel_until_release();return;
     }

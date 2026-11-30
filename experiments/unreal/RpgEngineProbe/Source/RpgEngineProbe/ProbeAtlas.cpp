@@ -1,15 +1,218 @@
 #include "ProbeArena.h"
 #include "Engine/Canvas.h"
 #include "Engine/Texture2D.h"
+#include "Engine/SceneCapture2D.h"
+#include "Animation/SkeletalMeshActor.h"
+#include "Engine/SkeletalMesh.h"
+#include "Engine/TextureRenderTarget2D.h"
+#include "Components/SceneCaptureComponent2D.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Animation/AnimSequence.h"
 #include "Engine/World.h"
+#include "Engine/ExponentialHeightFog.h"
+#include "Components/ExponentialHeightFogComponent.h"
+#include "EngineUtils.h"
+#include "Camera/CameraActor.h"
+#include "Camera/CameraComponent.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "Components/PointLightComponent.h"
+#include "Engine/PointLight.h"
+#include "Engine/StaticMesh.h"
+#include "GameFramework/PlayerController.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "ImageUtils.h"
 #include "Misc/Paths.h"
 #include "rpg/hub_style.hpp"
+#include "rpg/reference_encounter.hpp"
 #include <algorithm>
+
+bool BuildPubInterior(UWorld& world,const FVector& origin,double stageShift,UMaterialInterface* material);
 
 namespace {
 using namespace rpg::atlas;
 using rpg::presentation::Rect;
+
+const FVector LibraryOrigin(35000,0,0);
+const FVector PubOrigin(47000,0,0);
+constexpr double PubStageShift=86.0;
+const FVector PubDestinations[]={{830,-506,252},{1220,0,310},{990,430+PubStageShift,258}};
+const FVector LibraryDestinations[]={{920,-520,345},{1560,0,310},{920,520,345}};
+
+bool BuildLibraryInterior(UWorld& world,UMaterialInterface* material,
+    TObjectPtr<UMaterialInstanceDynamic>& glassTint,TObjectPtr<UPointLightComponent>& skylight,
+    TObjectPtr<UInstancedStaticMeshComponent>& rainOnGlass)
+{
+    auto* cube=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cube.Cube"));
+    auto* cylinder=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+    auto* scene=world.SpawnActor<AActor>();
+    if(!cube || !cylinder || !scene){if(scene){scene->Destroy();}return false;}
+
+    const auto group=[&](UStaticMesh* mesh,FLinearColor color){
+        auto* parts=NewObject<UInstancedStaticMeshComponent>(scene);
+        scene->AddInstanceComponent(parts);
+        if(scene->GetRootComponent()){parts->SetupAttachment(scene->GetRootComponent());}
+        else{scene->SetRootComponent(parts);scene->SetActorLocation(LibraryOrigin);}
+        parts->SetStaticMesh(mesh);
+        parts->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        if(material){
+            auto* finish=UMaterialInstanceDynamic::Create(material,parts);
+            finish->SetVectorParameterValue(TEXT("Color"),color);
+            parts->SetMaterial(0,finish);
+        }
+        parts->RegisterComponent();
+        return parts;
+    };
+    auto* stone=group(cube,{0.52f,0.33f,0.20f});
+    auto* tile=group(cube,{0.24f,0.17f,0.12f});
+    auto* trim=group(cube,{0.73f,0.48f,0.22f});
+    auto* wood=group(cube,{0.20f,0.085f,0.048f});
+    auto* column=group(cylinder,{0.70f,0.48f,0.32f});
+    auto* glass=group(cube,{0.25f,0.58f,0.77f});
+    glassTint=Cast<UMaterialInstanceDynamic>(glass->GetMaterial(0));
+    auto* rain=group(cube,{0.31f,0.52f,0.68f});
+    rainOnGlass=rain;
+    rain->SetVisibility(false);
+    rain->SetCastShadow(false);
+    if(auto* windowLight=world.SpawnActor<APointLight>(LibraryOrigin+FVector(780,0,643),FRotator::ZeroRotator)){
+        skylight=windowLight->FindComponentByClass<UPointLightComponent>();
+        if(skylight){
+            skylight->SetMobility(EComponentMobility::Movable);
+            skylight->SetAttenuationRadius(1450.f);
+            skylight->SetCastShadows(false);
+            skylight->SetIntensity(0.f);
+        }
+    }
+    auto* mortar=group(cube,{0.32f,0.23f,0.17f});
+    auto* agedStone=group(cube,{0.60f,0.46f,0.32f});
+    auto* darkOak=group(cube,{0.125f,0.065f,0.037f});
+    auto* brass=group(cylinder,{0.65f,0.36f,0.11f});
+    auto* amber=group(cube,{1.f,0.60f,0.24f});
+    auto* parchment=group(cube,{0.76f,0.59f,0.37f});
+    auto* rug=group(cube,{0.29f,0.073f,0.063f});
+    UInstancedStaticMeshComponent* books[]={
+        group(cube,{0.37f,0.14f,0.12f}),group(cube,{0.17f,0.31f,0.25f}),
+        group(cube,{0.18f,0.25f,0.39f}),group(cube,{0.59f,0.37f,0.16f})
+    };
+    const auto part=[](UInstancedStaticMeshComponent* style,FVector location,FVector scale,FRotator rotation={}){
+        style->AddInstance(FTransform(rotation,location,scale));
+    };
+
+    part(stone,{780,0,-24},{18,15,0.4});
+    part(mortar,{1610,0,350},{0.4,15,7});
+    for(int32 row=0;row<14;++row){
+        for(int32 block=-7;block<=7;++block){
+            const double y=block*94.0+(row%2)*47.0;
+            const bool weathered=(row*7+block*block)%5<2;
+            part(weathered?agedStone:stone,{1589.0-(row+block*block)%4,y,25+row*50.0},{0.12,0.91,0.46});
+        }
+    }
+    part(rug,{930,0,4},{8.8,2.32,0.05});
+    for(const double border:{-109.0,109.0}){
+        part(trim,{930,border,7},{8.7,0.038,0.02});
+    }
+    for(const double border:{495.0,1365.0}){
+        part(trim,{border,0,7},{0.038,2.16,0.02});
+    }
+
+    constexpr int32 archBlocks=13;
+    const auto arch=[&](FVector center,double radius,double yaw){
+        const FVector along=FRotator(0,yaw,0).Vector();
+        for(int32 block=0;block<archBlocks;++block){
+            const double radians=(block+0.5)*UE_PI/archBlocks;
+            const FVector position=center+along*(radius*FMath::Cos(radians))+
+                FVector(0,0,radius*FMath::Sin(radians));
+            part(block%3==0?agedStone:stone,position,
+                {radius*UE_PI/archBlocks/100+0.03,0.42,0.30},
+                FRotator(90+FMath::RadiansToDegrees(radians),yaw,0));
+        }
+        part(trim,center+FVector(0,0,radius),{0.32,0.48,0.42},FRotator(0,yaw,0));
+    };
+    for(int32 row=0;row<10;++row){
+        for(int32 lane=-3;lane<=3;++lane){
+            part((row+lane)%2==0?tile:stone,{row*165.0,lane*190.0,0},{1.63,1.88,0.06});
+        }
+    }
+    for(const double side:{-1.0,1.0}){
+        part(stone,{810,side*744,345},{17,0.45,6.9});
+        part(trim,{815,side*605,510},{16.1,0.14,0.15});
+        for(int32 bay=0;bay<4;++bay){
+            const double depth=330+bay*335.0;
+            part(column,{depth-144,side*592,273},{0.54,0.54,5.2});
+            part(stone,{depth-144,side*592,28},{0.89,0.89,0.42});
+            part(trim,{depth-144,side*592,529},{0.92,0.92,0.27});
+            part(wood,{depth,side*710,260},{2.72,0.34,4.95});
+            arch({depth+23.5,side*592,522},166.0,0.0);
+            part(agedStone,{depth-144,side*592,66},{0.75,0.75,0.21});
+            part(agedStone,{depth-144,side*592,493},{0.72,0.72,0.21});
+            for(const double edge:{-132.0,132.0}){
+                part(darkOak,{depth+edge,side*630,267},{0.16,0.17,4.96});
+            }
+            for(int32 shelf=0;shelf<5;++shelf){
+                const double height=54+98.0*shelf;
+                part(trim,{depth,side*664,height},{2.76,0.79,0.10});
+                for(int32 book=0;book<9;++book){
+                    const double bookHeight=32+(book*13+shelf*7+bay*11)%43;
+                    part(books[(book+shelf+bay)%4],
+                        {depth-108+book*27.0,side*654,height+5+bookHeight/2},{0.22,0.32,bookHeight/100});
+                }
+            }
+        }
+        part(wood,{1030,side*390,92},{2.65,1.1,0.13});
+        part(darkOak,{1030,side*390,76},{2.43,0.96,0.17});
+        part(parchment,{1010,side*381,101},{0.54,0.34,0.035},FRotator(0,side*17,0));
+        part(darkOak,{1044,side*412,104},{0.35,0.24,0.10},FRotator(0,side*-12,0));
+        part(parchment,{1044,side*412,108},{0.31,0.22,0.03},FRotator(0,side*-12,0));
+        for(const double foot:{-105.0,105.0}){
+            part(wood,{1030+foot,side*390,44},{0.16,0.86,0.92});
+        }
+    }
+    part(wood,{1581,0,175},{0.14,2.65,3.38});
+    arch({1554,0,326},151.0,90.0);
+    part(trim,{1570,0,350},{0.27,3.06,0.24});
+    for(int32 plank=-4;plank<=4;++plank){
+        part(plank%2==0?wood:darkOak,{1569,plank*28.0,175},{0.13,0.26,3.23});
+    }
+    for(const double rail:{66.0,273.0}){
+        part(darkOak,{1559,0,rail},{0.16,2.56,0.20});
+        for(const double pin:{-106.0,-54.0,54.0,106.0}){
+            part(brass,{1549,pin,rail},{0.075,0.075,0.07},FRotator(90,0,0));
+        }
+    }
+    part(brass,{1548,-23,166},{0.15,0.15,0.06},FRotator(90,0,0));
+    part(brass,{1548,23,166},{0.15,0.15,0.06},FRotator(90,0,0));
+    for(const double side:{-1.0,1.0}){
+        part(trim,{1570,side*146,174},{0.26,0.19,3.52});
+        part(glass,{1590,side*360,426},{0.13,2.20,2.38});
+    }
+    for(int32 beam=0;beam<6;++beam){
+        const double depth=beam*294.0;
+        part(trim,{depth,0,682},{0.22,14.8,0.21});
+        part(glass,{depth+140,0,699},{2.8,4.6,0.08});
+        for(int32 drop=0;drop<9;++drop){
+            part(rain,{depth+24+drop*26.0,0,694.3},{0.012,0.32,0.007});
+        }
+    }
+    for(const double depth:{255.0,760.0,1290.0}){
+        part(trim,{depth,0,589},{0.20,0.20,1.75});
+        part(brass,{depth,0,502},{1.12,1.12,0.10});
+        for(int32 branch=0;branch<6;++branch){
+            const double yaw=branch*60.0;
+            const FVector direction=FRotator(0,yaw,0).Vector();
+            const FVector lamp=FVector(depth,0,512)+direction*47.0;
+            part(brass,lamp,{0.17,0.17,0.13});
+            part(amber,lamp+FVector(0,0,15),{0.085,0.085,0.18});
+            part(trim,FVector(depth,0,537)+direction*26.0,{0.60,0.035,0.04},FRotator(-32,yaw,0));
+        }
+        auto* light=world.SpawnActor<APointLight>(LibraryOrigin+FVector(depth,0,480),FRotator::ZeroRotator);
+        if(auto* lamp=light?light->FindComponentByClass<UPointLightComponent>():nullptr){
+            lamp->SetMobility(EComponentMobility::Movable);
+            lamp->SetLightColor(FLinearColor(1.f,0.81f,0.59f));
+            lamp->SetIntensity(42000.f);
+            lamp->SetAttenuationRadius(990.f);
+        }
+    }
+    return true;
+}
 
 FString AtlasText(std::u8string_view value){
     const FUTF8ToTCHAR converted(value.data(),static_cast<int32>(value.size()));
@@ -45,7 +248,8 @@ const TCHAR* CorrelationStatus(CorrelationState state){
 }
 
 void AProbeArenaHUD::BackFromAtlasQa(){
-    if(StoryCoverPanelOpen){StoryCoverPanelOpen=false;}
+    if(AtlasGalleryOpen){CloseAtlasGallery();}
+    else if(StoryCoverPanelOpen){StoryCoverPanelOpen=false;}
     else if(LibraryBooksOpen){LibraryBooksOpen=false;}
     else if(AtlasSelection){AtlasSelection.reset();}
     else if(LibraryAtlasOpen){LibraryAtlasOpen=false;}
@@ -58,6 +262,8 @@ void AProbeArenaHUD::DrawAtlasQa(const Rect& safe){
     const auto entries=qa_entries();
     const auto links=qa_correlations();
     DrawRect(FLinearColor(0.016f,0.029f,0.055f),0,0,Canvas->SizeX,Canvas->SizeY);
+
+    if(AtlasGalleryOpen){DrawAtlasGallery(safe);return;}
 
     if(AtlasSelection){
         const auto index=*AtlasSelection;
@@ -160,7 +366,35 @@ void AProbeArenaHUD::DrawAtlasQa(const Rect& safe){
     if(button(TEXT("Voltar à Biblioteca"),navBounds(4))){BackFromAtlasQa();return;}
 
     double y=safe.y+42;
+    if(AtlasTab==AtlasQaTab::Catalog && footer-y>180){
+        static const TCHAR* names[]={TEXT("Felipe / Lobo"),TEXT("Filhote"),TEXT("Igor / Dálmata"),TEXT("Michel / Tigre Branco")};
+        static const TCHAR* ids[]={TEXT("FELIPE"),TEXT("CHAR_FILHOTE"),TEXT("CHAR_DALMATIAN"),TEXT("CHAR_MICHEL")};
+        constexpr int32 portraitCount=UE_ARRAY_COUNT(ids);
+        const double columnWidth=width/portraitCount;
+        const double size=FMath::Min3(100.0,columnWidth-8.0,(footer-y-130)*0.65);
+        label(TEXT("RETRATOS DO ELENCO"),{x,y,width,20},FColor::Cyan);
+        for(int32 i=0;i<portraitCount;++i){
+            const double left=x+i*columnWidth+(columnWidth-size)*0.5;
+            if(auto* portrait=BattlePortrait(ids[i])){
+                DrawTexture(portrait,left,y+23,size,size,0,0,1,1,FLinearColor::White,BLEND_Translucent);
+            }
+            const Rect portraitBounds{x+i*columnWidth,y+21,columnWidth,size+27};
+            label(names[i],{x+i*columnWidth+4,y+size+28,columnWidth-8,18},i==0?FColor::Cyan:FColor::White);
+            if(i==0 && rpg::presentation::pointer_clicked(Input,portraitBounds)){
+                AtlasGalleryOpen=true;
+                Pointer.cancel_until_release();
+                return;
+            }
+        }
+        y+=size+52;
+    }
     const bool catalog=AtlasTab==AtlasQaTab::Catalog;
+    if(catalog && button(TEXT("Galeria 3D · Felipe"),{x,y,width,36})){
+        AtlasGalleryOpen=true;
+        Pointer.cancel_until_release();
+        return;
+    }
+    if(catalog){y+=40;}
     const auto count=AtlasTab==AtlasQaTab::Receipts?AtlasProgress.receipts().size():catalog?entries.size():links.size();
     const double rowStep=FMath::Min(44.0,(footer-y-8)/FMath::Max(1.0,double(count)));
     if(AtlasTab==AtlasQaTab::Receipts){
@@ -184,7 +418,275 @@ void AProbeArenaHUD::DrawAtlasQa(const Rect& safe){
     }
 }
 
-void AProbeArenaHUD::DrawLibraryPanorama(const Rect& safe,rpg::presentation::Device device){
+void AProbeArenaHUD::CloseAtlasGallery()
+{
+    if(IsValid(AtlasGalleryCamera)){AtlasGalleryCamera->Destroy();}
+    if(IsValid(AtlasGalleryWolf)){AtlasGalleryWolf->Destroy();}
+    AtlasGalleryCamera=nullptr;
+    AtlasGalleryWolf=nullptr;
+    AtlasGalleryRender=nullptr;
+    AtlasGalleryOpen=AtlasGalleryMaximum=AtlasGalleryDragging=false;
+    AtlasGalleryYaw=AtlasGalleryDragYaw=0;
+    AtlasGalleryNextCapture=AtlasGalleryAnimationEnd=0;
+}
+
+void AProbeArenaHUD::DrawAtlasGallery(const Rect& safe)
+{
+    using namespace rpg::presentation;
+    constexpr float Side=0.f;
+    const auto button=[&](const FString& label,const Rect& rect,bool selected=false){
+        const bool hover=InputWindowActive && contains(rect,Input.x,Input.y);
+        DrawRect(selected || hover?FLinearColor(0.13f,0.30f,0.37f):FLinearColor(0.058f,0.115f,0.17f),
+            rect.x,rect.y,rect.width,rect.height);
+        DrawText(label,FColor::White,rect.x+10,rect.y+8,HubBodyFont,0.83f);
+        return pointer_clicked(Input,rect);
+    };
+    const Rect back{safe.x+10,safe.y+8,110,35};
+    if(button(TEXT("Voltar"),back)){BackFromAtlasQa();return;}
+    DrawText(TEXT("Felipe / Lobo"),FColor::White,safe.x+134,safe.y+8,HubBodyFont,1.04f);
+    if(safe.width<236 || safe.height<324){return;}
+    const bool stacked=safe.width<650;
+    const double size=FMath::Min(stacked?safe.width-28:safe.width-312,safe.height-(stacked?215:85));
+    const Rect modelRect{stacked?safe.x+(safe.width-size)*0.5:safe.x+16,safe.y+49,size,size};
+    const double panelX=stacked?safe.x+14:modelRect.x+size+22;
+    const double panelY=stacked?modelRect.y+size+22:modelRect.y+4;
+    const double panelWidth=safe.x+safe.width-panelX-14;
+
+    if(!AtlasGalleryCamera){
+        auto* model=LoadObject<USkeletalMesh>(nullptr,TEXT("/Game/Characters/Lobo/Refino06/SK_Lobo_Refino06.SK_Lobo_Refino06"));
+        if(model){
+            const FVector origin(56000,0,1200);
+            const auto bounds=model->GetBounds();
+            AtlasGalleryWolf=GetWorld()->SpawnActor<ASkeletalMeshActor>(origin,FRotator::ZeroRotator);
+            const FVector center=origin+FVector(0,0,bounds.Origin.Z);
+            const double distance=FMath::Max(300.0,bounds.BoxExtent.GetMax()*3.65);
+            const FVector camera=center+FVector(0,-distance,35);
+            AtlasGalleryCamera=GetWorld()->SpawnActor<ASceneCapture2D>(camera,(center-camera).Rotation());
+            if(!AtlasGalleryWolf || !AtlasGalleryCamera){BackFromAtlasQa();return;}
+            auto* visual=AtlasGalleryWolf->GetSkeletalMeshComponent();
+            visual->SetSkeletalMeshAsset(model);
+            visual->VisibilityBasedAnimTickOption=EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+            visual->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            AtlasGalleryRender=NewObject<UTextureRenderTarget2D>(this);
+            AtlasGalleryRender->InitCustomFormat(512,512,PF_B8G8R8A8,false);
+            auto* capture=AtlasGalleryCamera->GetCaptureComponent2D();
+            capture->TextureTarget=AtlasGalleryRender;
+            capture->CaptureSource=SCS_FinalColorLDR;
+            capture->FOVAngle=36;
+            capture->bCaptureEveryFrame=false;
+            capture->bCaptureOnMovement=false;
+            capture->PrimitiveRenderMode=ESceneCapturePrimitiveRenderMode::PRM_UseShowOnlyList;
+            capture->ShowOnlyActorComponents(AtlasGalleryWolf);
+            capture->ShowFlags.SetFog(false);
+            capture->ShowFlags.SetBloom(false);
+            capture->ShowFlags.SetEyeAdaptation(false);
+            capture->ShowFlags.SetAtmosphere(false);
+            for(const FVector& offset : {FVector(-170,-240,170),FVector(165,-150,65),FVector(30,230,180)}){
+                auto* light=NewObject<UPointLightComponent>(AtlasGalleryCamera);
+                AtlasGalleryCamera->AddInstanceComponent(light);
+                light->SetMobility(EComponentMobility::Movable);
+                light->SetIntensity(4500);
+                light->SetAttenuationRadius(800);
+                light->SetupAttachment(capture);
+                light->SetWorldLocation(center+offset);
+                light->RegisterComponent();
+            }
+            AtlasGalleryAnimationEnd=GetWorld()->GetTimeSeconds()+3.0;
+            capture->CaptureScene();
+            UE_LOG(LogTemp,Display,TEXT("ATLAS_GALLERY_READY Felipe"));
+        }
+    }
+    if(AtlasGalleryRender && AtlasGalleryWolf){
+        const double now=GetWorld()->GetTimeSeconds();
+        bool capture=false;
+        if(Input.cancelled){AtlasGalleryDragging=false;}
+        if(Input.pressed && contains(modelRect,Input.x,Input.y)){
+            AtlasGalleryDragging=true;
+            AtlasGalleryDragYaw=AtlasGalleryYaw;
+        }
+        if(AtlasGalleryDragging && (Input.down || Input.released)){
+            const double dx=Input.x-Input.origin_x;
+            if(FMath::Abs(dx)>5){
+                AtlasGalleryYaw=FMath::UnwindDegrees(AtlasGalleryDragYaw+float(dx*0.95));
+                AtlasGalleryWolf->SetActorRotation(FRotator(0,AtlasGalleryYaw,0));
+                capture=true;
+            }
+            if(Input.released){
+                AtlasGalleryDragging=false;
+                if(Input.tap && contains(modelRect,Input.x,Input.y) && !HubReducedMotion){
+                    auto* anim=LoadObject<UAnimSequence>(nullptr,TEXT("/Game/Characters/Lobo/Refino06/AN_Lobo_Refino06.AN_Lobo_Refino06"));
+                    if(anim){
+                        auto* visual=AtlasGalleryWolf->GetSkeletalMeshComponent();
+                        visual->PlayAnimation(anim,false);
+                        AtlasGalleryAnimationEnd=now+anim->GetPlayLength()+0.1;
+                    }
+                }
+            }
+        }
+        if((capture && Input.released) || (now>=AtlasGalleryNextCapture && (capture || now<=AtlasGalleryAnimationEnd))){
+            AtlasGalleryCamera->GetCaptureComponent2D()->CaptureScene();
+            AtlasGalleryNextCapture=now+1.0/30.0;
+        }
+        DrawTexture(AtlasGalleryRender,modelRect.x,modelRect.y,size,size,0,0,1,1,FLinearColor::White,BLEND_Opaque);
+        DrawText(HubReducedMotion?TEXT("Arraste para girar"):TEXT("Arraste para girar · toque para animar"),
+            FColor::White,modelRect.x,modelRect.y+size+3,HubBodyFont,0.68f);
+    }else{
+        DrawText(TEXT("Modelo 3D indisponível"),FColor::White,modelRect.x,modelRect.y+10,HubBodyFont,0.8f);
+    }
+    const double optionWidth=FMath::Min(150.0,(panelWidth-8)*0.5);
+    if(button(TEXT("Mínimo"),{panelX,panelY,optionWidth,35},!AtlasGalleryMaximum)){AtlasGalleryMaximum=false;}
+    if(button(TEXT("Máximo"),{panelX+optionWidth+8,panelY,optionWidth,35},AtlasGalleryMaximum)){AtlasGalleryMaximum=true;}
+    static const auto minimum=standard_tutorial_definition().stage.squad.front();
+    static const auto maximum=rpg::felipe_pilot_setup().roster.front();
+    const auto& stats=AtlasGalleryMaximum?maximum:minimum;
+    DrawText(AtlasGalleryMaximum?TEXT("Perfil de teste · Felipe"):TEXT("Perfil de teste · Felipe Jovem"),
+        FColor::Cyan,panelX,panelY+42,HubBodyFont,0.77f);
+    DrawText(FString::Printf(TEXT("PV  %lld"),static_cast<long long>(stats.max_health)),
+        FColor::White,panelX,panelY+66,HubBodyFont,0.86f);
+    DrawText(FString::Printf(TEXT("Ataque  %lld"),static_cast<long long>(stats.attack)),
+        FColor::White,panelX,panelY+87,HubBodyFont,0.86f);
+    DrawText(FString::Printf(TEXT("Velocidade  %lld"),static_cast<long long>(stats.speed)),
+        FColor::White,panelX,panelY+108,HubBodyFont,0.86f);
+}
+
+void AProbeArenaHUD::RestoreInteriorCamera()
+{
+    if(InteriorCamera && InteriorPreviousCamera && PlayerOwner && PlayerOwner->GetViewTarget()==InteriorCamera){
+        PlayerOwner->SetViewTarget(InteriorPreviousCamera);
+    }
+    InteriorPreviousCamera=nullptr;
+}
+
+void AProbeArenaHUD::SetSceneFogHidden(bool hidden)
+{
+    if(SceneFogHidden==hidden){return;}
+    SceneFogHidden=hidden;
+    if(hidden){
+        for(TActorIterator<AExponentialHeightFog> it(GetWorld());it;++it){
+            if(auto* fog=it->FindComponentByClass<UExponentialHeightFogComponent>();fog && fog->IsVisible()){
+                HiddenSceneFog.Add(fog);
+                fog->SetVisibility(false);
+            }
+        }
+    }else{
+        for(const auto& fog:HiddenSceneFog){
+            if(auto* component=fog.Get()){component->SetVisibility(true);}
+        }
+        HiddenSceneFog.Reset();
+    }
+}
+
+void AProbeArenaHUD::UpdateLibraryAtmosphere(double delta)
+{
+    struct WindowLight {
+        FLinearColor glass;
+        FLinearColor light;
+        float intensity;
+        float exposure;
+    };
+    static const WindowLight periods[]={
+        {{0.54f,0.40f,0.35f},{1.f,0.77f,0.58f},38000.f,-0.18f},
+        {{0.25f,0.58f,0.77f},{0.80f,0.91f,1.f},69000.f,0.10f},
+        {{0.64f,0.28f,0.14f},{1.f,0.55f,0.31f},30000.f,-0.28f},
+        {{0.045f,0.085f,0.23f},{0.34f,0.51f,1.f},4200.f,-0.82f}
+    };
+    const auto& period=periods[ResolveHubTimePeriod()-1];
+    const float rain=HubWeatherPreview==2?1.f:HubWeatherPreview==1?0.60f:0.f;
+    const float blend=HubReducedMotion?1.f:FMath::Clamp(float(delta)*5.f,0.f,1.f);
+    if(LibraryGlassTint){
+        const FName key(TEXT("Color"));
+        FLinearColor current;
+        LibraryGlassTint->GetVectorParameterValue(FMaterialParameterInfo(key),current);
+        const auto target=FMath::Lerp(period.glass,FLinearColor(0.11f,0.16f,0.24f),rain*0.70f);
+        if(!current.Equals(target,0.002f)){
+            LibraryGlassTint->SetVectorParameterValue(key,FMath::Lerp(current,target,blend));
+        }
+    }
+    if(LibrarySkylight){
+        const float lux=period.intensity*(1.f-rain*0.72f);
+        LibrarySkylight->SetIntensity(FMath::Lerp(LibrarySkylight->Intensity,lux,blend));
+        LibrarySkylight->SetLightColor(FMath::Lerp(LibrarySkylight->GetLightColor(),
+            FMath::Lerp(period.light,FLinearColor(0.49f,0.62f,0.81f),rain*0.64f),blend));
+    }
+    auto& exposure=InteriorCamera->GetCameraComponent()->PostProcessSettings;
+    exposure.AutoExposureBias=FMath::Lerp(exposure.AutoExposureBias,period.exposure-rain*0.28f,blend);
+
+    if(!LibraryRainOnGlass){return;}
+    LibraryRainOnGlass->SetVisibility(rain>0.f);
+    if(rain<=0.f){return;}
+    TArray<FTransform> streaks;
+    const int32 count=LibraryRainOnGlass->GetInstanceCount();
+    streaks.Reserve(count);
+    const double time=HubReducedMotion?0.0:GetWorld()->GetTimeSeconds()*(0.65+0.7*rain);
+    for(int32 index=0;index<count;++index){
+        const int32 pane=index/9,slot=index%9;
+        const double x=pane*294.0+17.0+slot*30.0;
+        const double y=-194.0+388.0*FMath::Frac(index*0.61803398875+time);
+        // The streaks sit on the visible face of the roof panes. They never fall into the room.
+        const double length=slot<6?0.18+0.29*rain:0.40*FMath::Max(0.f,(rain-0.60f)/0.40f);
+        streaks.Emplace(FRotator(0,-13,0),FVector(x,y,694.3),FVector(0.016,length,0.008));
+    }
+    LibraryRainOnGlass->BatchUpdateInstancesTransforms(0,streaks,false,true,true);
+}
+
+bool AProbeArenaHUD::UpdateInteriorCamera(bool pub,bool focused,int32 area,double drag,double delta)
+{
+    auto& built=pub?PubInteriorBuilt:LibraryInteriorBuilt;
+    const FVector& origin=pub?PubOrigin:LibraryOrigin;
+    if(!built){
+        auto* material=LoadObject<UMaterialInterface>(nullptr,TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
+        FLinearColor parameter;
+        if(!material || !material->GetVectorParameterValue(FMaterialParameterInfo(TEXT("Color")),parameter)){
+            material=TargetMarkerMaterial.Get();
+        }
+        built=pub?BuildPubInterior(*GetWorld(),origin,PubStageShift,material):BuildLibraryInterior(*GetWorld(),material,LibraryGlassTint,LibrarySkylight,LibraryRainOnGlass);
+        if(!built){return false;}
+    }
+    if(!InteriorCamera){
+        InteriorCamera=GetWorld()->SpawnActor<ACameraActor>();
+        if(!InteriorCamera){return false;}
+        InteriorCamera->GetCameraComponent()->SetConstraintAspectRatio(false);
+    }
+    const bool entering=PlayerOwner->GetViewTarget()!=InteriorCamera;
+    if(entering){
+        auto* camera=InteriorCamera->GetCameraComponent();
+        camera->PostProcessBlendWeight=1.f;
+        auto& exposure=camera->PostProcessSettings;
+        exposure.bOverride_AutoExposureBias=true;
+        exposure.bOverride_ColorContrast=pub;
+        exposure.bOverride_VignetteIntensity=pub;
+        exposure.AutoExposureBias=pub?-1.3f:0.f;
+        if(pub){
+            exposure.ColorContrast=FVector4(1.f,1.f,1.f,1.12f);
+            exposure.VignetteIntensity=0.26f;
+        }
+    }
+    if(!pub){UpdateLibraryAtmosphere(delta);}
+    const double side=focused?FMath::Clamp(area-1.0-drag,-1.25,1.25):0.0;
+    const FVector location=origin+FVector(focused?170:-250,side*(pub?190:250),pub?214:255);
+    FVector target=origin+FVector(focused?(pub?1040:1120):1290,side*(pub?560:590),pub?246:280);
+    if(focused && pub){target.Y+=FMath::Max(0.0,side)*PubStageShift;}
+    if(focused && area==1){target.Z=origin.Z+(pub?275:310);}
+    const FRotator rotation=(target-location).Rotation();
+    const float fov=focused?48.f:76.f;
+    if(entering || HubReducedMotion){
+        InteriorCamera->SetActorLocationAndRotation(location,rotation);
+        InteriorCamera->GetCameraComponent()->SetFieldOfView(fov);
+    }else{
+        InteriorCamera->SetActorLocationAndRotation(
+            FMath::VInterpTo(InteriorCamera->GetActorLocation(),location,delta,7.0),
+            FMath::RInterpTo(InteriorCamera->GetActorRotation(),rotation,delta,7.0));
+        auto* camera=InteriorCamera->GetCameraComponent();
+        camera->SetFieldOfView(FMath::FInterpTo(camera->FieldOfView,fov,float(delta),7.f));
+    }
+    if(entering){
+        InteriorPreviousCamera=PlayerOwner->GetViewTarget();
+        PlayerOwner->SetViewTarget(InteriorCamera);
+    }
+    return true;
+}
+
+void AProbeArenaHUD::DrawInteriorPanorama(const Rect& safe,rpg::presentation::Device device,bool pub){
     using namespace rpg::presentation;
     enum class Destination { Atlas, Compendiums, Correlations };
     struct LibraryLink {
@@ -193,18 +695,37 @@ void AProbeArenaHUD::DrawLibraryPanorama(const Rect& safe,rpg::presentation::Dev
         HubHotspot hotspot;
         const TCHAR* title;
     };
-    static const LibraryLink links[]={
+    static const LibraryLink libraryLinks[]={
         {Destination::Atlas,HubArea::Left,{"library-atlas","Atlas",HubRoute::Unavailable,0.18,0.26,{0.055,0.20,0.25,0.12}},TEXT("Atlas Geral")},
         {Destination::Compendiums,HubArea::Center,{"library-books","Compendios",HubRoute::Unavailable,0.638,0.48,{0.55,0.42,0.176,0.15}},TEXT("Compêndios")},
         {Destination::Correlations,HubArea::Right,{"library-correlations","Correlacoes",HubRoute::Unavailable,0.852,0.51,{0.74,0.45,0.224,0.14}},TEXT("Sociograma")}
     };
-    constexpr rpg::presentation::HubRegions regions{{0,0,0.37,1},{0.453,0,0.37,1},{0.63,0,0.37,1}};
-    if(!LibraryPanoramaChecked){
-        LibraryPanoramaChecked=true;
-        LibraryPanorama=FImageUtils::ImportFileAsTexture2D(FPaths::ProjectContentDir()/
-            TEXT("Presentation/assets/runtime/story/biblioteca-panorama.png"));
+    static const LibraryLink pubLinks[]={
+        {Destination::Atlas,HubArea::Left,{"pub-board","Quadro Negro",HubRoute::Unavailable,0.14,0.43,{0.06,0.33,0.16,0.2}},TEXT("Quadro Negro")},
+        {Destination::Compendiums,HubArea::Center,{"pub-bar","Bar",HubRoute::Unavailable,0.40,0.47,{0.34,0.38,0.12,0.17}},TEXT("Bar")},
+        {Destination::Correlations,HubArea::Right,{"pub-performance","Performance",HubRoute::Unavailable,0.79,0.45,{0.74,0.36,0.16,0.18}},TEXT("Performance")}
+    };
+    const auto& links=pub?pubLinks:libraryLinks;
+    const rpg::presentation::HubRegions regions=pub?
+        rpg::presentation::HubRegions{{0,0,0.27,1},{0.28,0,0.27,1},{0.73,0,0.27,1}}:
+        rpg::presentation::HubRegions{{0,0,0.37,1},{0.453,0,0.37,1},{0.63,0,0.37,1}};
+    auto& texture=pub?PubPanorama:LibraryPanorama;
+    auto& checked=pub?PubPanoramaChecked:LibraryPanoramaChecked;
+    if(!checked){
+        checked=true;
+        texture=FImageUtils::ImportFileAsTexture2D(FPaths::ProjectContentDir()/(pub?
+            TEXT("Presentation/assets/runtime/pub/pub-panorama.jpg"):
+            TEXT("Presentation/assets/runtime/story/biblioteca-panorama.png")));
     }
-    DrawRect(FLinearColor(0.024f,0.017f,0.014f),0,0,Canvas->SizeX,Canvas->SizeY);
+    auto& selectedArea=pub?PubArea:LibraryArea;
+    auto& selectedView=pub?PubView:LibraryView;
+    auto& focusInitialized=pub?PubFocusInitialized:LibraryFocusInitialized;
+    auto& focusX=pub?PubFocusX:LibraryFocusX;
+    auto& linkHover=pub?PubLinkHover:LibraryLinkHover;
+    const bool canUse3D=device==Device::Desktop;
+    auto& interior3D=pub?Pub3DEnabled:Library3DEnabled;
+    const bool use3D=canUse3D && interior3D;
+    if(!use3D){DrawRect(FLinearColor(0.024f,0.017f,0.014f),0,0,Canvas->SizeX,Canvas->SizeY);}
     if(safe.width<200 || safe.height<200){return;}
     const double navigationY=safe.y+safe.height-46;
     const Rect scene{safe.x,safe.y+37,safe.width,navigationY-safe.y-43};
@@ -218,47 +739,68 @@ void AProbeArenaHUD::DrawLibraryPanorama(const Rect& safe,rpg::presentation::Dev
             r.y+(r.height-h*scale)*0.5,HubBodyFont,scale);
         return pointer_clicked(Input,r);
     };
-    DrawText(TEXT("BIBLIOTECA"),FLinearColor(1.f,0.79f,0.42f),safe.x+8,safe.y+4,HubTitleFont);
+    if(use3D){
+        const FLinearColor bar(0.035f,0.023f,0.017f,0.92f);
+        DrawRect(bar,0,0,Canvas->SizeX,scene.y);
+        const double footer=scene.y+scene.height;
+        DrawRect(bar,0,footer,Canvas->SizeX,Canvas->SizeY-footer);
+    }
+    if(canUse3D && button(use3D?TEXT("Ver em 2D"):TEXT("Ver em 3D"),
+        {safe.x+safe.width-110,safe.y,108,34})){
+        interior3D=!interior3D;
+        if(!interior3D){RestoreInteriorCamera();}
+        Pointer.cancel_until_release();
+        return;
+    }
+    DrawText(pub?TEXT("PUB"):TEXT("BIBLIOTECA"),FLinearColor(1.f,0.79f,0.42f),safe.x+8,safe.y+4,HubTitleFont);
     const auto setArea=[&](int32 index){
-        LibraryArea=index==0?HubArea::Left:index==1?HubArea::Center:HubArea::Right;
-        LibraryView=HubView::Focused;
+        selectedArea=index==0?HubArea::Left:index==1?HubArea::Center:HubArea::Right;
+        selectedView=HubView::Focused;
     };
     const double width=(safe.width-16)/5;
     const auto nav=[&](int32 i){return Rect{safe.x+i*(width+4),navigationY,width,42};};
-    const bool focused=LibraryView==HubView::Focused || (LibraryView==HubView::Auto &&
+    const bool focused=selectedView==HubView::Focused || (selectedView==HubView::Auto &&
         (device==Device::Mobile || scene.width/scene.height<HubAspectThreshold));
     const TCHAR* areaLabels[]={TEXT("Esquerda"),TEXT("Centro"),TEXT("Direita")};
-    const int32 area=LibraryArea==HubArea::Left?0:LibraryArea==HubArea::Center?1:2;
+    const int32 area=selectedArea==HubArea::Left?0:selectedArea==HubArea::Center?1:2;
     for(int32 i=0;i<3;++i){
         if(button(areaLabels[i],nav(i),focused && i==area)){
             setArea(i);Pointer.cancel_until_release();return;
         }
     }
     if(button(focused?TEXT("Panorama"):TEXT("Focar área"),nav(3))){
-        LibraryView=focused?HubView::Panoramic:HubView::Focused;
-        LibraryFocusInitialized=false;Pointer.cancel_until_release();return;
+        selectedView=focused?HubView::Panoramic:HubView::Focused;
+        focusInitialized=false;Pointer.cancel_until_release();return;
     }
-    if(button(TEXT("Voltar"),nav(4))){BackFromAtlasQa();return;}
-    const auto openLink=[&](Destination destination){
+    if(button(TEXT("Voltar"),nav(4))){if(pub){BackFromPubQa();}else{BackFromAtlasQa();}return;}
+    const auto openLink=[&](int32 index){
+        if(pub){
+            if(index==0){PubBoardOpen=true;}else{PubPreview=index;}
+            Pointer.cancel_until_release();
+            return;
+        }
+        const auto destination=links[index].destination;
         LibraryBooksOpen=destination==Destination::Compendiums;
         LibraryAtlasOpen=!LibraryBooksOpen;
         AtlasTab=destination==Destination::Correlations?AtlasQaTab::Correlations:AtlasQaTab::Catalog;
         Pointer.cancel_until_release();
     };
-    if(!LibraryPanorama){
+    if(!texture && !use3D){
         DrawText(TEXT("Panorama indisponível"),FLinearColor::White,scene.x+8,scene.y+8,HubBodyFont);
         for(int32 i=0;i<3;++i){
+            if(focused && links[i].area!=selectedArea){continue;}
             if(button(links[i].title,{scene.x+8,scene.y+38+i*36,scene.width-16,32})){
-                openLink(links[i].destination);return;
+                openLink(i);return;
             }
         }
         return;
     }
 
-    auto plan=plan_hub({uint32(LibraryPanorama->GetSizeX()),uint32(LibraryPanorama->GetSizeY())},
-        {uint32(scene.width),uint32(scene.height)},device,LibraryArea,LibraryView,HubAspectThreshold,regions);
+    auto plan=plan_hub(texture?PixelSize{uint32(texture->GetSizeX()),uint32(texture->GetSizeY())}:PixelSize{1678,937},
+        {uint32(scene.width),uint32(scene.height)},device,selectedArea,selectedView,HubAspectThreshold,regions);
     plan.content.x+=scene.x;
     plan.content.y+=scene.y;
+    if(use3D){plan.content=scene;}
     const float delta=FMath::Min(GetWorld()->GetDeltaSeconds(),0.1f);
     const double dx=Input.x-Input.origin_x,dy=Input.y-Input.origin_y;
     const bool dragging=plan.view==HubView::Focused && !Input.cancelled &&
@@ -271,37 +813,53 @@ void AProbeArenaHUD::DrawLibraryPanorama(const Rect& safe,rpg::presentation::Dev
             setArea(FMath::Clamp(area+((left || (!right && dx>0))?-1:1),0,2));
             Pointer.cancel_until_release();
         }
-        const double target=LibraryArea==HubArea::Left?regions.left.x:
-            LibraryArea==HubArea::Center?regions.center.x:regions.right.x;
-        if(!LibraryFocusInitialized || HubReducedMotion){
-            LibraryFocusX=target;
-            LibraryFocusInitialized=true;
+        const double target=selectedArea==HubArea::Left?regions.left.x:
+            selectedArea==HubArea::Center?regions.center.x:regions.right.x;
+        if(!focusInitialized || HubReducedMotion){
+            focusX=target;
+            focusInitialized=true;
         }else if(dragging && Input.down){
-            LibraryFocusX=FMath::Clamp(target-dx*plan.source_uv.width/plan.content.width,0.0,1.0-plan.source_uv.width);
+            focusX=FMath::Clamp(target-dx*plan.source_uv.width/plan.content.width,0.0,1.0-plan.source_uv.width);
         }else{
-            LibraryFocusX=FMath::FInterpTo(LibraryFocusX,target,double(delta),10.0);
+            focusX=FMath::FInterpTo(focusX,target,double(delta),10.0);
         }
-        plan.source_uv.x=LibraryFocusX;
+        plan.source_uv.x=focusX;
     }
     const auto& image=plan.content;
     const auto& uv=plan.source_uv;
-    DrawTexture(LibraryPanorama.Get(),image.x,image.y,image.width,image.height,
-        uv.x,uv.y,uv.width,uv.height,FLinearColor::White,BLEND_Opaque);
+    if(use3D){
+        const int32 cameraArea=selectedArea==HubArea::Left?0:selectedArea==HubArea::Center?1:2;
+        const double drag=dragging && Input.down && !HubReducedMotion?dx/image.width:0.0;
+        if(!UpdateInteriorCamera(pub,focused,cameraArea,drag,delta)){
+            interior3D=false;
+            return;
+        }
+    }else{DrawTexture(texture.Get(),image.x,image.y,image.width,image.height,
+        uv.x,uv.y,uv.width,uv.height,FLinearColor::White,BLEND_Opaque);}
 
     auto* font=HubLabelFont?HubLabelFont.Get():HubTitleFont.Get();
     for(int32 i=0;i<3;++i){
         const auto& link=links[i];
-        if(plan.view==HubView::Focused && link.area!=LibraryArea){continue;}
-        const auto projected=project_hotspot(plan,link.hotspot);
+        if(plan.view==HubView::Focused && link.area!=selectedArea){continue;}
+        auto projected=use3D?std::optional<ProjectedHotspot>{}:project_hotspot(plan,link.hotspot);
+        if(use3D){
+            FVector2D point;
+            if(PlayerOwner->ProjectWorldLocationToScreen((pub?PubOrigin:LibraryOrigin)+(pub?PubDestinations[i]:LibraryDestinations[i]),point)){
+                if(const auto mapped=viewport_to_canvas(point.X,point.Y,CanvasCoordinates)){
+                    projected=ProjectedHotspot{{},mapped->x,mapped->y};
+                }
+            }
+        }
         if(!projected){continue;}
         float w=0,h=0;GetTextSize(link.title,w,h,font);
         const float scale=FMath::Min(1.06f,float(image.width-20)/FMath::Max(1.f,w));
         const double motion=label_motion(GetWorld()->GetTimeSeconds(),HubReducedMotion,i*0.65).offset_y;
         const double x=FMath::Clamp(projected->label_x-w*scale*0.5,image.x+8,image.x+image.width-w*scale-8);
-        const double y=projected->label_y-h*scale*0.5+motion;
+        const double y=use3D?FMath::Clamp(projected->label_y-h*scale*0.5+motion,
+            image.y+8,image.y+image.height-h*scale-8):projected->label_y-h*scale*0.5+motion;
         const Rect hit{x-8,y-8,w*scale+16,h*scale+16};
         const bool hover=InputWindowActive && !dragging && contains(hit,Input.x,Input.y);
-        auto& fade=LibraryLinkHover[i];
+        auto& fade=linkHover[i];
         fade=HubReducedMotion?(hover?1.f:0.f):FMath::FInterpTo(fade,hover?1.f:0.f,delta,9.f);
         const float radius=FMath::Lerp(1.2f,2.5f,fade);
         for(const auto& offset:{FVector2D(-1,0),FVector2D(1,0),FVector2D(0,-1),FVector2D(0,1)}){
@@ -312,7 +870,7 @@ void AProbeArenaHUD::DrawLibraryPanorama(const Rect& safe,rpg::presentation::Dev
         DrawText(link.title,FMath::Lerp(FLinearColor(0.79f,0.58f,0.29f),FLinearColor(1.f,0.84f,0.54f),fade),
             x,y,font,scale);
         if(!dragging && pointer_clicked(Input,hit)){
-            openLink(link.destination);return;
+            openLink(i);return;
         }
     }
 }

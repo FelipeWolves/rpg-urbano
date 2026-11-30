@@ -36,28 +36,30 @@
 
 # Progresso geral do projeto
 
-Atualizado em **28/11/2026**, após a integração do Terminal, História, Atlas, capas e Pub.
+Atualizado em **29/11/2026**, após os avanços nos cenários 3D, na edição pela Unreal e nos aceites de navegação.
 
-**Demo integrada: aproximadamente 35% (faixa orientativa 32–37%).** Soma ponderada: **34,60%**. Estimativa anterior: 28,43%. Os pesos foram preservados. A revisão considera as entregas compiladas, os cenários de QA e os limites dos aceites pendentes.
+**Demo integrada: aproximadamente 38% (faixa orientativa de 35% a 41%).** Soma ponderada de **38,25%**, um avanço de **3,65 pontos percentuais** desde a estimativa de 34,60% de 28/11. Os pesos e o escopo da demo foram preservados. As notas por área são estimativas de maturidade baseadas nos avanços da prévia e nos aceites em jogo.
 
 O denominador é a primeira demo com Felipe, uma arena, apresentação e teste em celular-alvo. Não mede o jogo comercial, elenco/campanha completos, multiplayer ou lojas. Estimativas de maturidade; não são medição de horas nem promessa de prazo.
 
 | Área | Progresso | Peso | Evidência / limite |
 |---|---:|---:|---|
 | Código core | 65% | 20% | Núcleo de combate e PvE testados, com catálogo narrativo, Atlas e caçadas em QA. Conteúdo de produção pendente. |
-| Integração Unreal | 58% | 10% | Terminal, Biblioteca, História e Pub ligados aos Hubs em Win64. Aceites integrados e plataformas pendentes. |
-| Front / interface | 40% | 10% | Terminal, Ala Geral, estante, capas e Pub jogáveis na prévia. Reteste visual e toque pendentes. |
-| Hub / navegação | 45% | 7% | Acessos 2D e 3D, cinco bilhetes, câmera por setor e retorno integrados. Aceites recentes em jogo pendentes. |
+| Integração Unreal | 64% | 10% | Hub e arena editáveis, interiores 3D ligados às rotas existentes e prévia Win64 recompilada. A integração da arena ao fluxo regular ainda está pendente. |
+| Front / interface | 44% | 10% | Alternância 2D/3D em interiores e opções de horário e clima simulado no Hub. HUD de combate revisada e retestes de toque pendentes. |
+| Hub / navegação | 56% | 7% | Terminal panorâmico e retorno aprovados. Biblioteca e Pub 3D mantêm seus acessos e a navegação focada. Clima real por cidade pendente. |
 | Arte 2D | 32% | 5% | Panorama, arte provisória do Terminal e seis capas autorais integrados. Arte final em camadas pendente. |
-| Cenários 3D | 10% | 10% | Molde do Hub com materiais e sinais provisórios, além da arena. Mapa editável e cenas finais pendentes. |
+| Cenários 3D | 28% | 10% | Hub com fachadas e praça detalhadas, interiores provisórios de Biblioteca e Pub e arena editável com 11 posições. Câmera híbrida e acabamento final pendentes. |
 | Personagens / rig / animação | 0% | 12% | Nenhum personagem com rig ou animações finais integrados. |
 | VFX / cinematics / vídeo | 15% | 5% | Player, hover e skip aceitos no recorte anterior. Novos pacotes e apresentação final a validar. |
 | Áudio / música | 5% | 5% | Sinal provisório de impacto por AUT-13. Áudio autoral, música e teste auditivo pendentes. |
 | Conteúdo / tutorial | 25% | 5% | Tutoriais existentes, sete nós fictícios de História, 55 contos catalogados e caçadas de QA. Fases oficiais pendentes. |
 | Progressão / save | 37% | 5% | História, capas, item único e recibos do Atlas com formatos de QA. Retomada pela Unreal e economia final pendentes. |
 | Mobile / otimização | 15% | 4% | APK anterior validado no Pixel 7 virtual. Nova compilação e aparelho físico exigem reteste. |
-| QA integrado | 45% | 1% | Suítes nativas cobrem Terminal, História, Atlas, capas e Pub. Percursos em jogo ainda precisam de aceite. |
+| QA integrado | 53% | 1% | Aceites do Terminal panorâmico e do botão Voltar, das telas do Pub, da Biblioteca 3D e do clima simulado do Hub 3D. Regressões de batalha, toque e pacotes pendentes. |
 | Documentação | 90% | 1% | Roteiros, catálogo, pendências por rota e política de distribuição reconciliados. |
+
+A revisão acrescenta 1,80 ponto em cenários 3D, 0,77 em Hub e navegação, 0,60 em integração Unreal, 0,40 em interface e 0,08 em QA. A revisão mantém as notas de rig, conteúdo oficial e mobile. Os pacotes Windows e Android continuam na entrega de 28/11.
 
 ## Concluído no recorte atual
 

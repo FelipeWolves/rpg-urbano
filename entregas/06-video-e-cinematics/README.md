@@ -1,7 +1,7 @@
 ## Quadro vigente — 29/11/2026
 
 - **Blocos** — AUT-10 / AUT-11 / EXP.
-- **Desenvolvimento independente** — Implementar o controle de volume da abertura local e reaproveitar o player existente. O catálogo de prévias do YouTube já está ligado à História.
+- **Desenvolvimento independente** — O controle de volume da abertura local entrou na prévia. Preparar legendas conforme houver texto e marcações. O catálogo de prévias do YouTube já está ligado à História.
 - **Validação pendente** — Abertura, áudio, retorno e marcador por plataforma. Reprodução e incorporação do vídeo do YouTube seguem pendentes.
 - **Sua contribuição ou decisão** — Texto e marcações de tempo apenas se houver legendas. Abertura automática e arte lateral dependem de decisão.
 

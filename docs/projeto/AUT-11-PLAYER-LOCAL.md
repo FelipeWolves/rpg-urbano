@@ -1,5 +1,7 @@
 # AUT-11 — ensaio de reprodução local na Unreal
 
+**29/11/2026.** A abertura local tem botões para baixar e subir o volume em passos de 10%, incluindo mudo a 0%. O valor é reaplicado ao reabrir e salvo na configuração local. O recorte abaixo preserva o ensaio original. O aceite auditivo e a retomada da preferência seguem pendentes.
+
 22/11/2026. Backend e acesso manual implementados e compilados. **Reprodução efetiva não executada/validada. AUT-11 ainda não está encerrado como aceite de produto.** Não houve editor, prévia, controle de tela, Android, downloads ou acesso à rede.
 
 ## Preparado

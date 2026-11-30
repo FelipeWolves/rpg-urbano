@@ -49,7 +49,14 @@ private:
     std::unique_ptr<rpg::presentation::PveVisualSession> StoryQaBattle,PubQaBattle;
     rpg::hunt::QaBoard PubBoard;
     std::optional<std::size_t> PubSelection;
-    bool PubQaOpen=false;
+    bool PubQaOpen=false,PubBoardOpen=false,Pub3DEnabled=false;
+    int32 PubPreview=INDEX_NONE;
+    bool PubPanoramaChecked=false,PubFocusInitialized=false;
+    UPROPERTY(Transient) TObjectPtr<UTexture2D> PubPanorama;
+    rpg::presentation::HubArea PubArea=rpg::presentation::HubArea::Center;
+    rpg::presentation::HubView PubView=rpg::presentation::HubView::Auto;
+    double PubFocusX=0;
+    float PubLinkHover[3]={};
     bool GamesOpen=false,TrackPuzzleOpen=false,PicturePuzzleOpen=false,FusionOpen=false,SnakeOpen=false,RhythmOpen=false;
     struct RhythmChartNote { double time; int32 lane; };
     TArray<RhythmChartNote> RhythmChart;
@@ -81,7 +88,8 @@ private:
     void DrawGames(const rpg::presentation::Rect& safe);
     void BackFromGames();
     bool PubHistoryOpen=false,PubHistoryLoaded=false;
-    int32 PubHistoryPage=0;
+    int32 PubHistoryPage=0,PubHistoryDetailPage=0;
+    int32 PubHistoryHuntFilter=0,PubHistoryOutcomeFilter=0,PubHistoryEntry=INDEX_NONE;
     TArray<FString> PubHistory;
     void LoadPubHistory();
     void RecordPubAttempt(std::size_t contract,const TCHAR* result,bool receipt);
@@ -99,13 +107,26 @@ private:
     std::optional<std::size_t> AtlasSelection;
     int32 AtlasDetailPage=0;
     bool AtlasQaOpen=false,LibraryAtlasOpen=false;
+    bool Library3DEnabled=false;
+    UPROPERTY(Transient) TObjectPtr<class ACameraActor> InteriorCamera;
+    UPROPERTY(Transient) TObjectPtr<AActor> InteriorPreviousCamera;
+    bool SceneFogHidden=false;
+    TArray<TWeakObjectPtr<class UExponentialHeightFogComponent>> HiddenSceneFog;
+    void SetSceneFogHidden(bool hidden);
+    bool LibraryInteriorBuilt=false,PubInteriorBuilt=false;
+    UPROPERTY(Transient) TObjectPtr<class UMaterialInstanceDynamic> LibraryGlassTint;
+    UPROPERTY(Transient) TObjectPtr<class UPointLightComponent> LibrarySkylight;
+    UPROPERTY(Transient) TObjectPtr<class UInstancedStaticMeshComponent> LibraryRainOnGlass;
+    void UpdateLibraryAtmosphere(double delta);
+    bool UpdateInteriorCamera(bool pub,bool focused,int32 area,double drag,double delta);
+    void RestoreInteriorCamera();
     bool LibraryPanoramaChecked=false,LibraryFocusInitialized=false;
     UPROPERTY(Transient) TObjectPtr<UTexture2D> LibraryPanorama;
     rpg::presentation::HubArea LibraryArea=rpg::presentation::HubArea::Center;
     rpg::presentation::HubView LibraryView=rpg::presentation::HubView::Auto;
     double LibraryFocusX=0;
     float LibraryLinkHover[3]={};
-    void DrawLibraryPanorama(const rpg::presentation::Rect& safe,rpg::presentation::Device device);
+    void DrawInteriorPanorama(const rpg::presentation::Rect& safe,rpg::presentation::Device device,bool pub);
     bool LibraryBooksOpen=false,StoryQaFromLibrary=false;
     int32 LibraryFirstBook=0;
     unsigned LibrarySelectedBook=1;
@@ -116,6 +137,14 @@ private:
     UTexture2D* LoadStoryDisplayCover(unsigned book);
     void DrawAtlasQa(const rpg::presentation::Rect& safe);
     void BackFromAtlasQa();
+    void DrawAtlasGallery(const rpg::presentation::Rect& safe);
+    void CloseAtlasGallery();
+    UPROPERTY(Transient) TObjectPtr<class ASceneCapture2D> AtlasGalleryCamera;
+    UPROPERTY(Transient) TObjectPtr<class ASkeletalMeshActor> AtlasGalleryWolf;
+    UPROPERTY(Transient) TObjectPtr<class UTextureRenderTarget2D> AtlasGalleryRender;
+    bool AtlasGalleryOpen=false,AtlasGalleryMaximum=false,AtlasGalleryDragging=false;
+    float AtlasGalleryYaw=0,AtlasGalleryDragYaw=0;
+    double AtlasGalleryNextCapture=0,AtlasGalleryAnimationEnd=0;
     FString StoryQaStatus;
     void DrawStoryQa(const rpg::presentation::Rect& safe);
     void OpenStoryVideo(const FString& videoId);
@@ -127,16 +156,26 @@ private:
     TSharedPtr<class SWidget> StoryVideoOverlay;
     void DrawStoryShelf(const rpg::presentation::Rect& safe);
     void BackFromStoryQa();
+    struct StoryCatalogQaPhase { FString id,title; rpg::presentation::PveLabKind encounter; };
+    TArray<StoryCatalogQaPhase> StoryCatalogQaPhases;
+    TSet<FString> StoryCatalogQaCompleted;
+    bool StoryCatalogQaOpen=false,StoryCatalogQaSaveReadable=true;
+    int32 StoryCatalogQaActive=INDEX_NONE,StoryCatalogQaPage=0;
+    FString StoryCatalogQaStatus;
+    void OpenStoryCatalogQa();
+    void StartStoryCatalogQa(int32 index);
+    void CompleteStoryCatalogQa();
     TArray<FString> StoryShelfPhaseDetails;
     void LoadStoryPhasePlan(const rpg::presentation::StoryChapter& chapter);
     bool StoryArchiveOpen=false,StoryArchiveDedicated=false;
     unsigned StoryArchiveVolume=0;
     int32 StoryArchivePage=0;
     FString StoryArchiveQuery;
-    TSharedPtr<class SWidget> StorySearchOverlay;
+    TSharedPtr<class SWidget> LocalTextOverlay;
     void DrawStoryArchive(const rpg::presentation::Rect& safe);
     void OpenStorySearch();
-    void CloseStorySearch(bool restoreFocus=true);
+    void CloseLocalTextOverlay(bool restoreFocus=true);
+    void OpenEquipmentCatalog(bool classic);
     unsigned StoryShelfBook=0;
     int32 StoryShelfFirst=0,StoryShelfDetailPage=0;
     std::optional<std::size_t> StoryShelfChapter;
@@ -159,10 +198,14 @@ private:
     const rpg::presentation::SequentialVisualSession* ActiveSequence()const{return SequenceLabs[SequencePhased?1:0].get();}
     std::unique_ptr<rpg::presentation::WaveVisualSession> Waves;
     bool PveActive=false,WavesActive=false;
+    bool RitualFormationMenu=false;
+    FString RitualFormationStatus;
+    std::array<std::vector<std::string>,3> RitualFormations;
+    std::unique_ptr<rpg::presentation::PveVisualSession> RitualFormationBattle;
     rpg::presentation::PveLabKind SelectedPveLab=rpg::presentation::PveLabKind::Ritual;
     int32 WaveGeometryIndex=-1;
-    rpg::presentation::PveVisualSession* ActivePve(){return PubQaBattle?PubQaBattle.get():StoryQaBattle?StoryQaBattle.get():PveLabs[static_cast<std::size_t>(SelectedPveLab)].get();}
-    const rpg::presentation::PveVisualSession* ActivePve()const{return PubQaBattle?PubQaBattle.get():StoryQaBattle?StoryQaBattle.get():PveLabs[static_cast<std::size_t>(SelectedPveLab)].get();}
+    rpg::presentation::PveVisualSession* ActivePve(){return PubQaBattle?PubQaBattle.get():StoryQaBattle?StoryQaBattle.get():RitualFormationBattle?RitualFormationBattle.get():PveLabs[static_cast<std::size_t>(SelectedPveLab)].get();}
+    const rpg::presentation::PveVisualSession* ActivePve()const{return PubQaBattle?PubQaBattle.get():StoryQaBattle?StoryQaBattle.get():RitualFormationBattle?RitualFormationBattle.get():PveLabs[static_cast<std::size_t>(SelectedPveLab)].get();}
     rpg::presentation::VisualState ActiveState()const{return TutorialActive?Tutorial->state():SharedActive?ActiveShared()->state():SequenceActive?ActiveSequence()->state():WavesActive?Waves->state():PveActive?ActivePve()->state():Session.state();}
     bool ActiveFinished()const{return TutorialActive?Tutorial->finished():SharedActive?ActiveShared()->finished():SequenceActive?ActiveSequence()->finished():WavesActive?Waves->finished():PveActive?ActivePve()->finished():Session.state().combat.battle.phase==rpg::Phase::Finished;}
     void ResetActiveBattle(){if(TutorialActive){Tutorial->reset();}else if(SharedActive){ActiveShared()->reset();}else if(SequenceActive){ActiveSequence()->reset();}else if(WavesActive){Waves->reset();}else if(PveActive){ActivePve()->reset();}else{Session.reset();}HasActionFeedback=false;}
@@ -183,6 +226,12 @@ private:
     void DestroyTargetMarker();
     UPROPERTY(Transient)
     TObjectPtr<UTexture2D> HubTexture=nullptr;
+    UPROPERTY(Transient) TMap<FName,TObjectPtr<UTexture2D>> HubAtmosphereTextures;
+    // Zero follows the device clock. Overrides are scoped to this play session.
+    int32 HubTimePreview=0;
+    int32 HubWeatherPreview=0;
+    int32 ResolveHubTimePeriod() const;
+    UTexture2D* ResolveHubAtmosphere(FLinearColor& tint);
     UPROPERTY(Transient) TObjectPtr<UTexture2D> HubLogo=nullptr;
     UPROPERTY(Transient) TObjectPtr<UFont> HubTitleFont=nullptr;
     UPROPERTY(Transient) TObjectPtr<UFont> HubBodyFont=nullptr;
@@ -192,6 +241,7 @@ private:
     rpg::presentation::MediaFlow IntroFlow;
     rpg::presentation::MediaStartGate IntroStartGate;
     uint64 IntroTicket=0;
+    int32 IntroVolumePercent=100;
     double IntroStarted=0,IntroHold=-1;
     bool IntroActive=false;
     FString IntroWatchPath;
@@ -245,10 +295,28 @@ private:
     FString TeamStatus;
     int32 TeamMenuPage=0;
     void LoadHubCatalog();
+    UPROPERTY(Transient) TObjectPtr<class UUserWidget> HubNavigationWidget;
+    bool HubNavigationAttempted=false;
+    int32 HubNavigationAction=INDEX_NONE;
+    bool ShowHubNavigation(const rpg::presentation::Rect& first,const rpg::presentation::Rect& last,bool panoramic);
+    void HideHubNavigation();
+    UFUNCTION() void HubNavLeft(){HubNavigationAction=0;}
+    UFUNCTION() void HubNavCenter(){HubNavigationAction=1;}
+    UFUNCTION() void HubNavRight(){HubNavigationAction=2;}
+    UFUNCTION() void HubNavView(){HubNavigationAction=3;}
+    UFUNCTION() void HubNavOptions(){HubNavigationAction=4;}
     void DrawHub();
     void DrawTerminalTickets(const rpg::presentation::Rect& safe, bool worldDock, bool focused3D);
     void DrawTerminalWorldDock(const rpg::presentation::Rect& dock);
     void HideTerminalWorldDock();
+    UPROPERTY(Transient) TObjectPtr<class UStaticMeshComponent> BattleBackdrop;
+    UPROPERTY(Transient) TMap<FName,TObjectPtr<UTexture2D>> BattleArt;
+    UPROPERTY(Transient) TObjectPtr<class UMaterialInstanceDynamic> BattleBackdropMaterial;
+    UPROPERTY(Transient) TObjectPtr<UTexture2D> BattleBackdropTexture;
+    UTexture2D* BattleArtTexture(FName file);
+    UTexture2D* BattlePortrait(const FString& actor);
+    bool UpdateBattleBackdrop();
+    void HideBattleBackdrop();
     UPROPERTY(Transient) TObjectPtr<class UWidgetComponent> TerminalWorldDock;
     TSharedPtr<struct FSlateBrush> TerminalPortraitBrush;
     rpg::presentation::TerminalNavigation TerminalNav;
@@ -262,7 +330,9 @@ private:
     UPROPERTY(Transient) TArray<TObjectPtr<UTexture2D>> TerminalSignTextures;
     double CombatCueTime=-1;
     bool CombatCueImpact=false,CombatCueEnded=false;
-    std::string CombatCueActor,CombatCueTarget;
+    std::string CombatCueActor;
+    TArray<std::string> CombatCueTargets;
+    std::optional<rpg::ActionType> CombatCueAction;
     std::optional<rpg::presentation::HubPlan> PanoramaFrom, PanoramaTarget;
     double PanoramaStarted=0;
     std::optional<rpg::presentation::HubPlan> PanoramaLabels, PanoramaDragBase, PanoramaDragPlan;
@@ -276,6 +346,18 @@ private:
     UPROPERTY(Transient) TObjectPtr<class ACameraActor> Hub3DCamera;
     UPROPERTY(Transient) TObjectPtr<AActor> Hub3DOriginalCamera;
     UPROPERTY(Transient) TArray<TObjectPtr<class UMaterialInstanceDynamic>> Hub3DSignals;
+    UPROPERTY(Transient) TObjectPtr<class UPointLightComponent> HubAtmosphereLight;
+    float HubAtmosphereBaseIntensity=0.f;
+    FLinearColor HubAtmosphereBaseColor=FLinearColor::White;
+    UPROPERTY(Transient) TObjectPtr<class ADirectionalLight> HubSun;
+    FRotator HubSunBaseRotation=FRotator::ZeroRotator;
+    FLinearColor HubSunBaseColor=FLinearColor::White;
+    float HubSunBaseIntensity=0.f;
+    bool HubSunInUse=false;
+    void RestoreHubSun();
+    float HubRainAmount=0.f;
+    void UpdateHub3DAtmosphere();
+    void DrawHub3DWeather(const rpg::presentation::Rect& scene);
     double Hub3DApproach=0;
     double Hub3DSide=0, Hub3DSideFrom=0, Hub3DSideTarget=0, Hub3DSlideStart=0;
     double Hub3DDragOrigin=0, Hub3DDragLastX=0, Hub3DDragLastTime=0, Hub3DDragVelocity=0;

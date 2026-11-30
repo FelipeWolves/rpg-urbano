@@ -251,7 +251,7 @@ void AProbeArenaHUD::DrawTerminalTickets(const Rect& safe, bool worldDock, bool 
         using rpg::presentation::HubArea;
         const HubArea sectors[]={HubArea::Left,HubArea::Center,HubArea::Right};
         const TCHAR* labels[]={TEXT("Esquerda"),TEXT("Centro"),TEXT("Direita")};
-        const double cell=(width-12)/4;
+        const double cell=(width-16)/5;
         for(int32 index=0;index<3;++index){
             const Rect control{x+index*(cell+4),controlsY,cell,44};
             if(button(labels[index],control)){
@@ -266,6 +266,8 @@ void AProbeArenaHUD::DrawTerminalTickets(const Rect& safe, bool worldDock, bool 
         }
         const Rect shortcut{x+3*(cell+4),controlsY,cell,44};
         if(button(TEXT("2D / F2"),shortcut)){ToggleTerminalShortcut();return;}
+        const Rect back{x+4*(cell+4),controlsY,cell,44};
+        if(button(TEXT("Voltar"),back)){close();HideTerminalWorldDock();return;}
         if(TerminalShortcutReturned){
             box({shortcut.x,shortcut.y,shortcut.width,2},FLinearColor(0.14f,0.88f,0.91f));
         }

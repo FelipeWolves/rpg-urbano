@@ -1,0 +1,677 @@
+{
+  "$schema": "mundus-lupis-disco/equipment-standard-v1",
+  "catalogMetadata": {
+    "catalogId": "CAT_EQUIP_STANDARD_V1",
+    "catalogVersion": "1.0.0",
+    "project": "Mundus Lupis Disco (LOBO)",
+    "combatProfile": "Standard_Teams",
+    "languageDefault": "pt-BR",
+    "namingAndLocalizationPolicy": {
+      "immutableKeyField": "setId / slotId / statId",
+      "editableDisplayFields": [
+        "displayName",
+        "displayDescription"
+      ],
+      "rule": "O núcleo C++20, os saves (CIC-01), as predefinições de equipe e as tabelas de drop referenciam EXCLUSIVAMENTE os IDs técnicos imutáveis (ex.: SET_STD_4P_WAR). Você pode alterar livremente 'displayName' e 'displayDescription' a qualquer momento (ou via StringTable de localização) sem quebrar saves ou regras de combate."
+    }
+  },
+  "globalRules": {
+    "maxEnhancementLevel": 15,
+    "substatUpgradeMilestones": [
+      3,
+      6,
+      9,
+      12,
+      15
+    ],
+    "maxSubstatsPerPiece": 4,
+    "forbidDuplicateMainStatInSubstats": true,
+    "persistAcrossElementalPhases": true,
+    "supportedElementalPhases": [
+      "Umbra",
+      "Luz",
+      "Natureza"
+    ],
+    "forbidDuplicatePhysicalPieceAcrossSimultaneousTeams": true,
+    "pvpOnlyEnforcement": "Peças ou conjuntos com 'pvpOnly: true' ativam seus atributos e efeitos exclusivamente em batalhas PvP (Arena / Point War), permanecendo inativos em Campanha e Chefes PvE."
+  },
+  "slots": [
+    {
+      "slotId": "SLOT_WEAPON",
+      "group": "Primary_4Piece",
+      "displayName": "Arma",
+      "localizationKey": "LOC_SLOT_STD_WEAPON",
+      "allowedMainStats": [
+        "ATK_FLAT"
+      ],
+      "allowedSubstats": [
+        "ATK_PCT",
+        "DEF_FLAT",
+        "DEF_PCT",
+        "HP_FLAT",
+        "HP_PCT",
+        "SPD_FLAT",
+        "CRIT_RATE_PCT",
+        "CRIT_DMG_PCT",
+        "ACC_PCT",
+        "RESIST_PCT"
+      ]
+    },
+    {
+      "slotId": "SLOT_ARMOR",
+      "group": "Primary_4Piece",
+      "displayName": "Armadura / Casaco",
+      "localizationKey": "LOC_SLOT_STD_ARMOR",
+      "allowedMainStats": [
+        "DEF_FLAT"
+      ],
+      "allowedSubstats": [
+        "ATK_FLAT",
+        "ATK_PCT",
+        "DEF_PCT",
+        "HP_FLAT",
+        "HP_PCT",
+        "SPD_FLAT",
+        "CRIT_RATE_PCT",
+        "CRIT_DMG_PCT",
+        "ACC_PCT",
+        "RESIST_PCT"
+      ]
+    },
+    {
+      "slotId": "SLOT_VISOR",
+      "group": "Primary_4Piece",
+      "displayName": "Visor / Amuleto",
+      "localizationKey": "LOC_SLOT_STD_VISOR",
+      "allowedMainStats": [
+        "HP_FLAT"
+      ],
+      "allowedSubstats": [
+        "ATK_FLAT",
+        "ATK_PCT",
+        "DEF_FLAT",
+        "DEF_PCT",
+        "HP_PCT",
+        "SPD_FLAT",
+        "CRIT_RATE_PCT",
+        "CRIT_DMG_PCT",
+        "ACC_PCT",
+        "RESIST_PCT"
+      ]
+    },
+    {
+      "slotId": "SLOT_CORE",
+      "group": "Primary_4Piece",
+      "displayName": "Núcleo / Anel",
+      "localizationKey": "LOC_SLOT_STD_CORE",
+      "allowedMainStats": [
+        "ATK_PCT",
+        "DEF_PCT",
+        "HP_PCT",
+        "CRIT_RATE_PCT",
+        "CRIT_DMG_PCT"
+      ],
+      "allowedSubstats": [
+        "ATK_FLAT",
+        "ATK_PCT",
+        "DEF_FLAT",
+        "DEF_PCT",
+        "HP_FLAT",
+        "HP_PCT",
+        "SPD_FLAT",
+        "CRIT_RATE_PCT",
+        "CRIT_DMG_PCT",
+        "ACC_PCT",
+        "RESIST_PCT"
+      ]
+    },
+    {
+      "slotId": "SLOT_BOOTS",
+      "group": "Secondary_2Piece",
+      "displayName": "Botas",
+      "localizationKey": "LOC_SLOT_STD_BOOTS",
+      "allowedMainStats": [
+        "SPD_FLAT",
+        "ATK_PCT",
+        "DEF_PCT",
+        "HP_PCT"
+      ],
+      "allowedSubstats": [
+        "ATK_FLAT",
+        "ATK_PCT",
+        "DEF_FLAT",
+        "DEF_PCT",
+        "HP_FLAT",
+        "HP_PCT",
+        "SPD_FLAT",
+        "CRIT_RATE_PCT",
+        "CRIT_DMG_PCT",
+        "ACC_PCT",
+        "RESIST_PCT"
+      ]
+    },
+    {
+      "slotId": "SLOT_SEAL",
+      "group": "Secondary_2Piece",
+      "displayName": "Selo / Frequência",
+      "localizationKey": "LOC_SLOT_STD_SEAL",
+      "allowedMainStats": [
+        "ACC_PCT",
+        "RESIST_PCT",
+        "HP_PCT",
+        "DEF_PCT"
+      ],
+      "allowedSubstats": [
+        "ATK_FLAT",
+        "ATK_PCT",
+        "DEF_FLAT",
+        "DEF_PCT",
+        "HP_FLAT",
+        "HP_PCT",
+        "SPD_FLAT",
+        "CRIT_RATE_PCT",
+        "CRIT_DMG_PCT",
+        "ACC_PCT",
+        "RESIST_PCT"
+      ]
+    }
+  ],
+  "sets4Piece": [
+    {
+      "setId": "SET_STD_4P_WAR",
+      "requiredPieces": 4,
+      "displayName": "Fúria do Asfalto",
+      "displayDescription": "Aumenta o ATK em +30%.",
+      "localizationKeyName": "LOC_SET_STD_4P_WAR_NAME",
+      "localizationKeyDesc": "LOC_SET_STD_4P_WAR_DESC",
+      "designReferenceArchetype": "War (Stat Bonus)",
+      "pvpOnly": false,
+      "effectLayer": "StaticStatBonus",
+      "disableableByEquipmentSeal": false,
+      "statBonuses": [
+        {
+          "stat": "ATK_PCT",
+          "value": 30.0
+        }
+      ]
+    },
+    {
+      "setId": "SET_STD_4P_WIND",
+      "requiredPieces": 4,
+      "displayName": "Passo da Garoa",
+      "displayDescription": "Aumenta a Velocidade (SPD) em +25%.",
+      "localizationKeyName": "LOC_SET_STD_4P_WIND_NAME",
+      "localizationKeyDesc": "LOC_SET_STD_4P_WIND_DESC",
+      "designReferenceArchetype": "Wind (Stat Bonus)",
+      "pvpOnly": false,
+      "effectLayer": "StaticStatBonus",
+      "disableableByEquipmentSeal": false,
+      "statBonuses": [
+        {
+          "stat": "SPD_PCT",
+          "value": 25.0
+        }
+      ]
+    },
+    {
+      "setId": "SET_STD_4P_THUNDER",
+      "requiredPieces": 4,
+      "displayName": "Pulso de Neon",
+      "displayDescription": "Aumenta o Dano Crítico (CRIT DMG) em +40%.",
+      "localizationKeyName": "LOC_SET_STD_4P_THUNDER_NAME",
+      "localizationKeyDesc": "LOC_SET_STD_4P_THUNDER_DESC",
+      "designReferenceArchetype": "Thunder (Stat Bonus)",
+      "pvpOnly": false,
+      "effectLayer": "StaticStatBonus",
+      "disableableByEquipmentSeal": false,
+      "statBonuses": [
+        {
+          "stat": "CRIT_DMG_PCT",
+          "value": 40.0
+        }
+      ]
+    },
+    {
+      "setId": "SET_STD_4P_ASTRALIS",
+      "requiredPieces": 4,
+      "displayName": "Eco Astral",
+      "displayDescription": "25% de chance de ganhar um Turno Extra ao agir (máx. 1 vez por oportunidade; não reduz recargas de habilidades).",
+      "localizationKeyName": "LOC_SET_STD_4P_ASTRALIS_NAME",
+      "localizationKeyDesc": "LOC_SET_STD_4P_ASTRALIS_DESC",
+      "designReferenceArchetype": "Astralis (Extra Turn)",
+      "pvpOnly": false,
+      "effectLayer": "CombatHook",
+      "disableableByEquipmentSeal": true,
+      "triggeredEffect": {
+        "trigger": "OnActiveTurnEnd",
+        "chancePct": 25.0,
+        "action": "GrantExtraTurn",
+        "extraTurnPolicy": {
+          "sourceType": "Equipment",
+          "affectsCooldowns": false,
+          "allowChaining": false
+        },
+        "triggerQuota": {
+          "scope": "SourcePerActiveTurn",
+          "maxCount": 1
+        }
+      }
+    },
+    {
+      "setId": "SET_STD_4P_OCEAN",
+      "requiredPieces": 4,
+      "displayName": "Maré Sonora",
+      "displayDescription": "35% de chance de reduzir todas as recargas em 1 turno no início do turno ativo do portador.",
+      "localizationKeyName": "LOC_SET_STD_4P_OCEAN_NAME",
+      "localizationKeyDesc": "LOC_SET_STD_4P_OCEAN_DESC",
+      "designReferenceArchetype": "Ocean (Cooldown Reduction)",
+      "pvpOnly": false,
+      "effectLayer": "CombatHook",
+      "disableableByEquipmentSeal": true,
+      "triggeredEffect": {
+        "trigger": "OnCarrierTurnStart",
+        "chancePct": 35.0,
+        "action": "ReduceAllCooldowns",
+        "value": 1,
+        "respectsImmutableCooldowns": true
+      }
+    },
+    {
+      "setId": "SET_STD_4P_RELIEF",
+      "requiredPieces": 4,
+      "displayName": "Sintonia de Apoio",
+      "displayDescription": "Quando um aliado usa uma habilidade básica (A1), 25% de chance de executar um Ataque de Assistência com A1 (máx. 1 vez por turno da equipe).",
+      "localizationKeyName": "LOC_SET_STD_4P_RELIEF_NAME",
+      "localizationKeyDesc": "LOC_SET_STD_4P_RELIEF_DESC",
+      "designReferenceArchetype": "Relief (Assist Attack)",
+      "pvpOnly": false,
+      "effectLayer": "CombatHook",
+      "disableableByEquipmentSeal": true,
+      "triggeredEffect": {
+        "trigger": "OnAllyUseBasicSkill",
+        "chancePct": 25.0,
+        "action": "AssistWithBasicSkill",
+        "triggerQuota": {
+          "scope": "BattleTurnTeamGlobal",
+          "maxCount": 1
+        }
+      }
+    },
+    {
+      "setId": "SET_STD_4P_HARMONY",
+      "requiredPieces": 4,
+      "displayName": "Acorde Coletivo",
+      "displayDescription": "Ao conjurar a Ultimate (A3), concede +10% de dano causado a todos os aliados por 2 turnos (não empilhável).",
+      "localizationKeyName": "LOC_SET_STD_4P_HARMONY_NAME",
+      "localizationKeyDesc": "LOC_SET_STD_4P_HARMONY_DESC",
+      "designReferenceArchetype": "Harmony (Team Damage Aura)",
+      "pvpOnly": false,
+      "effectLayer": "CombatHook",
+      "disableableByEquipmentSeal": true,
+      "triggeredEffect": {
+        "trigger": "OnCastSkillA3",
+        "chancePct": 100.0,
+        "action": "ApplyTeamBuff",
+        "buffId": "BUFF_EQUIP_TEAM_DMG_UP_10",
+        "durationTurns": 2,
+        "stackPolicy": "RefreshDuration"
+      }
+    },
+    {
+      "setId": "SET_STD_4P_CALAMITY",
+      "requiredPieces": 4,
+      "displayName": "Ressonância Sombria",
+      "displayDescription": "+20% de dano contra alvos afetados por debuffs, mais +3% por debuff adicional (até +15% extra).",
+      "localizationKeyName": "LOC_SET_STD_4P_CALAMITY_NAME",
+      "localizationKeyDesc": "LOC_SET_STD_4P_CALAMITY_DESC",
+      "designReferenceArchetype": "Calamity (Debuff Scaling Damage)",
+      "pvpOnly": false,
+      "effectLayer": "DamageModifier",
+      "disableableByEquipmentSeal": true,
+      "triggeredEffect": {
+        "trigger": "OnCalculateOutgoingDamage",
+        "condition": "TargetHasAnyDebuff",
+        "baseDamageBonusPct": 20.0,
+        "bonusPerExtraDebuffPct": 3.0,
+        "maxExtraBonusPct": 15.0
+      }
+    },
+    {
+      "setId": "SET_STD_4P_NETHER",
+      "requiredPieces": 4,
+      "displayName": "Sifão Noturno",
+      "displayDescription": "Converte 35% do dano causado em recuperação de HP.",
+      "localizationKeyName": "LOC_SET_STD_4P_NETHER_NAME",
+      "localizationKeyDesc": "LOC_SET_STD_4P_NETHER_DESC",
+      "designReferenceArchetype": "Nether (Lifesteal)",
+      "pvpOnly": false,
+      "effectLayer": "CombatHook",
+      "disableableByEquipmentSeal": true,
+      "triggeredEffect": {
+        "trigger": "OnDealDamage",
+        "action": "LifestealPct",
+        "value": 35.0
+      }
+    },
+    {
+      "setId": "SET_STD_4P_FROST",
+      "requiredPieces": 4,
+      "displayName": "Geada Silenciosa",
+      "displayDescription": "20% de chance de aplicar Congelamento (1 turno) ao atacante quando sofrer dano (sujeito a RESIST e imunidade de chefes).",
+      "localizationKeyName": "LOC_SET_STD_4P_FROST_NAME",
+      "localizationKeyDesc": "LOC_SET_STD_4P_FROST_DESC",
+      "designReferenceArchetype": "Frost (Counter Freeze - Provisional Value)",
+      "pvpOnly": false,
+      "effectLayer": "CombatHook",
+      "disableableByEquipmentSeal": true,
+      "triggeredEffect": {
+        "trigger": "OnTakeDamage",
+        "chancePct": 20.0,
+        "action": "ApplyDebuffToAttacker",
+        "debuffId": "DEBUFF_FREEZE",
+        "durationTurns": 1,
+        "respectsResist": true,
+        "excludeBoss": true
+      }
+    },
+    {
+      "setId": "SET_STD_4P_TYRANNY",
+      "requiredPieces": 4,
+      "displayName": "Impacto Sísmico",
+      "displayDescription": "20% de chance de aplicar Atordoamento (1 turno) ao causar dano (sujeito a RESIST e imunidade de chefes).",
+      "localizationKeyName": "LOC_SET_STD_4P_TYRANNY_NAME",
+      "localizationKeyDesc": "LOC_SET_STD_4P_TYRANNY_DESC",
+      "designReferenceArchetype": "Tyranny (On-Hit Stun - Provisional Value)",
+      "pvpOnly": false,
+      "effectLayer": "CombatHook",
+      "disableableByEquipmentSeal": true,
+      "triggeredEffect": {
+        "trigger": "OnDealDamage",
+        "chancePct": 20.0,
+        "action": "ApplyDebuffToTarget",
+        "debuffId": "DEBUFF_STUN",
+        "durationTurns": 1,
+        "respectsResist": true,
+        "excludeBoss": true
+      }
+    },
+    {
+      "setId": "SET_STD_4P_PANACEA",
+      "requiredPieces": 4,
+      "displayName": "Bálsamo Urbano",
+      "displayDescription": "Aumenta a cura realizada pelo portador em +20%.",
+      "localizationKeyName": "LOC_SET_STD_4P_PANACEA_NAME",
+      "localizationKeyDesc": "LOC_SET_STD_4P_PANACEA_DESC",
+      "designReferenceArchetype": "Panacea (Outgoing Healing - Provisional Value)",
+      "pvpOnly": false,
+      "effectLayer": "HealingModifier",
+      "disableableByEquipmentSeal": true,
+      "statBonuses": [
+        {
+          "stat": "OUTGOING_HEALING_PCT",
+          "value": 20.0
+        }
+      ]
+    },
+    {
+      "setId": "SET_STD_4P_PVP_ARENA_GUARD",
+      "requiredPieces": 4,
+      "displayName": "Égide do Campeonato",
+      "displayDescription": "[Exclusivo PvP] Reduz em 15% o dano recebido durante os 2 primeiros turnos do combate e concede +15% de RESIST na Arena PvP.",
+      "localizationKeyName": "LOC_SET_STD_4P_PVP_ARENA_GUARD_NAME",
+      "localizationKeyDesc": "LOC_SET_STD_4P_PVP_ARENA_GUARD_DESC",
+      "designReferenceArchetype": "Exclusive PvP Defensive Set",
+      "pvpOnly": true,
+      "sourceStore": "STORE_PVP_CHAMPIONSHIP",
+      "effectLayer": "CombatHook",
+      "disableableByEquipmentSeal": true,
+      "statBonuses": [
+        {
+          "stat": "RESIST_PCT",
+          "value": 15.0
+        }
+      ],
+      "triggeredEffect": {
+        "trigger": "OnCombatStart",
+        "action": "ApplySelfBuff",
+        "buffId": "BUFF_PVP_DAMAGE_MITIGATION_15",
+        "durationTurns": 2
+      }
+    },
+    {
+      "setId": "SET_STD_4P_PVP_VANGUARD",
+      "requiredPieces": 4,
+      "displayName": "Cadência de Arena",
+      "displayDescription": "[Exclusivo PvP] Concede +12% de AP inicial no começo da batalha e +15% de ACC na Arena PvP.",
+      "localizationKeyName": "LOC_SET_STD_4P_PVP_VANGUARD_NAME",
+      "localizationKeyDesc": "LOC_SET_STD_4P_PVP_VANGUARD_DESC",
+      "designReferenceArchetype": "Exclusive PvP Initiative Set",
+      "pvpOnly": true,
+      "sourceStore": "STORE_PVP_CHAMPIONSHIP",
+      "effectLayer": "CombatHook",
+      "disableableByEquipmentSeal": true,
+      "statBonuses": [
+        {
+          "stat": "ACC_PCT",
+          "value": 15.0
+        }
+      ],
+      "triggeredEffect": {
+        "trigger": "OnCombatStart",
+        "action": "GrantAP",
+        "valuePct": 12.0
+      }
+    }
+  ],
+  "sets2Piece": [
+    {
+      "setId": "SET_STD_2P_AVATARA",
+      "requiredPieces": 2,
+      "displayName": "Reflexo Lupino",
+      "displayDescription": "25% de chance de contra-atacar com a habilidade básica (A1) ao sofrer dano.",
+      "localizationKeyName": "LOC_SET_STD_2P_AVATARA_NAME",
+      "localizationKeyDesc": "LOC_SET_STD_2P_AVATARA_DESC",
+      "designReferenceArchetype": "Avatara (Counterattack)",
+      "pvpOnly": false,
+      "effectLayer": "CombatHook",
+      "disableableByEquipmentSeal": true,
+      "triggeredEffect": {
+        "trigger": "OnTakeDamage",
+        "chancePct": 25.0,
+        "action": "CounterWithBasicSkill",
+        "blockedByStealth": true
+      }
+    },
+    {
+      "setId": "SET_STD_2P_BRAWLER",
+      "requiredPieces": 2,
+      "displayName": "Punho Fechado",
+      "displayDescription": "Aumenta o dano da habilidade básica (A1) em +15% (+10% adicional se usada consecutivamente).",
+      "localizationKeyName": "LOC_SET_STD_2P_BRAWLER_NAME",
+      "localizationKeyDesc": "LOC_SET_STD_2P_BRAWLER_DESC",
+      "designReferenceArchetype": "Brawler (Basic Skill Damage)",
+      "pvpOnly": false,
+      "effectLayer": "DamageModifier",
+      "disableableByEquipmentSeal": true,
+      "triggeredEffect": {
+        "trigger": "OnCalculateBasicSkillDamage",
+        "baseDamageBonusPct": 15.0,
+        "consecutiveUseBonusPct": 10.0
+      }
+    },
+    {
+      "setId": "SET_STD_2P_FIERY",
+      "requiredPieces": 2,
+      "displayName": "Fagulha Carmesim",
+      "displayDescription": "Aumenta a Taxa Crítica (CRIT RATE) em +20%.",
+      "localizationKeyName": "LOC_SET_STD_2P_FIERY_NAME",
+      "localizationKeyDesc": "LOC_SET_STD_2P_FIERY_DESC",
+      "designReferenceArchetype": "Fiery (Stat Bonus)",
+      "pvpOnly": false,
+      "effectLayer": "StaticStatBonus",
+      "disableableByEquipmentSeal": false,
+      "statBonuses": [
+        {
+          "stat": "CRIT_RATE_PCT",
+          "value": 20.0
+        }
+      ]
+    },
+    {
+      "setId": "SET_STD_2P_GROVE",
+      "requiredPieces": 2,
+      "displayName": "Raiz Viva",
+      "displayDescription": "Aumenta o HP Máximo em +25%.",
+      "localizationKeyName": "LOC_SET_STD_2P_GROVE_NAME",
+      "localizationKeyDesc": "LOC_SET_STD_2P_GROVE_DESC",
+      "designReferenceArchetype": "Grove (Stat Bonus)",
+      "pvpOnly": false,
+      "effectLayer": "StaticStatBonus",
+      "disableableByEquipmentSeal": false,
+      "statBonuses": [
+        {
+          "stat": "HP_PCT",
+          "value": 25.0
+        }
+      ]
+    },
+    {
+      "setId": "SET_STD_2P_STONEVEIN",
+      "requiredPieces": 2,
+      "displayName": "Concreto Armado",
+      "displayDescription": "Aumenta a Defesa (DEF) em +25%.",
+      "localizationKeyName": "LOC_SET_STD_2P_STONEVEIN_NAME",
+      "localizationKeyDesc": "LOC_SET_STD_2P_STONEVEIN_DESC",
+      "designReferenceArchetype": "Stonevein (Stat Bonus)",
+      "pvpOnly": false,
+      "effectLayer": "StaticStatBonus",
+      "disableableByEquipmentSeal": false,
+      "statBonuses": [
+        {
+          "stat": "DEF_PCT",
+          "value": 25.0
+        }
+      ]
+    },
+    {
+      "setId": "SET_STD_2P_RECURVE",
+      "requiredPieces": 2,
+      "displayName": "Mira Precisa",
+      "displayDescription": "Aumenta a Precisão (ACC) em +25%.",
+      "localizationKeyName": "LOC_SET_STD_2P_RECURVE_NAME",
+      "localizationKeyDesc": "LOC_SET_STD_2P_RECURVE_DESC",
+      "designReferenceArchetype": "Recurve (Stat Bonus)",
+      "pvpOnly": false,
+      "effectLayer": "StaticStatBonus",
+      "disableableByEquipmentSeal": false,
+      "statBonuses": [
+        {
+          "stat": "ACC_PCT",
+          "value": 25.0
+        }
+      ]
+    },
+    {
+      "setId": "SET_STD_2P_IMMENSUS",
+      "requiredPieces": 2,
+      "displayName": "Muralha Mental",
+      "displayDescription": "Aumenta a Resistência (RESIST) em +25%.",
+      "localizationKeyName": "LOC_SET_STD_2P_IMMENSUS_NAME",
+      "localizationKeyDesc": "LOC_SET_STD_2P_IMMENSUS_DESC",
+      "designReferenceArchetype": "Immensus (Stat Bonus)",
+      "pvpOnly": false,
+      "effectLayer": "StaticStatBonus",
+      "disableableByEquipmentSeal": false,
+      "statBonuses": [
+        {
+          "stat": "RESIST_PCT",
+          "value": 25.0
+        }
+      ]
+    },
+    {
+      "setId": "SET_STD_2P_ENCHANTED",
+      "requiredPieces": 2,
+      "displayName": "Veneno Persistente",
+      "displayDescription": "30% de chance de estender em +1 turno a duração de Sangramento (Bleed) ou Veneno (Poison) aplicados.",
+      "localizationKeyName": "LOC_SET_STD_2P_ENCHANTED_NAME",
+      "localizationKeyDesc": "LOC_SET_STD_2P_ENCHANTED_DESC",
+      "designReferenceArchetype": "Enchanted (DoT Extension)",
+      "pvpOnly": false,
+      "effectLayer": "CombatHook",
+      "disableableByEquipmentSeal": true,
+      "triggeredEffect": {
+        "trigger": "OnApplyDebuff",
+        "debuffFilter": [
+          "DEBUFF_BLEED",
+          "DEBUFF_POISON"
+        ],
+        "chancePct": 30.0,
+        "action": "ExtendDurationTurns",
+        "value": 1
+      }
+    },
+    {
+      "setId": "SET_STD_2P_LIGHT",
+      "requiredPieces": 2,
+      "displayName": "Aura de Vigília",
+      "displayDescription": "Concede Imunidade por 1 turno ao iniciar o combate; quando o efeito expira, todos os aliados ganham +10% AP.",
+      "localizationKeyName": "LOC_SET_STD_2P_LIGHT_NAME",
+      "localizationKeyDesc": "LOC_SET_STD_2P_LIGHT_DESC",
+      "designReferenceArchetype": "Light (Initial Immunity + AP on Expire)",
+      "pvpOnly": false,
+      "effectLayer": "CombatHook",
+      "disableableByEquipmentSeal": true,
+      "triggeredEffect": {
+        "trigger": "OnCombatStart",
+        "action": "ApplySelfBuffWithExpireHook",
+        "buffId": "BUFF_IMMUNITY",
+        "durationTurns": 1,
+        "onExpireAction": "GrantTeamAP",
+        "onExpireValuePct": 10.0
+      }
+    },
+    {
+      "setId": "SET_STD_2P_AEGIS",
+      "requiredPieces": 2,
+      "displayName": "Barreira Inicial",
+      "displayDescription": "Concede Escudo (12% do Max HP do portador por 2 turnos) a todos os aliados no início do combate.",
+      "localizationKeyName": "LOC_SET_STD_2P_AEGIS_NAME",
+      "localizationKeyDesc": "LOC_SET_STD_2P_AEGIS_DESC",
+      "designReferenceArchetype": "Aegis (Initial Team Shield - Provisional Value)",
+      "pvpOnly": false,
+      "effectLayer": "CombatHook",
+      "disableableByEquipmentSeal": true,
+      "triggeredEffect": {
+        "trigger": "OnCombatStart",
+        "action": "ApplyTeamShield",
+        "shieldMaxHpRatioPct": 12.0,
+        "durationTurns": 2,
+        "stackPolicy": "IgnoreIfPresent"
+      }
+    },
+    {
+      "setId": "SET_STD_2P_PVP_CHAMPION",
+      "requiredPieces": 2,
+      "displayName": "Selo do Desafiante",
+      "displayDescription": "[Exclusivo PvP] Aumenta o HP Máximo em +15% e reduz em 10% o dano crítico recebido na Arena PvP.",
+      "localizationKeyName": "LOC_SET_STD_2P_PVP_CHAMPION_NAME",
+      "localizationKeyDesc": "LOC_SET_STD_2P_PVP_CHAMPION_DESC",
+      "designReferenceArchetype": "Exclusive PvP Survivability Set",
+      "pvpOnly": true,
+      "sourceStore": "STORE_PVP_CHAMPIONSHIP",
+      "effectLayer": "StaticStatBonus",
+      "disableableByEquipmentSeal": false,
+      "statBonuses": [
+        {
+          "stat": "HP_PCT",
+          "value": 15.0
+        },
+        {
+          "stat": "CRIT_DMG_TAKEN_REDUCTION_PCT",
+          "value": 10.0
+        }
+      ]
+    }
+  ]
+}

@@ -26,6 +26,7 @@ FString ShelfText(std::u8string_view value){
 void AProbeArenaHUD::BackFromStoryQa(){
     if(StoryQaSelection){StoryQaSelection.reset();}
     else if(StoryQaPilotOpen){StoryQaPilotOpen=false;}
+    else if(StoryCatalogQaOpen){StoryCatalogQaOpen=false;}
     else if(StoryCoverPanelOpen){StoryCoverPanelOpen=false;}
     else if(StoryShelfChapter){StoryShelfChapter.reset();}
     else if(StoryArchiveOpen){
@@ -59,6 +60,26 @@ UTexture2D* AProbeArenaHUD::LoadStoryAuthorCover(unsigned book){
 void AProbeArenaHUD::DrawStoryShelf(const rpg::presentation::Rect& safe){
     LoadStoryQaProgress();
     const auto& books=story_books();
+    if(StoryCatalogQaOpen){
+        const int32 total=StoryCatalogQaPhases.Num();
+        int32 completed=0;
+        while(completed<total && StoryCatalogQaCompleted.Contains(StoryCatalogQaPhases[completed].id)){++completed;}
+        TArray<FString> details;
+        if(total){
+            details.Add(FString::Printf(TEXT("Fases concluídas: %d/%d · %.0f%%"),completed,total,100.0*completed/total));
+        }
+        for(int32 i=0;i<total;++i){
+            details.Add(StoryCatalogQaPhases[i].title+
+                (i<completed?TEXT(" · Concluída"):i==completed?TEXT(" · Disponível"):TEXT(" · Bloqueada")));
+        }
+        details.Add(StoryCatalogQaStatus);
+        const bool available=StoryCatalogQaSaveReadable && completed<total;
+        const auto result=DrawInfoPanel(TEXT("Fases do catálogo (QA)"),details,StoryCatalogQaPage,available,
+            TEXT("Jogar fase disponível"),TEXT("Voltar à estante"));
+        if(result==1){BackFromStoryQa();}
+        if(result==2 && available){StartStoryCatalogQa(completed);}
+        return;
+    }
     if(StoryArchiveOpen && !StoryShelfChapter){DrawStoryArchive(safe);return;}
     const auto chapters=story_chapters(StoryShelfBook);
     DrawRect(FLinearColor(0.017f,0.027f,0.043f),0,0,Canvas->SizeX,Canvas->SizeY);
@@ -170,7 +191,10 @@ void AProbeArenaHUD::DrawStoryShelf(const rpg::presentation::Rect& safe){
         const int32 columns=width>=640?5:3;
         const int32 rows=(static_cast<int32>(books.size())+columns-1)/columns;
         const double cardWidth=(width-(columns-1)*8)/columns;
-        const double cardHeight=FMath::Min(315.0,(footer-top-10-(rows-1)*8)/rows);
+        const double cardHeight=FMath::Min(315.0,(footer-top-56-(rows-1)*8)/rows);
+        if(button(TEXT("Fases do catálogo (QA)"),{x,footer-46,width,39})){
+            OpenStoryCatalogQa();Pointer.cancel_until_release();return;
+        }
         for(std::size_t i=0;i<books.size();++i){
             const auto& book=books[i];
             const double left=x+(i%columns)*(cardWidth+8);
@@ -493,10 +517,10 @@ void AProbeArenaHUD::DrawStoryArchive(const rpg::presentation::Rect& safe){
 
 void AProbeArenaHUD::OpenStorySearch(){
     auto* viewport=GetWorld()->GetGameViewport();
-    if(!viewport || StorySearchOverlay){return;}
+    if(!viewport || LocalTextOverlay){return;}
     const auto input=SNew(SEditableTextBox).Text(FText::FromString(StoryArchiveQuery))
         .HintText(FText::FromString(TEXT("Título do conto")));
-    StorySearchOverlay=SNew(SBorder).Padding(FMargin(20)).VAlign(VAlign_Center)
+    LocalTextOverlay=SNew(SBorder).Padding(FMargin(20)).VAlign(VAlign_Center)
         [
             SNew(SVerticalBox)
             + SVerticalBox::Slot().AutoHeight()[input]
@@ -504,33 +528,33 @@ void AProbeArenaHUD::OpenStorySearch(){
             [
                 SNew(SButton).Text(FText::FromString(TEXT("Aplicar busca"))).OnClicked_Lambda([this,input]{
                     StoryArchiveQuery=input->GetText().ToString().TrimStartAndEnd().Left(100);
-                    StoryArchivePage=0;CloseStorySearch();return FReply::Handled();
+                    StoryArchivePage=0;CloseLocalTextOverlay();return FReply::Handled();
                 })
             ]
             + SVerticalBox::Slot().AutoHeight().Padding(0,6,0,0)
             [
                 SNew(SButton).Text(FText::FromString(TEXT("Limpar busca"))).OnClicked_Lambda([this]{
-                    StoryArchiveQuery.Reset();StoryArchivePage=0;CloseStorySearch();return FReply::Handled();
+                    StoryArchiveQuery.Reset();StoryArchivePage=0;CloseLocalTextOverlay();return FReply::Handled();
                 })
             ]
             + SVerticalBox::Slot().AutoHeight().Padding(0,6,0,0)
             [
                 SNew(SButton).Text(FText::FromString(TEXT("Cancelar"))).OnClicked_Lambda([this]{
-                    CloseStorySearch();return FReply::Handled();
+                    CloseLocalTextOverlay();return FReply::Handled();
                 })
             ]
         ];
     Pointer.cancel_until_release();
-    viewport->AddViewportWidgetContent(StorySearchOverlay.ToSharedRef(),90);
+    viewport->AddViewportWidgetContent(LocalTextOverlay.ToSharedRef(),90);
     FSlateApplication::Get().SetKeyboardFocus(input);
 }
 
-void AProbeArenaHUD::CloseStorySearch(bool restoreFocus){
-    if(!StorySearchOverlay){return;}
+void AProbeArenaHUD::CloseLocalTextOverlay(bool restoreFocus){
+    if(!LocalTextOverlay){return;}
     if(auto* world=GetWorld()){
-        if(auto* viewport=world->GetGameViewport()){viewport->RemoveViewportWidgetContent(StorySearchOverlay.ToSharedRef());}
+        if(auto* viewport=world->GetGameViewport()){viewport->RemoveViewportWidgetContent(LocalTextOverlay.ToSharedRef());}
     }
-    StorySearchOverlay.Reset();
+    LocalTextOverlay.Reset();
     if(restoreFocus){
         Pointer.cancel_until_release();
         if(FSlateApplication::IsInitialized()){FSlateApplication::Get().SetAllUserFocusToGameViewport();}

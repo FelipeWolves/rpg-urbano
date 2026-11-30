@@ -10,3 +10,12 @@ public:
     URpgCoreProbeCommandlet();
     virtual int32 Main(const FString& Params) override;
 };
+
+UCLASS()
+class UCreateBattleArenaCommandlet : public UCommandlet
+{
+    GENERATED_BODY()
+public:
+    UCreateBattleArenaCommandlet();
+    int32 Main(const FString& Params) override;
+};

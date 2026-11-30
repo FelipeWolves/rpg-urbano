@@ -1,7 +1,10 @@
 #include "ProbeArena.h"
+#include "Blueprint/UserWidget.h"
+#include "Components/StaticMeshComponent.h"
 #include "MediaPlayer.h"
 #include "MediaTexture.h"
 #include "MediaSoundComponent.h"
+#include "Misc/ConfigCacheIni.h"
 #include "Engine/Canvas.h"
 #include "Engine/World.h"
 #include "Engine/GameViewportClient.h"
@@ -94,7 +97,11 @@ void AProbeArenaHUD::StartIntro(){
         IntroPlayer=NewObject<UMediaPlayer>(this);IntroPlayer->PlayOnOpen=false;IntroPlayer->SetLooping(false);
         IntroPlayer->OnEndReached.AddDynamic(this,&AProbeArenaHUD::IntroEnded);
         IntroTexture=NewObject<UMediaTexture>(this);IntroTexture->SetMediaPlayer(IntroPlayer);IntroTexture->UpdateResource();
-        IntroSound=NewObject<UMediaSoundComponent>(this);IntroSound->SetMediaPlayer(IntroPlayer);IntroSound->RegisterComponent();IntroSound->SetVolumeMultiplier(1.0f);
+        IntroSound=NewObject<UMediaSoundComponent>(this);IntroSound->SetMediaPlayer(IntroPlayer);IntroSound->RegisterComponent();if(GConfig && !GGameUserSettingsIni.IsEmpty()){
+            GConfig->GetInt(TEXT("Lobo.IntroAudio"),TEXT("VolumePercent"),IntroVolumePercent,GGameUserSettingsIni);
+        }
+        IntroVolumePercent=FMath::Clamp(IntroVolumePercent,0,100);
+        IntroSound->SetVolumeMultiplier(IntroVolumePercent/100.f);
         FCoreDelegates::ApplicationWillDeactivateDelegate.AddUObject(this,&AProbeArenaHUD::IntroDeactivate);
         FCoreDelegates::ApplicationHasReactivatedDelegate.AddUObject(this,&AProbeArenaHUD::IntroReactivate);
         IntroActive=true;IntroStarted=FPlatformTime::Seconds();IntroHold=-1;Pointer.cancel_until_release();
@@ -126,7 +133,10 @@ void AProbeArenaHUD::StopIntro(){
 #endif
     IntroSound=nullptr;IntroTexture=nullptr;IntroPlayer=nullptr;IntroActive=false;IntroHold=-1;IntroFlow.cancel();IntroStartGate.reset();
 }
-void AProbeArenaHUD::EndPlay(const EEndPlayReason::Type reason){CloseStoryVideo(false);CloseStorySearch(false);StopRhythmAudio();DestroyTargetMarker();StopIntro();Super::EndPlay(reason);}
+void AProbeArenaHUD::EndPlay(const EEndPlayReason::Type reason){
+    if(HubNavigationWidget){HubNavigationWidget->RemoveFromParent();}
+    HideBattleBackdrop();
+    if(BattleBackdrop){BattleBackdrop->GetOwner()->Destroy();}CloseStoryVideo(false);CloseLocalTextOverlay(false);CloseAtlasGallery();StopRhythmAudio();DestroyTargetMarker();StopIntro();Super::EndPlay(reason);}
 void AProbeArenaHUD::DrawIntro(){
     const double now=FPlatformTime::Seconds();
     const bool focused=InputWindowActive;
@@ -161,11 +171,35 @@ void AProbeArenaHUD::DrawIntro(){
     const double margin=16;Rect skip{Canvas->SizeX-196.0-HubInsets.right,margin+HubInsets.top,180,48};
     const bool skipHovered=focused && contains(skip,Input.x,Input.y);
     DrawRect(skipHovered?FLinearColor(0.35f,0.22f,0.07f,0.95f):HubPanel,static_cast<float>(skip.x),static_cast<float>(skip.y),180,48);DrawText(IntroFlow.watched()?TEXT("Pular"):TEXT("Segure para pular"),FColor::White,static_cast<float>(skip.x+8),static_cast<float>(skip.y+10),HubBodyFont,0.8f);
+    const double volumeX=margin+HubInsets.left;
+    const double volumeY=skip.y+skip.height+8;
+    const Rect quieter{volumeX,volumeY,46,44};
+    const Rect louder{volumeX+142,volumeY,46,44};
+    const auto volumeButton=[&](const Rect& rect,const TCHAR* label,bool enabled){
+        const bool hover=enabled && focused && contains(rect,Input.x,Input.y);
+        DrawRect(hover?FLinearColor(0.35f,0.22f,0.07f,0.95f):HubPanel,rect.x,rect.y,rect.width,rect.height);
+        DrawText(label,enabled?FColor::White:FColor(150,150,150),rect.x+16,rect.y+8,HubBodyFont);
+        return enabled && pointer_clicked(Input,rect);
+    };
+    DrawRect(HubPanel,volumeX+46,volumeY,96,44);
+    DrawText(FString::Printf(TEXT("Som %d%%"),IntroVolumePercent),FColor::White,volumeX+51,volumeY+10,HubBodyFont,0.72f);
+    const bool lower=volumeButton(quieter,TEXT("-"),IntroVolumePercent>0);
+    const bool raise=volumeButton(louder,TEXT("+"),IntroVolumePercent<100);
+    if(lower || raise){
+        IntroVolumePercent=FMath::Clamp(IntroVolumePercent+(lower?-10:10),0,100);
+        if(IntroSound){IntroSound->SetVolumeMultiplier(IntroVolumePercent/100.f);}
+        if(GConfig && !GGameUserSettingsIni.IsEmpty()){
+            GConfig->SetInt(TEXT("Lobo.IntroAudio"),TEXT("VolumePercent"),IntroVolumePercent,GGameUserSettingsIni);
+            GConfig->Flush(false,GGameUserSettingsIni);
+        }
+        Pointer.cancel_until_release();return;
+    }
+    const Rect volumeControls{volumeX,volumeY,188,44};
     const bool key=PlayerOwner->IsInputKeyDown(EKeys::Escape) || PlayerOwner->IsInputKeyDown(EKeys::SpaceBar);
     const bool held=focused && (key || (Input.down && contains(skip,Input.x,Input.y) && contains(skip,Input.origin_x,Input.origin_y)));
     if(held){if(IntroHold<0){IntroHold=now;}IntroFlow.skip(static_cast<uint64>((now-IntroHold)*1000));}else{IntroHold=-1;}
     if(IntroFlow.watched() && pointer_clicked(Input,skip)){IntroFlow.skip(0);}
     if(held && !IntroFlow.watched()){const float progress=static_cast<float>(FMath::Clamp((now-IntroHold)/0.8,0.0,1.0));DrawRect(FLinearColor(0.96f,0.62f,0.04f),static_cast<float>(skip.x),static_cast<float>(skip.y+43),180*progress,5);}
-    if(IntroFlow.state()==MediaState::Paused){DrawText(TEXT("Toque para continuar"),FColor::White,20,90,HubBodyFont);if(focused && Input.tap && !contains(skip,Input.x,Input.y) && IntroFlow.resume() && !IntroPlayer->Play()){IntroFlow.fail(IntroTicket,MediaFailure::OpenFailed);}}
-    if(IntroFlow.state()==MediaState::Preparing){DrawText(TEXT("Preparando vídeo local..."),FColor::White,20,90,HubBodyFont);}
+    if(IntroFlow.state()==MediaState::Paused){DrawText(TEXT("Toque para continuar"),FColor::White,volumeX,volumeY+54,HubBodyFont);if(focused && Input.tap && !contains(skip,Input.x,Input.y) && !contains(volumeControls,Input.x,Input.y) && IntroFlow.resume() && !IntroPlayer->Play()){IntroFlow.fail(IntroTicket,MediaFailure::OpenFailed);}}
+    if(IntroFlow.state()==MediaState::Preparing){DrawText(TEXT("Preparando vídeo local..."),FColor::White,volumeX,volumeY+54,HubBodyFont);}
 }

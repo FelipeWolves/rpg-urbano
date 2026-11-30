@@ -1,7 +1,7 @@
 ## Quadro vigente — 29/11/2026
 
 - **Blocos** — PvE / LAB-PVE / WAVE / SEQ / PAR.
-- **Desenvolvimento independente** — Reutilizar os encontros de QA e integrar formações apenas nas preparações que já aceitam seleção de equipe.
+- **Desenvolvimento independente** — Reutilizar os encontros de QA. Para integrar formações ao Terminal, definir o primeiro encontro com elenco configurável.
 - **Validação pendente** — Aceites por modo LAB-PVE-02 a 06, tutoriais e retornos ao Terminal. O código de laboratório já existe.
 - **Sua contribuição ou decisão** — Fichas de encontros finais, composição, condição de vitória e limites quando a troca dos dados de QA for priorizada.
 

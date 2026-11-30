@@ -26,6 +26,8 @@ public class RpgEngineProbe : ModuleRules
             PublicIncludePaths.Add(Path.Combine(ModuleDirectory, "Public", "NativeCore"));
         }
         PrivateDependencyModuleNames.AddRange(new string[] { "Json", "Slate", "SlateCore", "MediaAssets", "AudioMixer", "UMG", "WebBrowser" });
+        if (target.bBuildEditor)
+            PrivateDependencyModuleNames.AddRange(new string[] { "UnrealEd", "UMGEditor", "Kismet" });
         PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore" });
     }
 }

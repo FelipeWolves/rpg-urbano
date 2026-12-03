@@ -15,9 +15,10 @@ $boundary=[IO.Path]::GetFullPath($packageRoot)+[IO.Path]::DirectorySeparatorChar
 if(![IO.Path]::GetFullPath($stage).StartsWith($boundary,[StringComparison]::OrdinalIgnoreCase)){throw 'Invalid package staging boundary'}
 $files=@('RpgEngineProbe.uproject','Source/RpgEngineProbeEditor.Target.cs','Source/RpgEngineProbe.Target.cs','Source/RpgEngineProbe/RpgEngineProbe.Build.cs','Source/RpgEngineProbe/RpgEngineProbe.cpp','Source/RpgEngineProbe/ProbeArena.h','Source/RpgEngineProbe/ProbeArena.cpp','Source/RpgEngineProbe/ProbeHub.cpp','Source/RpgEngineProbe/ProbeAtlas.cpp','Source/RpgEngineProbe/ProbeStoryShelf.cpp','Source/RpgEngineProbe/ProbePub.cpp','Source/RpgEngineProbe/ProbeGames.cpp','Source/RpgEngineProbe/ProbeStoryVideo.cpp','Source/RpgEngineProbe/ProbeEquipment.cpp','Source/RpgEngineProbe/ProbeTerminal.cpp','Source/RpgEngineProbe/ProbeHub3D.cpp','Source/RpgEngineProbe/ProbeTutorial.cpp','Source/RpgEngineProbe/ProbeMedia.cpp','Source/RpgEngineProbe/ProbeMarker.cpp','Source/RpgEngineProbe/CoreProbe.h','Source/RpgEngineProbe/CoreProbe.cpp','Source/RpgEngineProbe/RpgCoreProbeCommandlet.h','Source/RpgEngineProbe/RpgCoreProbeCommandlet.cpp','Config/DefaultEngine.ini','Config/Android/AndroidEngine.ini','Config/Android/AndroidDeviceProfiles.ini','Config/Android/AndroidGame.ini','Config/Android/AndroidInput.ini','Config/DefaultInput.ini','Config/DefaultEditorSettings.ini','Config/DefaultEditorPerProjectUserSettings.ini','Config/DefaultGame.ini','Content/PrototypeHub.umap')
 $manifest=@()
-$loboContent='Content/Characters/Lobo/Refino06'
-$loboSource=Join-Path (Join-Path $root 'experiments/unreal/RpgEngineProbe') $loboContent
-$files+=@(Get-ChildItem -LiteralPath $loboSource -Filter '*.uasset' -File | ForEach-Object { "$loboContent/$($_.Name)" })
+foreach($assetContent in @('Content/Characters/Lobo/Refino06','Content/Hub/TerminalKit')){
+    $assetSource=Join-Path (Join-Path $root 'experiments/unreal/RpgEngineProbe') $assetContent
+    $files+=@(Get-ChildItem -LiteralPath $assetSource -Filter '*.uasset' -File | ForEach-Object { "$assetContent/$($_.Name)" })
+}
 $hubNavigation='Content/UI/WBP_HubNavigation.uasset'
 $files+=$hubNavigation
 foreach($file in $files){$manifest+=@{Original=('experiments/unreal/RpgEngineProbe/'+$file);StagedRelative=$file}}

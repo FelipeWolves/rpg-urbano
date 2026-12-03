@@ -43,6 +43,8 @@
 
 > **28/11/2026 — História QA e AUT-13.** O piloto narrativo usa um mapa fictício, as sessões PvE existentes e save separado. O acabamento de combate mostra ator, alvo e fases da ação. O aceite visual e de áudio e o teste de retomada em jogo seguem no [roteiro de reteste](2026-11-28_historia-qa-e-aut13_v01.md).
 
+> **Terminal 3D — piloto de cenário em 03/12/2026.** Fachada, marquise, painel lateral e banco com luminária gerados em módulos. Os arquivos GLB estão em `entregas/07-cenarios3d-personagens-animacoes/terminal-3d/tripo-out`. Os recursos da Unreal estão em `/Game/Hub/TerminalKit`. Validar enquadramento e iluminação em panorama e nos três setores em foco antes de estender o fluxo a outros mapas.
+
 > **Terminal 3D — reteste pendente.** Conferir câmera por setor, atalho 2D, retorno e Movimento Reduzido. [Roteiro](2026-11-28_terminal-3d-setores-atalho_v01.md).
 
 > **Piloto do Terminal 2D — aceite pendente.** A variante com arte atual e dados simulados compilou em Win64. Em jogo, conferir janela focada e lista larga, com saldo de QA e com saldo oculto. Navegação completa e toque continuam no roteiro de reteste. [Cenários e comando de abertura](2026-11-28_terminal-2d-piloto-qa_v01.md).

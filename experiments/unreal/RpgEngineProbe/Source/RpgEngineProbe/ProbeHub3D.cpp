@@ -364,16 +364,57 @@ void BuildHubExteriorDetails(UWorld& world,TFunctionRef<UMaterialInterface*(FLin
         put(limestone,library+FRotator(0,-35,0).RotateVector(FVector(-171,y,492)),{0.19,3.75,0.19},
             FRotator(0,-35,FMath::Sign(y)*22));
     }
-    // Terminal glazing, mullions and the warm underside of the entrance canopy.
+    const auto terminalPart=[&](const TCHAR* name,FVector foot,FVector size,double yaw=0.0){
+        const FString path=FString::Printf(TEXT("/Game/Hub/TerminalKit/SM_%s.SM_%s"),name,name);
+        auto* mesh=LoadObject<UStaticMesh>(nullptr,*path);
+        if(!mesh){return false;}
+
+        const FBox bounds=mesh->GetBoundingBox();
+        const FVector extent=bounds.GetSize();
+        if(extent.GetMin()<=UE_KINDA_SMALL_NUMBER){return false;}
+
+        const FVector scale=size/extent;
+        const FRotator rotation(0,yaw,0);
+        const FVector pivot(bounds.GetCenter().X,bounds.GetCenter().Y,bounds.Min.Z);
+        auto* part=NewObject<UStaticMeshComponent>(details);
+        details->AddInstanceComponent(part);
+        part->SetupAttachment(root);
+        part->SetStaticMesh(mesh);
+        part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        part->SetRelativeTransform(FTransform(rotation,foot-rotation.RotateVector(pivot*scale),scale));
+        part->RegisterComponent();
+        return true;
+    };
+
+    const bool hasFacade=terminalPart(TEXT("Facade"),{855,0,1},{170,350,414},180);
+    const bool hasCanopy=terminalPart(TEXT("Canopy"),{813,0,407},{178,550,72});
+    const bool hasWestWindow=terminalPart(TEXT("Window"),{877,-353,158},{293,22,240},90);
+    const bool hasEastWindow=terminalPart(TEXT("Window"),{877,353,158},{293,22,240},90);
+    const bool hasBench=terminalPart(TEXT("Bench"),{730,352,1},{79,182,177},180);
+    if(hasFacade && hasCanopy && hasWestWindow && hasEastWindow && hasBench){
+        UE_LOG(LogTemp,Display,TEXT("HUB_TERMINAL_KIT_READY"));
+    }
+
+    // Keep the original details where the new modules do not cover the terminal.
     for(int32 bay=-5;bay<=5;++bay){
         const double y=bay*100.0;
-        if(bay!=0){put(glazing,{908,y,296},{0.058,0.91,2.20});}
-        put(iron,{897,y+48,298},{0.11,0.038,2.39});
-        put(oak,{864,y,445},{1.12,0.93,0.075});
-        if(bay%2==0){put(lampGlass,{844,y,437},{0.13,0.20,0.06});}
+        const bool coveredByWindow=(bay<=-2 && bay>=-5 && hasWestWindow) ||
+            (bay>=2 && bay<=5 && hasEastWindow);
+        const bool coveredByFacade=FMath::Abs(bay)<=1 && hasFacade;
+        if(!coveredByWindow && !coveredByFacade){
+            if(bay!=0){put(glazing,{908,y,296},{0.058,0.91,2.20});}
+            put(iron,{897,y+48,298},{0.11,0.038,2.39});
+        }
+        if(!hasCanopy || FMath::Abs(bay)>=3){
+            put(oak,{864,y,445},{1.12,0.93,0.075});
+            if(bay%2==0){put(lampGlass,{844,y,437},{0.13,0.20,0.06});}
+        }
     }
-    put(iron,{892,0,297},{0.1,11.02,0.045});
-    put(brass,{887,0,409},{0.095,6.70,0.055});
+    if(!hasWestWindow || !hasEastWindow){
+        put(iron,{892,0,297},{0.1,11.02,0.045});
+    }
+    if(!hasFacade){put(brass,{887,0,409},{0.095,6.70,0.055});}
+
     // Fabric canopy and grouped windows give the lower Pub a distinct front.
     for(int32 panel=0;panel<12;++panel){
         const double y=1028+panel*22.0;

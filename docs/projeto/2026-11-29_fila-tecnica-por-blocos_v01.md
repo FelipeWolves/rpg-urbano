@@ -130,6 +130,18 @@ A montagem provisória pode começar com os recursos atuais. Malhas, rigs, clipe
 - **Validação.** Entrada, retorno, janela estreita, toque, foco e Movimento Reduzido nos próximos pacotes. Revalidar Biblioteca, Terminal, Games e Lab - Exp em 2D e 3D.
 - **Depende de direção ou material.** Arte em camadas para o acabamento do Terminal. Mapa editável e presença 3D do Felipe permanecem adiados.
 
+## EXP / CIC — Cenas de História e diálogos 2D
+
+**Estado** — Especificação recebida para análise em 03/12/2026. O piloto História QA, a estante e o catálogo de vídeos são pontos de partida. [Especificação recebida](../../entregas/10-universo-conteudo-textos/recebidos/2026-12-02_especificacao-cenas-historia-dialogo-2d_v01.md).
+
+1. **Mapeamento** — Levantar onde a seleção da História na Biblioteca e no Terminal abre a sessão PvE, onde são resolvidos os modos de apresentação e as margens seguras, e como o resultado volta à História e ao save. Conferir a relação com o tutorial existente e com as prévias de vídeo.
+2. **Contrato narrativo** — Definir carregamento por `scene_id`, versão e validação de dados, slots esquerdo/centro/direito, expressões, referências opcionais e ações de saída. Resolver formato de autoria (JSON ou DataTable), prioridade dos fundos por proporção e comportamento para dados ou recursos ausentes. Mapear IDs de encontro, arena e formação ao catálogo existente e definir a política de pulo e retomada.
+3. **Apresentação** — Prototipar controlador e widget separados em quatro camadas (fundo, retratos, diálogo e transição), com referências assíncronas. Aplicar 16:9 e 9:16, áreas seguras, contraste, Movimento Reduzido, revelação de texto, avanço, reprodução automática, histórico e pulo.
+4. **Integração piloto** — Usar A Bola Perdida com Felipe e O Filhote como recorte de QA. Ligar entrada, cena, batalha e pós-batalha pelas rotas existentes. Preservar o tutorial já acessível e o progresso local.
+5. **Aceites pendentes** — Exercitar clique e toque, áreas seguras, Movimento Reduzido, as duas proporções e transições de saída. Conferir que avanço e pulo disparam a saída uma única vez e que falhas de recursos mantêm uma rota de retorno. Texto definitivo, fundos, retratos e áudio finais ficam na entrega de conteúdo.
+
+Os nomes de classes, IDs e falas do exemplo orientam o protótipo e precisam ser reconciliados com o projeto antes do uso.
+
 ## EXP
 
 - **Entregue.** Piloto História QA, busca do acervo com filtros, catálogos de fases e vídeos, histórico do Pub e cinco pilotos de Games. Ritmo tem quatro faixas e relógio de áudio em código.

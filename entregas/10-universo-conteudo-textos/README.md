@@ -7,6 +7,12 @@
 
 [Fila por bloco](../../docs/projeto/2026-11-29_fila-tecnica-por-blocos_v01.md#exp) · [Central de recebíveis](../NECESSIDADES-ATUAIS.md)
 
+## Cenas de História e diálogos 2D
+
+A [especificação de 02/12/2026](recebidos/2026-12-02_especificacao-cenas-historia-dialogo-2d_v01.md) propõe cenas em quatro camadas, com fundo, retratos transparentes, caixa de diálogo e transições. A Bola Perdida é o exemplo para validar o caminho da História à batalha.
+
+Para o conteúdo final, reunir falas e expressões, fundos horizontal e vertical, retratos transparentes, referências de áudio e o encontro de saída. A preparação do piloto pode usar os recursos de QA. [Fila técnica](../../docs/projeto/2026-11-29_fila-tecnica-por-blocos_v01.md#exp--cic--cenas-de-história-e-diálogos-2d).
+
 ## Orientações anteriores e histórico
 
 > **Capas recebidas em 28/11/2026.** O [acervo](recebidos/2026-11-28_capas-dos-livros) contém as edições do autor dos cinco volumes e a edição física do Livro 1. [Regras propostas](../../docs/projeto/2026-11-28_capas-literarias_v01.md).

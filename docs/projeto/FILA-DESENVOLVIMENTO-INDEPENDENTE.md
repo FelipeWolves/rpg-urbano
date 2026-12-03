@@ -44,6 +44,10 @@ Esta ordem substitui as prioridades de execução do histórico abaixo. LAB-PVE-
 
 Conferir os dois tutoriais, os novos modos PvE do Terminal, a navegação, a HUD em outras proporções e o registro local das conclusões pela interface. Revisitar clique, vídeo e cursor conforme regressões relatadas. O teste de falhas do backend Unreal continua planejado em ambiente isolado, separado dos saves normais.
 
+## Piloto do Terminal 3D — 03/12/2026
+
+Quatro módulos integrados ao Hub 3D e compilados para a prévia local. Próximo aceite de cenário é conferir a leitura da fachada em cores no panorama e na aproximação por setor. A expansão para outros mapas depende desse aceite. [Entrega e roteiro](../../entregas/07-cenarios3d-personagens-animacoes/README.md#piloto-modular-do-terminal-3d).
+
 ## Hub 3D — ordem de trabalho
 
 **Antes do mapa editável, aplicar materiais provisórios aos sete destinos do molde atual.** Usar o panorama como referência de paleta e acabamento. Começar com pedra na Biblioteca, metal e vidro no Terminal, ladrilhos na Praça e concreto e metal nos trilhos. Diferenciar também Lab - Exp, Arena PvP, Pub e Games. Conferir a leitura dos materiais no enquadramento geral e na aproximação do Terminal, com a iluminação atual. Preparar os materiais para reaproveitamento no mapa editável.

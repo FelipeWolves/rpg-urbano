@@ -45,6 +45,8 @@
 
 > **Terminal 3D — piloto de cenário em 03/12/2026.** Fachada, marquise, painel lateral e banco com luminária gerados em módulos. Os arquivos GLB estão em `entregas/07-cenarios3d-personagens-animacoes/terminal-3d/tripo-out`. Os recursos da Unreal estão em `/Game/Hub/TerminalKit`. Validar enquadramento e iluminação em panorama e nos três setores em foco antes de estender o fluxo a outros mapas.
 
+> **EXP / CIC — Cenas de História e diálogos 2D.** Mapear o fluxo entre seleção, batalha e save, definir o contrato de cenas e preparar o piloto de A Bola Perdida. Após a integração, validar saída e retorno, clique e toque, áreas seguras em 16:9 e 9:16 e Movimento Reduzido. [Fila técnica](2026-11-29_fila-tecnica-por-blocos_v01.md#exp--cic--cenas-de-história-e-diálogos-2d).
+
 > **Terminal 3D — reteste pendente.** Conferir câmera por setor, atalho 2D, retorno e Movimento Reduzido. [Roteiro](2026-11-28_terminal-3d-setores-atalho_v01.md).
 
 > **Piloto do Terminal 2D — aceite pendente.** A variante com arte atual e dados simulados compilou em Win64. Em jogo, conferir janela focada e lista larga, com saldo de QA e com saldo oculto. Navegação completa e toque continuam no roteiro de reteste. [Cenários e comando de abertura](2026-11-28_terminal-2d-piloto-qa_v01.md).

@@ -116,6 +116,14 @@ A montagem provisória pode começar com os recursos atuais. Malhas, rigs, clipe
 - **Validação.** LAB-PVE-02 a 06 por modo, com composição, transição, contadores, resultado e retorno ao Terminal. Tutoriais padrão e clássico têm aceites próprios.
 - **Depende de ficha.** Chefes, composições, limiares, recompensas e encontros oficiais. [Fila histórica por laboratório](FILA-DESENVOLVIMENTO-INDEPENDENTE.md).
 
+## Editor de Fases na Unreal
+
+- **Status.** Planejado. Reaproveitar as definições existentes de fases e encontros e o fluxo de combate compartilhado.
+- **Primeira versão.** Criar ou duplicar uma fase de exemplo. Escolher arena, inimigos, posições, ondas e condição de vitória. Validar referências e campos obrigatórios ao salvar.
+- **Teste e publicação no jogo.** Carregar a fase na prévia da Unreal com progresso de teste isolado. Dar a opção de vincular a fase validada a um capítulo.
+- **Critério de aceite.** Criar uma fase a partir do exemplo, editar e salvar, reabrir a fase, concluir o combate de teste e abrir a fase pelo capítulo vinculado, sem editar código.
+- **Extensões futuras.** Objetivos especiais, chefes e recompensas.
+
 ## CIC / AUT-09
 
 - **Entregue.** Formações com três espaços por elenco de QA na preparação, histórico local do Pub e persistência isolada de História, capas e Atlas.
@@ -148,6 +156,17 @@ Os nomes de classes, IDs e falas do exemplo orientam o protótipo e precisam ser
 - **Pode avançar.** Associar conteúdo recebido por ID. A trilha de QA já exercita entrada em combate, desbloqueio e conclusão por fases.
 - **Validação.** Fluxos História → Atlas, histórico do Pub e busca em Windows e Android. O YouTube segue com teste de reprodução e incorporação pendente. Em Games, verificar toque e os cinco jogos nos próximos pacotes.
 - **Depende de conteúdo.** Fases oficiais, personagens-chave, nomes de partes, Volume 5 e caçadas definitivas. A versão musical de Ritmo permanece pausada até faixa, mapa e calibração.
+
+## ART / HUB / VIS — Piloto modular do Terminal 3D
+
+- **Entregue** — Fachada, marquise, painel lateral e banco com luminária no Hub 3D. Os recursos da Unreal podem ser editados em `Content/Hub/TerminalKit`.
+- **Validação pendente** — Conferir materiais em cores, iluminação e enquadramento no panorama e nos três setores focados. Registrar o aceite antes de estender o piloto a outros mapas. [Entrega e roteiro](../../entregas/07-cenarios3d-personagens-animacoes/README.md#piloto-modular-do-terminal-3d).
+
+## ART / VIS — Elenco 3D da História
+
+- **Integração local.** Gib, Igor e Michel no Atlas Geral, cada um com malha, textura, esqueleto e animação de teste próprios.
+- **Aceite visual.** Abrir os três retratos pela Biblioteca, girar os modelos e conferir a animação ao tocar em formato desktop e vertical.
+- **Pendências de combate.** Definir atributos, habilidades e encontros de cada personagem antes de liberar a seleção em batalha. As asas do Lobo seguem na frente de evolução.
 
 ## ART / AUD
 

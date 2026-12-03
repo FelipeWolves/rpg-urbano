@@ -22,7 +22,7 @@
 
 # Estado vigente do projeto
 
-22/11/2026. **Demo ~28% (26–30%; ponderado 28,03%).** Ver PROGRESSO-GERAL.md para pesos e limites.
+03/12/2026. **Demo integrada em aproximadamente 45%** (45,14% ponderados, faixa de 42% a 48%). [Estimativa por área e critérios](PROGRESSO-GERAL.md).
 
 Windows: projeto padrão Unreal compilado; hub com Terminal e piloto Felipe na Arena PvP temporária. Ambos são testes locais, sem PvP online. Base Team comum, kits individuais e saves/sessões separados. Terminal com PV 8.000–14.000; clássico preservado fora da frente atual.
 

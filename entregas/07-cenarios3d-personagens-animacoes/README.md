@@ -7,6 +7,26 @@
 
 [Fila por bloco](../../docs/projeto/2026-11-29_fila-tecnica-por-blocos_v01.md#art--aud) · [Central de recebíveis](../NECESSIDADES-ATUAIS.md)
 
+## Piloto modular do Terminal 3D
+
+O piloto de 03/12/2026 adiciona quatro peças à fachada do Terminal no Hub 3D. A fachada marca a entrada, a marquise cobre o acesso, o painel lateral é reutilizado nos dois lados e o banco com luminária fica junto à fachada. A geração consumiu 120 créditos Tripo, 30 por peça.
+
+- **Arquivos** — Os [modelos originais em GLB](terminal-3d/tripo-out/) estão no commit `7dcad7b`. Na Unreal, abra `Content → Hub → TerminalKit` para encontrar malhas, materiais e texturas.
+- **Conferido** — Compilação Win64, carregamento das quatro peças, geometria em panorama e vínculos entre materiais e texturas.
+- **Validação pendente** — Abrir a [prévia do Hub 3D](../../Abrir-Preview-Hub3D.cmd), conferir cores e iluminação no panorama e depois a composição na aproximação pela esquerda, centro e direita. A captura automatizada saiu em cinza. EXE e APK anteriores ainda não incluem o piloto.
+
+## Elenco 3D da História — 03/12/2026
+
+Na prévia local, abra **Biblioteca → Atlas Geral** e selecione o retrato do personagem. Arraste para girar e toque no modelo para reproduzir a animação de teste. Com Movimento Reduzido ativo, a rotação continua disponível.
+
+| Personagem | Triângulos do FBX recebido | Fonte editável |
+|---|---:|---|
+| Gib / Filhote | 10.537 | [Gib-rig-v01.blend](Filhote%20-%20Gib/Gib-rig-v01.blend) |
+| Igor / Dálmata | 21.578 | [Igor-rig-v01.blend](O%20Daltama%20-%20Igor/Igor-rig-v01.blend) |
+| Michel / Tigre Branco | 20.419 | [Michel-rig-v01.blend](Michel%20-%20O%20Tigre/Michel-rig-v01.blend) |
+
+Cada arquivo Blender tem sua textura empacotada, um esqueleto de 23 ossos e uma animação de teste de dois segundos. Na Unreal, os recursos ficam em `Content/Characters/Elenco`. A importação confirmou o vínculo de cada animação ao esqueleto e do material à malha. As capturas confirmaram Gib e Michel em 1280×720 e Igor na prévia vertical de 640×980. A captura vertical de 450×800 atingiu o limite da área visível da prévia. Permanecem pendentes o aceite manual de rotação e toque e os kits de combate para uso nas formações. O arquivo pesado do Lobo alado pertence à frente de evolução.
+
 ## Projeto jogável no Editor
 
 Abra Abrir-Editor.cmd na raiz do projeto. O atalho abre o mapa EditableHub no RpgEngineProbe. Na lista de atores, use a vista de referência para localizar o cenário. Mova a geometria e as luzes para ajustar a composição. Os sete atores Destino controlam onde aparecem os acessos quando você clica em Jogar. Preserve as tags de cada destino para que o acesso continue ligado à rota.

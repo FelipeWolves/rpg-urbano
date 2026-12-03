@@ -4,6 +4,12 @@ A [fila técnica por blocos](2026-11-29_fila-tecnica-por-blocos_v01.md) é a ref
 
 **Próximo bloco · VIS / AUT-13 / AUT-16 / LAB-QA.** Campo de batalha provisório com âncoras, câmera Padrão em 9:16 e 16:9, HUD ligada ao núcleo e regressão do Clássico. [Sequência e critérios de aceite](2026-11-29_fila-tecnica-por-blocos_v01.md#vis--aut-13--aut-16--lab-qa--campo-de-batalha-e-hud).
 
+**Na fila · Editor de Fases na Unreal.** Criar, duplicar e testar batalhas sem editar código, com opção de vincular fases validadas a capítulos. [Escopo e critérios de aceite](2026-11-29_fila-tecnica-por-blocos_v01.md#editor-de-fases-na-unreal).
+
+**Elenco 3D da História · 03/12/2026.** Gib, Igor e Michel têm rigs e animações de teste na galeria do Atlas. Pendências de aceite em jogo e definição dos kits de combate. [Entrega e arquivos editáveis](../../entregas/07-cenarios3d-personagens-animacoes/README.md#elenco-3d-da-história--03122026).
+
+**Terminal 3D · 03/12/2026.** Piloto modular integrado ao Hub 3D no commit `7dcad7b`. Compilação Win64 e carregamento em panorama conferidos. A validação visual em cores e no modo focado segue na fila. [Entrega e roteiro](../../entregas/07-cenarios3d-personagens-animacoes/README.md#piloto-modular-do-terminal-3d).
+
 **Na fila · EXP / CIC — Cenas de História e diálogos 2D.** Mapear Biblioteca, Terminal, História e batalha. Definir o contrato de cenas e gatilhos antes do widget e do piloto com A Bola Perdida. [Tarefas e aceites](2026-11-29_fila-tecnica-por-blocos_v01.md#exp--cic--cenas-de-história-e-diálogos-2d).
 
 ## Histórico e referências

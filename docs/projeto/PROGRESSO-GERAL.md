@@ -36,30 +36,32 @@
 
 # Progresso geral do projeto
 
-Atualizado em **30/11/2026**, após a integração do Lobo 3D na batalha e o aceite da galeria do Atlas na prévia local.
+Atualizado em **03/12/2026** com a evolução do Lobo 3D em combate, os pilotos de elenco e cenário e os aceites de laboratório registrados.
 
-**Demo integrada: aproximadamente 43% (faixa orientativa de 40% a 46%).** Soma ponderada de **42,90%**, um avanço de **4,65 pontos percentuais** desde a estimativa de 38,25% de 29/11. Os pesos e o escopo da demo foram preservados.
+**Demo integrada: aproximadamente 45% (faixa orientativa de 42% a 48%).** Soma ponderada de **45,14%**, um avanço de **2,24 pontos percentuais** sobre os 42,90% de 30/11. A estimativa mantém os mesmos pesos e o mesmo escopo.
 
 O denominador é a primeira demo com Felipe, uma arena, apresentação e teste em celular-alvo. Não mede o jogo comercial, elenco/campanha completos, multiplayer ou lojas. Estimativas de maturidade; não são medição de horas nem promessa de prazo.
+
+A especificação de cenas de História e diálogos 2D entrou no planejamento em 03/12. O piloto de A Bola Perdida está na fila do bloco EXP / CIC. A revisão mantém os **45,14%** porque a cena jogável e o fluxo até o pós-batalha ainda precisam ser implementados e conferidos. [Fila técnica](2026-11-29_fila-tecnica-por-blocos_v01.md#exp--cic--cenas-de-história-e-diálogos-2d).
 
 | Área | Progresso | Peso | Evidência / limite |
 |---|---:|---:|---|
 | Código core | 65% | 20% | Núcleo de combate e PvE testados, com catálogo narrativo, Atlas e caçadas em QA. Conteúdo de produção pendente. |
-| Integração Unreal | 69% | 10% | Lobo 3D carregado na batalha de Felipe, no tutorial e no Atlas na prévia Win64. Alertas de rebuild e falha ao abrir a aba de animação no Editor seguem em investigação. |
-| Front / interface | 49% | 10% | Galeria 3D no Atlas com rotação, animação por toque e dois perfis provisórios de atributos. Escala e barra de vida ajustadas na arena. |
-| Hub / navegação | 56% | 7% | Terminal panorâmico e retorno aprovados. Biblioteca e Pub 3D mantêm seus acessos e a navegação focada. Clima real por cidade pendente. |
+| Integração Unreal | 72% | 10% | Prévia Win64 com Lobo e animações de ataque, elenco no Atlas e os módulos do Terminal. A estabilidade de abertura do Editor ainda exige verificação. |
+| Front / interface | 51% | 10% | Galeria 3D com rotação, animação por toque e seletor de atributos. Elenco adicional integrado ao Atlas, com aceite de toque e rotação pendente. |
+| Hub / navegação | 58% | 7% | Terminal panorâmico e retorno aprovados no recorte anterior. Fachada modular carregada no panorama. Enquadramento dos três setores em foco e clima real por cidade pendentes. |
 | Arte 2D | 32% | 5% | Panorama, arte provisória do Terminal e seis capas autorais integrados. Arte final em camadas pendente. |
-| Cenários 3D | 28% | 10% | Hub com fachadas e praça detalhadas, interiores provisórios de Biblioteca e Pub e arena editável com 11 posições. Câmera híbrida e acabamento final pendentes. |
-| Personagens / rig / animação | 30% | 12% | Felipe provisório com rig de 29 ossos, asas e cauda animadas e modelo integrado à arena e ao Atlas. Remodelagem, acabamento, animações de combate e otimização seguem pendentes. |
+| Cenários 3D | 34% | 10% | Hub, Biblioteca, Pub e arena editável já existentes. Terminal ganhou quatro módulos e materiais vinculados. Cores, luz no jogo e reaproveitamento em outros mapas pendentes. |
+| Personagens / rig / animação | 38% | 12% | Lobo base sem asas testado, com animação de garra em combate. Gib, Igor e Michel têm rigs e movimentos de teste no Atlas. Acabamento, kits de combate do elenco e otimização pendentes. |
 | VFX / cinematics / vídeo | 15% | 5% | Player, hover e skip aceitos no recorte anterior. Novos pacotes e apresentação final a validar. |
 | Áudio / música | 5% | 5% | Sinal provisório de impacto por AUT-13. Áudio autoral, música e teste auditivo pendentes. |
 | Conteúdo / tutorial | 25% | 5% | Tutoriais existentes, sete nós fictícios de História, 55 contos catalogados e caçadas de QA. Fases oficiais pendentes. |
 | Progressão / save | 37% | 5% | História, capas, item único e recibos do Atlas com formatos de QA. Retomada pela Unreal e economia final pendentes. |
 | Mobile / otimização | 15% | 4% | APK anterior validado no Pixel 7 virtual. Nova compilação e aparelho físico exigem reteste. |
-| QA integrado | 58% | 1% | Aceites anteriores de navegação preservados. Usuário validou a prévia do Lobo e a galeria. A orientação corrigida na arena foi conferida em captura da prévia vertical. |
+| QA integrado | 62% | 1% | Usuário confirmou Ritual com Felipe, Ritual do Chefe, Laboratório de Equipe e Três Frentes. A validação visual do novo Terminal e os testes em novos pacotes seguem pendentes. |
 | Documentação | 90% | 1% | Roteiros, catálogo, pendências por rota e política de distribuição reconciliados. |
 
-A revisão acrescenta 3,60 pontos em personagens, rig e animação, 0,50 em integração Unreal, 0,50 em interface e 0,05 em QA. Mobile e otimização seguem em 15%. Os pacotes Windows e Android continuam na entrega de 28/11.
+Contribuições ponderadas da revisão em pontos percentuais: personagens, rig e animação +0,96, cenários 3D +0,60, integração Unreal +0,30, interface +0,20, Hub e navegação +0,14 e QA integrado +0,04. Os percentuais de maturidade são estimativos. Mobile e otimização seguem em 15% com base no pacote Android anterior. [Fila técnica e aceites](2026-11-29_fila-tecnica-por-blocos_v01.md) · [Entrega de cenários e elenco](../../entregas/07-cenarios3d-personagens-animacoes/README.md).
 
 ## Concluído no recorte atual
 

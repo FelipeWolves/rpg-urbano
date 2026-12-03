@@ -18,12 +18,12 @@
 
 > **LAB-QA-01 — 22/11:** feedback de ações e recusas integrado; detalhes consultáveis e matriz de 16 aceites preparada. Código/testes não equivalem a aceite visual ou I/O real. Próximo independente: LAB-QA-01B, I/O em diretório isolado; usuário pode preencher a matriz em paralelo. Demo ~28% mantida. Ver docs/projeto/LAB-QA-01-FEEDBACK-E-ACEITES.md.
 
-> **Estado vigente • 23/11/2026.** Demo em aproximadamente **28%** (28,43% ponderados). O Pixel 7 virtual executou o APK com navegação, vídeo em ambas as orientações e uma ação de combate. [Progresso](docs/projeto/PROGRESSO-GERAL.md) · [Testes Android](docs/projeto/ANDROID-DEPENDENCIAS.md) · [Fila atual](docs/projeto/FILA-DESENVOLVIMENTO-INDEPENDENTE.md)
+> **Estado vigente · 03/12/2026.** Demo integrada em aproximadamente **45%** (45,14% ponderados). O piloto modular do Terminal e o elenco no Atlas estão na prévia local. O teste do Pixel 7 virtual corresponde ao pacote Android anterior. [Progresso](docs/projeto/PROGRESSO-GERAL.md) · [Testes Android](docs/projeto/ANDROID-DEPENDENCIAS.md) · [Fila atual](docs/projeto/FILA-DESENVOLVIMENTO-INDEPENDENTE.md)
 # RPG Urbano — Mundus Lupis Disco / codinome LOBO
 
 Protótipo original de RPG urbano e musical. Núcleo C++20 independente, apresentação atual na Unreal Engine 5.8.4 e laboratório textual preservado. Demo recortada: Felipe, uma arena e inimigos provisórios; não é o escopo comercial completo.
 
-**[Progresso por área: aproximadamente 22% da demo](docs/projeto/PROGRESSO-GERAL.md)** · [Estado](docs/projeto/ESTADO.md) · [Próximas tarefas](docs/projeto/TAREFAS.md) · [Entregas](entregas/README.md)
+**[Progresso por área da demo](docs/projeto/PROGRESSO-GERAL.md)** · [Estado](docs/projeto/ESTADO.md) · [Próximas tarefas](docs/projeto/TAREFAS.md) · [Entregas](entregas/README.md)
 
 ## Abrir na Unreal sem comandos
 

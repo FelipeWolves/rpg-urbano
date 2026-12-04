@@ -4,7 +4,7 @@
 
 ## Como abrir sem comandos
 
-Abra `experiments/unreal/RpgEngineProbe/RpgEngineProbe.uproject` pelo Explorador ou pelo navegador de projetos da Unreal. Alternativa: `Abrir-Editor.cmd` na raiz, agora chama o editor diretamente, sem PowerShell. Clique Play para ver o hub. Antes de Play, o mapa mostra o cenário geométrico: os controles e atores de laboratório são criados durante a execução.
+Abra `experiments/unreal/RpgEngineProbe/RpgEngineProbe.uproject` pelo Explorador ou selecione **RpgEngineProbe** nos projetos recentes da Unreal 5.8. Em 04/12/2026, o caminho cadastrado foi conferido e aponta para a cópia com Kouryshuu, elenco e cenários atualizados. Alternativa: `Abrir-Editor.cmd` na raiz, agora chama o editor diretamente, sem PowerShell. Clique Play para ver o hub. Antes de Play, o mapa mostra o cenário geométrico: os controles e atores de laboratório são criados durante a execução.
 
 A pasta continua com o nome histórico `experiments`, mas este projeto é agora o endereço fixo para edição. Não editar `build/p/...`: são snapshots de compilação anteriores. Não movemos nem removemos nenhum stage antigo. Arquivos Config, Source e o mapa próprio são versionados; Saved, Intermediate e Binaries continuam locais/ignorados.
 

@@ -45,6 +45,8 @@
 
 > **Terminal 3D — piloto de cenário em 03/12/2026.** Fachada, marquise, painel lateral e banco com luminária gerados em módulos. Os arquivos GLB estão em `entregas/07-cenarios3d-personagens-animacoes/terminal-3d/tripo-out`. Os recursos da Unreal estão em `/Game/Hub/TerminalKit`. Validar enquadramento e iluminação em panorama e nos três setores em foco antes de estender o fluxo a outros mapas.
 
+**Kouryshuu · LAB-PVE-04.** Carregamento e primeiro ataque verificados. O aceite manual ainda precisa cobrir a janela completa de 12 ações, o placar e o recibo. Desenvolvimento pendente para rig, animações e kit próprio.
+
 ## Pendências atuais da demo
 
 | Responsável | Bloco | Pendência |

@@ -12,6 +12,8 @@ A [fila técnica por blocos](2026-11-29_fila-tecnica-por-blocos_v01.md) é a ref
 
 **Fila atual.** Avançar no piloto narrativo de A Bola Perdida e nos movimentos de ataque do elenco com os recursos de QA disponíveis. A direção do Terminal e os aceites dos próximos pacotes seguem na lista de pendências. [Responsabilidades e validações](PENDENCIAS.md#pendências-atuais-da-demo).
 
+**LAB-PVE-04 — Kouryshuu.** A prévia usa o chefe no modo de pontuação, com o modelo revisado e a regra existente de 12 ações. O teste manual completo pode ocorrer em paralelo à História e ao trabalho de animação. [Roteiro](LAB-PVE-04-SCORE-SOBREVIVENCIA.md).
+
 ## Histórico e referências
 
 > **28/11/2026 — História QA e AUT-13.** O piloto narrativo usa um mapa fictício, as sessões PvE existentes e save separado. O acabamento de combate mostra ator, alvo e fases da ação. O aceite visual e de áudio e o teste de retomada em jogo seguem no [roteiro de reteste](2026-11-28_historia-qa-e-aut13_v01.md).

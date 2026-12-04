@@ -36,9 +36,9 @@
 
 # Progresso geral do projeto
 
-Atualizado em **03/12/2026**, após a revisão do Hub 3D, Biblioteca e Pub e os aceites do Atlas e da batalha de teste do elenco.
+Atualizado em **04/12/2026**, após a integração do Kouryshuu ao laboratório PvE e a confirmação do caminho da prévia local na Unreal 5.8.
 
-**Demo integrada: aproximadamente 48% (faixa orientativa de 45% a 51%).** Soma ponderada de **47,62%**, um avanço de **2,48 pontos percentuais** sobre os 45,14% da revisão anterior. A estimativa mantém os mesmos pesos e o mesmo escopo.
+**Demo integrada: aproximadamente 48% (faixa orientativa de 45% a 51%).** Soma ponderada de **48,06%**, um avanço de **0,44 ponto percentual** sobre os 47,62% da revisão anterior. A estimativa mantém os mesmos pesos e o mesmo escopo.
 
 O denominador é a primeira demo com Felipe, uma arena, apresentação e teste em celular-alvo. Não mede o jogo comercial, elenco/campanha completos, multiplayer ou lojas. Estimativas de maturidade; não são medição de horas nem promessa de prazo.
 
@@ -47,21 +47,21 @@ A especificação de cenas de História e diálogos 2D entrou no planejamento em
 | Área | Progresso | Peso | Evidência / limite |
 |---|---:|---:|---|
 | Código core | 65% | 20% | Núcleo de combate e PvE testados, com catálogo narrativo, Atlas e caçadas em QA. Conteúdo de produção pendente. |
-| Integração Unreal | 76% | 10% | Nove módulos dos cenários e quatro personagens animados na batalha de teste da prévia Win64. Estabilidade do Editor e pacotes ainda a verificar. |
+| Integração Unreal | 78% | 10% | Kouryshuu importado em quatro malhas, com materiais e texturas separados. Prévia Win64 compilada e caminho do projeto recente da Unreal conferido. Pacotes e estabilidade prolongada do Editor a verificar. |
 | Front / interface | 53% | 10% | Cliques e rotação dos personagens no Atlas aprovados. A1 conferida na batalha de teste. Toque e áreas seguras em novos pacotes pendentes. |
 | Hub / navegação | 62% | 7% | Melhora visual do Hub 3D, do Pub e da Biblioteca aprovada na prévia. Setores em foco e regressão de navegação seguem na fila. Terminal aguardando decisão. |
 | Arte 2D | 32% | 5% | Panorama, arte provisória do Terminal e seis capas autorais integrados. Arte final em camadas pendente. |
 | Cenários 3D | 42% | 10% | Nove módulos novos em jogo no Hub, Biblioteca e Pub, com materiais conferidos. Acabamento dos demais mapas, outros horários e desempenho ainda pendentes. |
-| Personagens / rig / animação | 44% | 12% | Lobo, Filhote, Dálmata e Michel aprovados em campo. Os três aliados usam rigs de teste e A1 provisória. Aproximação, ataques próprios, acabamento e kits finais pendentes. |
+| Personagens / rig / animação | 45% | 12% | Lobo, Filhote, Dálmata e Michel aprovados em campo. Os três aliados usam rigs de teste e A1 provisória. Kouryshuu está em campo com malhas estáticas. Rig, movimentos próprios e kits finais seguem pendentes. |
 | VFX / cinematics / vídeo | 15% | 5% | Player, hover e skip aceitos no recorte anterior. Novos pacotes e apresentação final a validar. |
 | Áudio / música | 5% | 5% | Sinal provisório de impacto por AUT-13. Áudio autoral, música e teste auditivo pendentes. |
-| Conteúdo / tutorial | 25% | 5% | Tutoriais existentes, sete nós fictícios de História, 55 contos catalogados e caçadas de QA. Fases oficiais pendentes. |
+| Conteúdo / tutorial | 27% | 5% | Tutoriais existentes, sete nós fictícios de História, 55 contos catalogados e caçadas de QA. Kouryshuu é o primeiro chefe identificado no laboratório de pontuação. Fases oficiais pendentes. |
 | Progressão / save | 37% | 5% | História, capas, item único e recibos do Atlas com formatos de QA. Retomada pela Unreal e economia final pendentes. |
 | Mobile / otimização | 15% | 4% | APK anterior validado no Pixel 7 virtual. Nova compilação e aparelho físico exigem reteste. |
-| QA integrado | 70% | 1% | Usuário confirmou Atlas, elenco em campo e A1, melhora dos três cenários, Ritual com Felipe, Ritual do Chefe, Laboratório de Equipe e Três Frentes. Novos pacotes e regressões específicas pendentes. |
+| QA integrado | 72% | 1% | Usuário confirmou Atlas, elenco em campo e A1, melhora dos três cenários, Ritual com Felipe, Ritual do Chefe, Laboratório de Equipe e Três Frentes. Carregamento e primeiro ataque contra Kouryshuu conferidos na prévia. Aceite manual da janela completa e do recibo pendente. |
 | Documentação | 90% | 1% | Roteiros, catálogo, pendências por rota e política de distribuição reconciliados. |
 
-Avanço ponderado em pontos percentuais. Cenários 3D +0,80, personagens e animação +0,72, integração Unreal +0,40, Hub e navegação +0,28, interface +0,20 e QA integrado +0,08. Mobile segue em 15% com base na validação do pacote anterior. [Fila técnica e aceites](2026-11-29_fila-tecnica-por-blocos_v01.md).
+Avanço ponderado em pontos percentuais. Integração Unreal +0,20, personagens e animação +0,12, conteúdo +0,10 e QA integrado +0,02. O modo reaproveita as regras existentes de pontuação. Progressão e save seguem em 37%, com o recibo no recorte de QA e a economia final pendente. Mobile segue em 15% com base na validação do pacote anterior. [Fila técnica e aceites](2026-11-29_fila-tecnica-por-blocos_v01.md).
 
 ## Concluído no recorte atual
 

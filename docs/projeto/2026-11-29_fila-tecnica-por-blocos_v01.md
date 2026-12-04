@@ -1,6 +1,6 @@
 # Fila técnica do LOBO por blocos
 
-**Atualizado em 03/12/2026 · v0.28-pre-alpha.** Este quadro consolida a fila vigente. As siglas e IDs dos contratos foram preservados. Compilação, teste em jogo e aceite do usuário são evidências distintas. A [estimativa ponderada da demo](PROGRESSO-GERAL.md) foi atualizada para **47,62%**.
+**Atualizado em 04/12/2026 · v0.28-pre-alpha.** Este quadro consolida a fila vigente. As siglas e IDs dos contratos foram preservados. Compilação, teste em jogo e aceite do usuário são evidências distintas. A [estimativa ponderada da demo](PROGRESSO-GERAL.md) foi atualizada para **48,06%**.
 
 ## Ordem de implementação disponível
 
@@ -168,6 +168,8 @@ Os nomes de classes, IDs e falas do exemplo orientam o protótipo e precisam ser
 - **Aceite no Atlas.** O usuário confirmou clique e rotação dos personagens na prévia local. A verificação em outras proporções e no Android segue na fila.
 - **Batalha de teste.** O usuário confirmou os quatro modelos em campo e a A1 no combate de teste. Os movimentos de ataque individuais do Filhote, do Dálmata e do Michel seguem pendentes.
 - **Pendências de combate.** Definir atributos, habilidades e encontros de cada personagem antes de liberar a seleção em batalha. As asas do Lobo seguem na frente de evolução.
+
+**LAB-PVE-04 — Kouryshuu.** Primeiro chefe PvE de pontuação por dano integrado ao laboratório em Win64. Aceite pendente da janela completa e do recibo. A apresentação opcional dos chefes de coleta segue como frente futura. [Roteiro](LAB-PVE-04-SCORE-SOBREVIVENCIA.md).
 
 ## ART / VIS / PvE — Apresentação de chefes de coleta
 

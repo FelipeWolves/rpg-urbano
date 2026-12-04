@@ -18,7 +18,7 @@
 
 > **LAB-QA-01 — 22/11:** feedback de ações e recusas integrado; detalhes consultáveis e matriz de 16 aceites preparada. Código/testes não equivalem a aceite visual ou I/O real. Próximo independente: LAB-QA-01B, I/O em diretório isolado; usuário pode preencher a matriz em paralelo. Demo ~28% mantida. Ver docs/projeto/LAB-QA-01-FEEDBACK-E-ACEITES.md.
 
-> **Estado vigente · 03/12/2026.** Demo integrada em aproximadamente **48%** (47,62% ponderados). O Hub 3D, o Pub e a Biblioteca foram revisados. O Atlas e o combate de teste com os quatro personagens receberam aceite local. O teste do Pixel 7 virtual corresponde ao pacote Android anterior. [Progresso](docs/projeto/PROGRESSO-GERAL.md) · [Testes Android](docs/projeto/ANDROID-DEPENDENCIAS.md) · [Fila atual](docs/projeto/FILA-DESENVOLVIMENTO-INDEPENDENTE.md)
+> **Estado vigente · 04/12/2026.** Demo integrada em aproximadamente **48%** (48,06% ponderados). O Hub 3D, o Pub e a Biblioteca foram revisados. O Atlas e o combate de teste com os quatro personagens receberam aceite local. Kouryshuu estreou na prévia PvE de pontuação por dano. O teste do Pixel 7 virtual corresponde ao pacote Android anterior. [Progresso](docs/projeto/PROGRESSO-GERAL.md) · [Testes Android](docs/projeto/ANDROID-DEPENDENCIAS.md) · [Fila atual](docs/projeto/FILA-DESENVOLVIMENTO-INDEPENDENTE.md)
 # RPG Urbano — Mundus Lupis Disco / codinome LOBO
 
 Protótipo original de RPG urbano e musical. Núcleo C++20 independente, apresentação atual na Unreal Engine 5.8.4 e laboratório textual preservado. Demo recortada: Felipe, uma arena e inimigos provisórios; não é o escopo comercial completo.

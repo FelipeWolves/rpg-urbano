@@ -7,6 +7,10 @@
 
 [Fila por bloco](../../docs/projeto/2026-11-29_fila-tecnica-por-blocos_v01.md#art--aud) · [Central de recebíveis](../NECESSIDADES-ATUAIS.md)
 
+## Kouryshuu — primeiro chefe PvE
+
+O modelo com a cauda revisada está em jogo no laboratório de pontuação por dano. Na Unreal, as malhas do corpo, das duas asas e da cauda, os materiais e as texturas ficam em `Content/Characters/Kouryshuu`. O Blender de origem permanece em `recebidos/Kouryshuu-pve/Kouryshuu-Asas-Cauda`. Rig, animações e kit próprio são entregas futuras. [Rota e testes](../../docs/projeto/LAB-PVE-04-SCORE-SOBREVIVENCIA.md).
+
 ## Recursos 3D separados
 
 Manter a definição do personagem ou chefe, a malha, os materiais, as texturas, o esqueleto e as animações como recursos independentes quando aplicável. A definição ou a cena referencia e combina as peças necessárias. Luzes e efeitos visuais também ficam independentes da malha. Preservar os arquivos de origem, inclusive GLB ou Blender com texturas empacotadas, para permitir reimportação.

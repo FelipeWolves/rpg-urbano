@@ -12,6 +12,8 @@ A [fila técnica por blocos](2026-11-29_fila-tecnica-por-blocos_v01.md) é a ref
 
 **Na fila · EXP / CIC — Cenas de História e diálogos 2D.** Mapear Biblioteca, Terminal, História e batalha. Definir o contrato de cenas e gatilhos antes do widget e do piloto com A Bola Perdida. [Tarefas e aceites](2026-11-29_fila-tecnica-por-blocos_v01.md#exp--cic--cenas-de-história-e-diálogos-2d).
 
+**Kouryshuu · LAB-PVE-04.** Disponível na prévia em Terminal → Monotrilho → Mais modos. Conferir as 12 ações, a pontuação e o recibo. Rig, animações e kit próprio seguem na fila.
+
 ## Histórico e referências
 
 > **28/11/2026 — revisão da Pré-Alfa.** A demo integrada foi reestimada em **34,60%**. O Terminal compartilhado, a História, a Biblioteca, as capas e o Quadro Negro estão integrados no recorte de QA. Retestes de jogo e conteúdo definitivo seguem em aberto.

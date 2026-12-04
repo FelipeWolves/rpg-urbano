@@ -2,6 +2,8 @@
 
 **29/11/2026 · Pré-Alfa.** Consulte a [fila técnica por siglas](../docs/projeto/2026-11-29_fila-tecnica-por-blocos_v01.md) para ver a ordem de implementação, os aceites e as dependências de cada bloco.
 
+**Kouryshuu · LAB-PVE-04 / ART.** Modelo modular disponível na prévia local. Pendentes a validação das 12 ações e do recibo e a definição do kit visual e de combate. [Roteiro](../docs/projeto/LAB-PVE-04-SCORE-SOBREVIVENCIA.md).
+
 | Pasta | Blocos | Pode avançar em desenvolvimento | Validação pendente | Sua contribuição ou decisão |
 | --- | --- | --- | --- | --- |
 | [00-entrada-geral](00-entrada-geral/README.md) | [FUN / ENG](../docs/projeto/2026-11-29_fila-tecnica-por-blocos_v01.md#fun--eng) | Manter decisões, regras vigentes e dependências sincronizadas com o quadro por siglas. | Confirmar mudanças de escopo e registrar aceites com a plataforma e a versão testadas. | Somente decisões novas ou correções dos contratos, com indicação do trecho substituído. |

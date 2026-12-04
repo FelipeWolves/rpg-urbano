@@ -1,4 +1,5 @@
 #include "ProbeArena.h"
+#include "ProbeSceneArt.h"
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -101,9 +102,12 @@ bool BuildHubGeometry(UWorld& world,TFunctionRef<UMaterialInterface*(FLinearColo
         volume(cube,{900,y,225},{0.45,0.45,4.5});
     }
     current=stone;
-    volume(cylinder,{-425,-345,35},{2.6,2.6,0.7});
-    volume(cylinder,{-425,-345,94},{0.75,0.75,1.18});
-    volume(cylinder,{-425,-345,160},{1.5,1.5,0.22});
+    if(!world.IsGameWorld() || !scene_art::Load(TEXT("HubFountain"))){
+        volume(cylinder,{-425,-345,35},{2.6,2.6,0.7});
+        volume(cylinder,{-425,-345,94},{0.75,0.75,1.18});
+        volume(cylinder,{-425,-345,160},{1.5,1.5,0.22});
+    }
+
     volume(cube,{-170,-330,35},{0.6,2,0.65});
     const auto facade=[&](UStaticMesh* mesh,FVector origin,float yaw,FVector local,FVector scale){
         const FRotator rotation(0,yaw,0);
@@ -122,8 +126,11 @@ bool BuildHubGeometry(UWorld& world,TFunctionRef<UMaterialInterface*(FLinearColo
     facade(cube,arena,42,{0,0,135},{3.5,5.3,2.7});
     facade(cube,arena,42,{-100,0,267},{2.4,5.7,0.18});
     current=gamesMaterial;
-    volume(cylinder,{205,105,100},{3.2,4.3,2.0});
-    volume(cylinder,{205,105,204},{3.7,4.7,0.3});
+    if(!world.IsGameWorld() || !scene_art::Load(TEXT("HubKiosk"))){
+        volume(cylinder,{205,105,100},{3.2,4.3,2.0});
+        volume(cylinder,{205,105,204},{3.7,4.7,0.3});
+    }
+
     current=pubMaterial;
     volume(cube,{-260,1150,-55},{3.0,3.8,1.9});
     volume(cube,{-290,923,31},{2.6,0.7,0.18});
@@ -167,11 +174,13 @@ bool BuildHubGeometry(UWorld& world,TFunctionRef<UMaterialInterface*(FLinearColo
     }
     facade(cube,arena,42,{-187,0,222},{0.09,4.65,0.13});
 
-    current=tealTrim;
-    volume(cylinder,{205,105,181},{3.24,4.34,0.10});
-    volume(cylinder,{205,105,37},{3.24,4.34,0.15});
-    current=darkFrame;
-    volume(cube,{43,105,109},{0.12,1.6,1.22});
+    if(!world.IsGameWorld() || !scene_art::Load(TEXT("HubKiosk"))){
+        current=tealTrim;
+        volume(cylinder,{205,105,181},{3.24,4.34,0.10});
+        volume(cylinder,{205,105,37},{3.24,4.34,0.15});
+        current=darkFrame;
+        volume(cube,{43,105,109},{0.12,1.6,1.22});
+    }
 
     current=pubTrim;
     volume(cube,{-417,1150,-7},{0.16,3.46,0.18});
@@ -187,8 +196,10 @@ bool BuildHubGeometry(UWorld& world,TFunctionRef<UMaterialInterface*(FLinearColo
         }
     }
     current=stoneTrim;
-    volume(cylinder,{-425,-345,68},{2.62,2.62,0.09});
-    volume(cylinder,{-425,-345,172},{1.52,1.52,0.08});
+    if(!world.IsGameWorld() || !scene_art::Load(TEXT("HubFountain"))){
+        volume(cylinder,{-425,-345,68},{2.62,2.62,0.09});
+        volume(cylinder,{-425,-345,172},{1.52,1.52,0.08});
+    }
 
     // Track turns out of the Terminal and advances toward the near right edge.
     current=rail;
@@ -342,28 +353,47 @@ void BuildHubExteriorDetails(UWorld& world,TFunctionRef<UMaterialInterface*(FLin
             put((row*17+col*11)%7<3?darkPavers:palePavers,{x,y,-0.5},{1.08,1.02,0.035});
         }
     }
-    put(water,{-425,-345,70},{2.38,2.38,0.027});
-    put(water,{-425,-345,173},{1.39,1.39,0.023});
-    for(int32 index=0;index<12;++index){
-        const double angle=index*UE_TWO_PI/12.0;
-        const FVector radial(FMath::Cos(angle),FMath::Sin(angle),0);
-        const FVector center(-425,-345,0);
-        put(limestone,center+radial*138+FVector(0,0,28),{0.40,0.66,0.49},FRotator(0,FMath::RadiansToDegrees(angle),0));
-        if(index%3==0){put(brightLeaves,center+radial*151+FVector(0,0,48),{0.55,0.55,0.43});}
+    const bool hasFountain=scene_art::Place(*details,scene_art::Load(TEXT("HubFountain")),
+        {-425,-345,3},{320,320,250});
+    const bool hasKiosk=scene_art::Place(*details,scene_art::Load(TEXT("HubKiosk")),
+        {210,105,3},{394,488,260});
+    if(!hasFountain){
+        put(water,{-425,-345,70},{2.38,2.38,0.027});
+        put(water,{-425,-345,173},{1.39,1.39,0.023});
+        for(int32 index=0;index<12;++index){
+            const double angle=index*UE_TWO_PI/12.0;
+            const FVector radial(FMath::Cos(angle),FMath::Sin(angle),0);
+            const FVector center(-425,-345,0);
+            put(limestone,center+radial*138+FVector(0,0,28),{0.40,0.66,0.49},FRotator(0,FMath::RadiansToDegrees(angle),0));
+            if(index%3==0){put(brightLeaves,center+radial*151+FVector(0,0,48),{0.55,0.55,0.43});}
+        }
     }
+
     const FVector library(1120,-995,0);
-    for(const double y:{-228.0,228.0}){
-        onFacade(wine,library,-35,{-194,y,277},{0.07,0.54,2.27});
-        onFacade(brass,library,-35,{-200,y,385},{0.12,0.68,0.045});
-        onFacade(brass,library,-35,{-200,y,168},{0.08,0.55,0.037});
+    const FRotator libraryAngle(0,-35,0);
+    const bool hasLibraryFacade=scene_art::Place(*details,scene_art::Load(TEXT("HubLibraryFacade")),
+        library+libraryAngle.RotateVector(FVector(-247,0,37)),{133,625,470},145);
+    if(hasFountain && hasKiosk && hasLibraryFacade){
+        UE_LOG(LogTemp,Display,TEXT("HUB_SCENE_ART_READY"));
     }
+    if(!hasLibraryFacade){
+        for(const double y:{-228.0,228.0}){
+            onFacade(wine,library,-35,{-194,y,277},{0.07,0.54,2.27});
+            onFacade(brass,library,-35,{-200,y,385},{0.12,0.68,0.045});
+            onFacade(brass,library,-35,{-200,y,168},{0.08,0.55,0.037});
+        }
+    }
+
     for(int32 level=0;level<5;++level){
         onFacade(limestone,library,-35,{-198-level*24.0,0,49-level*10.0},{0.40,5.65+level*0.16,0.14});
     }
-    for(const double y:{-164.0,164.0}){
-        put(limestone,library+FRotator(0,-35,0).RotateVector(FVector(-171,y,492)),{0.19,3.75,0.19},
-            FRotator(0,-35,FMath::Sign(y)*22));
+    if(!hasLibraryFacade){
+        for(const double y:{-164.0,164.0}){
+            put(limestone,library+FRotator(0,-35,0).RotateVector(FVector(-171,y,492)),{0.19,3.75,0.19},
+                FRotator(0,-35,FMath::Sign(y)*22));
+        }
     }
+
     const auto terminalPart=[&](const TCHAR* name,FVector foot,FVector size,double yaw=0.0){
         const FString path=FString::Printf(TEXT("/Game/Hub/TerminalKit/SM_%s.SM_%s"),name,name);
         auto* mesh=LoadObject<UStaticMesh>(nullptr,*path);

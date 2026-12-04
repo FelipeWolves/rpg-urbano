@@ -10,6 +10,8 @@ A [fila técnica por blocos](2026-11-29_fila-tecnica-por-blocos_v01.md) é a ref
 
 **EXP / CIC — História em diálogos 2D.** A análise do fluxo atual e o contrato narrativo podem começar com os recursos de QA. Depois, avançar para o widget responsivo e o piloto de A Bola Perdida, com verificação da ida à batalha e do retorno. O aceite em jogo e os recursos finais de cada conto ficam na fila. [Ordem e critérios](./2026-11-29_fila-tecnica-por-blocos_v01.md#exp--cic--cenas-de-história-e-diálogos-2d).
 
+**Fila atual.** Avançar no piloto narrativo de A Bola Perdida e nos movimentos de ataque do elenco com os recursos de QA disponíveis. A direção do Terminal e os aceites dos próximos pacotes seguem na lista de pendências. [Responsabilidades e validações](PENDENCIAS.md#pendências-atuais-da-demo).
+
 ## Histórico e referências
 
 > **28/11/2026 — História QA e AUT-13.** O piloto narrativo usa um mapa fictício, as sessões PvE existentes e save separado. O acabamento de combate mostra ator, alvo e fases da ação. O aceite visual e de áudio e o teste de retomada em jogo seguem no [roteiro de reteste](2026-11-28_historia-qa-e-aut13_v01.md).

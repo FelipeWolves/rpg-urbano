@@ -1,0 +1,19 @@
+#pragma once
+
+struct FAtlasCharacter {
+    const TCHAR* Name;
+    const TCHAR* ShortName;
+    const TCHAR* Portrait;
+    const TCHAR* Mesh;
+    const TCHAR* Animation;
+};
+inline constexpr FAtlasCharacter AtlasCharacters[]={
+    {TEXT("Felipe / Lobo"),TEXT("Felipe"),TEXT("FELIPE"),
+     TEXT("/Game/Characters/Lobo/Base/SK_Lobo_Base.SK_Lobo_Base"),TEXT("/Game/Characters/Lobo/Base/AN_Lobo_Base.AN_Lobo_Base")},
+    {TEXT("Gib / Filhote"),TEXT("Gib"),TEXT("CHAR_FILHOTE"),
+     TEXT("/Game/Characters/Elenco/Gib/SK_Gib.SK_Gib"),TEXT("/Game/Characters/Elenco/Gib/AN_Gib.AN_Gib")},
+    {TEXT("Igor / Dálmata"),TEXT("Igor"),TEXT("CHAR_DALMATIAN"),
+     TEXT("/Game/Characters/Elenco/Igor/SK_Igor.SK_Igor"),TEXT("/Game/Characters/Elenco/Igor/AN_Igor.AN_Igor")},
+    {TEXT("Michel / Tigre Branco"),TEXT("Michel"),TEXT("CHAR_MICHEL"),
+     TEXT("/Game/Characters/Elenco/Michel/SK_Michel.SK_Michel"),TEXT("/Game/Characters/Elenco/Michel/AN_Michel.AN_Michel")},
+};

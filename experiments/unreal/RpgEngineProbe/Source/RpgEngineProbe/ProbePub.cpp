@@ -1,4 +1,5 @@
 #include "ProbeArena.h"
+#include "ProbeSceneArt.h"
 #include "Engine/Canvas.h"
 #include "Engine/World.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -97,35 +98,50 @@ bool BuildPubInterior(UWorld& world,const FVector& origin,double stageShift,UMat
         }
     }
 
+    const bool hasBoard=scene_art::Place(*room,scene_art::Load(TEXT("PubBoard")),
+        {809,-569,120},{25,415,270},90);
+    const bool hasBar=scene_art::Place(*room,scene_art::Load(TEXT("PubBar")),
+        {1238,0,5},{310,490,376},180);
+    const bool hasStage=scene_art::Place(*room,scene_art::Load(TEXT("PubStage")),
+        {1025,447+stageShift,53},{64,208,166},180);
+    if(hasBoard && hasBar && hasStage){
+        UE_LOG(LogTemp,Display,TEXT("PUB_SCENE_ART_READY"));
+    }
+
     // Left wall chalkboard, mounted in a thick timber frame.
-    put(walnut,{809,-599,253},{4.15,0.23,2.70});
-    put(chalkboard,{809,-584,253},{3.80,0.12,2.38});
-    for(const double z:{124.0,382.0}){
-        put(oak,{809,-575,z},{4.09,0.21,0.15});
+    if(!hasBoard){
+        put(walnut,{809,-599,253},{4.15,0.23,2.70});
+        put(chalkboard,{809,-584,253},{3.80,0.12,2.38});
+        for(const double z:{124.0,382.0}){
+            put(oak,{809,-575,z},{4.09,0.21,0.15});
+        }
+        for(const double x:{608.0,1010.0}){
+            put(oak,{x,-575,253},{0.16,0.21,2.62});
+        }
+        put(oak,{809,-563,124},{4.04,0.32,0.08});
     }
-    for(const double x:{608.0,1010.0}){
-        put(oak,{x,-575,253},{0.16,0.21,2.62});
-    }
-    put(oak,{809,-563,124},{4.04,0.32,0.08});
 
     // Centre counter, brass rails and staggered bottles on the back shelves.
-    put(walnut,{1165,0,64},{1.05,4.50,1.22});
-    put(oak,{1121,0,132},{2.03,4.76,0.22});
-    put(brass,{1106,0,36},{0.09,0.09,4.50},FRotator(0,0,90));
-    for(int32 panel=-3;panel<=3;++panel){
-        put(oak,{1108,panel*62.0,70},{0.09,0.57,0.94});
-    }
-    for(int32 shelf=0;shelf<3;++shelf){
-        const double height=179+shelf*76.0;
-        put(walnut,{1377,0,height},{0.62,4.50,0.115});
-        for(int32 bottle=-6;bottle<=6;++bottle){
-            const double y=bottle*32.0;
-            const double h=28+(bottle*bottle+shelf*7)%23;
-            auto* glass=(bottle+shelf)%2==0?bottleGreen:bottleAmber;
-            put(glass,{1356,y,height+6+h/2},{0.125,0.125,h/100});
-            put(glass,{1356,y,height+9+h},{0.061,0.061,0.09});
+    if(!hasBar){
+        put(walnut,{1165,0,64},{1.05,4.50,1.22});
+        put(oak,{1121,0,132},{2.03,4.76,0.22});
+        put(brass,{1106,0,36},{0.09,0.09,4.50},FRotator(0,0,90));
+        for(int32 panel=-3;panel<=3;++panel){
+            put(oak,{1108,panel*62.0,70},{0.09,0.57,0.94});
+        }
+        for(int32 shelf=0;shelf<3;++shelf){
+            const double height=179+shelf*76.0;
+            put(walnut,{1377,0,height},{0.62,4.50,0.115});
+            for(int32 bottle=-6;bottle<=6;++bottle){
+                const double y=bottle*32.0;
+                const double h=28+(bottle*bottle+shelf*7)%23;
+                auto* glass=(bottle+shelf)%2==0?bottleGreen:bottleAmber;
+                put(glass,{1356,y,height+6+h/2},{0.125,0.125,h/100});
+                put(glass,{1356,y,height+9+h},{0.061,0.061,0.09});
+            }
         }
     }
+
     for(const double y:{-178.0,-92.0,92.0,178.0}){
         put(brass,{1030,y,38},{0.10,0.10,0.66});
         put(oak,{1030,y,74},{0.41,0.41,0.12});
@@ -138,9 +154,12 @@ bool BuildPubInterior(UWorld& world,const FVector& origin,double stageShift,UMat
     for(int32 fold=0;fold<10;++fold){
         put(wine,{1280-(fold%2)*10.0,296+stageShift+fold*31.0,240},{0.15,0.32,3.70});
     }
-    put(steel,{1015,436+stageShift,75},{0.45,0.45,0.08});
-    put(steel,{1015,436+stageShift,141},{0.052,0.052,1.31});
-    put(steel,{1005,436+stageShift,210},{0.14,0.14,0.22},FRotator(0,0,-28));
+    if(!hasStage){
+        put(steel,{1015,436+stageShift,75},{0.45,0.45,0.08});
+        put(steel,{1015,436+stageShift,141},{0.052,0.052,1.31});
+        put(steel,{1005,436+stageShift,210},{0.14,0.14,0.22},FRotator(0,0,-28));
+    }
+
     for(const FVector table:{FVector(355,-320,0),FVector(408,318,0),FVector(655,103,0)}){
         put(walnut,table+FVector(0,0,42),{0.20,0.20,0.79});
         put(oak,table+FVector(0,0,83),{1.20,1.08,0.11});

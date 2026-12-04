@@ -36,32 +36,32 @@
 
 # Progresso geral do projeto
 
-Atualizado em **03/12/2026** com a evolução do Lobo 3D em combate, os pilotos de elenco e cenário e os aceites de laboratório registrados.
+Atualizado em **03/12/2026**, após a revisão do Hub 3D, Biblioteca e Pub e os aceites do Atlas e da batalha de teste do elenco.
 
-**Demo integrada: aproximadamente 45% (faixa orientativa de 42% a 48%).** Soma ponderada de **45,14%**, um avanço de **2,24 pontos percentuais** sobre os 42,90% de 30/11. A estimativa mantém os mesmos pesos e o mesmo escopo.
+**Demo integrada: aproximadamente 48% (faixa orientativa de 45% a 51%).** Soma ponderada de **47,62%**, um avanço de **2,48 pontos percentuais** sobre os 45,14% da revisão anterior. A estimativa mantém os mesmos pesos e o mesmo escopo.
 
 O denominador é a primeira demo com Felipe, uma arena, apresentação e teste em celular-alvo. Não mede o jogo comercial, elenco/campanha completos, multiplayer ou lojas. Estimativas de maturidade; não são medição de horas nem promessa de prazo.
 
-A especificação de cenas de História e diálogos 2D entrou no planejamento em 03/12. O piloto de A Bola Perdida está na fila do bloco EXP / CIC. A revisão mantém os **45,14%** porque a cena jogável e o fluxo até o pós-batalha ainda precisam ser implementados e conferidos. [Fila técnica](2026-11-29_fila-tecnica-por-blocos_v01.md#exp--cic--cenas-de-história-e-diálogos-2d).
+A especificação de cenas de História e diálogos 2D entrou no planejamento em 03/12. O piloto de A Bola Perdida está na fila do bloco EXP / CIC. A contribuição desse piloto à demo será revista quando a cena jogável e o fluxo até o pós-batalha estiverem integrados. [Fila técnica](2026-11-29_fila-tecnica-por-blocos_v01.md#exp--cic--cenas-de-história-e-diálogos-2d).
 
 | Área | Progresso | Peso | Evidência / limite |
 |---|---:|---:|---|
 | Código core | 65% | 20% | Núcleo de combate e PvE testados, com catálogo narrativo, Atlas e caçadas em QA. Conteúdo de produção pendente. |
-| Integração Unreal | 72% | 10% | Prévia Win64 com Lobo e animações de ataque, elenco no Atlas e os módulos do Terminal. A estabilidade de abertura do Editor ainda exige verificação. |
-| Front / interface | 51% | 10% | Galeria 3D com rotação, animação por toque e seletor de atributos. Elenco adicional integrado ao Atlas, com aceite de toque e rotação pendente. |
-| Hub / navegação | 58% | 7% | Terminal panorâmico e retorno aprovados no recorte anterior. Fachada modular carregada no panorama. Enquadramento dos três setores em foco e clima real por cidade pendentes. |
+| Integração Unreal | 76% | 10% | Nove módulos dos cenários e quatro personagens animados na batalha de teste da prévia Win64. Estabilidade do Editor e pacotes ainda a verificar. |
+| Front / interface | 53% | 10% | Cliques e rotação dos personagens no Atlas aprovados. A1 conferida na batalha de teste. Toque e áreas seguras em novos pacotes pendentes. |
+| Hub / navegação | 62% | 7% | Melhora visual do Hub 3D, do Pub e da Biblioteca aprovada na prévia. Setores em foco e regressão de navegação seguem na fila. Terminal aguardando decisão. |
 | Arte 2D | 32% | 5% | Panorama, arte provisória do Terminal e seis capas autorais integrados. Arte final em camadas pendente. |
-| Cenários 3D | 34% | 10% | Hub, Biblioteca, Pub e arena editável já existentes. Terminal ganhou quatro módulos e materiais vinculados. Cores, luz no jogo e reaproveitamento em outros mapas pendentes. |
-| Personagens / rig / animação | 38% | 12% | Lobo base sem asas testado, com animação de garra em combate. Gib, Igor e Michel têm rigs e movimentos de teste no Atlas. Acabamento, kits de combate do elenco e otimização pendentes. |
+| Cenários 3D | 42% | 10% | Nove módulos novos em jogo no Hub, Biblioteca e Pub, com materiais conferidos. Acabamento dos demais mapas, outros horários e desempenho ainda pendentes. |
+| Personagens / rig / animação | 44% | 12% | Lobo, Filhote, Dálmata e Michel aprovados em campo. Os três aliados usam rigs de teste e A1 provisória. Aproximação, ataques próprios, acabamento e kits finais pendentes. |
 | VFX / cinematics / vídeo | 15% | 5% | Player, hover e skip aceitos no recorte anterior. Novos pacotes e apresentação final a validar. |
 | Áudio / música | 5% | 5% | Sinal provisório de impacto por AUT-13. Áudio autoral, música e teste auditivo pendentes. |
 | Conteúdo / tutorial | 25% | 5% | Tutoriais existentes, sete nós fictícios de História, 55 contos catalogados e caçadas de QA. Fases oficiais pendentes. |
 | Progressão / save | 37% | 5% | História, capas, item único e recibos do Atlas com formatos de QA. Retomada pela Unreal e economia final pendentes. |
 | Mobile / otimização | 15% | 4% | APK anterior validado no Pixel 7 virtual. Nova compilação e aparelho físico exigem reteste. |
-| QA integrado | 62% | 1% | Usuário confirmou Ritual com Felipe, Ritual do Chefe, Laboratório de Equipe e Três Frentes. A validação visual do novo Terminal e os testes em novos pacotes seguem pendentes. |
+| QA integrado | 70% | 1% | Usuário confirmou Atlas, elenco em campo e A1, melhora dos três cenários, Ritual com Felipe, Ritual do Chefe, Laboratório de Equipe e Três Frentes. Novos pacotes e regressões específicas pendentes. |
 | Documentação | 90% | 1% | Roteiros, catálogo, pendências por rota e política de distribuição reconciliados. |
 
-Contribuições ponderadas da revisão em pontos percentuais: personagens, rig e animação +0,96, cenários 3D +0,60, integração Unreal +0,30, interface +0,20, Hub e navegação +0,14 e QA integrado +0,04. Os percentuais de maturidade são estimativos. Mobile e otimização seguem em 15% com base no pacote Android anterior. [Fila técnica e aceites](2026-11-29_fila-tecnica-por-blocos_v01.md) · [Entrega de cenários e elenco](../../entregas/07-cenarios3d-personagens-animacoes/README.md).
+Avanço ponderado em pontos percentuais. Cenários 3D +0,80, personagens e animação +0,72, integração Unreal +0,40, Hub e navegação +0,28, interface +0,20 e QA integrado +0,08. Mobile segue em 15% com base na validação do pacote anterior. [Fila técnica e aceites](2026-11-29_fila-tecnica-por-blocos_v01.md).
 
 ## Concluído no recorte atual
 

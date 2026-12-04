@@ -1,4 +1,6 @@
 #include "ProbeArena.h"
+#include "ProbeCastModels.h"
+#include "ProbeSceneArt.h"
 #include "Engine/Canvas.h"
 #include "Engine/Texture2D.h"
 #include "Engine/SceneCapture2D.h"
@@ -114,6 +116,9 @@ bool BuildLibraryInterior(UWorld& world,UMaterialInterface* material,
         part(trim,{border,0,7},{0.038,2.16,0.02});
     }
 
+    auto* bookcaseMesh=scene_art::Load(TEXT("LibraryBookcase"));
+    auto* archMesh=scene_art::Load(TEXT("LibraryArch"));
+    auto* tableMesh=scene_art::Load(TEXT("LibraryTable"));
     constexpr int32 archBlocks=13;
     const auto arch=[&](FVector center,double radius,double yaw){
         const FVector along=FRotator(0,yaw,0).Vector();
@@ -137,34 +142,53 @@ bool BuildLibraryInterior(UWorld& world,UMaterialInterface* material,
         part(trim,{815,side*605,510},{16.1,0.14,0.15});
         for(int32 bay=0;bay<4;++bay){
             const double depth=330+bay*335.0;
-            part(column,{depth-144,side*592,273},{0.54,0.54,5.2});
-            part(stone,{depth-144,side*592,28},{0.89,0.89,0.42});
-            part(trim,{depth-144,side*592,529},{0.92,0.92,0.27});
-            part(wood,{depth,side*710,260},{2.72,0.34,4.95});
-            arch({depth+23.5,side*592,522},166.0,0.0);
-            part(agedStone,{depth-144,side*592,66},{0.75,0.75,0.21});
-            part(agedStone,{depth-144,side*592,493},{0.72,0.72,0.21});
-            for(const double edge:{-132.0,132.0}){
-                part(darkOak,{depth+edge,side*630,267},{0.16,0.17,4.96});
+            const bool hasArch=scene_art::Place(*scene,archMesh,
+                {depth+10,side*592,4},{58,318,680},90);
+            const bool hasBookcase=scene_art::Place(*scene,bookcaseMesh,
+                {depth,side*672,4},{92,287,505},side>0?-90:90);
+            if(!hasArch){
+                part(column,{depth-144,side*592,273},{0.54,0.54,5.2});
+                part(stone,{depth-144,side*592,28},{0.89,0.89,0.42});
+                part(trim,{depth-144,side*592,529},{0.92,0.92,0.27});
             }
-            for(int32 shelf=0;shelf<5;++shelf){
-                const double height=54+98.0*shelf;
-                part(trim,{depth,side*664,height},{2.76,0.79,0.10});
-                for(int32 book=0;book<9;++book){
-                    const double bookHeight=32+(book*13+shelf*7+bay*11)%43;
-                    part(books[(book+shelf+bay)%4],
-                        {depth-108+book*27.0,side*654,height+5+bookHeight/2},{0.22,0.32,bookHeight/100});
+
+            part(wood,{depth,side*710,260},{2.72,0.34,4.95});
+            if(!hasArch){
+                arch({depth+23.5,side*592,522},166.0,0.0);
+                part(agedStone,{depth-144,side*592,66},{0.75,0.75,0.21});
+                part(agedStone,{depth-144,side*592,493},{0.72,0.72,0.21});
+            }
+
+            if(!hasBookcase){
+                for(const double edge:{-132.0,132.0}){
+                    part(darkOak,{depth+edge,side*630,267},{0.16,0.17,4.96});
+                }
+                for(int32 shelf=0;shelf<5;++shelf){
+                    const double height=54+98.0*shelf;
+                    part(trim,{depth,side*664,height},{2.76,0.79,0.10});
+                    for(int32 book=0;book<9;++book){
+                        const double bookHeight=32+(book*13+shelf*7+bay*11)%43;
+                        part(books[(book+shelf+bay)%4],
+                            {depth-108+book*27.0,side*654,height+5+bookHeight/2},{0.22,0.32,bookHeight/100});
+                    }
                 }
             }
+
         }
-        part(wood,{1030,side*390,92},{2.65,1.1,0.13});
-        part(darkOak,{1030,side*390,76},{2.43,0.96,0.17});
-        part(parchment,{1010,side*381,101},{0.54,0.34,0.035},FRotator(0,side*17,0));
-        part(darkOak,{1044,side*412,104},{0.35,0.24,0.10},FRotator(0,side*-12,0));
-        part(parchment,{1044,side*412,108},{0.31,0.22,0.03},FRotator(0,side*-12,0));
-        for(const double foot:{-105.0,105.0}){
-            part(wood,{1030+foot,side*390,44},{0.16,0.86,0.92});
+        if(!scene_art::Place(*scene,tableMesh,{1030,side*390,5},{118,265,169},90)){
+            part(wood,{1030,side*390,92},{2.65,1.1,0.13});
+            part(darkOak,{1030,side*390,76},{2.43,0.96,0.17});
+            part(parchment,{1010,side*381,101},{0.54,0.34,0.035},FRotator(0,side*17,0));
+            part(darkOak,{1044,side*412,104},{0.35,0.24,0.10},FRotator(0,side*-12,0));
+            part(parchment,{1044,side*412,108},{0.31,0.22,0.03},FRotator(0,side*-12,0));
+            for(const double foot:{-105.0,105.0}){
+                part(wood,{1030+foot,side*390,44},{0.16,0.86,0.92});
+            }
         }
+
+    }
+    if(bookcaseMesh && archMesh && tableMesh){
+        UE_LOG(LogTemp,Display,TEXT("LIBRARY_SCENE_ART_READY"));
     }
     part(wood,{1581,0,175},{0.14,2.65,3.38});
     arch({1554,0,326},151.0,90.0);
@@ -367,20 +391,19 @@ void AProbeArenaHUD::DrawAtlasQa(const Rect& safe){
 
     double y=safe.y+42;
     if(AtlasTab==AtlasQaTab::Catalog && footer-y>180){
-        static const TCHAR* names[]={TEXT("Felipe / Lobo"),TEXT("Filhote"),TEXT("Igor / Dálmata"),TEXT("Michel / Tigre Branco")};
-        static const TCHAR* ids[]={TEXT("FELIPE"),TEXT("CHAR_FILHOTE"),TEXT("CHAR_DALMATIAN"),TEXT("CHAR_MICHEL")};
-        constexpr int32 portraitCount=UE_ARRAY_COUNT(ids);
+        constexpr int32 portraitCount=UE_ARRAY_COUNT(AtlasCharacters);
         const double columnWidth=width/portraitCount;
         const double size=FMath::Min3(100.0,columnWidth-8.0,(footer-y-130)*0.65);
         label(TEXT("RETRATOS DO ELENCO"),{x,y,width,20},FColor::Cyan);
         for(int32 i=0;i<portraitCount;++i){
             const double left=x+i*columnWidth+(columnWidth-size)*0.5;
-            if(auto* portrait=BattlePortrait(ids[i])){
+            if(auto* portrait=BattlePortrait(AtlasCharacters[i].Portrait)){
                 DrawTexture(portrait,left,y+23,size,size,0,0,1,1,FLinearColor::White,BLEND_Translucent);
             }
             const Rect portraitBounds{x+i*columnWidth,y+21,columnWidth,size+27};
-            label(names[i],{x+i*columnWidth+4,y+size+28,columnWidth-8,18},i==0?FColor::Cyan:FColor::White);
-            if(i==0 && rpg::presentation::pointer_clicked(Input,portraitBounds)){
+            label(AtlasCharacters[i].Name,{x+i*columnWidth+4,y+size+28,columnWidth-8,18},FColor::Cyan);
+            if(rpg::presentation::pointer_clicked(Input,portraitBounds)){
+                AtlasGalleryCharacter=i;
                 AtlasGalleryOpen=true;
                 Pointer.cancel_until_release();
                 return;
@@ -389,12 +412,19 @@ void AProbeArenaHUD::DrawAtlasQa(const Rect& safe){
         y+=size+52;
     }
     const bool catalog=AtlasTab==AtlasQaTab::Catalog;
-    if(catalog && button(TEXT("Galeria 3D · Felipe"),{x,y,width,36})){
-        AtlasGalleryOpen=true;
-        Pointer.cancel_until_release();
-        return;
+    if(catalog && y==safe.y+42){
+        constexpr int32 count=UE_ARRAY_COUNT(AtlasCharacters);
+        const double tile=(width-3*gap)/count;
+        for(int32 i=0;i<count;++i){
+            if(button(AtlasCharacters[i].ShortName,{x+i*(tile+gap),y,tile,36})){
+                AtlasGalleryCharacter=i;
+                AtlasGalleryOpen=true;
+                Pointer.cancel_until_release();
+                return;
+            }
+        }
+        y+=40;
     }
-    if(catalog){y+=40;}
     const auto count=AtlasTab==AtlasQaTab::Receipts?AtlasProgress.receipts().size():catalog?entries.size():links.size();
     const double rowStep=FMath::Min(44.0,(footer-y-8)/FMath::Max(1.0,double(count)));
     if(AtlasTab==AtlasQaTab::Receipts){
@@ -443,7 +473,8 @@ void AProbeArenaHUD::DrawAtlasGallery(const Rect& safe)
     };
     const Rect back{safe.x+10,safe.y+8,110,35};
     if(button(TEXT("Voltar"),back)){BackFromAtlasQa();return;}
-    DrawText(TEXT("Felipe / Lobo"),FColor::White,safe.x+134,safe.y+8,HubBodyFont,1.04f);
+    const auto& character=AtlasCharacters[FMath::Clamp(AtlasGalleryCharacter,0,static_cast<int32>(UE_ARRAY_COUNT(AtlasCharacters))-1)];
+    DrawText(character.Name,FColor::White,safe.x+134,safe.y+8,HubBodyFont,1.04f);
     if(safe.width<236 || safe.height<324){return;}
     const bool stacked=safe.width<650;
     const double size=FMath::Min(stacked?safe.width-28:safe.width-312,safe.height-(stacked?215:85));
@@ -453,7 +484,7 @@ void AProbeArenaHUD::DrawAtlasGallery(const Rect& safe)
     const double panelWidth=safe.x+safe.width-panelX-14;
 
     if(!AtlasGalleryCamera){
-        auto* model=LoadObject<USkeletalMesh>(nullptr,TEXT("/Game/Characters/Lobo/Refino06/SK_Lobo_Refino06.SK_Lobo_Refino06"));
+        auto* model=LoadObject<USkeletalMesh>(nullptr,character.Mesh);
         if(model){
             const FVector origin(56000,0,1200);
             const auto bounds=model->GetBounds();
@@ -493,7 +524,7 @@ void AProbeArenaHUD::DrawAtlasGallery(const Rect& safe)
             }
             AtlasGalleryAnimationEnd=GetWorld()->GetTimeSeconds()+3.0;
             capture->CaptureScene();
-            UE_LOG(LogTemp,Display,TEXT("ATLAS_GALLERY_READY Felipe"));
+            UE_LOG(LogTemp,Display,TEXT("ATLAS_GALLERY_READY %s"),character.ShortName);
         }
     }
     if(AtlasGalleryRender && AtlasGalleryWolf){
@@ -514,7 +545,7 @@ void AProbeArenaHUD::DrawAtlasGallery(const Rect& safe)
             if(Input.released){
                 AtlasGalleryDragging=false;
                 if(Input.tap && contains(modelRect,Input.x,Input.y) && !HubReducedMotion){
-                    auto* anim=LoadObject<UAnimSequence>(nullptr,TEXT("/Game/Characters/Lobo/Refino06/AN_Lobo_Refino06.AN_Lobo_Refino06"));
+                    auto* anim=LoadObject<UAnimSequence>(nullptr,character.Animation);
                     if(anim){
                         auto* visual=AtlasGalleryWolf->GetSkeletalMeshComponent();
                         visual->PlayAnimation(anim,false);
@@ -532,6 +563,10 @@ void AProbeArenaHUD::DrawAtlasGallery(const Rect& safe)
             FColor::White,modelRect.x,modelRect.y+size+3,HubBodyFont,0.68f);
     }else{
         DrawText(TEXT("Modelo 3D indisponível"),FColor::White,modelRect.x,modelRect.y+10,HubBodyFont,0.8f);
+    }
+    if(AtlasGalleryCharacter!=0){
+        DrawText(TEXT("Ficha de combate em preparação"),FColor::Cyan,panelX,panelY,HubBodyFont,0.82f);
+        return;
     }
     const double optionWidth=FMath::Min(150.0,(panelWidth-8)*0.5);
     if(button(TEXT("Mínimo"),{panelX,panelY,optionWidth,35},!AtlasGalleryMaximum)){AtlasGalleryMaximum=false;}

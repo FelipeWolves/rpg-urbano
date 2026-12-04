@@ -558,6 +558,17 @@ int32 AProbeArenaHUD::DrawInfoPanel(const FString& title,const TArray<FString>& 
     return 0;
 }
 void AProbeArenaHUD::SelectLabScenario(bool felipe){
+    if(CastBattleQAActive){
+        Session=rpg::presentation::VisualSession(rpg::terminal_lab_setup(),ReferenceProfile);
+        CastBattleQAActive=false;
+        Flow.acknowledge_new_attempt();
+        SelectedSlot=0;
+        SelectedTarget.Empty();
+        Gesture.cancel();
+        Pointer.cancel_until_release();
+        DraftTeam=Session.team().selected;
+        RefreshArenaActors();
+    }
     const bool leavingRitual=PveActive || WavesActive || SequenceActive || SharedActive || TutorialActive;PveActive=false;WavesActive=false;SequenceActive=false;SharedActive=false;TutorialActive=false;
     if(felipe==SessionIsFelipe){if(leavingRitual){RefreshArenaActors();}return;}
     // Preserve each scenario in memory; neither progress ledger is imported into the other.
@@ -951,7 +962,7 @@ void AProbeArenaHUD::DrawHub(){
                     if(Flow.enter_arena(Waves->finished())){TutorialActive=false;WavesActive=true;PveActive=false;SequenceActive=false;SharedActive=false;SelectedSlot=0;SelectedTarget.Empty();Gesture.cancel();Pointer.cancel_until_release();RefreshArenaActors();NextAutomatic=GetWorld()->GetTimeSeconds()+0.5;Message=TEXT("Conclua as duas ondas; transicoes seguem WaveV2.");}return;
                 }
             }else if(TerminalNav.lab_page()==1){
-                if(button({x,y,w,48},TEXT("Pontuacao — janela de 12 acoes"))){enterPve(rpg::presentation::PveLabKind::Score);return;}
+                if(button({x,y,w,48},TEXT("Kouryshuu — pontuação por dano"))){enterPve(rpg::presentation::PveLabKind::Score);return;}
                 if(button({x,y+54,w,48},TEXT("Sobrevivencia — 3 turnos do chefe"))){enterPve(rpg::presentation::PveLabKind::Survival);return;}
             }
             if(TerminalNav.lab_page()==1){
@@ -1139,7 +1150,7 @@ void AProbeArenaHUD::DrawTeamSetup(){
                 std::ranges::all_of(ids,[&](const auto& id){return std::ranges::find(team.available,id)!=team.available.end();});
         };
         for(int32 slot=0;slot<3;++slot){
-            const auto keys=FormationKeys(SessionIsFelipe?(PilotTutorial?TEXT("tutorial"):TEXT("felipe")):
+            const auto keys=FormationKeys(CastBattleQAActive?TEXT("elenco-qa"):SessionIsFelipe?(PilotTutorial?TEXT("tutorial"):TEXT("felipe")):
                 ReferenceProfile==rpg::CombatProfile::Classic?TEXT("classico"):TEXT("equipe"),slot+1);
             if(button(slot*2,FString::Printf(TEXT("Salvar rascunho na formação %d"),slot+1))){
                 if(!valid(DraftTeam)){TeamStatus=TEXT("Escolha três personagens distintos antes de salvar.");}
@@ -1176,7 +1187,7 @@ void AProbeArenaHUD::DrawTeamSetup(){
     }
     const FString directory=FPaths::Combine(FPaths::ProjectSavedDir(),TEXT("LocalProgress"));
     const bool pilot=SessionIsFelipe;
-    const FString filename=pilot?(PilotTutorial?TEXT("felipe-tutorial-v1.save"):TEXT("felipe-pilot-v1.save")):TEXT("progress-v1.save");
+    const FString filename=CastBattleQAActive?TEXT("elenco-qa-v1.save"):pilot?(PilotTutorial?TEXT("felipe-tutorial-v1.save"):TEXT("felipe-pilot-v1.save")):TEXT("progress-v1.save");
     UnrealSaveFiles files(directory,true);
     if(button(3,TEXT("Salvar progresso aplicado"))){
         try{

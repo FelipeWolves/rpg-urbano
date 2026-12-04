@@ -143,6 +143,7 @@ private:
     UPROPERTY(Transient) TObjectPtr<class ASkeletalMeshActor> AtlasGalleryWolf;
     UPROPERTY(Transient) TObjectPtr<class UTextureRenderTarget2D> AtlasGalleryRender;
     bool AtlasGalleryOpen=false,AtlasGalleryMaximum=false,AtlasGalleryDragging=false;
+    int32 AtlasGalleryCharacter=0;
     float AtlasGalleryYaw=0,AtlasGalleryDragYaw=0;
     double AtlasGalleryNextCapture=0,AtlasGalleryAnimationEnd=0;
     FString StoryQaStatus;
@@ -204,6 +205,13 @@ private:
     std::unique_ptr<rpg::presentation::PveVisualSession> RitualFormationBattle;
     rpg::presentation::PveLabKind SelectedPveLab=rpg::presentation::PveLabKind::Ritual;
     int32 WaveGeometryIndex=-1;
+    bool IsKouryshuuScore() const {
+        return PveActive && SelectedPveLab==rpg::presentation::PveLabKind::Score &&
+            !PubQaBattle && !StoryQaBattle && !RitualFormationBattle;
+    }
+    FString BattleFighterName(const std::string& id) const {
+        return IsKouryshuuScore() && id=="ECO-1"?FString(TEXT("Kouryshuu")):FString(UTF8_TO_TCHAR(id.c_str()));
+    }
     rpg::presentation::PveVisualSession* ActivePve(){return PubQaBattle?PubQaBattle.get():StoryQaBattle?StoryQaBattle.get():RitualFormationBattle?RitualFormationBattle.get():PveLabs[static_cast<std::size_t>(SelectedPveLab)].get();}
     const rpg::presentation::PveVisualSession* ActivePve()const{return PubQaBattle?PubQaBattle.get():StoryQaBattle?StoryQaBattle.get():RitualFormationBattle?RitualFormationBattle.get():PveLabs[static_cast<std::size_t>(SelectedPveLab)].get();}
     rpg::presentation::VisualState ActiveState()const{return TutorialActive?Tutorial->state():SharedActive?ActiveShared()->state():SequenceActive?ActiveSequence()->state():WavesActive?Waves->state():PveActive?ActivePve()->state():Session.state();}
@@ -214,7 +222,7 @@ private:
     rpg::presentation::VisualResult StepActiveBattle(){return TutorialActive?Tutorial->step_automatic():SharedActive?ActiveShared()->step_automatic():SequenceActive?ActiveSequence()->step_automatic():WavesActive?Waves->step_automatic():PveActive?ActivePve()->step_automatic():Session.step_automatic();}
     std::optional<rpg::presentation::VisualSession> AlternateLabSession;
     rpg::CombatProfile ReferenceProfile=rpg::CombatProfile::Team;
-    bool SessionIsFelipe=false,PilotTutorial=false;
+    bool SessionIsFelipe=false,PilotTutorial=false,CastBattleQAActive=false;
     void SelectLabScenario(bool felipe);
     UPROPERTY() TObjectPtr<class UStaticMesh> TargetMarkerMesh=nullptr;
     UPROPERTY(Transient) TObjectPtr<AActor> TargetMarkerActor=nullptr;
@@ -328,6 +336,26 @@ private:
     bool TerminalArtChecked=false;
     UPROPERTY(Transient) TObjectPtr<UTexture2D> TerminalArt=nullptr;
     UPROPERTY(Transient) TArray<TObjectPtr<UTexture2D>> TerminalSignTextures;
+    struct FLoboAttack {
+        TWeakObjectPtr<class UMeshComponent> Visual;
+        FTransform Home;
+        FVector Approach;
+        TWeakObjectPtr<class AStaticMeshActor> Defender;
+        FVector DefenderHome, RecoilOffset, ImpactAnchor;
+        FRotator DefenderRotation;
+        FString DamageLabel;
+        double ImpactTime=-1;
+        std::string Target;
+        uint64 Revision=0;
+        double Started=-1;
+        bool Applied=false, Automatic=false;
+        bool IsActive() const { return Started>=0; }
+    };
+    FLoboAttack LoboAttack;
+    bool StartLoboAttack(const std::string& actor,const std::string& target,uint64 revision,bool automatic=false);
+    void UpdateLoboAttack();
+    void EndLoboAttack();
+
     double CombatCueTime=-1;
     bool CombatCueImpact=false,CombatCueEnded=false;
     std::string CombatCueActor;

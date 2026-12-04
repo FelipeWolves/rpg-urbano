@@ -1,3 +1,6 @@
+> **Kouryshuu na prévia local.** Abra Terminal → Monotrilho → Mais modos → **Kouryshuu — pontuação por dano**, ou use o [atalho direto](../../Abrir-Preview-Kouryshuu.cmd). O chefe usa o Blender revisado com a cauda reposicionada e quatro malhas estáticas independentes. A janela já existente conta 12 ações aceitas. O total de dano e o recibo usam o mesmo sistema de pontuação de QA. O rig, as animações e o kit próprio do chefe ficam pendentes.
+
+
 # LAB-PVE-04 — pontuação, sobrevivência e recibo
 
 22/11/2026. Novos acessos locais no Terminal. Código/testes/compilação, sem executar o jogo ou controlar tela. Aceites de LAB-PVE-02/03 ainda não informados; esta entrega também precisa de teste visual. Estimativa da demo mantida ~28%.

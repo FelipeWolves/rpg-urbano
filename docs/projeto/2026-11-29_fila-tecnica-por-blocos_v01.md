@@ -1,6 +1,6 @@
 # Fila técnica do LOBO por blocos
 
-**Atualizado em 30/11/2026 · v0.28-pre-alpha.** Este quadro consolida a fila vigente. As siglas e IDs dos contratos foram preservados. Compilação, teste em jogo e aceite do usuário são evidências distintas. A [estimativa ponderada da demo](PROGRESSO-GERAL.md) foi atualizada para **42,90%**.
+**Atualizado em 03/12/2026 · v0.28-pre-alpha.** Este quadro consolida a fila vigente. As siglas e IDs dos contratos foram preservados. Compilação, teste em jogo e aceite do usuário são evidências distintas. A [estimativa ponderada da demo](PROGRESSO-GERAL.md) foi atualizada para **47,62%**.
 
 ## Ordem de implementação disponível
 
@@ -12,7 +12,7 @@
 
 **HUB / VIS — Aceites e retorno.** Telas do Pub e Terminal panorâmico 3D aprovados na prévia. O Terminal ganhou o botão Voltar na barra superior quando acessado pelo Hub 3D. Retorno pelo botão Voltar confirmado pelo usuário. Verificar atalho 2D, toque e outras proporções no próximo pacote.
 
-**Próximo bloco de implementação · VIS / AUT-13 / AUT-16 / LAB-QA.** Campo de batalha e HUD provisórios. A sequência está detalhada abaixo. Os aceites das entregas anteriores podem ocorrer em paralelo. EXE e APK ficam para a retomada do empacotamento, conforme combinado.
+**Próximo bloco de implementação · EXP / CIC.** Mapear seleção, cena, batalha e pós-batalha de A Bola Perdida e definir o contrato de dados do diálogo 2D. ART / AUT-13 pode avançar na aproximação, ataque e retorno do elenco. A direção do Terminal e a retomada dos pacotes seguem em aberto.
 
 ## HUB / VIS — Fundo panorâmico do Terminal (adiado)
 
@@ -165,8 +165,15 @@ Os nomes de classes, IDs e falas do exemplo orientam o protótipo e precisam ser
 ## ART / VIS — Elenco 3D da História
 
 - **Integração local.** Gib, Igor e Michel no Atlas Geral, cada um com malha, textura, esqueleto e animação de teste próprios.
-- **Aceite visual.** Abrir os três retratos pela Biblioteca, girar os modelos e conferir a animação ao tocar em formato desktop e vertical.
+- **Aceite no Atlas.** O usuário confirmou clique e rotação dos personagens na prévia local. A verificação em outras proporções e no Android segue na fila.
+- **Batalha de teste.** O usuário confirmou os quatro modelos em campo e a A1 no combate de teste. Os movimentos de ataque individuais do Filhote, do Dálmata e do Michel seguem pendentes.
 - **Pendências de combate.** Definir atributos, habilidades e encontros de cada personagem antes de liberar a seleção em batalha. As asas do Lobo seguem na frente de evolução.
+
+## ART / VIS / PvE — Apresentação de chefes de coleta
+
+- **Diretriz** — Manter a definição do chefe, a malha, os materiais, as texturas, o rig, as animações, as luzes e os efeitos como recursos independentes.
+- **Planejado** — Configurar por encontro a apresentação opcional sem malha visível e sem deslocamento visual, usando luz e efeitos no ponto do chefe.
+- **Aceite futuro** — Conferir identificação, alvo, sinais de ações e fases, Movimento Reduzido e fluxo de recompensas quando as fases de coleta forem implementadas. [Diretriz de arte 3D](../../entregas/07-cenarios3d-personagens-animacoes/README.md#recursos-3d-separados).
 
 ## ART / AUD
 

@@ -7,6 +7,23 @@
 
 [Fila por bloco](../../docs/projeto/2026-11-29_fila-tecnica-por-blocos_v01.md#art--aud) · [Central de recebíveis](../NECESSIDADES-ATUAIS.md)
 
+## Recursos 3D separados
+
+Manter a definição do personagem ou chefe, a malha, os materiais, as texturas, o esqueleto e as animações como recursos independentes quando aplicável. A definição ou a cena referencia e combina as peças necessárias. Luzes e efeitos visuais também ficam independentes da malha. Preservar os arquivos de origem, inclusive GLB ou Blender com texturas empacotadas, para permitir reimportação.
+
+Nas fases de coleta de itens ou equipamentos, prever uma apresentação opcional de chefe com a malha oculta, sem movimento visual, representado por luz e efeitos. O encontro continua responsável pelo chefe, pelos alvos, pelo combate e pelas recompensas. Os sinais de alvo e ação devem permanecer legíveis com Movimento Reduzido.
+
+## Refinamento do Hub 3D, Biblioteca e Pub
+
+- **Hub 3D** — Fonte com escultura de lobo na Praça, quiosque de cúpula em Games e fachada com colunas e portas de madeira na Biblioteca.
+- **Biblioteca** — Estantes de carvalho, arcos de pedra e mesas com livros, pergaminhos e esfera armilar. A claraboia recebe as variações de luz e chuva já existentes.
+- **Pub** — Quadro negro de moldura rústica, balcão com garrafas e o conjunto de microfone e violão no palco à direita. O palco e a cortina são reaproveitados.
+- **Arquivos** — [Modelos de origem em GLB](cenarios-tripo/tripo-out/). Malhas estáticas, materiais e texturas de cor, superfície e relevo ficam em `Content → Hub → SceneArt` na Unreal. Os módulos importados têm até 6.000 triângulos cada. A decoração é posicionada pelo código de cada rota.
+- **Tripo** — Nove gerações de texto para 3D, 30 créditos por peça e 270 no total. Os identificadores e recibos estão nos arquivos `task.json` junto a cada modelo.
+
+
+**Validação local** — Compilação Win64, carregamento em jogo das nove malhas e capturas em panorama com os materiais novos. O usuário conferiu o Hub 3D, a Biblioteca e o Pub no projeto e aprovou a melhora visual. Seguem na fila as verificações específicas de foco, iluminação em outros horários e Android.
+
 ## Piloto modular do Terminal 3D
 
 O piloto de 03/12/2026 adiciona quatro peças à fachada do Terminal no Hub 3D. A fachada marca a entrada, a marquise cobre o acesso, o painel lateral é reutilizado nos dois lados e o banco com luminária fica junto à fachada. A geração consumiu 120 créditos Tripo, 30 por peça.
@@ -17,6 +34,8 @@ O piloto de 03/12/2026 adiciona quatro peças à fachada do Terminal no Hub 3D. 
 
 ## Elenco 3D da História — 03/12/2026
 
+**Batalha de teste.** O [atalho do elenco](../../Abrir-Preview-Elenco-Batalha.cmd) abre Felipe, Filhote, Dálmata e Michel no mesmo time contra ECO-1 e ECO-2. Os três aliados usam uma habilidade básica provisória e as animações de teste dos rigs. Os kits e as animações de ataque próprios seguem pendentes. Progresso e formações do cenário de QA usam arquivos separados.
+
 Na prévia local, abra **Biblioteca → Atlas Geral** e selecione o retrato do personagem. Arraste para girar e toque no modelo para reproduzir a animação de teste. Com Movimento Reduzido ativo, a rotação continua disponível.
 
 | Personagem | Triângulos do FBX recebido | Fonte editável |
@@ -25,7 +44,7 @@ Na prévia local, abra **Biblioteca → Atlas Geral** e selecione o retrato do p
 | Igor / Dálmata | 21.578 | [Igor-rig-v01.blend](O%20Daltama%20-%20Igor/Igor-rig-v01.blend) |
 | Michel / Tigre Branco | 20.419 | [Michel-rig-v01.blend](Michel%20-%20O%20Tigre/Michel-rig-v01.blend) |
 
-Cada arquivo Blender tem sua textura empacotada, um esqueleto de 23 ossos e uma animação de teste de dois segundos. Na Unreal, os recursos ficam em `Content/Characters/Elenco`. A importação confirmou o vínculo de cada animação ao esqueleto e do material à malha. As capturas confirmaram Gib e Michel em 1280×720 e Igor na prévia vertical de 640×980. A captura vertical de 450×800 atingiu o limite da área visível da prévia. Permanecem pendentes o aceite manual de rotação e toque e os kits de combate para uso nas formações. O arquivo pesado do Lobo alado pertence à frente de evolução.
+Cada arquivo Blender tem sua textura empacotada, um esqueleto de 23 ossos e uma animação de teste de dois segundos. Na Unreal, os recursos ficam em `Content/Characters/Elenco`. A importação confirmou o vínculo de cada animação ao esqueleto e do material à malha. As capturas confirmaram Gib e Michel em 1280×720 e Igor na prévia vertical de 640×980. A captura vertical de 450×800 atingiu o limite da área visível da prévia. O usuário confirmou clique e rotação no Atlas. O usuário também confirmou os quatro modelos em campo e o funcionamento da A1 na batalha de teste. Movimentos de ataque individuais e kits próprios do Filhote, do Dálmata e do Michel seguem pendentes. O arquivo pesado do Lobo alado pertence à frente de evolução.
 
 ## Projeto jogável no Editor
 

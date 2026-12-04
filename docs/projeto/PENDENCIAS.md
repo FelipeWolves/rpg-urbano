@@ -45,6 +45,24 @@
 
 > **Terminal 3D — piloto de cenário em 03/12/2026.** Fachada, marquise, painel lateral e banco com luminária gerados em módulos. Os arquivos GLB estão em `entregas/07-cenarios3d-personagens-animacoes/terminal-3d/tripo-out`. Os recursos da Unreal estão em `/Game/Hub/TerminalKit`. Validar enquadramento e iluminação em panorama e nos três setores em foco antes de estender o fluxo a outros mapas.
 
+## Pendências atuais da demo
+
+| Responsável | Bloco | Pendência |
+|---|---|---|
+| Desenvolvimento | EXP / CIC | Mapear História → diálogo → batalha → pós-batalha. Definir dados e integrar o piloto de A Bola Perdida com as rotas existentes. |
+| Desenvolvimento | ART / HAB / AUT-13 | Criar e integrar aproximação, golpe, impacto e retorno para Filhote, Dálmata e Michel. Usar a A1 de QA para validar o fluxo. |
+| Desenvolvimento | VIS / LAB-QA / AUT-09 | Verificar HUD, alvos, foco, Movimento Reduzido e persistência em outras proporções. Preparar os testes de EXE/APK e investigar regressões do Editor se reaparecerem. |
+| Desenvolvimento | FUN / ENG | Editor de Fases na Unreal planejado. Reaproveitar o catálogo atual para criar, editar, testar e vincular encontros. |
+| Usuário | EXP / CIC / ART / AUD | Quando o conteúdo final for priorizado, confirmar falas e expressões, fundos e retratos do piloto e referências de áudio. |
+| Usuário | HAB / ART | Quando os kits forem priorizados, definir habilidades e identidade dos golpes de Filhote, Dálmata e Michel. |
+| Usuário | HUB / VIS | Decidir a direção visual do Terminal antes de retomar essa frente. |
+| Validação em conjunto | EXP / ART / AMB | Conferir a cena de História e as animações quando estiverem na prévia. Retestar toque, rotação, áreas seguras, áudio, saves e desempenho quando os novos pacotes forem retomados, incluindo aparelho Android físico. |
+
+Aceites registrados na prévia local: Hub 3D, Pub e Biblioteca, clique e rotação no Atlas, quatro personagens em campo e A1 no combate de teste.
+
+
+> **ART / VIS / PvE — Chefes de coleta.** Quando as fases de itens e equipamentos entrarem em desenvolvimento, preparar uma apresentação opcional com malha oculta, posição fixa e presença por luz e efeitos. Reaproveitar as regras de combate e recompensa do encontro. [Diretriz de recursos 3D](../../entregas/07-cenarios3d-personagens-animacoes/README.md#recursos-3d-separados).
+
 > **EXP / CIC — Cenas de História e diálogos 2D.** Mapear o fluxo entre seleção, batalha e save, definir o contrato de cenas e preparar o piloto de A Bola Perdida. Após a integração, validar saída e retorno, clique e toque, áreas seguras em 16:9 e 9:16 e Movimento Reduzido. [Fila técnica](2026-11-29_fila-tecnica-por-blocos_v01.md#exp--cic--cenas-de-história-e-diálogos-2d).
 
 > **Terminal 3D — reteste pendente.** Conferir câmera por setor, atalho 2D, retorno e Movimento Reduzido. [Roteiro](2026-11-28_terminal-3d-setores-atalho_v01.md).

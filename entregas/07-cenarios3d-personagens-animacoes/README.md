@@ -186,3 +186,5 @@ Coloque documentos/imagens/vídeos desta área em **recebidos/**, nesta pasta. P
 | Gib / Filhote v02 | A caminhada de prova passou na inspeção visual depois do retargeting com a pose de referência preservada. | Malha, esqueleto, material, textura e repouso em `Content/Characters/Elenco/GibV02`. Usa a ficha e as regras existentes do Gib no Atlas e na batalha de teste. |
 | Jackky | A caminhada de prova passou na inspeção visual com a pose de referência preservada. | Malha, esqueleto, material, textura e repouso em `Content/Characters/Elenco/Jackky`. Disponível no Atlas, com ficha de combate pendente. |
 | Igor / Mestiço v02 | A malha estica na região dos bolsos durante a caminhada. | Aguardando revisão da geometria e dos pesos nessa região. O Igor / Dálmata anterior segue no jogo. |
+
+A validação de carregamento do Gib v02 e do Jackky na prévia do jogo foi interrompida a pedido. As inspeções de caminhada foram feitas em um projeto de teste separado. O APK r11 foi validado antes dessa integração e não contém os dois modelos novos.

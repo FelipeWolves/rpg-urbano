@@ -72,3 +72,16 @@ Thumbs.db
 # Java glue and file-open order produced by Unreal Android packaging.
 /experiments/unreal/**/Build/Android/src/com/
 /experiments/unreal/**/Build/Android_*/FileOpenOrder/
+
+# Local Tripo session, intermediate outputs and pending character sources.
+/.tripo/
+/entregas/07-cenarios3d-personagens-animacoes/**/tripo-out/**/generated_image.jpeg
+/entregas/07-cenarios3d-personagens-animacoes/**/tripo-out/**/preview.png
+/entregas/07-cenarios3d-personagens-animacoes/**/tripo-out/**/rendered_image.webp
+/entregas/07-cenarios3d-personagens-animacoes/**/tripo-out/**/task.json
+/entregas/07-cenarios3d-personagens-animacoes/Igor - Mestiço_02/
+/entregas/07-cenarios3d-personagens-animacoes/Referencias Lobo V1/*.png
+/entregas/07-cenarios3d-personagens-animacoes/Referencias Lobo V1/*.jpg
+
+# Local package manifest with machine-specific paths.
+/docs/relatorios/atuais/ENG-01-PACOTE-PREPARACAO.json

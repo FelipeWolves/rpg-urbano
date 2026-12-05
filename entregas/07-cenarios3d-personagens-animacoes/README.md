@@ -23,7 +23,7 @@ Nas fases de coleta de itens ou equipamentos, prever uma apresentação opcional
 - **Biblioteca** — Estantes de carvalho, arcos de pedra e mesas com livros, pergaminhos e esfera armilar. A claraboia recebe as variações de luz e chuva já existentes.
 - **Pub** — Quadro negro de moldura rústica, balcão com garrafas e o conjunto de microfone e violão no palco à direita. O palco e a cortina são reaproveitados.
 - **Arquivos** — [Modelos de origem em GLB](cenarios-tripo/tripo-out/). Malhas estáticas, materiais e texturas de cor, superfície e relevo ficam em `Content → Hub → SceneArt` na Unreal. Os módulos importados têm até 6.000 triângulos cada. A decoração é posicionada pelo código de cada rota.
-- **Tripo** — Nove gerações de texto para 3D, 30 créditos por peça e 270 no total. Os identificadores e recibos estão nos arquivos `task.json` junto a cada modelo.
+- **Tripo** — Nove gerações de texto para 3D, 30 créditos por peça e 270 no total. Os identificadores e recibos ficam nos arquivos locais `task.json` junto a cada modelo.
 
 
 **Validação local** — Compilação Win64, carregamento em jogo das nove malhas e capturas em panorama com os materiais novos. O usuário conferiu o Hub 3D, a Biblioteca e o Pub no projeto e aprovou a melhora visual. Seguem na fila as verificações específicas de foco, iluminação em outros horários e Android.

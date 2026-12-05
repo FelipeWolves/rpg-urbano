@@ -33,3 +33,5 @@ Análise sintática PowerShell sem execução de compilação; preparação exec
 Próxima etapa requer autorização específica para PowerShell invocar dotnet/UAT/UBT, compilador MSVC/linker, UnrealEditor-Cmd/UHT e compiladores de shader/ferramentas de pacote da instalação existente, com caches normais da engine. Nenhum download/instalador/reconfiguração de rede está previsto. Se faltar componente, interromper e apresentar o diagnóstico.
 
 Após autorização: revalidar manifesto/versão, executar o plano com saída e código capturados, diretório exclusivo e limite de tempo, sem abrir o pacote automaticamente. Critérios: sucesso build/cook/stage/archive, executável e conteúdo presentes e inventário resumido de arquivos/tamanho. Só uma autorização posterior permitirá abrir o executável próprio, conferir mapa/renderização/encerramento e coletar log. Sucesso nesta máquina não comprova pré-requisitos em outro computador. A arena VIS-01 vem em etapa separada.
+
+O manifesto JSON de preparação contém caminhos da máquina e fica local. Em um checkout novo, execute `scripts/preparar-pacote-unreal.ps1` para gerá-lo antes de empacotar ou verificar o stage.

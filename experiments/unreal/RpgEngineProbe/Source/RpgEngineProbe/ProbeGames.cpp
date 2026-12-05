@@ -255,6 +255,18 @@ void AProbeArenaHUD::DrawSnake(const Rect& safe){
             if(clicked){Pointer.cancel_until_release();}
         }
     }
+    const double cell=FMath::Min(width,footer-y-103)/size;
+    const double boardX=x+(width-cell*size)*0.5,boardY=y+48;
+    const Rect board{boardX,boardY,cell*size,cell*size};
+    if(SnakeRunning && (Input.down || Input.released) && !Input.cancelled && contains(board,Input.origin_x,Input.origin_y)){
+        const double dx=Input.x-Input.origin_x,dy=Input.y-Input.origin_y;
+        if(FMath::Max(FMath::Abs(dx),FMath::Abs(dy))>=FMath::Clamp(cell*0.60,14.0,28.0)){
+            const FIntPoint direction=FMath::Abs(dx)>FMath::Abs(dy)?
+                FIntPoint(dx>0?1:-1,0):FIntPoint(0,dy>0?1:-1);
+            if(SnakeBody[0]+direction!=SnakeBody[1]){SnakeDirection=direction;}
+            Pointer.cancel_until_release();
+        }
+    }
     if(SnakeRunning && now>=SnakeNextStep){
         SnakeNextStep=now+0.24;
         const FIntPoint next=SnakeBody[0]+SnakeDirection;
@@ -281,8 +293,6 @@ void AProbeArenaHUD::DrawSnake(const Rect& safe){
     const TCHAR* status=SnakeEnded?(SnakeBody.Num()==size*size?TEXT("Tabuleiro completo"):TEXT("Fim da rodada")):
         SnakeRunning?TEXT("Em jogo"):TEXT("Pronto");
     DrawText(FString::Printf(TEXT("%s · Pontos %d"),status,SnakeBody.Num()-3),FLinearColor::White,x,y+24,HubBodyFont,0.8f);
-    const double cell=FMath::Min(width,footer-y-103)/size;
-    const double boardX=x+(width-cell*size)*0.5,boardY=y+48;
     const auto tile=[&](FIntPoint pos,FLinearColor color){
         DrawRect(color,boardX+pos.X*cell,boardY+pos.Y*cell,cell-1,cell-1);
     };
@@ -354,15 +364,22 @@ void AProbeArenaHUD::DrawRhythm(const Rect& safe){
     const auto pad=[&](int32 lane){
         return Rect{x+lane*(padWidth+gap),padY,padWidth,50};
     };
+    int32 heldLane=INDEX_NONE;
+    if((Input.down || Input.pressed) && !Input.cancelled && contains(Rect{x,padY,width,50},Input.x,Input.y)){
+        heldLane=FMath::Clamp(FMath::FloorToInt((Input.x-x)/(padWidth+gap)),0,lanes-1);
+    }
+    if(Input.pressed || heldLane!=RhythmPointerLane){RhythmPointerConsumed=false;}
+    RhythmPointerLane=heldLane;
     if(clockReady){
         while(RhythmNote<count && elapsed>chart[RhythmNote].time+window){
             ++RhythmNote;RhythmFeedback=TEXT("Perdeu a batida");
         }
         for(int32 lane=0;lane<lanes && RhythmNote<count;++lane){
-            const bool touched=Input.pressed && !Input.cancelled && contains(pad(lane),Input.x,Input.y);
             const bool key=InputWindowActive && PlayerOwner->WasInputKeyJustPressed(keys[lane]);
             const auto& note=chart[RhythmNote];
+            const bool touched=heldLane==lane && !RhythmPointerConsumed && (Input.pressed || note.lane==lane);
             if((touched || key) && FMath::Abs(elapsed-note.time)<=window){
+                if(touched){RhythmPointerConsumed=true;}
                 const bool hit=note.lane==lane;
                 RhythmHits+=hit?1:0;
                 RhythmFeedback=hit?TEXT("Acertou!"):TEXT("Faixa incorreta");
@@ -372,7 +389,7 @@ void AProbeArenaHUD::DrawRhythm(const Rect& safe){
         if(RhythmNote==count){StopRhythmAudio();RhythmFeedback=TEXT("Sequência concluída");}
     }
     DrawText(TEXT("RITMO"),FLinearColor(0.48f,0.89f,0.95f),x,y,HubBodyFont);
-    DrawText(TEXT("Acerte a faixa na batida"),FLinearColor::White,x,y+25,HubBodyFont,0.82f);
+    DrawText(TEXT("Toque ou deslize na barra no ritmo"),FLinearColor::White,x,y+25,HubBodyFont,0.82f);
     const TCHAR* feedback=RhythmPlayer && !clockReady?TEXT("Carregando faixa..."):*RhythmFeedback;
     const auto score=FString::Printf(TEXT("%d / %d acertos  %s"),RhythmHits,count,feedback);
     DrawText(score,FLinearColor(0.7f,0.87f,0.95f),x,y+45,HubBodyFont,0.80f);

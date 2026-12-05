@@ -1,6 +1,17 @@
+#include "BossGalleryWidget.h"
+#include "TimerManager.h"
 #include "ProbeArena.h"
+#include "ProbeBattleDraft.h"
+#include "Blueprint/UserWidget.h"
+#include "Components/Button.h"
+#include "Components/Image.h"
+#include "Components/PointLightComponent.h"
+#include "Components/SceneCaptureComponent2D.h"
+#include "Engine/SceneCapture2D.h"
+#include "Engine/TextureRenderTarget2D.h"
 #include "ProbeCastModels.h"
 #include "Misc/App.h"
+#include "Misc/Guid.h"
 #include <algorithm>
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
@@ -200,9 +211,92 @@ void AProbeArenaMode::BeginPlay()
     }
     UE_LOG(LogTemp, Display, TEXT("ARENA_LAYOUT %s"),classic?TEXT("Classic"):TEXT("Standard"));
 }
+AProbeArenaHUD::EClassicViewPattern AProbeArenaHUD::GetClassicViewPattern(bool* forced) const
+{
+    FString value;
+    const bool commandLine=FParse::Value(FCommandLine::Get(),TEXT("ClassicViewPattern="),value);
+    if(forced){*forced=commandLine;}
+    if(!commandLine && !GConfig->GetString(TEXT("Lobo.Classic"),TEXT("ViewPattern"),value,GGameUserSettingsIni)){
+        GConfig->GetString(TEXT("RpgPrototype"),TEXT("ClassicViewPattern"),value,GGameIni);
+    }
+    if(value.Equals(TEXT("PortraitStacked"),ESearchCase::IgnoreCase)){return EClassicViewPattern::PortraitStacked;}
+    if(value.Equals(TEXT("HorizontalSide"),ESearchCase::IgnoreCase)){return EClassicViewPattern::HorizontalSide;}
+    return EClassicViewPattern::Auto;
+}
+
+bool AProbeArenaHUD::ResolveClassicStackedView() const
+{
+    const auto preference=GetClassicViewPattern();
+    if(preference!=EClassicViewPattern::Auto){return preference==EClassicViewPattern::PortraitStacked;}
+#if PLATFORM_ANDROID || PLATFORM_IOS
+    return true;
+#else
+    FVector2D size;
+    if(const auto* viewport=GetWorld()->GetGameViewport()){
+        viewport->GetViewportSize(size);
+        return size.X>0 && size.Y>size.X;
+    }
+    return false;
+#endif
+}
+
+bool AProbeArenaHUD::IsClassicDiagonalCamera() const
+{
+    return ClassicDiagonalCamera.Get(bUseVerticalStackedClassicView);
+}
+
+void AProbeArenaHUD::UpdateClassicCamera(bool enabled,double now)
+{
+    auto* camera=Cast<ACameraActor>(PlayerOwner->GetViewTarget());
+    if(!enabled){
+        if(auto* previous=ClassicArenaCamera.Get()){
+            previous->SetActorTransform(ClassicCameraOriginal);
+            previous->GetCameraComponent()->SetConstraintAspectRatio(ClassicCameraOriginalAspect);
+        }
+        ClassicArenaCamera.Reset();
+        return;
+    }
+    if(!camera){return;}
+
+    const bool stacked=bUseVerticalStackedClassicView;
+    const bool diagonal=IsClassicDiagonalCamera();
+    // Keep the existing framing for the viewport and orbit the scene for the alternate angle.
+    const float orbit=stacked?(diagonal?0.f:-13.f):(diagonal?19.f:0.f);
+    const FVector base=stacked?FVector(0,-1250,1060):FVector(0,-850,560);
+    const FTransform target(FRotator(stacked?(diagonal?-53.f:-51.f):(diagonal?-39.f:-33.f),90.f+orbit,0.f),
+        base.RotateAngleAxis(orbit,FVector::UpVector));
+    if(ClassicArenaCamera.Get()!=camera){
+        ClassicArenaCamera=camera;
+        ClassicCameraOriginal=camera->GetActorTransform();
+        ClassicCameraOriginalAspect=camera->GetCameraComponent()->bConstrainAspectRatio;
+        camera->GetCameraComponent()->SetConstraintAspectRatio(false);
+        ClassicCameraTarget=target;
+        ClassicCameraAnimationStart=-1;
+        camera->SetActorTransform(target);
+        return;
+    }
+    if(!ClassicCameraTarget.Equals(target)){
+        ClassicCameraStart=camera->GetActorTransform();
+        ClassicCameraTarget=target;
+        ClassicCameraAnimationStart=now;
+        UE_LOG(LogTemp,Display,TEXT("CLASSIC_CAMERA_SWITCH %s"),diagonal?TEXT("Diagonal"):TEXT("Lateral"));
+    }
+    if(ClassicCameraAnimationStart<0){return;}
+    const float linear=HubReducedMotion?1.f:FMath::Clamp(static_cast<float>((now-ClassicCameraAnimationStart)/0.65),0.f,1.f);
+    const float eased=linear*linear*(3.f-2.f*linear);
+    FTransform blended;
+    blended.Blend(ClassicCameraStart,ClassicCameraTarget,eased);
+    camera->SetActorTransform(blended);
+    if(linear>=1.f){
+        ClassicCameraAnimationStart=-1;
+        UE_LOG(LogTemp,Display,TEXT("CLASSIC_CAMERA_SETTLED"));
+    }
+}
+
 void AProbeArenaHUD::BeginPlay()
 {
     Super::BeginPlay();
+    EnforceMobilePortrait();
     HubEnabled=true;bool startInHub=true;
     GConfig->GetBool(TEXT("RpgPrototype"),TEXT("StartInHub"),startInHub,GGameIni);
     if(FParse::Param(FCommandLine::Get(),TEXT("Hub"))){startInHub=true;}
@@ -223,25 +317,200 @@ void AProbeArenaHUD::BeginPlay()
         }
     }
     LoadPresentationPreferences();
+    LoadCombatAudioPreferences();
 #if WITH_EDITOR
     if(!InspectionMode && FParse::Param(FCommandLine::Get(),TEXT("AtlasGalleryQA")) && Flow.open_location()){
         AtlasQaOpen=true;LibraryAtlasOpen=true;AtlasGalleryOpen=true;
         FParse::Value(FCommandLine::Get(),TEXT("AtlasGalleryCharacter="),AtlasGalleryCharacter);
     }
-    if(!InspectionMode && !startInHub && FParse::Param(FCommandLine::Get(),TEXT("KouryshuuQA"))){
+    if(!InspectionMode){
+        AProbeBattleDraft* selected=nullptr;
+        if(GetWorld()->WorldType==EWorldType::PIE){
+            TActorIterator<AProbeBattleDraft> drafts(GetWorld());
+            if(drafts){
+                selected=*drafts;
+                ++drafts;
+                if(drafts){
+                    selected=nullptr;
+                    UE_LOG(LogTemp,Warning,TEXT("Use apenas um Rascunho de Batalha por mapa."));
+                }
+            }
+        }else if(FParse::Param(FCommandLine::Get(),TEXT("BattleDraftQA"))){
+            selected=GetWorld()->SpawnActor<AProbeBattleDraft>();
+        }
+        if(selected){
+            if(auto preview=selected->BuildPreview()){
+                Waves=std::move(preview);
+                WavesActive=true;
+                DraftTitle=selected->GetActorLabel();
+                Flow=rpg::presentation::ScreenFlow(rpg::presentation::UiScreen::Arena);
+                UE_LOG(LogTemp,Display,TEXT("BATTLE_DRAFT_READY waves=%d"),selected->Waves.Num());
+            }
+        }
+    }
+    if(!WavesActive && !InspectionMode && !startInHub && FParse::Param(FCommandLine::Get(),TEXT("KouryshuuQA"))){
         SelectedPveLab=rpg::presentation::PveLabKind::Score;
         auto& session=PveLabs[static_cast<std::size_t>(SelectedPveLab)];
         session=std::make_unique<rpg::presentation::PveVisualSession>(rpg::presentation::pve_lab_definition(SelectedPveLab));
         PveActive=true;
+        CombatAudioOptions=FParse::Param(FCommandLine::Get(),TEXT("CombatAudioQA"));
     }
-    if(!InspectionMode && !startInHub && !PveActive && FParse::Param(FCommandLine::Get(),TEXT("BattleArtTutorial"))){
+    if(!InspectionMode && !startInHub && !PveActive && !WavesActive && FParse::Param(FCommandLine::Get(),TEXT("BattleArtTutorial"))){
         Tutorial=std::make_unique<rpg::presentation::TutorialSession>();
         TutorialActive=true;
         Tutorial->acknowledge();
     }
 #endif
     RefreshArenaActors();
+#if WITH_EDITOR
+    if(startInHub && FParse::Param(FCommandLine::Get(),TEXT("BossGalleryQA"))){
+        HubPanelRoute=rpg::presentation::HubRoute::Terminal;
+        if(Flow.open_location()){
+            OpenBossGallery();
+            FString screenshot;
+            if(FParse::Value(FCommandLine::Get(),TEXT("BossGalleryScreenshot="),screenshot) && BossGalleryWidget){
+                FTimerHandle screenshotTimer;
+                GetWorld()->GetTimerManager().SetTimer(screenshotTimer,FTimerDelegate::CreateWeakLambda(this,[this,screenshot]{
+                    if(BossGalleryWidget){FScreenshotRequest::RequestScreenshot(screenshot,true,false);}
+                }),1.f,false);
+            }
+            if(FParse::Param(FCommandLine::Get(),TEXT("BossGalleryChallengeQA")) && BossGalleryWidget){
+                FTimerHandle challengeTimer;
+                GetWorld()->GetTimerManager().SetTimer(challengeTimer,FTimerDelegate::CreateWeakLambda(this,[this]{
+                    if(!BossGalleryWidget){return;}
+                    if(auto* challenge=Cast<UButton>(BossGalleryWidget->GetWidgetFromName(TEXT("BossChallenge")))){
+                        challenge->OnClicked.Broadcast();
+                    }
+                }),2.f,false);
+            }
+        }
+    }
+#endif
 }
+void AProbeArenaHUD::OpenBossGallery(){
+    if(BossGalleryWidget){return;}
+    auto* widgetClass=LoadClass<UBossGalleryWidget>(nullptr,TEXT("/Game/UI/WBP_BossGallery.WBP_BossGallery_C"));
+    if(!widgetClass){UE_LOG(LogTemp,Warning,TEXT("BOSS_GALLERY_WIDGET_MISSING"));return;}
+    BossGalleryWidget=CreateWidget<UUserWidget>(PlayerOwner,widgetClass);
+    if(!BossGalleryWidget){return;}
+    if(auto* back=Cast<UButton>(BossGalleryWidget->GetWidgetFromName(TEXT("BossBack")))){
+        back->OnClicked.AddDynamic(this,&AProbeArenaHUD::CloseBossGallery);
+    }
+    if(auto* dragon=Cast<UButton>(BossGalleryWidget->GetWidgetFromName(TEXT("BossKouryshuu")))){
+        dragon->OnClicked.AddDynamic(this,&AProbeArenaHUD::SelectGalleryKouryshuu);
+    }
+    if(auto* challenge=Cast<UButton>(BossGalleryWidget->GetWidgetFromName(TEXT("BossChallenge")))){
+        challenge->OnClicked.AddDynamic(this,&AProbeArenaHUD::ChallengeGalleryKouryshuu);
+    }
+    HideTerminalWorldDock();
+    HideHubNavigation();
+    Pointer.cancel_until_release();
+    BossGalleryWidget->AddToViewport(20);
+    SelectGalleryKouryshuu();
+}
+
+void AProbeArenaHUD::SelectGalleryKouryshuu(){
+    if(!BossGalleryWidget){return;}
+    if(BossGalleryCamera){
+        BossGalleryCamera->GetCaptureComponent2D()->CaptureScene();
+        return;
+    }
+    const auto* settings=CastChecked<UBossGalleryWidget>(BossGalleryWidget);
+    const FVector origin(58000,0,1500);
+    BossGalleryDragon=GetWorld()->SpawnActor<AStaticMeshActor>(origin,FRotator(0,settings->InitialYaw,0));
+    auto* base=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+    if(!BossGalleryDragon || !base){return;}
+    auto* anchor=BossGalleryDragon->GetStaticMeshComponent();
+    anchor->SetMobility(EComponentMobility::Movable);
+    anchor->SetStaticMesh(base);
+    if(!ShowKouryshuu(*BossGalleryDragon)){return;}
+    BossGalleryDragon->SetActorEnableCollision(false);
+    FBox bounds(ForceInit);
+    TArray<UStaticMeshComponent*> components;
+    BossGalleryDragon->GetComponents(components);
+    for(auto* part:components){
+        if(part!=anchor){bounds+=part->Bounds.GetBox();}
+    }
+    if (settings->bUseHologram) {
+        auto* projection = settings->HologramMaterial.LoadSynchronous();
+        if (!projection) {
+            projection = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/UI/MI_KouryshuuHologram.MI_KouryshuuHologram"));
+        }
+        if (projection) {
+#if WITH_EDITOR
+            if (FApp::CanEverRender()) { projection->EnsureIsComplete(); }
+#endif
+            auto* hologram = UMaterialInstanceDynamic::Create(projection, BossGalleryDragon);
+            if (HubReducedMotion) { hologram->SetScalarParameterValue(TEXT("Movimento"), 0.f); }
+            for (auto* part : components) {
+                if (part == anchor) { continue; }
+                for (int32 slot = 0; slot < part->GetNumMaterials(); ++slot) {
+                    part->SetMaterial(slot, hologram);
+                }
+            }
+            UE_LOG(LogTemp, Display, TEXT("BOSS_GALLERY_HOLOGRAM_READY"));
+        }
+    }
+    if(!bounds.IsValid){return;}
+    const FVector center=bounds.GetCenter();
+    const double size=bounds.GetExtent().GetMax();
+    const FVector focus=center+FVector(0,0,settings->FocusHeight*bounds.GetExtent().Z);
+    const FVector lookFrom=focus+FVector(2.45,-1.25,0.31)*size*settings->DistanceScale;
+    BossGalleryCamera=GetWorld()->SpawnActor<ASceneCapture2D>(lookFrom,(focus-lookFrom).Rotation());
+    if(!BossGalleryCamera){return;}
+    BossGalleryRender=NewObject<UTextureRenderTarget2D>(this);
+    BossGalleryRender->ClearColor=FLinearColor(0.012f,0.018f,0.036f);
+    BossGalleryRender->InitCustomFormat(640,640,PF_B8G8R8A8,false);
+    auto* capture=BossGalleryCamera->GetCaptureComponent2D();
+    capture->TextureTarget=BossGalleryRender;
+    capture->CaptureSource=SCS_FinalColorLDR;
+    capture->FOVAngle=settings->FieldOfView;
+    capture->bCaptureEveryFrame=false;
+    capture->bCaptureOnMovement=false;
+    capture->PrimitiveRenderMode=ESceneCapturePrimitiveRenderMode::PRM_UseShowOnlyList;
+    capture->ShowOnlyActorComponents(BossGalleryDragon);
+    capture->ShowFlags.SetFog(false);
+    capture->ShowFlags.SetAtmosphere(false);
+    capture->ShowFlags.SetEyeAdaptation(false);
+    for(const auto& offset : {FVector(-1.2,-2.1,1.7),FVector(1.5,-1.7,0.8),FVector(0.5,1.8,1.6)}){
+        auto* light=NewObject<UPointLightComponent>(BossGalleryCamera);
+        BossGalleryCamera->AddInstanceComponent(light);
+        light->SetMobility(EComponentMobility::Movable);
+        light->SetIntensity(15000);
+        light->SetAttenuationRadius(size*6);
+        light->SetupAttachment(capture);
+        light->SetWorldLocation(center+offset*size);
+        light->RegisterComponent();
+    }
+    if(auto* image=Cast<UImage>(BossGalleryWidget->GetWidgetFromName(TEXT("BossPreview")))){
+        image->SetBrushResourceObject(BossGalleryRender);
+    }
+    BossGalleryCaptureTime=GetWorld()->GetTimeSeconds();
+    FTimerHandle previewTimer;
+    GetWorld()->GetTimerManager().SetTimer(previewTimer,FTimerDelegate::CreateWeakLambda(this,[this,camera=BossGalleryCamera.Get()]{
+        if(IsValid(camera) && BossGalleryCamera==camera){camera->GetCaptureComponent2D()->CaptureScene();}
+    }),0.15f,false);
+    UE_LOG(LogTemp,Display,TEXT("BOSS_GALLERY_READY Kouryshuu"));
+}
+
+void AProbeArenaHUD::CloseBossGallery(){
+    if(BossGalleryWidget){BossGalleryWidget->RemoveFromParent();BossGalleryWidget=nullptr;}
+    if(IsValid(BossGalleryCamera)){BossGalleryCamera->Destroy();}
+    if(IsValid(BossGalleryDragon)){BossGalleryDragon->Destroy();}
+    BossGalleryCamera=nullptr;
+    BossGalleryDragon=nullptr;
+    BossGalleryRender=nullptr;
+    Pointer.cancel_until_release();
+}
+
+void AProbeArenaHUD::ChallengeGalleryKouryshuu(){
+    if(!BossGalleryWidget){return;}
+    CloseBossGallery();
+    EnterPveLab(rpg::presentation::PveLabKind::Score);
+    BossGalleryBattle=IsKouryshuuScore();
+    UE_LOG(LogTemp,Display,TEXT("BOSS_GALLERY_CHALLENGE entered=%d"),BossGalleryBattle?1:0);
+}
+
 void AProbeArenaHUD::RefreshArenaActors()
 {
     EndLoboAttack();DestroyTargetMarker();const auto layout=SelectedLayout();if(!layout){return;}
@@ -250,9 +519,10 @@ void AProbeArenaHUD::RefreshArenaActors()
     const auto snapshot=InspectionMode?InspectionFrames[InspectionIndex].battle:ActiveState().combat.battle;
     for(const auto& fighter:snapshot.fighters){roster.push_back(fighter.definition);}
     auto* mesh=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Sphere.Sphere"));
-    const auto placements=SharedActive?rpg::presentation::shared_arena_placements(ActiveShared()->observation()):rpg::presentation::arena_placements(roster,*layout);
+    const bool classicView=ReferenceProfile==rpg::CombatProfile::Classic && !SessionIsFelipe && !PveActive && !WavesActive && !SequenceActive && !SharedActive && !TutorialActive && !InspectionMode;
+    const auto placements=SharedActive?rpg::presentation::shared_arena_placements(ActiveShared()->observation()):rpg::presentation::arena_placements(roster,classicView?rpg::presentation::ArenaLayout::ClassicLateral:*layout);
     TMap<FName,FTransform> slots;
-    if(*layout==rpg::presentation::ArenaLayout::StandardDepth && !SharedActive){
+    if(!classicView && *layout==rpg::presentation::ArenaLayout::StandardDepth && !SharedActive){
         for(TActorIterator<ATargetPoint> it(GetWorld());it;++it){
             if(it->Tags.Num()==2 && it->Tags[0]==BattleSlotTag){slots.Add(it->Tags[1],it->GetActorTransform());}
         }
@@ -268,7 +538,13 @@ void AProbeArenaHUD::RefreshArenaActors()
             FName(TEXT("Boss_01")):slot);
         FVector position(placement.x,placement.y,placement.z);
         FRotator facing(0,placement.facing_yaw,0);
-        if(anchor && mesh){
+        if(classicView && bUseVerticalStackedClassicView){
+            const int32 index=(ally?allySlot:enemySlot)-1;
+            const double column=index/2;
+            const bool back=index%2!=0;
+            position=FVector((ally?-65.0:220.0)-column*135.0,(ally?-130.0:340.0)+(ally?-1.0:1.0)*(back?145.0:0.0),60.0);
+            facing=FRotator(0,ally?112.0:-68.0,0);
+        }else if(anchor && mesh){
             position=anchor->GetLocation()+FVector(0,0,mesh->GetBounds().BoxExtent.Z);
             facing=anchor->Rotator();
         }
@@ -306,7 +582,9 @@ void AProbeArenaHUD::OpenInfo(const FString& title,const std::vector<std::string
 }
 bool AProbeArenaHUD::StartLoboAttack(const std::string& actor,const std::string& target,uint64 revision,bool automatic)
 {
-    if(HubReducedMotion || (automatic?actor!="ECO-1":(actor!="FELIPE" && actor!="CHAR_FELIPE_JOVEM"))){return false;}
+    const bool felipe=actor=="FELIPE" || actor=="CHAR_FELIPE_JOVEM";
+    const bool castMember=std::ranges::any_of(CastBattleMembers,[&](const CastBattleMember& member){return actor==member.Id;});
+    if(HubReducedMotion || (automatic?actor!="ECO-1":(!felipe && !castMember))){return false;}
     AStaticMeshActor* attacker=nullptr;
     AStaticMeshActor* defender=nullptr;
     const FName actorTag(*Label(actor)),targetTag(*Label(target));
@@ -318,8 +596,8 @@ bool AProbeArenaHUD::StartLoboAttack(const std::string& actor,const std::string&
     if(!attacker || !defender){return false;}
     auto* skeletal=attacker->FindComponentByClass<USkeletalMeshComponent>();
     UMeshComponent* visual=automatic?static_cast<UMeshComponent*>(attacker->GetStaticMeshComponent()):skeletal;
-    auto* clip=LoadObject<UAnimSequence>(nullptr,TEXT("/Game/Characters/Lobo/Base/AN_Lobo_Base_Garra.AN_Lobo_Base_Garra"));
-    if(!visual || (!automatic && !clip)){return false;}
+    auto* clip=felipe?LoadObject<UAnimSequence>(nullptr,TEXT("/Game/Characters/Lobo/Base/AN_Lobo_Base_Garra.AN_Lobo_Base_Garra")):nullptr;
+    if(!visual || (felipe && !clip)){return false;}
     const FVector home=visual->GetComponentLocation();
     FVector direction=defender->GetActorLocation()-home;
     direction.Z=0;
@@ -333,15 +611,19 @@ bool AProbeArenaHUD::StartLoboAttack(const std::string& actor,const std::string&
     LoboAttack.DefenderHome=defender->GetActorLocation();
     LoboAttack.DefenderRotation=defender->GetActorRotation();
     LoboAttack.Automatic=automatic;
+    LoboAttack.Procedural=castMember;
+    LoboAttack.Facing=FQuat(FRotator(0,direction.Rotation().Yaw+90.0,0));
     LoboAttack.RecoilOffset=direction*42.0;
     LoboAttack.ImpactAnchor=AnchorLocation(*defender,HeadSocket);
     LoboAttack.Target=target;
     LoboAttack.Revision=revision;
     LoboAttack.Started=GetWorld()->GetTimeSeconds();
     if(skeletal && !automatic){
-        visual->SetWorldRotation(FRotator(0,direction.Rotation().Yaw+90.0,0));
-        skeletal->PlayAnimation(clip,false);
-        skeletal->SetPlayRate(1.0f);
+        visual->SetWorldRotation(LoboAttack.Facing);
+        if(clip){
+            skeletal->PlayAnimation(clip,false);
+            skeletal->SetPlayRate(1.0f);
+        }
     }
     Gesture.cancel();
     Pointer.cancel_until_release();
@@ -353,7 +635,7 @@ void AProbeArenaHUD::EndLoboAttack()
 {
     if(auto* visual=LoboAttack.Visual.Get()){
         visual->SetWorldTransform(LoboAttack.Home);
-        if(auto* skeletal=Cast<USkeletalMeshComponent>(visual)){
+        if(auto* skeletal=Cast<USkeletalMeshComponent>(visual); skeletal && !LoboAttack.Procedural){
             if(auto* idle=LoadObject<UAnimSequence>(nullptr,AtlasCharacters[0].Animation)){
                 skeletal->PlayAnimation(idle,true);
                 skeletal->SetPlayRate(0.55f);
@@ -386,6 +668,12 @@ void AProbeArenaHUD::UpdateLoboAttack()
     FVector position=FMath::Lerp(LoboAttack.Home.GetLocation(),LoboAttack.Approach,approach-retreat);
     if(LoboAttack.Automatic){
         position.Z+=72.0*(4.0*approach*(1.0-approach))+40.0*(4.0*retreat*(1.0-retreat));
+    }
+    if(LoboAttack.Procedural){
+        const double stride=approach-retreat;
+        position.Z+=30.0*FMath::Sin(PI*stride);
+        const double impact=FMath::Max(0.0,1.0-FMath::Abs(elapsed-Contact)/0.12);
+        visual->SetWorldRotation(LoboAttack.Facing*FQuat(FRotator(0,0,-18.0*impact)));
     }
     visual->SetWorldLocation(position);
     if(elapsed>=Contact && !LoboAttack.Applied){
@@ -465,7 +753,7 @@ void AProbeArenaHUD::ReadPointer()
     const bool focused=InputWindowActive;
     const std::uint8_t screen=SearchActive?180:TutorialActive && Tutorial->awaiting_lesson()?181:IntroActive?128:InspectionMode?(!PopupLines.IsEmpty()?201:200):static_cast<std::uint8_t>(Flow.screen())+(!PopupLines.IsEmpty()?16:0);
     Input=Pointer.update({PlayerOwner->IsInputKeyDown(EKeys::LeftMouseButton),mouseValid && mouse.has_value() && CanvasCoordinatesKnown,mouse?mouse->x:0,mouse?mouse->y:0},
-        {touched,inViewport(LastTouchX,LastTouchY) && touch.has_value() && CanvasCoordinatesKnown,touch?touch->x:0,touch?touch->y:0},focused,GetWorld()->GetTimeSeconds(),{SearchActive?Search.state().revision:InspectionMode?static_cast<std::uint64_t>(InspectionIndex):ActiveState().revision,screen,HubEnabled && !IntroActive && !InspectionMode && PopupLines.IsEmpty() && (Flow.screen()==rpg::presentation::UiScreen::Hub || (Flow.screen()==rpg::presentation::UiScreen::Location && ((PubQaOpen && !PubBoardOpen && PubPreview==INDEX_NONE) || (AtlasQaOpen && (!LibraryAtlasOpen || AtlasGalleryOpen) && !StoryCoverPanelOpen) || (HubPanelRoute==rpg::presentation::HubRoute::Terminal && !TerminalNav.labs_open()))))});
+        {touched,inViewport(LastTouchX,LastTouchY) && touch.has_value() && CanvasCoordinatesKnown,touch?touch->x:0,touch?touch->y:0},focused,GetWorld()->GetTimeSeconds(),{SearchActive?Search.state().revision:InspectionMode?static_cast<std::uint64_t>(InspectionIndex):ActiveState().revision,screen,HubEnabled && !IntroActive && !InspectionMode && PopupLines.IsEmpty() && (Flow.screen()==rpg::presentation::UiScreen::Hub || (Flow.screen()==rpg::presentation::UiScreen::Location && ((GamesOpen && (SnakeOpen || RhythmOpen)) || (PubQaOpen && !PubBoardOpen && PubPreview==INDEX_NONE) || (AtlasQaOpen && (!LibraryAtlasOpen || AtlasGalleryOpen) && !StoryCoverPanelOpen) || (HubPanelRoute==rpg::presentation::HubRoute::Terminal && !TerminalNav.labs_open()))))});
     if(Input.cancelled){Gesture.cancel();}
 }
 UTexture2D* AProbeArenaHUD::BattleArtTexture(FName file)
@@ -596,6 +884,25 @@ bool AProbeArenaHUD::UpdateBattleBackdrop()
 void AProbeArenaHUD::DrawHUD()
 {
     Super::DrawHUD();if(!Canvas || !PlayerOwner){return;}
+    const double frameTime=GetWorld()->GetTimeSeconds();
+    const double elapsed=AtbFrameTime<0?0:FMath::Clamp(frameTime-AtbFrameTime,0.0,0.25);
+    AtbFrameTime=frameTime;
+    if(ReferenceProfile==rpg::CombatProfile::Classic && !InspectionMode &&
+       !TutorialActive && !PveActive && !WavesActive && !SequenceActive && !SharedActive &&
+       Flow.screen()==rpg::presentation::UiScreen::Arena){
+        static const bool active=[]{
+            FString mode;
+            FParse::Value(FCommandLine::Get(),TEXT("ClassicATB="),mode);
+            return mode.Equals(TEXT("Active"),ESearchCase::IgnoreCase);
+        }();
+        const bool submenu=!PopupLines.IsEmpty() || SelectedSlot!=0 || Gesture.active();
+        if(active || !submenu){
+            AtbCarry+=elapsed*60.0;
+            const auto ticks=static_cast<std::uint32_t>(AtbCarry);
+            AtbCarry-=ticks;
+            Session.tick_classic_atb(ticks,submenu,active);
+        }
+    }else{AtbCarry=0;}
     if(!HubEnabled || IntroActive || InspectionMode || SearchActive || LocalTextOverlay || StoryVideoOverlay ||
         !PopupLines.IsEmpty() || Flow.screen()!=rpg::presentation::UiScreen::Hub){
         HideHubNavigation();
@@ -636,10 +943,7 @@ void AProbeArenaHUD::DrawHUD()
             if(cue->phase==rpg::presentation::CuePhase::End){CombatCueEnded=true;}
             if(cue->phase==rpg::presentation::CuePhase::Impact && !CombatCueImpact){
                 CombatCueImpact=true;
-                if(FParse::Param(FCommandLine::Get(),TEXT("CombatCueAudio"))){
-                    auto* ping=LoadObject<USoundBase>(nullptr,TEXT("/Engine/EngineSounds/1kSineTonePing.1kSineTonePing"));
-                    if(ping){UGameplayStatics::PlaySound2D(this,ping,0.08f);}
-                }
+                if(IsKouryshuuScore() || FParse::Param(FCommandLine::Get(),TEXT("CombatCueAudio"))){PlayCombatImpactSound();}
             }
         }
         UE_LOG(LogTemp,VeryVerbose,TEXT("VIS_CUE revision=%llu phase=%d index=%llu"),cue->revision,static_cast<int32>(cue->phase),static_cast<uint64>(cue->index));
@@ -654,10 +958,58 @@ void AProbeArenaHUD::DrawHUD()
     }
     if(Flow.in_hub()){CombatCueTime=-1;}
     if(!InspectionMode && !LoboAttack.IsActive() && ActiveFinished()){Flow.finish();}
+    UpdateKouryshuuMusic();
+    if(BossGalleryWidget){
+        if(PlayerOwner->WasInputKeyJustPressed(EKeys::Escape)){CloseBossGallery();return;}
+        const auto* settings=CastChecked<UBossGalleryWidget>(BossGalleryWidget);
+        const double now=GetWorld()->GetTimeSeconds();
+        const double captureElapsed=now-BossGalleryCaptureTime;
+        if(captureElapsed>=1.0/24.0 && IsValid(BossGalleryDragon) && IsValid(BossGalleryCamera)){
+            BossGalleryCaptureTime=now;
+            if(!HubReducedMotion){
+                const bool rotate=settings->bAutoRotate && settings->RotationSpeed>0.f;
+                if(rotate){BossGalleryDragon->AddActorLocalRotation(FRotator(0,settings->RotationSpeed*captureElapsed,0));}
+                if(rotate || settings->bUseHologram){BossGalleryCamera->GetCaptureComponent2D()->CaptureSceneDeferred();}
+            }
+        }
+        return;
+    }
+    if(CombatAudioOptions){
+        DrawCombatAudioOptions();
+        return;
+    }
     if(!InspectionMode && PlayerOwner->WasInputKeyJustPressed(EKeys::Escape)){HandleBack();return;}
-    if(HubEnabled && Flow.in_hub()){DrawHub();return;}
+    if(HubEnabled && Flow.in_hub()){
+        ClassicDiagonalCamera.Reset();
+        UpdateClassicCamera(false,frameTime);
+        DrawHub();return;
+    }
     RestoreInteriorCamera();
     RestoreHub3DCamera();
+    const bool classicView=ReferenceProfile==rpg::CombatProfile::Classic && !SessionIsFelipe && !PveActive && !WavesActive && !SequenceActive && !SharedActive && !TutorialActive && !InspectionMode;
+    if(classicView){
+        const bool stacked=ResolveClassicStackedView();
+        if(stacked!=bUseVerticalStackedClassicView){
+            bUseVerticalStackedClassicView=stacked;
+            Pointer.cancel_until_release();Gesture.cancel();
+            RefreshArenaActors();
+            UE_LOG(LogTemp,Display,TEXT("CLASSIC_VIEW %s"),stacked?TEXT("PortraitStacked"):TEXT("HorizontalSide"));
+        }
+        if(!ClassicDiagonalCamera.IsSet()){
+            FString mode;
+            FParse::Value(FCommandLine::Get(),TEXT("ClassicCamera="),mode);
+            if(mode.Equals(TEXT("Auto"),ESearchCase::IgnoreCase)){ClassicDiagonalCamera=stacked;}
+            else if(mode.Equals(TEXT("Diagonal"),ESearchCase::IgnoreCase)){ClassicDiagonalCamera=true;}
+            else if(mode.Equals(TEXT("Lateral"),ESearchCase::IgnoreCase)){ClassicDiagonalCamera=false;}
+            else{ClassicDiagonalCamera=(FGuid::NewGuid().A&1u)!=0;}
+            UE_LOG(LogTemp,Display,TEXT("CLASSIC_CAMERA_INITIAL %s"),IsClassicDiagonalCamera()?TEXT("Diagonal"):TEXT("Lateral"));
+        }
+        if(PopupLines.IsEmpty() && Flow.screen()==rpg::presentation::UiScreen::Arena &&
+           PlayerOwner->WasInputKeyJustPressed(EKeys::C)){
+            ClassicDiagonalCamera=!IsClassicDiagonalCamera();
+        }
+    }
+    UpdateClassicCamera(classicView,frameTime);
     const bool backdropReady=UpdateBattleBackdrop();
     SetSceneFogHidden(backdropReady);
 #if WITH_EDITOR
@@ -674,7 +1026,7 @@ void AProbeArenaHUD::DrawHUD()
     if(InspectionMode){view={static_cast<std::uint64_t>(InspectionIndex),{SelectedCombatProfile(),{},InspectionFrames[InspectionIndex].battle,{}},{},{},false,true};}
     const double now=GetWorld()->GetTimeSeconds();
     const auto layout=SelectedLayout();
-    const bool classic=layout==rpg::presentation::ArenaLayout::ClassicLateral;
+    const bool classic=classicView || layout==rpg::presentation::ArenaLayout::ClassicLateral;
     const float mx=static_cast<float>(Input.x),my=static_cast<float>(Input.y);
     const bool pressed=Input.pressed;
     const bool released=Input.released;
@@ -700,7 +1052,23 @@ void AProbeArenaHUD::DrawHUD()
     const bool running=InspectionMode?view.combat.battle.phase==rpg::Phase::Running:!ActiveFinished() || LoboAttack.IsActive();
     const bool manual=running && !LoboAttack.IsActive() && !view.automatic && !view.stopped && Flow.accepts_actions(!PopupLines.IsEmpty());
     if(SelectedSlot && SelectionRevision!=view.revision){SelectedSlot=0;SelectedTarget.Empty();}
-    const auto candidates=ActiveTargets(view,static_cast<std::uint32_t>(SelectedSlot));
+    const auto& currentId=view.combat.battle.current_actor;
+    const auto classicActor=std::ranges::find_if(view.combat.battle.fighters,[&](const rpg::Fighter& unit){return currentId==unit.definition.id;});
+    const auto special=std::ranges::find_if(view.combat.battle.rules.skills,[&](const rpg::SkillDefinition& skill){
+        return currentId==skill.owner && skill.classic_kind==rpg::ClassicSkillKind::Special;
+    });
+    const bool specialReady=classicRules && classicActor!=view.combat.battle.fighters.end() &&
+        classicActor->classic_limit==10000 && special!=view.combat.battle.rules.skills.end();
+    auto candidates=ActiveTargets(view,static_cast<std::uint32_t>(SelectedSlot));
+    if(SelectedSlot==5 && specialReady){
+        for(const auto& unit:view.combat.battle.fighters){
+            const bool ally=unit.definition.team==classicActor->definition.team;
+            if(unit.health>0 && ((special->target==rpg::TargetRule::Ally && ally) ||
+                ((special->target==rpg::TargetRule::Enemy || special->target==rpg::TargetRule::EnemyTeam) && !ally))){
+                candidates.push_back(unit.definition.id);
+            }
+        }
+    }
     const auto validTarget=[&](const std::string& id){return std::ranges::find(candidates,id)!=candidates.end();};
     const auto submit=[&](const FString& id){
         if(!classicRules && SelectedSlot==1 && validTarget(TCHAR_TO_UTF8(*id)) &&
@@ -709,20 +1077,65 @@ void AProbeArenaHUD::DrawHUD()
             SelectedTarget.Empty();
             return;
         }
-        const auto result=classicRules?SubmitActiveAction(SelectionRevision,{view.combat.battle.current_actor.value_or(""),rpg::ActionType::Attack,TCHAR_TO_UTF8(*id),{}}):SubmitActiveSlot(SelectionRevision,static_cast<uint32>(SelectedSlot),TCHAR_TO_UTF8(*id));
+        const bool useSpecial=SelectedSlot==5 && specialReady;
+        const auto result=classicRules?SubmitActiveAction(SelectionRevision,{currentId.value_or(""),
+            useSpecial?rpg::ActionType::Skill:rpg::ActionType::Attack,TCHAR_TO_UTF8(*id),useSpecial?special->id:std::string{}}):
+            SubmitActiveSlot(SelectionRevision,static_cast<uint32>(SelectedSlot),TCHAR_TO_UTF8(*id));
         ShowActionFeedback(result);
         if(LastActionFeedback.applied){NextAutomatic=now+0.5;}
         UE_LOG(LogTemp, Display, TEXT("VIS_ACTION accepted=%d revision=%llu"),result.accepted()?1:0,static_cast<unsigned long long>(ActiveState().revision));
         if(!LastActionFeedback.retry_target || classicRules){SelectedSlot=0;}SelectedTarget.Empty();
     };
 #if WITH_EDITOR
-    if(manual && !HasActionFeedback && FParse::Param(FCommandLine::Get(),TEXT("LoboAttackQA"))){
+    if(manual && WavesActive && !DraftTitle.IsEmpty() && FParse::Param(FCommandLine::Get(),TEXT("BattleDraftQA"))){
         const auto targets=ActiveTargets(view,1);
-        if(!targets.empty() && StartLoboAttack(view.combat.battle.current_actor.value_or(""),targets.front(),view.revision)){return;}
+        if(!targets.empty()){ShowActionFeedback(SubmitActiveSlot(view.revision,1,targets.front()));return;}
+    }
+    if(WavesActive && !DraftTitle.IsEmpty() && Waves->finished() && FParse::Param(FCommandLine::Get(),TEXT("BattleDraftQA"))){
+        const auto result=Waves->hud();
+        UE_LOG(LogTemp,Display,TEXT("BATTLE_DRAFT_FINISHED objective=%d wave=%d"),result.objective_met,static_cast<int32>(result.wave_number));
+        FPlatformMisc::RequestExit(false);
+    }
+    const bool castAttackQA=CastBattleQAActive && FParse::Param(FCommandLine::Get(),TEXT("CastAttackQA"));
+    const bool kouryshuuAudioQA=IsKouryshuuScore() && FParse::Param(FCommandLine::Get(),TEXT("KouryshuuAudioQA"));
+    if(manual && (castAttackQA || kouryshuuAudioQA || (!HasActionFeedback && FParse::Param(FCommandLine::Get(),TEXT("LoboAttackQA"))))){
+        const auto targets=ActiveTargets(view,1);
+        if(!targets.empty()){
+            if(kouryshuuAudioQA){
+                const auto result=SubmitActiveSlot(view.revision,1,targets.front());
+                ShowActionFeedback(result);
+                if(result.accepted()){
+                    NextAutomatic=now+0.5;
+                    return;
+                }
+            }else if(StartLoboAttack(view.combat.battle.current_actor.value_or(""),targets.front(),view.revision)){return;}
+        }
     }
 #endif
+    const auto buttonFrame=[&](float x,float y,float w,float h,bool enabled,bool selected){
+        const bool hovered=enabled && PopupLines.IsEmpty() && inside(x,y,w,h);
+        if(Preferences.high_contrast || !classicRules){
+            auto fill=enabled?FLinearColor(0.08f,0.20f,0.32f,0.64f):FLinearColor(0.07f,0.10f,0.15f,0.45f);
+            if(Preferences.high_contrast){fill.A=0.96f;}
+            DrawRect(fill,x,y,w,h);
+        }
+        if(selected || hovered){
+            DrawRect(FLinearColor(0.12f,0.47f,0.53f,selected?0.48f:0.24f),x,y,w,h);
+        }
+        const FLinearColor border=selected || hovered?HubCyan:enabled?
+            FLinearColor(0.36f,0.71f,0.79f,0.75f):FLinearColor(0.46f,0.56f,0.63f,0.48f);
+        const float stroke=selected || hovered?2.f:1.f;
+        DrawLine(x,y,x+w,y,border,stroke);
+        DrawLine(x+w,y,x+w,y+h,border,stroke);
+        DrawLine(x+w,y+h,x,y+h,border,stroke);
+        DrawLine(x,y+h,x,y,border,stroke);
+    };
     const auto button=[&](float x,float y,float w,float h,const FString& text,bool enabled){
-        DrawRect(enabled?FLinearColor(0.08f,0.20f,0.32f):FLinearColor(0.12f,0.12f,0.12f),x,y,w,h);DrawText(text,FColor::White,x+8,y+8);
+        buttonFrame(x,y,w,h,enabled,false);
+        if(!text.IsEmpty()){
+            DrawText(text,FLinearColor(0.01f,0.02f,0.03f,0.94f),x+9,y+9);
+            DrawText(text,FColor::White,x+8,y+8);
+        }
         return clicked && enabled && !LoboAttack.IsActive() && rpg::presentation::pointer_clicked(Input,{x,y,w,h});
     };
     const FString actor=view.combat.battle.current_actor?Label(*view.combat.battle.current_actor):TEXT("-");
@@ -731,70 +1144,75 @@ void AProbeArenaHUD::DrawHUD()
     const auto boss=std::ranges::find_if(fighters,[](const rpg::Fighter& fighter){
         return fighter.definition.team==rpg::Team::B && fighter.definition.is_boss;
     });
-    const bool bossPanel=standardHud && boss!=fighters.end() && (running || PveActive || SequenceActive || SharedActive);
+    const bool bossPanel=!classicRules && boss!=fighters.end();
+    const float headerOffset=bossPanel?44.f:0.f;
     const auto fittedText=[&](const FString& line,FLinearColor color,float x,float y,float width,float preferred){
         float measured=0,height=0;
         GetTextSize(line,measured,height,HubBodyFont);
-        DrawText(line,color,x,y,HubBodyFont,FMath::Min(preferred,width/FMath::Max(1.f,measured)));
+        const float scale=FMath::Clamp(width/FMath::Max(1.f,measured),0.f,preferred);
+        DrawText(line,FLinearColor(0.01f,0.02f,0.03f,0.95f),x+1,y+1,HubBodyFont,scale);
+        DrawText(line,color,x,y,HubBodyFont,scale);
     };
     const auto pveHud=PveActive?std::optional<rpg::presentation::PveHud>{rpg::presentation::pve_hud(ActivePve()->observation())}:std::nullopt;
     const auto sharedHud=SharedActive?std::optional<rpg::presentation::SharedHud>{ActiveShared()->hud()}:std::nullopt;
-    const FString sceneTitle=SharedActive?FString(TEXT("3 FRENTES LOCAIS / HP unico")):SequenceActive?FString(TEXT("EQUIPES SEQUENCIAIS / 3 times")):WavesActive?FString(TEXT("ONDAS LOCAIS / Felipe")):PveActive?Label(pveHud->mode_label)+TEXT(" / Felipe e ecos"):classic?FString(TEXT("RPG URBANO / Classic lateral arena")):FString(TEXT("RPG URBANO / Standard depth arena"));
-    DrawText(sceneTitle,FColor::White,20,15);
-    DrawText(FString::Printf(TEXT("Actor %s | Round %llu | Opportunity %llu | Actions %llu"),*actor,
-        static_cast<unsigned long long>(view.combat.battle.round),static_cast<unsigned long long>(view.combat.battle.turn_id),static_cast<unsigned long long>(view.combat.battle.accepted_actions)),FColor::White,20,38);
-    DrawText(classicRules?TEXT("Rules: Classic / Attack + Defense"):TEXT("Rules: Team / Ability slots"),FColor::Cyan,Canvas->SizeX-320.f,15);
+    const FString sceneTitle=SharedActive?FString(TEXT("3 FRENTES LOCAIS / HP unico")):SequenceActive?FString(TEXT("EQUIPES SEQUENCIAIS / 3 times")):WavesActive?(DraftTitle.IsEmpty()?FString(TEXT("ONDAS LOCAIS / Felipe")):DraftTitle):PveActive?Label(pveHud->mode_label)+TEXT(" / Felipe e ecos"):classic?FString(TEXT("RPG URBANO / Classic lateral arena")):FString(TEXT("RPG URBANO / Standard depth arena"));
+    const bool narrowHeader=Canvas->SizeX<720;
+    fittedText(classicRules && !InspectionMode?FString(TEXT("Modo Clássico")):sceneTitle,FColor::White,20,headerOffset+15.f,Canvas->SizeX-(narrowHeader?(classicRules && !InspectionMode?162.f:40.f):350.f),1.f);
+    if(!classicRules || InspectionMode){DrawText(FString::Printf(TEXT("Actor %s | Round %llu | Opportunity %llu | Actions %llu"),*actor,
+        static_cast<unsigned long long>(view.combat.battle.round),static_cast<unsigned long long>(view.combat.battle.turn_id),static_cast<unsigned long long>(view.combat.battle.accepted_actions)),FColor::White,20,headerOffset+38.f);}
+    if(!narrowHeader && (!classicRules || InspectionMode)){DrawText(classicRules?TEXT("Rules: Classic / Attack + Defense"):TEXT("Rules: Team / Ability slots"),FColor::Cyan,Canvas->SizeX-320.f,headerOffset+15.f);}
     if(PveActive){
         const auto hud=rpg::presentation::pve_hud(ActivePve()->observation());
-        DrawText(Label(hud.objective_label)+TEXT(" — ")+BattleFighterName(hud.boss_id),FColor::Cyan,20,62,nullptr,0.85f);
-        DrawText(FString::Printf(TEXT("Chefe PV %lld/%lld | Acoes %llu/%llu"),static_cast<long long>(hud.boss_health),static_cast<long long>(hud.boss_max_health),static_cast<unsigned long long>(hud.actions.completed),static_cast<unsigned long long>(hud.actions.goal.value_or(0))),FColor::White,20,82,nullptr,0.75f);
-        DrawText(Label(hud.status_label),hud.encounter_finished?FColor::Yellow:FColor::White,20,102,nullptr,0.8f);
+        DrawText(Label(hud.objective_label)+TEXT(" — ")+BattleFighterName(hud.boss_id),FColor::Cyan,20,headerOffset+62.f,nullptr,0.85f);
+        DrawText(FString::Printf(TEXT("Chefe PV %lld/%lld | Acoes %llu/%llu"),static_cast<long long>(hud.boss_health),static_cast<long long>(hud.boss_max_health),static_cast<unsigned long long>(hud.actions.completed),static_cast<unsigned long long>(hud.actions.goal.value_or(0))),FColor::White,20,headerOffset+82.f,nullptr,0.75f);
+        DrawText(Label(hud.status_label),hud.encounter_finished?FColor::Yellow:FColor::White,20,headerOffset+102.f,nullptr,0.8f);
     }
         if(PveActive && SelectedPveLab==rpg::presentation::PveLabKind::Phased){
         const auto observation=ActivePve()->observation();
-        DrawText(TEXT("Fase: ")+Label(observation.phase_id.value_or("Inicial")),FColor::Orange,20,122,nullptr,0.8f);
+        DrawText(TEXT("Fase: ")+Label(observation.phase_id.value_or("Inicial")),FColor::Orange,20,headerOffset+122.f,nullptr,0.8f);
     }
     if(PveActive && pveHud->score){
         FString text;
         if(pveHud->boss_turns.goal){text=FString::Printf(TEXT("Chefe %llu/%llu turnos naturais | Score %lld"),static_cast<unsigned long long>(pveHud->boss_turns.completed),static_cast<unsigned long long>(*pveHud->boss_turns.goal),static_cast<long long>(*pveHud->score));}
         else{text=FString::Printf(TEXT("Score %lld — %s"),static_cast<long long>(*pveHud->score),pveHud->encounter_finished?TEXT("consolidado"):TEXT("parcial"));}
-        DrawText(text,FColor::Orange,20,122,nullptr,0.7f);
+        DrawText(text,FColor::Orange,20,headerOffset+122.f,nullptr,0.7f);
     }
     if(WavesActive || TutorialActive){
         const auto hud=TutorialActive?Tutorial->hud():Waves->hud();
-        DrawText(FString::Printf(TEXT("Onda %llu/%llu — %s"),static_cast<unsigned long long>(hud.wave_number),static_cast<unsigned long long>(hud.wave_count),*Label(hud.wave_id)),FColor::Cyan,20,62,nullptr,0.85f);
-        DrawText(FString::Printf(TEXT("Acoes globais %llu/%llu | Nesta onda %llu"),static_cast<unsigned long long>(hud.global_actions),static_cast<unsigned long long>(hud.global_goal.value_or(0)),static_cast<unsigned long long>(hud.local_actions)),FColor::White,20,82,nullptr,0.75f);
-        DrawText(Label(hud.status),hud.finished?FColor::Yellow:FColor::White,20,102,nullptr,0.8f);
-        if(hud.previous_wave){DrawText(TEXT("Transicao de ")+Label(*hud.previous_wave)+TEXT(" — detalhes abaixo"),FColor::Orange,20,122,nullptr,0.7f);}
+        DrawText(FString::Printf(TEXT("Onda %llu/%llu — %s"),static_cast<unsigned long long>(hud.wave_number),static_cast<unsigned long long>(hud.wave_count),*Label(hud.wave_id)),FColor::Cyan,20,headerOffset+62.f,nullptr,0.85f);
+        DrawText(FString::Printf(TEXT("Acoes globais %llu/%llu | Nesta onda %llu"),static_cast<unsigned long long>(hud.global_actions),static_cast<unsigned long long>(hud.global_goal.value_or(0)),static_cast<unsigned long long>(hud.local_actions)),FColor::White,20,headerOffset+82.f,nullptr,0.75f);
+        DrawText(Label(hud.status),hud.finished?FColor::Yellow:FColor::White,20,headerOffset+102.f,nullptr,0.8f);
+        if(hud.previous_wave){DrawText(TEXT("Transicao de ")+Label(*hud.previous_wave)+TEXT(" — detalhes abaixo"),FColor::Orange,20,headerOffset+122.f,nullptr,0.7f);}
     }
         if(SequenceActive){
         const auto hud=ActiveSequence()->hud();
-        DrawText(FString::Printf(TEXT("Equipe %llu/%llu — %s"),static_cast<unsigned long long>(hud.squad_number),static_cast<unsigned long long>(hud.squad_count),*Label(hud.squad_id)),FColor::Cyan,20,62,nullptr,0.85f);
-        DrawText(FString::Printf(TEXT("Chefe PV %lld/%lld | Janela %llu/%llu acoes"),static_cast<long long>(hud.boss_health),static_cast<long long>(hud.boss_max_health),static_cast<unsigned long long>(hud.local_actions),static_cast<unsigned long long>(hud.local_goal.value_or(0))),FColor::White,20,82,nullptr,0.7f);
-        DrawText(FString::Printf(TEXT("Globais %llu/%llu | Fase %s"),static_cast<unsigned long long>(hud.global_actions),static_cast<unsigned long long>(hud.global_goal.value_or(0)),*Label(hud.boss_phase)),FColor::White,20,102,nullptr,0.7f);
-        DrawText(Label(hud.status),hud.finished?FColor::Yellow:FColor::Orange,20,122,nullptr,0.75f);
+        DrawText(FString::Printf(TEXT("Equipe %llu/%llu — %s"),static_cast<unsigned long long>(hud.squad_number),static_cast<unsigned long long>(hud.squad_count),*Label(hud.squad_id)),FColor::Cyan,20,headerOffset+62.f,nullptr,0.85f);
+        DrawText(FString::Printf(TEXT("Chefe PV %lld/%lld | Janela %llu/%llu acoes"),static_cast<long long>(hud.boss_health),static_cast<long long>(hud.boss_max_health),static_cast<unsigned long long>(hud.local_actions),static_cast<unsigned long long>(hud.local_goal.value_or(0))),FColor::White,20,headerOffset+82.f,nullptr,0.7f);
+        DrawText(FString::Printf(TEXT("Globais %llu/%llu | Fase %s"),static_cast<unsigned long long>(hud.global_actions),static_cast<unsigned long long>(hud.global_goal.value_or(0)),*Label(hud.boss_phase)),FColor::White,20,headerOffset+102.f,nullptr,0.7f);
+        DrawText(Label(hud.status),hud.finished?FColor::Yellow:FColor::Orange,20,headerOffset+122.f,nullptr,0.75f);
     }
         if(SharedActive){
         const auto& hud=*sharedHud;
-        DrawText(FString::Printf(TEXT("Chefe PV %lld/%lld"),static_cast<long long>(hud.boss_health),static_cast<long long>(hud.boss_max_health)),FColor::Cyan,20,62,nullptr,0.85f);
-        DrawText(FString::Printf(TEXT("Acoes globais %llu/%llu | Chefe %llu"),static_cast<unsigned long long>(hud.global_actions),static_cast<unsigned long long>(hud.global_goal.value_or(0)),static_cast<unsigned long long>(hud.boss_actions)),FColor::White,20,82,nullptr,0.7f);
-        DrawText(TEXT("Frente atuando: ")+Label(hud.actor_front.value_or("Chefe")),FColor::White,20,102,nullptr,0.7f);
-        DrawText(TEXT("Proximo ataque local: ")+Label(hud.next_local_front.value_or("nenhuma")),FColor::Orange,20,122,nullptr,0.7f);
-        DrawText(Label(hud.status),hud.finished?FColor::Yellow:FColor::White,20,142,nullptr,0.75f);
+        DrawText(FString::Printf(TEXT("Chefe PV %lld/%lld"),static_cast<long long>(hud.boss_health),static_cast<long long>(hud.boss_max_health)),FColor::Cyan,20,headerOffset+62.f,nullptr,0.85f);
+        DrawText(FString::Printf(TEXT("Acoes globais %llu/%llu | Chefe %llu"),static_cast<unsigned long long>(hud.global_actions),static_cast<unsigned long long>(hud.global_goal.value_or(0)),static_cast<unsigned long long>(hud.boss_actions)),FColor::White,20,headerOffset+82.f,nullptr,0.7f);
+        DrawText(TEXT("Frente atuando: ")+Label(hud.actor_front.value_or("Chefe")),FColor::White,20,headerOffset+102.f,nullptr,0.7f);
+        DrawText(TEXT("Proximo ataque local: ")+Label(hud.next_local_front.value_or("nenhuma")),FColor::Orange,20,headerOffset+122.f,nullptr,0.7f);
+        DrawText(Label(hud.status),hud.finished?FColor::Yellow:FColor::White,20,headerOffset+142.f,nullptr,0.75f);
     }
     if(bossPanel){
-        const float x=20.f,y=166.f,width=FMath::Min(IsKouryshuuScore()?420.f:600.f,Canvas->SizeX-40.f);
+        const float width=FMath::Min(600.f,Canvas->SizeX-24.f);
+        const float x=(Canvas->SizeX-width)*0.5f,y=4.f;
         const auto health=rpg::presentation::shield_display(*boss);
         const int32 percent=FMath::RoundToInt(100.0*health.health_fraction);
-        DrawRect(FLinearColor(0.048f,0.028f,0.052f,0.96f),x,y,width,52);
-        DrawRect(FLinearColor(0.72f,0.27f,0.33f),x,y,3,52);
+        DrawRect(FLinearColor(0.048f,0.028f,0.052f,Preferences.high_contrast?0.96f:0.67f),x,y,width,40);
+        DrawRect(FLinearColor(0.72f,0.27f,0.33f),x,y,3,40);
         fittedText(TEXT("CHEFE  ·  ")+BattleFighterName(boss->definition.id),FLinearColor(1.f,0.76f,0.78f),
-            x+12,y+5,width*0.65f,0.83f);
-        fittedText(FString::Printf(TEXT("HP %d%%"),percent),FLinearColor::White,x+width-86,y+5,76,0.82f);
-        DrawRect(FLinearColor(0.12f,0.08f,0.13f),x+12,y+28,width-24,10);
-        DrawRect(FLinearColor(0.83f,0.22f,0.31f),x+12,y+28,(width-24)*health.health_fraction,10);
+            x+12,y+3,width*0.65f,0.83f);
+        fittedText(FString::Printf(TEXT("HP %d%%"),percent),FLinearColor::White,x+width-86,y+3,76,0.82f);
+        DrawRect(FLinearColor(0.12f,0.08f,0.13f),x+12,y+23,width-24,8);
+        DrawRect(FLinearColor(0.83f,0.22f,0.31f),x+12,y+23,(width-24)*health.health_fraction,8);
         if(health.overlay_fraction>0){
-            DrawRect(FLinearColor(0.30f,0.80f,0.98f),x+12,y+42,(width-24)*health.overlay_fraction,4);
+            DrawRect(FLinearColor(0.30f,0.80f,0.98f),x+12,y+33,(width-24)*health.overlay_fraction,4);
         }
     }
     const double cueAge=now-CombatCueTime;
@@ -815,52 +1233,70 @@ void AProbeArenaHUD::DrawHUD()
             if(!PlayerOwner->ProjectWorldLocationToScreen(AnchorLocation(**it,kouryshuu?FeetSocket:HeadSocket),screen)){continue;}
             const auto labelPosition=rpg::presentation::viewport_to_canvas(screen.X,screen.Y,CanvasCoordinates);
             if(!labelPosition){continue;}screen=FVector2D(labelPosition->x,labelPosition->y);
-            const float width=150.f;
-            const float x=FMath::Clamp(static_cast<float>(screen.X)-width/2,4.f,FMath::Max(4.f,Canvas->SizeX-width-4));
-            const float labelMin=bossPanel?225.f+(fighter.statuses.empty()?0.f:24.f):(SharedActive?174.f:(PveActive || WavesActive || SequenceActive || TutorialActive)?154.f:66.f)+(fighter.statuses.empty()?0.f:24.f);
-            const float labelMax=FMath::Max(labelMin,Canvas->SizeY-175);
-            const float idealY=FMath::Clamp(static_cast<float>(screen.Y)+(kouryshuu?4.f:-25.f),labelMin,labelMax);
-            float y=idealY;
-            for(int32 attempt=0;attempt<11;++attempt){
-                const float offset=attempt==0?0.f:static_cast<float>((attempt+1)/2)*48.f*(attempt%2?-1.f:1.f);
-                y=FMath::Clamp(idealY+offset,labelMin,labelMax);
-                const FBox2D box(FVector2D(x,y),FVector2D(x+width,y+44));bool overlap=false;
-                for(const auto& other:occupied){if(box.Intersect(other)){overlap=true;break;}}
-                if(!overlap){break;}
-            }            occupied.Add(FBox2D(FVector2D(x,y),FVector2D(x+width,y+44)));
-            DrawLine(static_cast<float>(screen.X),static_cast<float>(screen.Y),x+width/2,y+40,FLinearColor(0.6f,0.7f,0.8f),1);
-            const bool active=view.combat.battle.current_actor==fighter.definition.id;
-            FString frontTag;
-            if(SharedActive && !fighter.definition.front_id.empty()){
-                const auto front=std::ranges::find(sharedHud->fronts,fighter.definition.front_id,&rpg::presentation::SharedFrontHud::id);
-                if(front!=sharedHud->fronts.end()){frontTag=FString::Printf(TEXT(" [F%d]"),static_cast<int32>(front-sharedHud->fronts.begin())+1);}
-            }
+            if(fighter.health<=0){continue;}
+            const bool active=running && view.combat.battle.current_actor==fighter.definition.id;
             const bool hit=showImpact && CombatCueTargets.Contains(fighter.definition.id);
+            const bool targetable=manual && SelectedSlot!=0 && validTarget(fighter.definition.id);
+            const float width=FMath::Clamp(Canvas->SizeX*0.10f,34.f,88.f);
+            const float x=FMath::Clamp(static_cast<float>(screen.X)-width*0.5f,4.f,FMath::Max(4.f,Canvas->SizeX-width-4.f));
+            const float anchorY=FMath::Max(headerOffset+52.f,static_cast<float>(screen.Y)-9.f);
+            float y=anchorY;
+            const bool floatingHealth=!classicRules && (!bossPanel || &fighter!=&*boss);
+            if(floatingHealth){
+                for(int32 attempt=0;attempt<6;++attempt){
+                    y=FMath::Max(headerOffset+52.f,anchorY-attempt*11.f);
+                    const FBox2D box(FVector2D(x,y-2),FVector2D(x+width,y+8));
+                    if(!occupied.ContainsByPredicate([&](const FBox2D& other){return box.Intersect(other);})){
+                        occupied.Add(box);break;
+                    }
+                }
+                const auto shield=rpg::presentation::shield_display(fighter);
+                DrawRect(FLinearColor(0.025f,0.034f,0.05f,0.94f),x-1,y-1,width+2,7.f);
+                const FLinearColor life=fighter.definition.team==rpg::Team::A?
+                    FLinearColor(0.19f,0.89f,0.76f):FLinearColor(0.94f,0.30f,0.45f);
+                DrawRect(life,x,y,width*static_cast<float>(shield.health_fraction),5.f);
+                if(shield.overlay_fraction>0){
+                    DrawRect(FLinearColor(0.55f,0.90f,1.f),x,y+6,width*static_cast<float>(shield.overlay_fraction),2.f);
+                }
+            }
             if(active || hit){
-                DrawRect(FLinearColor(0.025f,0.045f,0.075f,0.90f),x-3,y-2,width+6,43);
-                DrawRect(hit?FLinearColor(1.f,0.45f,0.19f):FLinearColor(0.18f,0.83f,0.93f),x-3,y-2,3,43);
+                const float sx=static_cast<float>(screen.X), sy=(floatingHealth?y:anchorY)-4.f;
+                const FLinearColor marker=hit?FLinearColor(1.f,0.48f,0.24f):classicRules?
+                    FLinearColor(0.93f,0.72f,0.32f):FLinearColor(0.25f,0.93f,0.89f);
+                DrawLine(sx-5,sy-5,sx,sy,marker,2.f);
+                DrawLine(sx+5,sy-5,sx,sy,marker,2.f);
             }
-            const FString name=(hit?TEXT("IMPACTO · "):active?TEXT("VEZ · "):TEXT(""))+BattleFighterName(fighter.definition.id)+frontTag;
-            float nameWidth=0,nameHeight=0;GetTextSize(name,nameWidth,nameHeight);
-            DrawText(name,hit?FColor::Orange:active?FColor::Cyan:FColor::White,x,y,nullptr,FMath::Min(1.f,(width-30)/FMath::Max(1.f,nameWidth)));
-            DrawText(FString::Printf(TEXT("%lld / %lld"),static_cast<long long>(fighter.health),static_cast<long long>(fighter.definition.max_health)),FColor::White,x,y+14);
-            const auto shield=rpg::presentation::shield_display(fighter);
-            DrawRect(FLinearColor(0.04f,0.04f,0.05f),x,y+31,width,7);
-            DrawRect(fighter.definition.team==rpg::Team::A?FLinearColor(0.1f,0.85f,0.7f):FLinearColor(0.95f,0.25f,0.4f),x,y+31,width*static_cast<float>(shield.health_fraction),7);
-            if(shield.overlay_fraction>0){
-                DrawRect(FLinearColor(0.55f,0.90f,1.f),x,standardHud?y+39:y+31,
-                    width*static_cast<float>(shield.overlay_fraction),standardHud?3.f:7.f);
+
+            int32 effectIndex=0;
+            if(!classicRules){
+                for(const auto& status:fighter.statuses){
+                    FString effectName;
+                    switch(status.kind){
+                        case rpg::EffectKind::Bleed:effectName=TEXT("bleed");break;
+                        case rpg::EffectKind::Poison:effectName=TEXT("poison");break;
+                        case rpg::EffectKind::StandardShield:effectName=TEXT("shield_standard");break;
+                        case rpg::EffectKind::SilverShield:effectName=TEXT("shield_silver");break;
+                        case rpg::EffectKind::Silence:effectName=TEXT("silence");break;
+                        case rpg::EffectKind::Suppression:effectName=TEXT("suppression");break;
+                        case rpg::EffectKind::Freeze:effectName=TEXT("freeze");break;
+                        case rpg::EffectKind::Petrify:effectName=TEXT("petrification");break;
+                        case rpg::EffectKind::Invincible:
+                        case rpg::EffectKind::DebuffImmunity:effectName=TEXT("immunity_invincible");break;
+                        default:break;
+                    }
+                    if(effectName.IsEmpty()){continue;}
+                    if(auto* texture=UiTexture(TEXT("ico_status_")+effectName)){
+                        DrawTexture(texture,x+effectIndex*14.f,y-20.f,13.f,13.f,0,0,1,1,FLinearColor::White,BLEND_Translucent);
+                        if(++effectIndex==3){break;}
+                    }
+                }
             }
-            int32 effectIndex=0;for(const auto& status:fighter.statuses){
-                FString effectName;switch(status.kind){case rpg::EffectKind::Bleed:effectName=TEXT("bleed");break;case rpg::EffectKind::Poison:effectName=TEXT("poison");break;case rpg::EffectKind::StandardShield:effectName=TEXT("shield_standard");break;case rpg::EffectKind::SilverShield:effectName=TEXT("shield_silver");break;case rpg::EffectKind::Silence:effectName=TEXT("silence");break;case rpg::EffectKind::Suppression:effectName=TEXT("suppression");break;case rpg::EffectKind::Freeze:effectName=TEXT("freeze");break;case rpg::EffectKind::Petrify:effectName=TEXT("petrification");break;case rpg::EffectKind::Invincible:case rpg::EffectKind::DebuffImmunity:effectName=TEXT("immunity_invincible");break;default:break;}
-                if(!effectName.IsEmpty() && effectIndex<5){if(auto* texture=UiTexture(TEXT("ico_status_")+effectName)){const float ex=x+effectIndex*22;DrawTexture(texture,ex,y-24,22,22,0,0,1,1,FLinearColor::White,BLEND_Translucent);if(status.remaining>0){DrawText(FString::FromInt(status.remaining),FColor::White,ex+13,y-16,nullptr,0.6f);}++effectIndex;}}
-            }
-            if(effectIndex>0 && clicked && PopupLines.IsEmpty() && rpg::presentation::pointer_clicked(Input,{x,y-24,110,24})){OpenInfo(TEXT("Efeitos / ")+id,rpg::presentation::effect_details(fighter));return;}
-            DrawText(TEXT("[i]"),FColor::Cyan,x+width-25,y+8);
-            if(clicked && PopupLines.IsEmpty() && rpg::presentation::pointer_clicked(Input,{x+width-28,y,28,28})){OpenInfo(TEXT("Effects / ")+id,rpg::presentation::effect_details(fighter));return;}
-            if(manual && validTarget(fighter.definition.id)){
+
+            if(targetable || SelectedSlot==0){
                 const double depth=FVector::DistSquared(cameraPosition,it->GetActorLocation());
-                targetRegions.push_back({fighter.definition.id,{x,y,width-28,40},depth,true});
+                if(floatingHealth){
+                    targetRegions.push_back({fighter.definition.id,{x,y-(effectIndex>0?20.f:4.f),width,effectIndex>0?29.f:13.f},depth,true});
+                }
                 FVector center,extent;center=it->GetStaticMeshComponent()->Bounds.Origin;extent=it->GetStaticMeshComponent()->Bounds.BoxExtent;
                 double left=1e20,top=1e20,right=-1e20,bottomEdge=-1e20;int projected=0;
                 for(int corner=0;corner<8;++corner){
@@ -873,7 +1309,7 @@ void AProbeArenaHUD::DrawHUD()
                 }
                 if(projected==8){const double w=std::max(48.0,right-left),h=std::max(48.0,bottomEdge-top);targetRegions.push_back({fighter.definition.id,{(left+right-w)/2,(top+bottomEdge-h)/2,w,h},depth,false});}
             }
-            if(fighter.health>0 && (SelectedTarget==id || (classic && validTarget(fighter.definition.id) && inside(x,y,width-28,40)))){
+            if(fighter.health>0 && (SelectedTarget==id || (classic && targetable && rpg::presentation::pick_target(Input,targetRegions)==fighter.definition.id))){
                 FString style;FParse::Value(FCommandLine::Get(),TEXT("TargetMarker="),style);
                 const int32 segments=style==TEXT("Diamond")?4:28;
                 // World-depth lines sit at the model's feet instead of painting over its silhouette.
@@ -917,16 +1353,23 @@ void AProbeArenaHUD::DrawHUD()
         const float width=FMath::Min(290.f,Canvas->SizeX*0.46f);
         const float x=Canvas->SizeX-width-10.f;
         float textWidth=0,textHeight=0;GetTextSize(caption,textWidth,textHeight);
-        DrawRect(FLinearColor(0.025f,0.045f,0.075f,0.94f),x,12,width,25);
+        DrawRect(FLinearColor(0.025f,0.045f,0.075f,Preferences.high_contrast?0.94f:0.57f),x,12,width,25);
         DrawText(caption,showImpact?FColor::Orange:FColor::Cyan,x+6,16,nullptr,
             FMath::Min(0.85f,(width-12)/FMath::Max(1.f,textWidth)));
     }
     const float bottom=FMath::Max(280.f,Canvas->SizeY-135.f);
-    DrawRect(FLinearColor(0.025f,0.035f,0.06f,0.9f),0,bottom-12,Canvas->SizeX,135);
+    if(!classicRules){
+        constexpr int32 bands=12;
+        constexpr float bandHeight=135.f/bands;
+        for(int32 band=0;band<bands;++band){
+            const float alpha=Preferences.high_contrast?0.9f:0.48f*(band+1)/bands;
+            DrawRect(FLinearColor(0.022f,0.036f,0.062f,alpha),0,bottom-12+band*bandHeight,Canvas->SizeX,bandHeight);
+        }
+    }
     if(standardHud){
         const float panelWidth=Canvas->SizeX>=840?Canvas->SizeX-690.f:Canvas->SizeX>=640?118.f:0.f;
         if(panelWidth>0){
-            DrawRect(FLinearColor(0.06f,0.12f,0.2f,0.98f),20,bottom,panelWidth,50);
+            DrawRect(FLinearColor(0.06f,0.12f,0.2f,Preferences.high_contrast?0.98f:0.38f),20,bottom,panelWidth,50);
             auto* portrait=BattlePortrait(actor);
             if(portrait){
                 DrawTexture(portrait,24,bottom+5,40,40,0,0,1,1,FLinearColor::White,BLEND_Translucent);
@@ -935,27 +1378,37 @@ void AProbeArenaHUD::DrawHUD()
             fittedText(TEXT("TURNO ATUAL"),FLinearColor(0.35f,0.83f,0.93f),20+offset,bottom+5,panelWidth-offset-5,0.72f);
             fittedText(actor,FLinearColor::White,20+offset,bottom+23,panelWidth-offset-5,0.88f);
         }
-        if(running){
+    }
+    if(!classicRules && running && Canvas->SizeX>=280 &&
+       view.combat.battle.rules.timing!=rpg::TimingProfile::FixedRounds){
             std::vector<const rpg::Fighter*> living;
             for(const auto& fighter:fighters){if(fighter.health>0){living.push_back(&fighter);}}
-            std::ranges::stable_sort(living,[](const rpg::Fighter* a,const rpg::Fighter* b){return a->ap>b->ap;});
+            std::ranges::stable_sort(living,[&](const rpg::Fighter* a,const rpg::Fighter* b){
+                const auto& current=view.combat.battle.current_actor;
+                if((current==a->definition.id)!=(current==b->definition.id)){return current==a->definition.id;}
+                return a->ap>b->ap;
+            });
             const float trackWidth=Canvas->SizeX-40.f;
-            const int32 count=FMath::Min(static_cast<int32>(living.size()),Canvas->SizeX<650?5:10);
+            const int32 count=FMath::Min(static_cast<int32>(living.size()),10);
             const float chipWidth=(trackWidth-42.f)/FMath::Max(1,count);
-            DrawRect(FLinearColor(0.035f,0.066f,0.10f,0.99f),20,bottom+97,trackWidth,24);
-            fittedText(TEXT("AP"),FLinearColor(0.39f,0.82f,0.95f),27,bottom+100,32,0.8f);
+            DrawRect(FLinearColor(0.035f,0.066f,0.10f,Preferences.high_contrast?0.99f:0.31f),20,bottom+97,trackWidth,24);
+            fittedText(classicRules?TEXT("ATB"):TEXT("AP"),FLinearColor(0.39f,0.82f,0.95f),27,bottom+100,32,0.8f);
             for(int32 index=0;index<count;++index){
                 const auto& fighter=*living[index];
                 const bool active=view.combat.battle.current_actor==fighter.definition.id;
                 const float chipX=58.f+index*chipWidth;
-                DrawRect(active?FLinearColor(0.07f,0.29f,0.34f):FLinearColor(0.09f,0.13f,0.18f),
+                DrawRect(active?FLinearColor(0.07f,0.29f,0.34f,0.60f):FLinearColor(0.09f,0.13f,0.18f,0.34f),
                     chipX,bottom+99,chipWidth-3,20);
-                fittedText(FString::Printf(TEXT("%s %lld"),*BattleFighterName(fighter.definition.id),static_cast<long long>(fighter.ap)),
+                const auto maximum=classicRules?rpg::classic_atb_max:rpg::action_bar_max;
+                const float fill=active?1.f:FMath::Clamp(static_cast<float>(fighter.ap)/maximum,0.f,1.f);
+                DrawRect(FLinearColor(0.15f,0.21f,0.28f),chipX+3,bottom+114,chipWidth-9,4);
+                if(fill>0.f){DrawRect(fill>=1.f?FLinearColor(0.34f,0.94f,0.82f):FLinearColor(0.27f,0.54f,0.79f),chipX+3,bottom+114,(chipWidth-9)*fill,4);}
+                fittedText(BattleFighterName(fighter.definition.id),
                     active?FLinearColor(0.59f,1.f,0.97f):FLinearColor::White,chipX+4,bottom+101,chipWidth-10,0.67f);
             }
-        }
-    }else if(!classic){
-        const float portraitX=Canvas->SizeX-795.f;DrawRect(FLinearColor(0.06f,0.12f,0.2f),portraitX,bottom-20,120,95);
+    }
+    if(!classicRules && !standardHud && !classic){
+        const float portraitX=Canvas->SizeX-795.f;DrawRect(FLinearColor(0.06f,0.12f,0.2f,Preferences.high_contrast?0.96f:0.38f),portraitX,bottom-20,120,95);
         DrawText(TEXT("ACTIVE UNIT"),FColor::Cyan,portraitX+8,bottom-12);DrawText(actor,FColor::White,portraitX+15,bottom+8,nullptr,2.f);if((actor.Contains(TEXT("FELIPE")) || actor.Contains(TEXT("JOVEM"))) && UiTexture(TEXT("avatar-felipe-v01"))){DrawTexture(UiTexture(TEXT("avatar-felipe-v01")),portraitX,bottom-20,95,95,0,0,1,1,FLinearColor::White,BLEND_Translucent);}else{DrawText(TEXT("Retrato provisório"),FColor::White,portraitX+8,bottom+55);}
     }
     if(classicRules){
@@ -966,23 +1419,114 @@ void AProbeArenaHUD::DrawHUD()
             ShowActionFeedback(result);if(LastActionFeedback.applied){NextAutomatic=now+0.5;}SelectedSlot=0;SelectedTarget.Empty();
             UE_LOG(LogTemp,Display,TEXT("VIS_CLASSIC_ACTION accepted=%d"),result.accepted()?1:0);
         };
-        for(uint32 position=1;position<=3;++position){
-            const float x=Canvas->SizeX-660.f+(position-1)*215.f;
-            const FString text=position==1?TEXT("Attack"):position==2?TEXT("Defense"):TEXT("Skills / info");
-            const bool ready=manual && !blocked;
-            button(x,bottom,205,50,text,position==3?true:ready);
-            if(pressed && PopupLines.IsEmpty() && inside(x,bottom,205,50)){Gesture.press(position,now,view.revision);}
-            if(shortSlot==position && inside(x,bottom,205,50) && PopupLines.IsEmpty()){
-                if(position==3){OpenInfo(TEXT("Classic skills"),rpg::presentation::ability_details(view,3));return;}
-                if(!ready){Message=TEXT("Unit unable to act; use Pass.");return;}
-                if(position==2){perform(rpg::ActionType::Guard);return;}
-                SelectedSlot=1;SelectionRevision=view.revision;SelectedTarget.Empty();
-                const auto ids=ActiveTargets(view,1);
-                if(!classic && !ids.empty()){SelectedTarget=Label(ids[static_cast<std::size_t>(FMath::RandHelper(static_cast<int32>(ids.size())))]);}
-                Message=classic?TEXT("Choose a valid enemy."):TEXT("Target suggested. Change it or confirm.");return;
+        const bool compact=bUseVerticalStackedClassicView;
+        // The viewport applies native safe-zone insets before HUD rendering.
+        const float sideSafe=static_cast<float>(FMath::Max(HubInsets.left,HubInsets.right));
+        const float safeBottom=static_cast<float>(HubInsets.bottom);
+        const float safeWidth=FMath::Max(1.f,Canvas->SizeX-2.f*sideSafe);
+        const float margin=compact?12.f:20.f;
+        const float inset=sideSafe+margin;
+        const float commandWidth=compact?safeWidth-2.f*margin:FMath::Min(260.f,safeWidth*0.28f);
+        const float row=compact?48.f:36.f;
+        const float extraRow=specialReady?row+3.f:0.f;
+        const float commandHeight=compact?FMath::Max(Canvas->SizeY*0.29f,27.f+4.f*(row+3.f)+extraRow):190.f+extraRow;
+        const float commandY=compact?Canvas->SizeY-safeBottom-37.f-commandHeight:bottom-120.f-extraRow;
+        const float teamX=compact?inset:inset+commandWidth+12.f;
+        const float teamWidth=Canvas->SizeX-teamX-inset;
+        std::vector<const rpg::Fighter*> team;
+        for(const auto& fighter:fighters){
+            if(fighter.definition.team==rpg::Team::A){team.push_back(&fighter);}
+        }
+        std::ranges::stable_sort(team,{},[](const auto* fighter){return fighter->definition.formation_slot;});
+        const float rowHeight=compact?FMath::Max(26.f,(Canvas->SizeY*0.26f-36.f)/FMath::Max(4.f,static_cast<float>(team.size()))):29.f;
+        const float teamHeight=36.f+rowHeight*team.size();
+        const float teamY=compact?commandY-teamHeight-6.f:commandY+commandHeight-teamHeight;
+        const FLinearColor panel(0.027f,0.055f,0.085f,0.97f), accent(0.26f,0.76f,0.79f);
+        if(Preferences.high_contrast){DrawRect(panel,inset,commandY,commandWidth,commandHeight);}
+        DrawRect(accent,inset,commandY,commandWidth,2.f);
+        if(Preferences.high_contrast){DrawRect(panel,teamX,teamY,teamWidth,teamHeight);}
+        DrawRect(accent,teamX,teamY,teamWidth,2.f);
+
+        const float nameX=teamX+12.f, hpX=teamX+teamWidth*0.31f, spX=teamX+teamWidth*0.53f,
+            atbX=teamX+teamWidth*0.70f, limitX=teamX+teamWidth*0.85f;
+        const float atbWidth=limitX-atbX-8.f, limitWidth=teamX+teamWidth-12.f-limitX;
+        fittedText(TEXT("EQUIPE"),accent,nameX,teamY+8,hpX-nameX-6.f,0.85f);
+        fittedText(TEXT("PV"),accent,hpX,teamY+8,spX-hpX-6.f,0.85f);
+        fittedText(TEXT("SP"),accent,spX,teamY+8,atbX-spX-6.f,0.85f);
+        fittedText(TEXT("LIMITE"),accent,limitX,teamY+8,limitWidth,0.80f);
+        fittedText(TEXT("ATB"),accent,atbX,teamY+8,atbWidth,0.85f);
+        for(std::size_t index=0;index<team.size();++index){
+            const auto& unit=*team[index];
+            const bool acting=running && view.combat.battle.current_actor==unit.definition.id;
+            const float y=teamY+27.f+index*rowHeight;
+            const float fill=acting?1.f:FMath::Clamp(static_cast<float>(unit.ap)/rpg::classic_atb_max,0.f,1.f);
+            if(acting){
+                DrawRect(FLinearColor(0.24f,0.19f,0.09f,Preferences.high_contrast?0.92f:0.44f),teamX+4,y,teamWidth-8,rowHeight-2);
+                DrawRect(FLinearColor(0.93f,0.72f,0.32f),teamX+4,y,3,rowHeight-2);
+            }
+            const auto ink=unit.health>0?FLinearColor::White:FLinearColor(0.55f,0.62f,0.68f);
+            const FString fileira=compact?((index%2==0)?TEXT(" [F]"):TEXT(" [R]")):TEXT("");
+            const FString name=BattleFighterName(unit.definition.id)+fileira+(unit.guarding?TEXT(" · Guarda"):TEXT(""));
+            fittedText(name,ink,nameX,y+3,hpX-nameX-7.f,0.81f);
+            fittedText(FString::Printf(TEXT("%lld / %lld"),static_cast<long long>(unit.health),
+                static_cast<long long>(unit.definition.max_health)),ink,hpX,y+3,spX-hpX-7.f,0.75f);
+            fittedText(FString::Printf(TEXT("%u / %u"),unit.classic_sp,unit.definition.classic_max_sp),ink,spX,y+3,atbX-spX-7.f,0.75f);
+            if(compact){
+                const auto hp=rpg::presentation::shield_display(unit).health_fraction;
+                const float sp=unit.definition.classic_max_sp?static_cast<float>(unit.classic_sp)/unit.definition.classic_max_sp:0.f;
+                DrawRect(FLinearColor(0.13f,0.22f,0.29f),hpX,y+20,spX-hpX-8.f,3.f);
+                DrawRect(FLinearColor(0.20f,0.85f,0.69f),hpX,y+20,(spX-hpX-8.f)*hp,3.f);
+                DrawRect(FLinearColor(0.13f,0.22f,0.29f),spX,y+20,atbX-spX-8.f,3.f);
+                DrawRect(FLinearColor(0.37f,0.61f,0.91f),spX,y+20,(atbX-spX-8.f)*sp,3.f);
+                fittedText(FString::Printf(TEXT("%u%%"),unit.classic_limit/100),ink,limitX,y-1.f,limitWidth,0.69f);
+            }
+            const float limitY=y+(compact?17.f:8.f);
+            DrawRect(FLinearColor(0.13f,0.22f,0.29f),limitX,limitY,limitWidth,7.f);
+            if(unit.classic_limit>0){
+                DrawRect(FLinearColor(0.94f,0.70f,0.27f),limitX,limitY,limitWidth*(unit.classic_limit/10000.f),7.f);
+            }
+            DrawRect(FLinearColor(0.13f,0.22f,0.29f),atbX,y+8,atbWidth,7.f);
+            if(unit.health>0 && fill>0.f){DrawRect(fill>=1.f?accent:FLinearColor(0.28f,0.49f,0.69f),atbX,y+8,atbWidth*fill,7.f);}
+            if(clicked && PopupLines.IsEmpty() && inside(teamX,y,teamWidth,rowHeight)){
+                OpenInfo(name,rpg::presentation::effect_details(unit));return;
             }
         }
-        if(button(130,bottom,100,50,TEXT("Pass"),manual && blocked)){perform(rpg::ActionType::Skip);return;}
+
+        fittedText(TEXT("COMANDOS"),accent,inset+12,commandY+7,commandWidth-24,0.85f);
+        const TCHAR* commands[]={blocked?TEXT("Passar"):TEXT("Atacar"),TEXT("Habilidades / Magias"),TEXT("Defender"),TEXT("Itens")};
+        const float width=commandWidth-16.f;
+        if(running && !view.stopped){
+            if(specialReady){
+                const float y=commandY+23.f;
+                if(button(inset+8.f,y,commandWidth-16.f,compact?48.f:33.f,TEXT("Especial"),manual && !blocked)){
+                    SelectedSlot=5;SelectionRevision=view.revision;SelectedTarget.Empty();
+                    if(special->target==rpg::TargetRule::Self){submit(Label(*currentId));}
+                    else{Message=TEXT("Escolha o alvo do Especial.");}
+                    return;
+                }
+            }
+            for(uint32 index=0;index<4;++index){
+                const uint32 position=index==0?1:index==1?3:index==2?2:4;
+                const float x=inset+8.f;
+                const float y=commandY+23.f+extraRow+index*(row+3.f);
+                const float height=compact?48.f:33.f;
+                const bool enabled=position==3 || position==4 || (manual && (!blocked || position==1));
+                const bool targeting=position==1 && SelectedSlot==1;
+                buttonFrame(x,y,width,height,enabled,targeting);
+                fittedText(commands[index],enabled?FLinearColor::White:FLinearColor(0.55f,0.62f,0.68f),x+9,y+(height-17.f)*0.5f,width-18.f,0.9f);
+                if(pressed && enabled && PopupLines.IsEmpty() && inside(x,y,width,height)){Gesture.press(position,now,view.revision);}
+                if(shortSlot!=position || !enabled || !inside(x,y,width,height) || !PopupLines.IsEmpty()){continue;}
+                if(position==3){OpenInfo(TEXT("Habilidades e magias"),rpg::presentation::ability_details(view,3));return;}
+                if(position==4){OpenInfo(TEXT("Bolsa de batalha"),{"Consumíveis clássicos serão exibidos aqui quando o inventário de batalha estiver integrado."});return;}
+                if(position==2){perform(rpg::ActionType::Guard);return;}
+                if(blocked){perform(rpg::ActionType::Skip);return;}
+                SelectedSlot=1;SelectionRevision=view.revision;SelectedTarget.Empty();
+                const auto ids=ActiveTargets(view,1);
+                if(!classic && !ids.empty()){SelectedTarget=Label(ids.front());}
+                Message=classic?TEXT("Escolha um inimigo."):TEXT("Alvo sugerido. Troque ou confirme.");
+                return;
+            }
+        }
     }
     for(const auto& ability:view.abilities){
         const auto card=rpg::presentation::ability_card(view,ability.slot.position);
@@ -1028,17 +1572,31 @@ void AProbeArenaHUD::DrawHUD()
             Message=classic?TEXT("Choose a valid target."):TEXT("Target suggested. Change it or confirm.");return;
         }
     }
-    if(HubEnabled && PopupLines.IsEmpty() && button(20.f,bottom-42,130,30,running?TEXT("Pausar / Voltar"):PubQaBattle?TEXT("Voltar ao Pub"):StoryQaBattle?TEXT("Voltar à trilha"):TerminalNav.labs_open()?TEXT("Voltar ao Terminal"):TEXT("Voltar ao hub"),true)){if(running){HandleBack();}else{Flow.finish();ReturnToHub();}return;}
-    const rpg::presentation::Rect messageArea{20,bottom+52,std::max(48.0,static_cast<double>(Canvas->SizeX)-245),48};
+    if(classicView && PopupLines.IsEmpty() && running &&
+       button(Canvas->SizeX-(narrowHeader?150.f:302.f),narrowHeader?65.f:12.f,130.f,narrowHeader?48.f:30.f,
+           IsClassicDiagonalCamera()?TEXT("Câmera: diagonal"):TEXT("Câmera: lateral"),true)){
+        ClassicDiagonalCamera=!IsClassicDiagonalCamera();
+        Pointer.cancel_until_release();
+        return;
+    }
+    if(HubEnabled && PopupLines.IsEmpty() && button(classicRules?Canvas->SizeX-150.f:20.f,classicRules?12.f:bottom-42,130,classicRules && bUseVerticalStackedClassicView?48.f:30.f,running?TEXT("Pausar / Voltar"):PubQaBattle?TEXT("Voltar ao Pub"):StoryQaBattle?TEXT("Voltar à trilha"):TerminalNav.labs_open()?TEXT("Voltar ao Terminal"):TEXT("Voltar ao hub"),true)){if(running){HandleBack();}else{Flow.finish();ReturnToHub();}return;}
+    if(IsKouryshuuScore() && running && PopupLines.IsEmpty() &&
+       (PlayerOwner->WasInputKeyJustPressed(EKeys::F8) || button(Canvas->SizeX-100.f,48.f,80.f,48.f,TEXT("Áudio"),true))){
+        CombatAudioOptions=true;
+        Gesture.cancel();Pointer.cancel_until_release();
+        return;
+    }
+    const float messageY=classicRules && bUseVerticalStackedClassicView?Canvas->SizeY-static_cast<float>(HubInsets.bottom)-32.f:bottom+(classicRules?88.f:52.f);
+    const rpg::presentation::Rect messageArea{20,messageY,std::max(48.0,static_cast<double>(Canvas->SizeX)-245),48};
     const float messageScale=0.75f;float ellipsisWidth=0,ellipsisHeight=0;GetTextSize(TEXT("..."),ellipsisWidth,ellipsisHeight,HubBodyFont);
     const std::string messageText=TCHAR_TO_UTF8(*Message);
     const auto messageLines=rpg::presentation::wrap_text(messageText,std::max(1.0,messageArea.width-26-ellipsisWidth*messageScale),[&](std::string_view text){float width=0,height=0;GetTextSize(Label(std::string(text)),width,height,HubBodyFont);return static_cast<double>(width*messageScale);});
     const FString shortMessage=messageLines.empty()?TEXT(""):Label(messageLines.front())+(messageLines.size()>1?TEXT("..."):TEXT(""));
     FColor messageColor=FColor::White;
     if(HasActionFeedback && messageText==LastActionFeedback.summary){messageColor=LastActionFeedback.tone==rpg::presentation::FeedbackTone::Success?FColor::Cyan:LastActionFeedback.tone==rpg::presentation::FeedbackTone::Error?FColor::Red:FColor::Yellow;}
-    DrawText(shortMessage,messageColor,20,bottom+60,HubBodyFont,messageScale);
-    DrawText(TEXT("[i]"),FColor::Cyan,static_cast<float>(messageArea.x+messageArea.width-22),bottom+60,HubBodyFont,messageScale);
-    if(rpg::presentation::contains(messageArea,Input.x,Input.y)){DrawLine(20,bottom+83,static_cast<float>(messageArea.x+messageArea.width),bottom+83,FLinearColor(0.2f,0.8f,0.9f),1);}
+    DrawText(shortMessage,messageColor,20,messageY+8,HubBodyFont,messageScale);
+    DrawText(TEXT("[i]"),FColor::Cyan,static_cast<float>(messageArea.x+messageArea.width-22),messageY+8,HubBodyFont,messageScale);
+    if(rpg::presentation::contains(messageArea,Input.x,Input.y)){DrawLine(20,messageY+26,static_cast<float>(messageArea.x+messageArea.width),messageY+26,FLinearColor(0.2f,0.8f,0.9f),1);}
     if(PopupLines.IsEmpty() && rpg::presentation::pointer_clicked(Input,messageArea)){
         std::vector<std::string> lines={"Mensagem atual: "+messageText};
         if(HasActionFeedback){lines.push_back("Ultima tentativa de acao:");lines.insert(lines.end(),LastActionFeedback.details.begin(),LastActionFeedback.details.end());}
@@ -1079,15 +1637,27 @@ void AProbeArenaHUD::DrawHUD()
     }
     if(!running && !PveActive && !WavesActive && !SequenceActive && !SharedActive){DrawText(view.combat.battle.winner==rpg::Team::A?TEXT("Team A wins"):view.combat.battle.winner==rpg::Team::B?TEXT("Team B wins"):TEXT("Draw"),FColor::Yellow,20,62);}
     if((!running || view.stopped) && PopupLines.IsEmpty() && button(20.f,bottom,100,50,TEXT("Nova tentativa"),true)){
+        if(classicView){ClassicDiagonalCamera.Reset();}
         ResetActiveBattle();Flow.finish();Flow.restart_result();Gesture.cancel();SelectedSlot=0;SelectedTarget.Empty();NextAutomatic=0;Message=TEXT("New attempt.");UE_LOG(LogTemp,Display,TEXT("VIS_RESET"));return;
     }
-    if(!classic && button(Canvas->SizeX-205.f,bottom+58,180,30,TEXT("Confirm action"),manual && !SelectedTarget.IsEmpty() && SelectedSlot!=0)){
+    if(!classic && button(Canvas->SizeX-205.f,bottom+(classicRules?90.f:58.f),180,30,classicRules?TEXT("Confirmar"):TEXT("Confirm action"),manual && !SelectedTarget.IsEmpty() && SelectedSlot!=0)){
         submit(SelectedTarget);return;
     }
     if(PopupLines.IsEmpty() && clicked && manual && SelectedSlot){
         if(const auto target=rpg::presentation::pick_target(Input,targetRegions)){
-            if(classic){submit(Label(*target));}else{SelectedTarget=Label(*target);Message=TEXT("Alvo alterado. Confirme quando estiver pronto.");}
+            if(classic || (classicRules && SelectedSlot==5)){submit(Label(*target));}else{SelectedTarget=Label(*target);Message=TEXT("Alvo alterado. Confirme quando estiver pronto.");}
             UE_LOG(LogTemp,Display,TEXT("VIS_TARGET_SELECTED slot=%d revision=%llu"),SelectedSlot,static_cast<unsigned long long>(view.revision));
+        }
+    }
+    if(PopupLines.IsEmpty() && clicked && SelectedSlot==0){
+        if(const auto id=rpg::presentation::pick_target(Input,targetRegions)){
+            const auto fighter=std::ranges::find(fighters,*id,[](const rpg::Fighter& unit){return unit.definition.id;});
+            if(fighter!=fighters.end()){
+                auto details=rpg::presentation::effect_details(*fighter);
+                details.insert(details.begin(),"PV: "+std::to_string(fighter->health)+" / "+std::to_string(fighter->definition.max_health));
+                OpenInfo(BattleFighterName(*id),details);
+                return;
+            }
         }
     }
     if(!PopupLines.IsEmpty()){

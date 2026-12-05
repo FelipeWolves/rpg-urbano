@@ -8,7 +8,7 @@ Build Editor: docs/relatorios/atuais/VIS-SELETOR-BUILD.json. Nenhum editor, jogo
 
 ## Conferência pelo usuário
 
-1. Fechar a prévia antiga e abrir Abrir-Preview.cmd, que aponta para o novo build aprovado via PREVIEW-BUILD.json.
+1. Fechar a prévia antiga e abrir version_pre_alfa_0.0.0.48.06-previa-windows.cmd, que aponta para o novo build aprovado via PREVIEW-BUILD.json.
 2. Entrar em Batalha, escolher habilidade e observar o alvo sugerido.
 3. Verificar anel sob a esfera: parte traseira deve respeitar a ocultação pelo personagem, sem pintar sua superfície.
 4. Trocar alvo e confirmar ação; o marcador deve acompanhar a seleção e desaparecer quando ela for limpa.

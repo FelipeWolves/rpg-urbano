@@ -1,7 +1,7 @@
 {
-  "CheckedUtc": "2026-11-22T21:25:30.0190892Z",
-  "Passed": 6,
-  "Total": 6,
-  "Scope": "Native Classic adapter, defense, targets, information, atomicity and battle completion; no Unreal UI",
+  "CheckedUtc": "2026-12-04T16:03:08.9538930Z",
+  "Passed": 8,
+  "Total": 8,
+  "Scope": "Native Classic adapter, SP and Limit, ATB clock, defense, targets, information, atomicity and battle completion; no Unreal UI",
   "EngineExecuted": false
 }

@@ -35,7 +35,7 @@ Compilação, mapa salvo, reabertura normal pelo `.uproject` e Play foram observ
 
 O projeto fixo está em `experiments/unreal/RpgEngineProbe`, apesar do nome histórico experiments. Edite esse projeto; `build/p` contém snapshots antigos preservados. Source, Config e o mapa próprio são versionados; caches, binários e preferências locais não. Imagens/vídeos não acompanham o Git. Em outro checkout, recursos locais precisam ser fornecidos e o C++ compilado; `scripts/preparar-editor-estavel.ps1` prepara somente recursos ausentes, conferindo hashes e preservando arquivos diferentes.
 
-**Abrir-Preview.cmd** abre a prévia do projeto estável atual. **Abrir-Preview-Mobile.cmd** abre sua apresentação retrato no Windows; não é um APK. Mudanças C++ precisam de compilação; salvar um mapa não recompila código.
+**version_pre_alfa_0.0.0.48.06-previa-windows.cmd** abre a prévia do projeto estável atual. **version_pre_alfa_0.0.0.48.06-previa-windows-retrato.cmd** abre sua apresentação retrato no Windows; não é um APK. Mudanças C++ precisam de compilação; salvar um mapa não recompila código.
 
 ## Organização
 

@@ -1,0 +1,32 @@
+{
+  "task_id": "6a490c82-8ac3-4e07-86be-a16553c0d467",
+  "type": "text_to_model",
+  "status": "success",
+  "input": {
+    "pbr": false,
+    "prompt": "One compact urban railway station furniture module: a three-seat dark blue perforated metal bench with concrete feet beside one slender industrial blue steel lamp post with a warm amber rectangular head, contemporary Brazilian station, one isolated prop set, no floor base, no people, no words.",
+    "delight": false,
+    "texture": true,
+    "export_uv": true,
+    "face_limit": 4500,
+    "model_version": "v3.1-20260211",
+    "smart_low_poly": true,
+    "texture_version": "v3.5-20260815",
+    "geometry_quality": "standard",
+    "texture_alignment": "geometry"
+  },
+  "output_fields": [
+    "model_url",
+    "rendered_image_url",
+    "generated_image_url"
+  ],
+  "credits_consumed": 30,
+  "created_at": "2026-12-03T11:45:23.361720Z",
+  "completed_at": "2026-12-03T11:46:46.558612Z",
+  "files": [
+    "model.glb",
+    "rendered_image.webp",
+    "generated_image.jpeg",
+    "preview.png"
+  ]
+}

@@ -175,6 +175,8 @@ std::string action_error_message(ActionError error){
     case ActionError::ActorBlocked:return "This unit is unable to act; only pass is available.";
     case ActionError::NotBlocked:return "Pass is only legal while unable to act.";
     case ActionError::ActorSilenced:return "Ability silenced; basic remains available.";
+    case ActionError::InsufficientSP:return "Insufficient SP.";
+    case ActionError::LimitNotReady:return "Limit is not fully charged.";
     case ActionError::SkillConditionNotMet:return "The skill condition is not satisfied.";
     case ActionError::UnexpectedGuardTarget:return "Defense does not take a target.";
     case ActionError::UnknownAction:return "Unknown action.";
@@ -197,6 +199,8 @@ std::string feedback_error(ActionError error){
  case ActionError::ActorBlocked:return "Personagem impossibilitado de agir; use passar a vez.";
  case ActionError::NotBlocked:return "Passar a vez so e permitido quando nao pode agir.";
  case ActionError::ActorSilenced:return "Habilidade silenciada; o ataque basico continua disponivel.";
+ case ActionError::InsufficientSP:return "SP insuficiente.";
+ case ActionError::LimitNotReady:return "O Limite ainda nao esta cheio.";
  case ActionError::SkillConditionNotMet:return "A condicao da habilidade ainda nao foi satisfeita.";
  case ActionError::UnexpectedGuardTarget:return "Defesa nao recebe um alvo.";
  case ActionError::UnknownAction:return "Comando nao reconhecido.";

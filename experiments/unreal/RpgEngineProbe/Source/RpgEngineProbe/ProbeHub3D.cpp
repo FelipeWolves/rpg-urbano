@@ -484,7 +484,7 @@ bool AProbeArenaHUD::UpdateHub3D(bool focused)
         if(!Hub3DCamera){return false;}
     auto* camera=Hub3DCamera->GetCameraComponent();
     camera->SetAspectRatio(9.f/16.f);
-    camera->SetConstraintAspectRatio(focused);
+    camera->SetConstraintAspectRatio(focused && Canvas->SizeX>Canvas->SizeY*9.0/16.0);
     camera->SetFieldOfView(focused?40.f:55.f);
         Hub3DCamera->GetCameraComponent()->SetFieldOfView(75);
         const auto finish=[&](FLinearColor color,float roughness){
@@ -497,6 +497,13 @@ bool AProbeArenaHUD::UpdateHub3D(bool focused)
             if(!parent){return static_cast<UMaterialInstanceDynamic*>(nullptr);}
             auto* material=UMaterialInstanceDynamic::Create(parent,this);
             if(!material){return material;}
+#if PLATFORM_ANDROID || PLATFORM_IOS
+            // The procedural palette is in linear color. Lower its peak on the mobile renderer.
+            color=FMath::Lerp(FLinearColor(0.14f,0.16f,0.19f,color.A),color,0.85f);
+            color.R*=0.62f;
+            color.G*=0.62f;
+            color.B*=0.62f;
+#endif
             material->SetVectorParameterValue(TEXT("Color"),color);
             material->SetScalarParameterValue(TEXT("Roughness"),roughness);
             return material;
@@ -521,7 +528,7 @@ bool AProbeArenaHUD::UpdateHub3D(bool focused)
             }
         }
         for(TActorIterator<ADirectionalLight> it(GetWorld());it;++it){
-            auto* sun=it->GetComponent();
+            auto* sun=it->FindComponentByClass<UDirectionalLightComponent>();
             if(sun && sun->Mobility==EComponentMobility::Movable &&
                 sun->IsUsedAsAtmosphereSunLight() && sun->GetAtmosphereSunLightIndex()==0){
                 HubSun=*it;
@@ -531,7 +538,7 @@ bool AProbeArenaHUD::UpdateHub3D(bool focused)
         if(!HubSun){
             HubSun=GetWorld()->SpawnActor<ADirectionalLight>(PlazaOrigin,FRotator(-48,-35,0));
             if(HubSun){
-                auto* sun=HubSun->GetComponent();
+                auto* sun=HubSun->FindComponentByClass<UDirectionalLightComponent>();
                 sun->SetMobility(EComponentMobility::Movable);
                 sun->SetAtmosphereSunLight(true);
                 sun->SetIntensity(0.f);
@@ -541,8 +548,8 @@ bool AProbeArenaHUD::UpdateHub3D(bool focused)
         if(!sky){GetWorld()->SpawnActor<ASkyAtmosphere>();}
         if(HubSun){
             HubSunBaseRotation=HubSun->GetActorRotation();
-            HubSunBaseColor=HubSun->GetComponent()->GetLightColor();
-            HubSunBaseIntensity=HubSun->GetComponent()->Intensity;
+            HubSunBaseColor=HubSun->FindComponentByClass<UDirectionalLightComponent>()->GetLightColor();
+            HubSunBaseIntensity=HubSun->FindComponentByClass<UDirectionalLightComponent>()->Intensity;
         }
         Hub3DSignals.SetNum(UE_ARRAY_COUNT(AmbientSignals));
         for(TActorIterator<AStaticMeshActor> it(GetWorld());it;++it){
@@ -556,7 +563,7 @@ bool AProbeArenaHUD::UpdateHub3D(bool focused)
     if(!Hub3DCamera){return false;}
     auto* camera=Hub3DCamera->GetCameraComponent();
     camera->SetAspectRatio(9.f/16.f);
-    camera->SetConstraintAspectRatio(focused);
+    camera->SetConstraintAspectRatio(focused && Canvas->SizeX>Canvas->SizeY*9.0/16.0);
     camera->SetFieldOfView(focused?40.f:55.f);
     if(PlayerOwner->GetViewTarget()!=Hub3DCamera){
         Hub3DOriginalCamera=PlayerOwner->GetViewTarget();
@@ -584,7 +591,7 @@ bool AProbeArenaHUD::UpdateHub3D(bool focused)
     const double now=GetWorld()->GetTimeSeconds();
     constexpr double slideDuration=0.45;
     const double width=FMath::Min(static_cast<double>(Canvas->SizeX),Canvas->SizeY*9.0/16.0);
-    const double height=width*16.0/9.0;
+    const double height=static_cast<double>(Canvas->SizeY);
     const Rect portrait{(Canvas->SizeX-width)*0.5,(Canvas->SizeY-height)*0.5,width,height};
     if(!focused || HubReducedMotion || Flow.screen()!=UiScreen::Hub || width<=0){
         Hub3DTrackingDrag=false;
@@ -674,7 +681,7 @@ void AProbeArenaHUD::RestoreHubSun()
     if(!HubSunInUse || !HubSun){return;}
     HubSunInUse=false;
     HubSun->SetActorRotation(HubSunBaseRotation);
-    auto* sun=HubSun->GetComponent();
+    auto* sun=HubSun->FindComponentByClass<UDirectionalLightComponent>();
     sun->SetLightColor(HubSunBaseColor);
     sun->SetIntensity(HubSunBaseIntensity);
 }
@@ -694,21 +701,35 @@ void AProbeArenaHUD::UpdateHub3DAtmosphere()
         {{1.f,0.47f,0.24f},0.48f,{-8,110,0},-0.80f,1.08f},
         {{0.48f,0.65f,1.f},0.21f,{5,125,0},-0.75f,0.83f}
     };
-    const auto& period=periods[ResolveHubTimePeriod()-1];
+    const int32 timePeriod=ResolveHubTimePeriod();
+    const auto& period=periods[timePeriod-1];
+#if PLATFORM_ANDROID || PLATFORM_IOS
+    // Mobile QA uses a different exposure response from the desktop renderer.
+    static const float mobileSun[]={1.6f,2.3f,1.35f,0.55f};
+    static const float mobileFill[]={0.19f,0.21f,0.17f,0.085f};
+#endif
     const float weather=HubWeatherPreview==2?1.f:HubWeatherPreview==1?0.55f:0.f;
     const float blend=HubReducedMotion?1.f:FMath::Clamp(GetWorld()->GetDeltaSeconds()*4.f,0.f,1.f);
     HubRainAmount=FMath::Lerp(HubRainAmount,weather,blend);
 
     if(HubSun){
         HubSunInUse=true;
-        auto* sun=HubSun->GetComponent();
+        auto* sun=HubSun->FindComponentByClass<UDirectionalLightComponent>();
+        FRotator sunAngle=period.sunAngle;
+#if PLATFORM_ANDROID || PLATFORM_IOS
+        if(timePeriod==4){sunAngle=FRotator(-28,125,0);}
+#endif
         const auto currentAngle=HubSun->GetActorRotation();
-        if(!currentAngle.Equals(period.sunAngle,0.08f)){
-            const auto angle=FQuat::Slerp(currentAngle.Quaternion(),period.sunAngle.Quaternion(),blend);
+        if(!currentAngle.Equals(sunAngle,0.08f)){
+            const auto angle=FQuat::Slerp(currentAngle.Quaternion(),sunAngle.Quaternion(),blend);
             HubSun->SetActorRotation(angle);
         }
+#if PLATFORM_ANDROID || PLATFORM_IOS
+        const float lux=mobileSun[timePeriod-1]*(1.f-weather*0.65f);
+#else
         const float daylight=FMath::Max(5.f,HubSunBaseIntensity);
         const float lux=daylight*period.intensity*(1.f-weather*0.86f);
+#endif
         if(!FMath::IsNearlyEqual(sun->Intensity,lux,0.01f)){
             sun->SetIntensity(FMath::Lerp(sun->Intensity,lux,blend));
         }
@@ -729,7 +750,11 @@ void AProbeArenaHUD::UpdateHub3DAtmosphere()
         double(period.saturation*(1.f-weather*0.33f)),double(blend));
 
     if(HubAtmosphereLight && HubAtmosphereLight->Mobility!=EComponentMobility::Static){
+#if PLATFORM_ANDROID || PLATFORM_IOS
+        const float target=HubAtmosphereBaseIntensity*mobileFill[timePeriod-1]*(1.f-weather*0.38f);
+#else
         const float target=HubAtmosphereBaseIntensity*period.intensity*(1.f-weather*0.47f);
+#endif
         const auto color=HubAtmosphereBaseColor*FMath::Lerp(period.light,FLinearColor(0.56f,0.72f,1.f),weather*0.65f);
         if(!FMath::IsNearlyEqual(HubAtmosphereLight->Intensity,target,0.5f)){
             HubAtmosphereLight->SetIntensity(FMath::Lerp(HubAtmosphereLight->Intensity,target,blend));

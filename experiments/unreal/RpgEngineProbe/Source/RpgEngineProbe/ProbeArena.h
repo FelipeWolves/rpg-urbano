@@ -71,6 +71,8 @@ private:
     double RhythmStart=0;
     int32 RhythmNote=0,RhythmHits=0;
     bool RhythmRunning=false;
+    int32 RhythmPointerLane=INDEX_NONE;
+    bool RhythmPointerConsumed=false;
     FString RhythmFeedback;
     void DrawRhythm(const rpg::presentation::Rect& safe);
     TArray<FIntPoint> SnakeBody;
@@ -129,6 +131,9 @@ private:
     void DrawInteriorPanorama(const rpg::presentation::Rect& safe,rpg::presentation::Device device,bool pub);
     bool LibraryBooksOpen=false,StoryQaFromLibrary=false;
     int32 LibraryFirstBook=0;
+    int32 LibraryOutgoingFirst=0;
+    double LibraryTransitionStart=-1.0;
+    double LibrarySlideOffset=0.0;
     unsigned LibrarySelectedBook=1;
     bool LibraryBackgroundChecked[2]={};
     UPROPERTY(Transient) TObjectPtr<UTexture2D> LibraryDesktopBackground;
@@ -199,12 +204,27 @@ private:
     const rpg::presentation::SequentialVisualSession* ActiveSequence()const{return SequenceLabs[SequencePhased?1:0].get();}
     std::unique_ptr<rpg::presentation::WaveVisualSession> Waves;
     bool PveActive=false,WavesActive=false;
+    FString DraftTitle;
+    double AtbFrameTime=-1,AtbCarry=0;
     bool RitualFormationMenu=false;
     FString RitualFormationStatus;
     std::array<std::vector<std::string>,3> RitualFormations;
     std::unique_ptr<rpg::presentation::PveVisualSession> RitualFormationBattle;
     rpg::presentation::PveLabKind SelectedPveLab=rpg::presentation::PveLabKind::Ritual;
     int32 WaveGeometryIndex=-1;
+    UPROPERTY(Transient) TObjectPtr<class UAudioComponent> KouryshuuMusic;
+    bool KouryshuuMusicRequested=false;
+    double KouryshuuDuckingUntil=0;
+    float KouryshuuDuckingGain=1.f;
+    bool CombatAudioOptions=false,CombatAudioMuted=false;
+    int32 CombatMasterVolume=100,CombatMusicVolume=100,CombatEffectsVolume=100;
+    float CombatAudioGain(int32 channel) const;
+    void LoadCombatAudioPreferences();
+    void SaveCombatAudioPreferences();
+    void DrawCombatAudioOptions();
+    void PlayCombatImpactSound();
+    void UpdateKouryshuuMusic();
+    void StopKouryshuuMusic(bool fade=false);
     bool IsKouryshuuScore() const {
         return PveActive && SelectedPveLab==rpg::presentation::PveLabKind::Score &&
             !PubQaBattle && !StoryQaBattle && !RitualFormationBattle;
@@ -255,7 +275,18 @@ private:
     FString IntroWatchPath;
     FString IntroWatchToken;
     void StartIntro();
-    void RequestAndroidOrientation(bool landscape);
+    void EnforceMobilePortrait();
+    enum class EClassicViewPattern : uint8 { Auto, PortraitStacked, HorizontalSide };
+    EClassicViewPattern GetClassicViewPattern(bool* forced=nullptr) const;
+    bool bUseVerticalStackedClassicView=false;
+    bool ResolveClassicStackedView() const;
+    TOptional<bool> ClassicDiagonalCamera;
+    TWeakObjectPtr<class ACameraActor> ClassicArenaCamera;
+    FTransform ClassicCameraOriginal,ClassicCameraStart,ClassicCameraTarget;
+    double ClassicCameraAnimationStart=-1;
+    bool ClassicCameraOriginalAspect=true;
+    bool IsClassicDiagonalCamera() const;
+    void UpdateClassicCamera(bool enabled,double now);
     rpg::presentation::Orientation IntroAndroidOrientation=rpg::presentation::Orientation::Keep;
     double IntroRotationStarted=0;
     void DrawIntro();
@@ -314,6 +345,17 @@ private:
     UFUNCTION() void HubNavView(){HubNavigationAction=3;}
     UFUNCTION() void HubNavOptions(){HubNavigationAction=4;}
     void DrawHub();
+    void EnterPveLab(rpg::presentation::PveLabKind kind);
+    double BossGalleryCaptureTime = 0.0;
+    bool BossGalleryBattle=false;
+    UPROPERTY(Transient) TObjectPtr<class UUserWidget> BossGalleryWidget;
+    UPROPERTY(Transient) TObjectPtr<class ASceneCapture2D> BossGalleryCamera;
+    UPROPERTY(Transient) TObjectPtr<class AStaticMeshActor> BossGalleryDragon;
+    UPROPERTY(Transient) TObjectPtr<class UTextureRenderTarget2D> BossGalleryRender;
+    void OpenBossGallery();
+    UFUNCTION() void CloseBossGallery();
+    UFUNCTION() void SelectGalleryKouryshuu();
+    UFUNCTION() void ChallengeGalleryKouryshuu();
     void DrawTerminalTickets(const rpg::presentation::Rect& safe, bool worldDock, bool focused3D);
     void DrawTerminalWorldDock(const rpg::presentation::Rect& dock);
     void HideTerminalWorldDock();
@@ -339,6 +381,7 @@ private:
     struct FLoboAttack {
         TWeakObjectPtr<class UMeshComponent> Visual;
         FTransform Home;
+        FQuat Facing=FQuat::Identity;
         FVector Approach;
         TWeakObjectPtr<class AStaticMeshActor> Defender;
         FVector DefenderHome, RecoilOffset, ImpactAnchor;
@@ -348,7 +391,7 @@ private:
         std::string Target;
         uint64 Revision=0;
         double Started=-1;
-        bool Applied=false, Automatic=false;
+        bool Applied=false, Automatic=false, Procedural=false;
         bool IsActive() const { return Started>=0; }
     };
     FLoboAttack LoboAttack;

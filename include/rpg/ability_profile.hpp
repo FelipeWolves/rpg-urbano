@@ -75,6 +75,7 @@ public:
     [[nodiscard]] ActionResult apply_slot(std::uint32_t position,std::string target);
     [[nodiscard]] std::optional<Action> choose_basic_action() const;
     [[nodiscard]] std::optional<Action> choose_automatic_action() const;
+    void tick_classic_atb(std::uint32_t ticks){battle_->tick_classic_atb(ticks);}
     void reset();
 private:
     std::vector<Definition> roster_;

@@ -4,12 +4,13 @@
 #include <algorithm>
 #include <numeric>
 #include <stdexcept>
+#include <tuple>
 #include <utility>
 #include <limits>
 
 namespace rpg {
 namespace {
-constexpr std::int64_t bar_max = 1000000;
+constexpr auto bar_max = action_bar_max;
 bool quantity_effect(EffectKind kind){return kind==EffectKind::Reflect || kind==EffectKind::DeathExplosion || kind==EffectKind::AutoRevive || kind==EffectKind::Shield || kind==EffectKind::StructuralShield || kind==EffectKind::StandardShield || kind==EffectKind::SilverShield || kind==EffectKind::Heal;}
 bool control_kind(EffectKind kind){return kind==EffectKind::Stun || kind==EffectKind::Freeze || kind==EffectKind::Petrify || kind==EffectKind::Silence || kind==EffectKind::Suppression || kind==EffectKind::Invincible || kind==EffectKind::DebuffImmunity || kind==EffectKind::AttackUp || kind==EffectKind::SpeedDown;}
 bool active_buff(const Status& s){return !s.native_passive && (s.kind==EffectKind::Shield || s.kind==EffectKind::StandardShield || s.kind==EffectKind::SilverShield || s.kind==EffectKind::Counter || s.kind==EffectKind::Reflect || s.kind==EffectKind::PreventDeath || s.kind==EffectKind::AutoRevive || s.kind==EffectKind::Invincible || s.kind==EffectKind::DebuffImmunity || s.kind==EffectKind::AttackUp);}
@@ -37,7 +38,7 @@ bool common_debuff(EffectKind kind) noexcept {return periodic_effect(kind) || ki
 Battle::Battle(std::vector<Definition> definitions, BattleRules rules,
                std::vector<InitialHealth> initial_health,
                std::vector<InitialRuntime> initial_runtime) : rules_(std::move(rules)) {
-    if ((rules_.timing != TimingProfile::FixedRounds && rules_.timing != TimingProfile::ActionBar) ||
+    if ((rules_.timing != TimingProfile::FixedRounds && rules_.timing != TimingProfile::ActionBar && rules_.timing != TimingProfile::ClassicATB) ||
         rules_.max_derived_actions == 0 || rules_.max_derived_actions > 1024 || rules_.skills.size() > 256 ||
         rules_.periodic_stack_limit>4096 || rules_.max_consequence_events == 0 || rules_.max_consequence_events > 4096 || rules_.numeric_model != 2 ||
         (rules_.combat_model!=resolution::CombatModel::Legacy && rules_.combat_model!=resolution::CombatModel::FunnelV1)) {
@@ -56,7 +57,7 @@ Battle::Battle(std::vector<Definition> definitions, BattleRules rules,
     for(auto& skill:rules_.skills){for(auto& effect:skill.effects){if(quantity_effect(effect.kind) && effect.amount>0){effect.amount=numeric::quantity(effect.amount);}}}
     for(auto& state:initial_health){if(state.health>0){state.health=numeric::quantity(state.health);}}
     for(auto& state:initial_runtime){for(auto& status:state.statuses){if(quantity_effect(status.kind) && status.magnitude>0){status.magnitude=numeric::quantity(status.magnitude);}}}
-    if(rules_.combat_model==resolution::CombatModel::FunnelV1){
+    if(rules_.combat_model==resolution::CombatModel::FunnelV1 || rules_.timing==TimingProfile::ClassicATB){
         std::uint32_t a_slot=0,b_slot=0;
         for(auto& d:definitions){auto& next=d.team==Team::A?a_slot:b_slot;if(d.formation_slot==0){d.formation_slot=++next;}else{next=std::max(next,d.formation_slot);}}
     }
@@ -68,6 +69,7 @@ Battle::Battle(std::vector<Definition> definitions, BattleRules rules,
         if (definition.id.empty() || definition.max_health <= 0 ||
             definition.attack <= 0 || definition.speed <= 0 ||
             (rules_.timing == TimingProfile::ActionBar && definition.speed > 10000) ||
+            (rules_.timing == TimingProfile::ClassicATB && definition.speed > 255) ||
             (definition.team != Team::A && definition.team != Team::B)) {
             throw std::invalid_argument("Invalid fighter definition");
         }
@@ -86,6 +88,7 @@ Battle::Battle(std::vector<Definition> definitions, BattleRules rules,
         const numeric::Quantity health = definition.max_health;
         fighters_.push_back(Fighter{std::move(definition), health, false});
         fighters_.back().effective_speed = fighters_.back().definition.speed;
+        if(rules_.timing==TimingProfile::ClassicATB){fighters_.back().classic_sp=fighters_.back().definition.classic_max_sp;}
         if(fighters_.back().definition.vigil){fighters_.back().vigil_charges=fighters_.back().definition.vigil->initial_charges;}
     }
     for(auto& fighter:fighters_){
@@ -296,6 +299,7 @@ Battle::Battle(std::vector<Definition> definitions, BattleRules rules,
     });
     active_ = order_.front();
     if (rules_.timing == TimingProfile::ActionBar) { select_bar_actor(); }
+    else if (rules_.timing == TimingProfile::ClassicATB) { select_classic_actor(); }
     tick_periodics(initial_events_);
     if(phase_==Phase::Running && fighters_[active_].health==0){advance(initial_events_);}
 }
@@ -388,6 +392,7 @@ void Battle::close_action(const ActionContext& context, const std::vector<std::s
     for (const auto index : guarded) {
         auto& target = fighters_[index];
         target.guarding = false;
+        if(rules_.timing==TimingProfile::ClassicATB){target.classic_limit=std::min(10000u,target.classic_limit+1200u);}
         events.push_back(Event{EventType::GuardConsumed, target.definition.id, {}, 0, round_, {}});
     }
     // Hits and mandatory death consequences have finished. Never resume cancelled hits/reactions.
@@ -464,6 +469,10 @@ void Battle::apply_damage(std::optional<std::size_t> emitter, std::size_t target
     if (prevented && !spend_consequence(context,events)) {return;}
     const numeric::Quantity applied=prevented ? target.health-1 : std::min(power,target.health);
     target.health-=applied;
+    if(rules_.timing==TimingProfile::ClassicATB){
+        const auto gain=numeric::mul_div_floor(applied,20000,target.definition.max_health*3);
+        target.classic_limit=static_cast<std::uint32_t>(std::min<numeric::Quantity>(10000,target.classic_limit+gain));
+    }
     events.push_back(Event{type,emitter?fighters_[*emitter].definition.id:context.actor,target.definition.id,applied,round_,{}});
     if(report){report->absorbed=absorbed_total;report->health_damage=applied;report->overkill=target.health==0?std::max<numeric::Quantity>(0,power-health_before):0;events.back().hit=report;}
     if (prevented) {
@@ -513,15 +522,17 @@ void Battle::hit(std::size_t attacker, std::size_t target_index, bool derived, c
     const auto& actor=fighters_[attacker];
     const auto begin=events.size();
     const numeric::Quantity power=effective_attack(actor);
-    numeric::Quantity damage=target.guarding?power/2:power;
+    const bool guarding=target.guarding && (rules_.timing!=TimingProfile::ClassicATB ||
+        std::ranges::find(guarded,target_index)==guarded.end());
+    numeric::Quantity damage=guarding?power/2:power;
     std::optional<resolution::HitReport> report;
-    bool can_react=true,used_guard=target.guarding;
+    bool can_react=true,used_guard=guarding;
     if(rules_.combat_model==resolution::CombatModel::FunnelV1){
         resolution::DamageInput input;input.base=power;input.ratio=attack_effect?attack_effect->power_ratio:10000;input.kind=attack_effect?attack_effect->damage_kind:resolution::DamageKind::Normal;
-        input.attacker=actor.definition.stats;if(attack_effect && attack_effect->unbuffed_damage_bonus>0 && !std::ranges::any_of(target.statuses,active_buff)){input.attacker.damage_bonus=std::min<numeric::BasisPoints>(numeric::quantity_max,input.attacker.damage_bonus+attack_effect->unbuffed_damage_bonus);}input.defender=target.definition.stats;input.defender.invincible=input.defender.invincible || has_status(target,EffectKind::Invincible);input.guarding=target.guarding;
+        input.attacker=actor.definition.stats;if(attack_effect && attack_effect->unbuffed_damage_bonus>0 && !std::ranges::any_of(target.statuses,active_buff)){input.attacker.damage_bonus=std::min<numeric::BasisPoints>(numeric::quantity_max,input.attacker.damage_bonus+attack_effect->unbuffed_damage_bonus);}input.defender=target.definition.stats;input.defender.invincible=input.defender.invincible || has_status(target,EffectKind::Invincible);input.guarding=guarding;
         const resolution::RollKey key{rules_.random_seed,context.id,hit_index,resolution::identity(target.definition.id),0};
         const auto calculated=resolution::calculate_damage(input,key);damage=calculated.amount;can_react=calculated.outcome.counts_for_hit_passive();
-        used_guard=target.guarding && input.kind!=resolution::DamageKind::True && input.kind!=resolution::DamageKind::TrueDot && calculated.outcome.contact!=resolution::Contact::Invincible && calculated.outcome.contact!=resolution::Contact::Blocked;
+        used_guard=guarding && input.kind!=resolution::DamageKind::True && input.kind!=resolution::DamageKind::TrueDot && calculated.outcome.contact!=resolution::Contact::Invincible && calculated.outcome.contact!=resolution::Contact::Blocked;
         report=resolution::HitReport{calculated.outcome,input.kind,damage,0,0,0};
     }
     numeric::Quantity reflection=0;
@@ -818,7 +829,13 @@ ActionResult Battle::apply(const Action& action) {
     }
     // Only accepted primary commands (including blocked opportunity resolution) spend a budget unit.
     ActionResult result;
-    if(skill && !skill->basic && has_status(actor,EffectKind::Silence)){return reject(ActionError::ActorSilenced);}
+    const bool classic=rules_.timing==TimingProfile::ClassicATB;
+    const bool special=classic && skill && skill->classic_kind==ClassicSkillKind::Special;
+    const bool silencedSkill=skill && (classic?
+        skill->classic_kind==ClassicSkillKind::Ability || skill->classic_kind==ClassicSkillKind::Magic:!skill->basic);
+    if(silencedSkill && has_status(actor,EffectKind::Silence)){return reject(ActionError::ActorSilenced);}
+    if(classic && skill && actor.classic_sp<skill->sp_cost){return reject(ActionError::InsufficientSP);}
+    if(special && actor.classic_limit<10000){return reject(ActionError::LimitNotReady);}
     const auto root_context = make_context(active_, action.type, action.target, action.skill);
     result.action_context = root_context;
     last_consequence_events_ = 0;
@@ -830,16 +847,31 @@ ActionResult Battle::apply(const Action& action) {
     std::vector<PendingRevive> revives;
     if (action.type == ActionType::Guard) {
         fighters_[active_].guarding = true;
+        if(classic){
+            auto& unit=fighters_[active_];
+            const auto maximum=unit.definition.classic_max_sp;
+            const auto recovered=static_cast<std::uint32_t>(std::uint64_t{maximum}*15/100);
+            unit.classic_sp+=std::min(recovered,maximum-unit.classic_sp);
+        }
         result.events.push_back(Event{EventType::GuardSet, action.actor, {}, 0, round_, {}});
     } else if (action.type == ActionType::Skip) {
         result.events.push_back(Event{EventType::TurnSkipped, action.actor, {}, 0, round_, {}});
     } else if (!skill) {
         hit(active_, *target_index, false, {}, root_context, 1, 1, result.events, reactions, guarded, revives);
     } else {
+        if(classic){fighters_[active_].classic_sp-=skill->sp_cost;}
         auto& cooldowns = fighters_[active_].cooldowns;
         std::ranges::find(cooldowns, skill->id, &Cooldown::skill)->remaining = skill->cooldown;
         result.events.push_back(Event{EventType::SkillUsed, action.actor, skill->id, 0, round_, {}});
         execute_skill(active_,*target_index,*skill,root_context,result.events,reactions,guarded,revives,false,action.target_scope);
+    }
+    if(classic){
+        auto& unit=fighters_[active_];
+        if(special){unit.classic_limit=0;}
+        else if(std::ranges::any_of(result.events,[&](const Event& event){
+            return event.type==EventType::Attack && event.actor==action.actor &&
+                (event.amount>0 || (event.hit && event.hit->absorbed>0));
+        })){unit.classic_limit=std::min(10000u,unit.classic_limit+800u);}
     }
     observe_vigil(root_context,result.events,reactions);
     close_action(root_context, guarded, revives, result.events);
@@ -1009,6 +1041,7 @@ void Battle::advance(std::vector<Event>& events) {
         current_extra_.reset();
         extra_proc_counts_.clear();
         if (rules_.timing == TimingProfile::ActionBar) { select_bar_actor(); }
+        else if (rules_.timing == TimingProfile::ClassicATB) { select_classic_actor(); }
         else {
             do {
                 ++cursor_;
@@ -1032,6 +1065,57 @@ void Battle::advance(std::vector<Event>& events) {
     stamp(events, begin, turn_id_, turn_kind_);
     tick_periodics(events);
     } while(phase_==Phase::Running && fighters_[active_].health==0);
+}
+
+namespace {
+int classic_fill_step(const Fighter& fighter) {
+    return std::min(255,action_speed(fighter))*100/32;
+}
+}
+
+void Battle::tick_classic_atb(std::uint32_t ticks) {
+    if(rules_.timing!=TimingProfile::ClassicATB || phase_!=Phase::Running || ticks==0){return;}
+    if(logical_time_>std::numeric_limits<std::uint64_t>::max()-ticks){
+        throw std::overflow_error("Logical clock overflow");
+    }
+    for(auto& fighter:fighters_){
+        if((active_<fighters_.size() && &fighter==&fighters_[active_]) || fighter.health==0 || fighter.ap>=classic_atb_max){continue;}
+        const auto step=classic_fill_step(fighter);
+        const auto remaining=(classic_atb_max-fighter.ap+step-1)/step;
+        if(remaining<=ticks){
+            fighter.ap=classic_atb_max;
+            fighter.atb_ready_since=logical_time_+remaining;
+            fighter.atb_ready_speed=action_speed(fighter);
+        }else{
+            fighter.ap+=std::int64_t{ticks}*step;
+        }
+    }
+    logical_time_+=ticks;
+}
+
+void Battle::select_classic_actor() {
+    // The previous turn is closed. Every living unit can now fill, including its owner.
+    active_=fighters_.size();
+    std::uint32_t wait=classic_atb_max;
+    for(const auto& fighter:fighters_){
+        if(fighter.health==0){continue;}
+        const auto step=classic_fill_step(fighter);
+        wait=std::min(wait,static_cast<std::uint32_t>((classic_atb_max-fighter.ap+step-1)/step));
+    }
+    tick_classic_atb(wait);
+    for(std::size_t index=0;index<fighters_.size();++index){
+        const auto& fighter=fighters_[index];
+        if(fighter.health==0 || fighter.ap!=classic_atb_max){continue;}
+        if(active_==fighters_.size()){active_=index;continue;}
+        const auto& best=fighters_[active_];
+        if(std::tuple(fighter.atb_ready_since,-fighter.atb_ready_speed,fighter.definition.team,fighter.definition.formation_slot)<
+           std::tuple(best.atb_ready_since,-best.atb_ready_speed,best.definition.team,best.definition.formation_slot)){
+            active_=index;
+        }
+    }
+    fighters_[active_].ap=0;
+    fighters_[active_].atb_ready_since=0;
+    fighters_[active_].atb_ready_speed=0;
 }
 
 void Battle::select_bar_actor() {

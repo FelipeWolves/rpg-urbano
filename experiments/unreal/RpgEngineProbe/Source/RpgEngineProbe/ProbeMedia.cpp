@@ -4,6 +4,9 @@
 #include "MediaPlayer.h"
 #include "MediaTexture.h"
 #include "MediaSoundComponent.h"
+#include "Components/AudioComponent.h"
+#include "Kismet/GameplayStatics.h"
+#include "Sound/SoundWave.h"
 #include "Misc/ConfigCacheIni.h"
 #include "Engine/Canvas.h"
 #include "Engine/World.h"
@@ -27,15 +30,13 @@ namespace {
 FString MediaString(const TSharedPtr<FJsonObject>& object,const TCHAR* key){FString value;if(!object || !object->TryGetStringField(key,value)){throw std::runtime_error("Campo textual de midia invalido.");}return value;}
 double MediaNumber(const TSharedPtr<FJsonObject>& object,const TCHAR* key){double value=0;if(!object || !object->TryGetNumberField(key,value)){throw std::runtime_error("Campo numerico de midia invalido.");}return value;}
 }
-void AProbeArenaHUD::RequestAndroidOrientation(bool landscape){
-#if PLATFORM_ANDROID
-    const auto orientation=landscape?EDeviceScreenOrientation::LandscapeLeft:EDeviceScreenOrientation::Portrait;
+void AProbeArenaHUD::EnforceMobilePortrait(){
+#if PLATFORM_ANDROID || PLATFORM_IOS
+    constexpr auto orientation=EDeviceScreenOrientation::Portrait;
     if(FPlatformMisc::GetAllowedDeviceOrientation()!=orientation){
         FPlatformMisc::SetAllowedDeviceOrientation(orientation);
         Pointer.cancel_until_release();
     }
-#else
-    (void)landscape;
 #endif
 }
 
@@ -107,10 +108,9 @@ void AProbeArenaHUD::StartIntro(){
         IntroActive=true;IntroStarted=FPlatformTime::Seconds();IntroHold=-1;Pointer.cancel_until_release();
 #if PLATFORM_ANDROID
         RestoreHub3DCamera();
-        const bool wide=asset->size.width>asset->size.height;
-        IntroAndroidOrientation=wide?Orientation::Landscape:Orientation::Portrait;
+        IntroAndroidOrientation=Orientation::Portrait;
         IntroRotationStarted=IntroStarted;
-        RequestAndroidOrientation(wide);
+        EnforceMobilePortrait();
 #endif
         if(!IntroPlayer->OpenFile(path)){IntroFlow.fail(IntroTicket,MediaFailure::OpenFailed);}
     }catch(const std::exception&){StopIntro();Message=TEXT("Abertura indisponível; hub preservado.");OpenInfo(TEXT("Mídia local"),{"Abertura indisponivel. Confira os arquivos locais; o hub continua acessivel."});}
@@ -126,14 +126,179 @@ void AProbeArenaHUD::StopIntro(){
 #if PLATFORM_ANDROID
     if(IntroActive){
         HubView=HubView::Focused;
-        RequestAndroidOrientation(false);
+        EnforceMobilePortrait();
         if(!IsActorBeingDestroyed()){SavePresentationPreferences();}
     }
     IntroAndroidOrientation=Orientation::Keep;
 #endif
     IntroSound=nullptr;IntroTexture=nullptr;IntroPlayer=nullptr;IntroActive=false;IntroHold=-1;IntroFlow.cancel();IntroStartGate.reset();
 }
+namespace {
+constexpr TCHAR CombatAudioSection[]=TEXT("Lobo.CombatAudio");
+FString CombatAudioPath(){
+#if PLATFORM_ANDROID
+    const FString appData=FPaths::ProjectPersistentDownloadDir();
+    if(!appData.IsEmpty()){return appData/TEXT("Presentation/combat-audio-v1.ini");}
+#endif
+    return FPaths::ProjectSavedDir()/TEXT("Presentation/combat-audio-v1.ini");
+}
+constexpr float KouryshuuBaseVolume=0.45f;
+constexpr float KouryshuuDuckVolume=0.58f;
+}
+
+float AProbeArenaHUD::CombatAudioGain(int32 channel) const {
+    return CombatAudioMuted?0.f:CombatMasterVolume*channel/10000.f;
+}
+
+void AProbeArenaHUD::LoadCombatAudioPreferences(){
+    const FString path=CombatAudioPath();
+    if(IFileManager::Get().FileExists(*path)){
+        FConfigFile config;
+        config.Read(path);
+        config.GetInt(CombatAudioSection,TEXT("Master"),CombatMasterVolume);
+        config.GetInt(CombatAudioSection,TEXT("Music"),CombatMusicVolume);
+        config.GetInt(CombatAudioSection,TEXT("Effects"),CombatEffectsVolume);
+        config.GetBool(CombatAudioSection,TEXT("Muted"),CombatAudioMuted);
+    }else if(GConfig && !GGameUserSettingsIni.IsEmpty()){
+        GConfig->GetInt(CombatAudioSection,TEXT("Master"),CombatMasterVolume,GGameUserSettingsIni);
+        GConfig->GetInt(CombatAudioSection,TEXT("Music"),CombatMusicVolume,GGameUserSettingsIni);
+        GConfig->GetInt(CombatAudioSection,TEXT("Effects"),CombatEffectsVolume,GGameUserSettingsIni);
+        GConfig->GetBool(CombatAudioSection,TEXT("Muted"),CombatAudioMuted,GGameUserSettingsIni);
+    }
+    CombatMasterVolume=FMath::Clamp(CombatMasterVolume,0,100);
+    CombatMusicVolume=FMath::Clamp(CombatMusicVolume,0,100);
+    CombatEffectsVolume=FMath::Clamp(CombatEffectsVolume,0,100);
+    UE_LOG(LogTemp,Display,TEXT("COMBAT_AUDIO_LOADED master=%d music=%d effects=%d muted=%d"),CombatMasterVolume,CombatMusicVolume,CombatEffectsVolume,CombatAudioMuted);
+}
+
+void AProbeArenaHUD::SaveCombatAudioPreferences(){
+    if(KouryshuuMusic){KouryshuuMusic->SetVolumeMultiplier(KouryshuuBaseVolume*CombatAudioGain(CombatMusicVolume)*KouryshuuDuckingGain);}
+    const FString path=CombatAudioPath();
+    const FString temporary=path+TEXT(".tmp");
+    const FString contents=FString::Printf(TEXT("[%s]\nMaster=%d\nMusic=%d\nEffects=%d\nMuted=%s\n"),
+        CombatAudioSection,CombatMasterVolume,CombatMusicVolume,CombatEffectsVolume,CombatAudioMuted?TEXT("True"):TEXT("False"));
+    auto& files=IFileManager::Get();
+    files.MakeDirectory(*FPaths::GetPath(path),true);
+    if(!FFileHelper::SaveStringToFile(contents,*temporary,FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM)){
+        UE_LOG(LogTemp,Warning,TEXT("COMBAT_AUDIO_SAVE_FAILED write"));
+        return;
+    }
+    if(!files.Move(*path,*temporary,true)){
+        UE_LOG(LogTemp,Warning,TEXT("COMBAT_AUDIO_SAVE_FAILED move"));
+        return;
+    }
+    UE_LOG(LogTemp,Display,TEXT("COMBAT_AUDIO_SAVED music_gain=%.3f effects_gain=%.3f"),CombatAudioGain(CombatMusicVolume),CombatAudioGain(CombatEffectsVolume));
+}
+
+void AProbeArenaHUD::PlayCombatImpactSound(){
+    const float gain=CombatAudioGain(CombatEffectsVolume);
+    if(gain<=0.f){return;}
+    if(auto* ping=LoadObject<USoundBase>(nullptr,TEXT("/Engine/EngineSounds/1kSineTonePing.1kSineTonePing"))){
+        UGameplayStatics::PlaySound2D(this,ping,0.08f*gain);
+        if(KouryshuuMusic && CombatAudioGain(CombatMusicVolume)>0.f){
+            KouryshuuDuckingUntil=GetWorld()->GetTimeSeconds()+0.22;
+            UE_LOG(LogTemp,VeryVerbose,TEXT("KOURYSHUU_MUSIC_DUCK"));
+        }
+    }
+}
+
+void AProbeArenaHUD::DrawCombatAudioOptions(){
+    const auto frame=plan_hub_frame({static_cast<uint32>(Canvas->SizeX),static_cast<uint32>(FMath::Max(400,Canvas->SizeY))},0,HubInsets);
+    if(PlayerOwner->WasInputKeyJustPressed(EKeys::Escape) || Flow.screen()!=UiScreen::Arena){
+        CombatAudioOptions=false;Pointer.cancel_until_release();return;
+    }
+    if(!frame){return;}
+    const float width=FMath::Min(440.0,frame->safe.width-24.0);
+    constexpr float height=348.f, touch=48.f;
+    const float x=frame->safe.x+(frame->safe.width-width)*0.5;
+    const float y=frame->safe.y+(frame->safe.height-height)*0.5;
+    DrawRect(FLinearColor(0.022f,0.046f,0.073f,0.97f),x,y,width,height);
+    DrawRect(HubCyan,x,y,width,2.f);
+    DrawText(TEXT("Áudio de combate"),FColor::White,x+16,y+12,HubBodyFont);
+    const auto button=[&](float bx,float by,float bw,const FString& label){
+        const Rect rect{bx,by,bw,touch};
+        const bool over=contains(rect,Input.x,Input.y);
+        DrawRect(over?FLinearColor(0.14f,0.32f,0.39f):FLinearColor(0.08f,0.20f,0.32f),bx,by,bw,touch);
+        DrawText(label,FColor::White,bx+12,by+14,HubBodyFont,0.8f);
+        return pointer_clicked(Input,rect);
+    };
+    const auto row=[&](const TCHAR* label,int32& volume,float top){
+        DrawText(FString::Printf(TEXT("%s  %d%%"),label,volume),FColor::White,x+16,top+14,HubBodyFont,0.85f);
+        int32 delta=0;
+        if(button(x+width-116.f,top,48.f,TEXT("−"))){delta=-10;}
+        if(button(x+width-62.f,top,48.f,TEXT("+"))){delta=10;}
+        const auto changed=FMath::Clamp(volume+delta,0,100);
+        if(changed!=volume){volume=changed;SaveCombatAudioPreferences();}
+    };
+    row(TEXT("Geral"),CombatMasterVolume,y+46);
+    row(TEXT("Música"),CombatMusicVolume,y+101);
+    row(TEXT("Efeitos"),CombatEffectsVolume,y+156);
+    if(button(x+14,y+211,width-28.f,CombatAudioMuted?TEXT("Mudo: ligado"):TEXT("Mudo: desligado"))){
+        CombatAudioMuted=!CombatAudioMuted;
+        SaveCombatAudioPreferences();
+    }
+    const float half=(width-34.f)*0.5f;
+    if(button(x+14,y+272,half,TEXT("Testar efeito"))){PlayCombatImpactSound();}
+    if(button(x+20+half,y+272,half,TEXT("Voltar"))){CombatAudioOptions=false;Pointer.cancel_until_release();}
+}
+
+void AProbeArenaHUD::UpdateKouryshuuMusic(){
+    const auto screen=Flow.screen();
+    const bool paused=screen==UiScreen::Pause || screen==UiScreen::AbandonConfirm;
+    if(!IsKouryshuuScore() || (screen!=UiScreen::Arena && !paused)){
+        StopKouryshuuMusic(true);
+        return;
+    }
+    if(!KouryshuuMusicRequested && !paused){
+        KouryshuuMusicRequested=true;
+        auto* track=LoadObject<USoundWave>(nullptr,TEXT("/Game/Audio/Battle/spookloopable.spookloopable"));
+        if(track){
+            track->bLooping=true;
+            track->VirtualizationMode=EVirtualizationMode::PlayWhenSilent;
+            KouryshuuMusic=UGameplayStatics::CreateSound2D(this,track,KouryshuuBaseVolume*CombatAudioGain(CombatMusicVolume),1.f,0.f,nullptr,false,false);
+        }
+        if(KouryshuuMusic){
+            KouryshuuMusic->FadeIn(0.70f,1.f,0.f,EAudioFaderCurve::SCurve);
+            UE_LOG(LogTemp,Display,TEXT("KOURYSHUU_MUSIC_START loop=1 duration=%.2f fade_in=0.70"),track->Duration);
+        }else{UE_LOG(LogTemp,Warning,TEXT("KOURYSHUU_MUSIC_UNAVAILABLE"));}
+    }
+    if(KouryshuuMusic){
+        KouryshuuMusic->SetPaused(paused);
+        if(!paused){
+            const bool ducking=GetWorld()->GetTimeSeconds()<KouryshuuDuckingUntil;
+            const float target=ducking?KouryshuuDuckVolume:1.f;
+            const float step=FMath::Min(GetWorld()->GetDeltaSeconds(),0.1f);
+            const float next=FMath::FInterpConstantTo(KouryshuuDuckingGain,target,step,ducking?8.f:1.6f);
+            if(next!=KouryshuuDuckingGain){
+                KouryshuuDuckingGain=next;
+                KouryshuuMusic->SetVolumeMultiplier(KouryshuuBaseVolume*CombatAudioGain(CombatMusicVolume)*next);
+            }
+        }
+    }
+}
+void AProbeArenaHUD::StopKouryshuuMusic(bool fade){
+    if(KouryshuuMusic){
+        auto* music=KouryshuuMusic.Get();
+        KouryshuuMusic=nullptr;
+        const bool audible=CombatAudioGain(CombatMusicVolume)>0.f &&
+            music->GetPlayState()!=EAudioComponentPlayState::Paused && music->IsPlaying();
+        if(fade && audible){
+            music->bAutoDestroy=true;
+            music->FadeOut(0.50f,0.f,EAudioFaderCurve::SCurve);
+            UE_LOG(LogTemp,Display,TEXT("KOURYSHUU_MUSIC_FADE_OUT duration=0.50"));
+        }else{
+            music->Stop();
+            music->DestroyComponent();
+            UE_LOG(LogTemp,Display,TEXT("KOURYSHUU_MUSIC_STOP"));
+        }
+    }
+    KouryshuuMusicRequested=false;
+    KouryshuuDuckingGain=1.f;
+    KouryshuuDuckingUntil=0;
+}
 void AProbeArenaHUD::EndPlay(const EEndPlayReason::Type reason){
+    CloseBossGallery();
+    StopKouryshuuMusic();
     if(HubNavigationWidget){HubNavigationWidget->RemoveFromParent();}
     HideBattleBackdrop();
     if(BattleBackdrop){BattleBackdrop->GetOwner()->Destroy();}CloseStoryVideo(false);CloseLocalTextOverlay(false);CloseAtlasGallery();StopRhythmAudio();DestroyTargetMarker();StopIntro();Super::EndPlay(reason);}

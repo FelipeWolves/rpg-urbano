@@ -244,7 +244,7 @@ void AProbeArenaHUD::DrawStoryShelf(const rpg::presentation::Rect& safe){
             StoryShelfFirst=FMath::Min(first+capacity,count-capacity);Pointer.cancel_until_release();return;
         }
     }
-    if(button(StoryQaFromLibrary?TEXT("Voltar à Biblioteca"):StoryShelfBook?TEXT("Voltar à estante"):StoryQaFromTerminal?TEXT("Voltar ao Terminal"):TEXT("Voltar ao Hub"),{x,footer,width*0.33,42})){
+    if(button(StoryQaFromLibrary?TEXT("‹ Compêndios"):StoryShelfBook?TEXT("‹ Compêndios"):StoryQaFromTerminal?TEXT("Voltar ao Terminal"):TEXT("Voltar ao Hub"),{x,footer,width*0.33,42})){
         BackFromStoryQa();return;
     }
     if(!StoryShelfBook){
@@ -343,21 +343,49 @@ void AProbeArenaHUD::DrawLibraryBooks(const rpg::presentation::Rect& safe,bool m
     const int32 maxFirst=count-visible;
     const int32 first=LibraryFirstBook=FMath::Clamp(LibraryFirstBook,0,maxFirst);
     const double dx=Input.x-Input.origin_x,dy=Input.y-Input.origin_y;
-    const double arrowY=shelf.y+(shelf.height-44)*0.5;
-    const bool previous=first>0 && button(TEXT("<"),{shelf.x,arrowY,38,44});
-    const bool next=first<maxFirst && button(TEXT(">"),{shelf.x+shelf.width-38,arrowY,38,44});
-    const bool swipe=Input.released && !Input.cancelled && contains(shelf,Input.origin_x,Input.origin_y) &&
-        FMath::Abs(dx)>=32 && FMath::Abs(dx)>FMath::Abs(dy);
+    const double now=GetWorld()->GetTimeSeconds();
+    constexpr double duration=0.28,arrowSize=48.0;
+    const auto arrow=[&](int32 direction, bool enabled){
+        if(!enabled){return false;}
+        const double ax=direction<0?shelf.x:shelf.x+shelf.width-arrowSize;
+        const rpg::presentation::Rect hit{ax,shelf.y+(shelf.height-arrowSize)*0.5,arrowSize,arrowSize};
+        const bool clicked=pointer_clicked(Input,hit);
+        const bool hover=InputWindowActive && contains(hit,Input.x,Input.y);
+        const double age=now-LibraryTransitionStart;
+        const float pulse=LibraryTransitionStart>=0 && age<duration &&
+            (LibraryFirstBook-LibraryOutgoingFirst)*direction>0?float(1.0-age/duration):0.f;
+        const float cx=float(hit.x+arrowSize*0.5),cy=float(hit.y+arrowSize*0.5);
+        const auto chevron=[&](FLinearColor color,float thickness){
+            DrawLine(cx-direction*5,cy-10,cx+direction*6,cy,color,thickness);
+            DrawLine(cx+direction*6,cy,cx-direction*5,cy+10,color,thickness);
+        };
+        DrawRect(FLinearColor(0.03f,0.08f,0.16f,0.82f),hit.x,hit.y,arrowSize,arrowSize);
+        if(hover || clicked || pulse>0){chevron(FLinearColor(0.15f,0.55f,1.f,0.20f+pulse*0.55f),9.f);}
+        chevron(hover || clicked || pulse>0?FLinearColor(0.30f,0.72f,1.f):FLinearColor::White,3.f);
+        return clicked;
+    };
+    const bool fading=LibraryTransitionStart>=0 && now-LibraryTransitionStart<duration;
+    const bool previous=arrow(-1,first>0 || (fading && LibraryOutgoingFirst>0));
+    const bool next=arrow(1,first<maxFirst || (fading && LibraryOutgoingFirst<maxFirst));
+    const bool horizontal=!Input.cancelled && contains(shelf,Input.origin_x,Input.origin_y) &&
+        FMath::Abs(dx)>FMath::Abs(dy) && FMath::Abs(dx)>6;
+    const bool swipe=Input.released && horizontal && FMath::Abs(dx)>=32;
+    const double drag=horizontal && (Input.down || swipe) && !HubReducedMotion?
+        FMath::Clamp(dx,-shelf.width*0.30,shelf.width*0.30):0.0;
     if(previous || next || swipe){
-        LibraryFirstBook=FMath::Clamp(first+((previous || (swipe && dx>0))?-1:1),0,maxFirst);
+        const int32 direction=previous || (swipe && dx>0)?-1:1;
+        LibraryFirstBook=FMath::Clamp(first+direction,0,maxFirst);
         if(LibraryFirstBook!=first){
-            LibrarySelectedBook=books[LibraryFirstBook+(next || (swipe && dx<0)?visible-1:0)].book;
+            LibraryOutgoingFirst=first;
+            LibraryTransitionStart=now;
+            LibrarySlideOffset=swipe?drag:0.0;
+            LibrarySelectedBook=books[LibraryFirstBook+(direction>0?visible-1:0)].book;
         }
-        Pointer.cancel_until_release();return;
+        Pointer.cancel_until_release();
     }
 
     const double bookGap=compact?0.0:22.0;
-    const double slotWidth=(shelf.width-88-bookGap*(visible-1))/visible;
+    const double slotWidth=(shelf.width-2*arrowSize-bookGap*(visible-1))/visible;
     const double coverHeight=shelf.height*(compact?0.84:0.78);
     constexpr FLinearColor coverGlows[]={
         FLinearColor(0.20f,0.38f,1.00f), // Volume 1 · azul
@@ -366,33 +394,54 @@ void AProbeArenaHUD::DrawLibraryBooks(const rpg::presentation::Rect& safe,bool m
         FLinearColor(0.62f,0.46f,1.00f), // Volume 4 · violeta
         FLinearColor(0.97f,0.29f,0.19f)  // Volume 5 · vermelho
     };
-    for(int32 slot=0;slot<visible;++slot){
-        const auto& book=books[first+slot];
-        auto* texture=LoadStoryDisplayCover(book.book);
-        const double ratio=texture?double(texture->GetSizeX())/texture->GetSizeY():0.70;
-        const double w=0.70*FMath::Min(slotWidth*(compact?0.86:0.92),coverHeight*ratio);
-        const double h=w/ratio;
-        const double centerX=shelf.x+44+slot*(slotWidth+bookGap)+slotWidth*0.5;
-        const rpg::presentation::Rect cover{centerX-w*0.5,shelf.y+(shelf.height-h)*0.5,w,h};
-        const bool active=LibrarySelectedBook==book.book;
-        const bool hover=InputWindowActive && contains(cover,Input.x,Input.y);
-        const auto& glow=coverGlows[book.book-1];
-        const float glowStrength=active?0.075f:hover?0.040f:0.022f;
-        const int32 haloRadius=active?18:12;
-        for(int32 spread=haloRadius;spread>=2;spread-=2){
-            DrawRect(FLinearColor(0,0,0,0.045f),cover.x-spread+3,cover.y-spread+5,
-                w+2*spread,h+2*spread);
-            const float alpha=glowStrength*FMath::Lerp(1.25f,0.75f,float(spread-2)/float(haloRadius-2));
-            DrawRect(FLinearColor(glow.R,glow.G,glow.B,alpha),cover.x-spread,cover.y-spread,
-                w+2*spread,h+2*spread);
+    const auto drawBooks=[&](int32 page,double offset,float opacity,bool interactive){
+        for(int32 slot=0;slot<visible;++slot){
+            const auto& book=books[page+slot];
+            auto* texture=LoadStoryDisplayCover(book.book);
+            const double ratio=texture?double(texture->GetSizeX())/texture->GetSizeY():0.70;
+            const double w=0.70*FMath::Min(slotWidth*(compact?0.86:0.92),coverHeight*ratio);
+            const double h=w/ratio;
+            const double centerX=shelf.x+arrowSize+offset+slot*(slotWidth+bookGap)+slotWidth*0.5;
+            const rpg::presentation::Rect cover{centerX-w*0.5,shelf.y+(shelf.height-h)*0.5,w,h};
+            const double left=FMath::Max(cover.x,shelf.x+arrowSize);
+            const double right=FMath::Min(cover.x+w,shelf.x+shelf.width-arrowSize);
+            if(right<=left){continue;}
+            const auto clippedRect=[&](FLinearColor ink,double xx,double yy,double ww,double hh){
+                const double start=FMath::Max(xx,shelf.x+arrowSize),end=FMath::Min(xx+ww,shelf.x+shelf.width-arrowSize);
+                if(end>start){DrawRect(ink,start,yy,end-start,hh);}
+            };
+            const bool active=LibrarySelectedBook==book.book;
+            const bool hover=InputWindowActive && contains(cover,Input.x,Input.y);
+            const auto& glow=coverGlows[book.book-1];
+            const float glowStrength=active?0.075f:hover?0.040f:0.022f;
+            const int32 haloRadius=active?18:12;
+            for(int32 spread=haloRadius;spread>=2;spread-=2){
+                clippedRect(FLinearColor(0,0,0,0.045f*opacity),cover.x-spread+3,cover.y-spread+5,
+                    w+2*spread,h+2*spread);
+                const float alpha=glowStrength*FMath::Lerp(1.25f,0.75f,float(spread-2)/float(haloRadius-2))*opacity;
+                clippedRect(FLinearColor(glow.R,glow.G,glow.B,alpha),cover.x-spread,cover.y-spread,
+                    w+2*spread,h+2*spread);
+            }
+            if(texture){
+                DrawTexture(texture,left,cover.y,right-left,h,(left-cover.x)/w,0,(right-left)/w,1,FLinearColor(1,1,1,opacity),BLEND_Translucent);
+            }else{
+                clippedRect(FLinearColor(0.035f,0.063f,0.105f,0.88f*opacity),cover.x,cover.y,w,h);
+                label(FString::Printf(TEXT("Volume %u"),book.book),{cover.x+8,cover.y+h*0.5,w-16,22},FColor(255,255,255,uint8(255*opacity)));
+            }
+            if(interactive && pointer_clicked(Input,cover)){LibrarySelectedBook=book.book;Pointer.cancel_until_release();}
         }
-        if(texture){
-            DrawTexture(texture,cover.x,cover.y,w,h,0,0,1,1,FLinearColor::White,BLEND_Opaque);
-        }else{
-            DrawRect(FLinearColor(0.035f,0.063f,0.105f,0.88f),cover.x,cover.y,w,h);
-            label(FString::Printf(TEXT("Volume %u"),book.book),{cover.x+8,cover.y+h*0.5,w-16,22},FColor::White);
-        }
-        if(pointer_clicked(Input,cover)){LibrarySelectedBook=book.book;Pointer.cancel_until_release();}
+    };
+    const double progress=HubReducedMotion || LibraryTransitionStart<0?1.0:
+        FMath::Clamp((now-LibraryTransitionStart)/duration,0.0,1.0);
+    if(progress<1.0 && LibraryOutgoingFirst>=0 && LibraryOutgoingFirst<=maxFirst){
+        const double direction=LibraryFirstBook>LibraryOutgoingFirst?-1.0:1.0;
+        const double travel=shelf.width*0.55;
+        const double ease=1.0-FMath::Square(1.0-progress);
+        const double slide=FMath::Lerp(LibrarySlideOffset,direction*travel,ease);
+        drawBooks(LibraryOutgoingFirst,slide,float(1.0-ease),false);
+        drawBooks(LibraryFirstBook,slide-direction*travel,float(ease),false);
+    }else{
+        drawBooks(LibraryFirstBook,drag,1.f,!swipe && !previous && !next);
     }
 
     const auto& book=books[LibrarySelectedBook-1];

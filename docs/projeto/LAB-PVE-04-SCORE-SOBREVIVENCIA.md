@@ -1,4 +1,7 @@
-> **Kouryshuu na prévia local.** Abra Terminal → Monotrilho → Mais modos → **Kouryshuu — pontuação por dano**, ou use o [atalho direto](../../Abrir-Preview-Kouryshuu.cmd). O chefe usa o Blender revisado com a cauda reposicionada e quatro malhas estáticas independentes. A janela já existente conta 12 ações aceitas. O total de dano e o recibo usam o mesmo sistema de pontuação de QA. O rig, as animações e o kit próprio do chefe ficam pendentes.
+> **Teste no Pixel 7 virtual em 04/12/2026.** No APK código 5, o toque abriu o encontro via Terminal e Monotrilho. A A1 acertou o Kouryshuu, o fundo mobile carregou e a janela terminou em 12/12 ações. A tela de resultado e o recibo mostraram 13.750 pontos consolidados. Retorno ao Terminal confirmado. Em retrato, a barra principal de vida cobre parte da cabeça do chefe.
+
+
+> **Kouryshuu na prévia local.** Abra Terminal → Monotrilho → Mais modos → **Kouryshuu — pontuação por dano**, ou use o [atalho direto](../../version_pre_alfa_0.0.0.48.06-previa-kouryshuu.cmd). O chefe usa o Blender revisado com a cauda reposicionada e quatro malhas estáticas independentes. A janela já existente conta 12 ações aceitas. O total de dano e o recibo usam o mesmo sistema de pontuação de QA. O rig, as animações e o kit próprio do chefe ficam pendentes.
 
 
 # LAB-PVE-04 — pontuação, sobrevivência e recibo

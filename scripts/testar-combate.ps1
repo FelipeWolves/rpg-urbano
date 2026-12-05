@@ -157,9 +157,9 @@ if ($visualMatch.Groups[1].Value -ne $visualMatch.Groups[2].Value) { throw 'Test
 $presentationResults=@($messages | Where-Object {$_ -eq 'PRESENTATION_TESTS_RESULT passed=6 total=6'})
 if($presentationResults.Count -ne 1){throw 'Presentation contracts failed or missing'}
 [ordered]@{CheckedUtc=[DateTime]::UtcNow.ToString('o');Passed=6;Total=6;Scope='Native shield display, information data, candidate filtering and gesture; no UI validation';EngineExecuted=$false} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $root 'docs/relatorios/atuais/VIS-01-INTERACAO.json') -Encoding utf8
-$classicResults=@($messages | Where-Object {$_ -eq 'CLASSIC_VIS_TESTS_RESULT passed=6 total=6'})
+$classicResults=@($messages | Where-Object {$_ -eq 'CLASSIC_VIS_TESTS_RESULT passed=8 total=8'})
 if($classicResults.Count -ne 1){throw 'Classic presentation contracts failed or missing'}
-[ordered]@{CheckedUtc=[DateTime]::UtcNow.ToString('o');Passed=6;Total=6;Scope='Native Classic adapter, defense, targets, information, atomicity and battle completion; no Unreal UI';EngineExecuted=$false} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $root 'docs/relatorios/atuais/VIS-01-CLASSICO.json') -Encoding utf8
+[ordered]@{CheckedUtc=[DateTime]::UtcNow.ToString('o');Passed=8;Total=8;Scope='Native Classic adapter, SP and Limit, ATB clock, defense, targets, information, atomicity and battle completion; no Unreal UI';EngineExecuted=$false} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $root 'docs/relatorios/atuais/VIS-01-CLASSICO.json') -Encoding utf8
 $shieldResults=@($messages | Where-Object {$_ -eq 'STANDARD_SHIELD_TESTS_RESULT passed=14 total=14'})
 if($shieldResults.Count -ne 1){throw 'Standard shield tests failed or missing'}
 [ordered]@{CheckedUtc=[DateTime]::UtcNow.ToString('o');Passed=14;Total=14;Scope='Native standard shield contracts; no Unreal runtime or visual acceptance';EngineExecuted=$false} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $root 'docs/relatorios/atuais/ESC-01-PADRAO.json') -Encoding utf8

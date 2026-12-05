@@ -15,8 +15,8 @@ A arte anterior não foi apagada. Catálogo antigo preservado em `data/presentat
 
 ## Como testar
 
-1. **Abrir-Preview.cmd**: prévia atual,1280×720, sem abrir o editor para edição.
-2. **Abrir-Preview-Mobile.cmd**: janela450×800 com apresentação Mobile forçada. É o mesmo executável Windows; não é Android, não simula GPU/mobile nem comprova toque.
+1. **version_pre_alfa_0.0.0.48.06-previa-windows.cmd**: prévia atual,1280×720, sem abrir o editor para edição.
+2. **version_pre_alfa_0.0.0.48.06-previa-windows-retrato.cmd**: janela450×800 com apresentação Mobile forçada. É o mesmo executável Windows; não é Android, não simula GPU/mobile nem comprova toque.
 3. **Abrir-Editor.cmd**: projeto estável; clique Play. Não abrir stages antigos em build/p para avaliar esta alteração.
 4. Conferir correspondência das sete placas com a imagem, leitura, cliques e painéis. Terminal → Batalha de laboratório → Voltar ao hub deve preservar a sessão existente.
 5. Testar Esquerda/Centro/Direita e panorama/foco; todos os destinos também ficam no dock inferior.

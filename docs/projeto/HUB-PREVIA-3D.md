@@ -2,7 +2,7 @@
 
 # Prévia 3D da Praça e do Terminal
 
-Abra Abrir-Preview-Hub3D.cmd para testar a cena em uma janela. O atalho normal continua abrindo o panorama. A prévia usa uma área separada do mesmo mapa, construída em tempo de execução com formas básicas da Unreal. A imagem atual serviu de referência de composição. O panorama e as fachadas detalhadas ficam para outra etapa.
+Abra version_pre_alfa_0.0.0.48.06-previa-hub-3d.cmd para testar a cena em uma janela. O atalho normal continua abrindo o panorama. A prévia usa uma área separada do mesmo mapa, construída em tempo de execução com formas básicas da Unreal. A imagem atual serviu de referência de composição. O panorama e as fachadas detalhadas ficam para outra etapa.
 
 Clique em TERMINAL para aproximar a câmera e abrir os bilhetes. Os controles de setor e o atalho 2D estão no [roteiro do Terminal 3D](2026-11-28_terminal-3d-setores-atalho_v01.md). A seta Voltar externa retorna ao Hub. A seta interna do atalho retorna ao setor do Terminal. Observe quanto a fonte e o banco se deslocam em relação à fachada durante a aproximação. A opção de movimento reduzido faz o corte de câmera imediato.
 

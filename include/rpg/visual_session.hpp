@@ -26,6 +26,7 @@ public:
     [[nodiscard]] VisualResult submit(std::uint64_t revision,std::uint32_t slot,std::string target);
     [[nodiscard]] VisualResult submit_action(std::uint64_t revision,const Action& action);
     [[nodiscard]] VisualResult step_automatic();
+    void tick_classic_atb(std::uint32_t ticks,bool submenu,bool active){if(!stopped_ && (active || !submenu)){session_.tick_classic_atb(ticks);}}
     void reset();
     [[nodiscard]] std::optional<VisualCue> next_visual_cue(){return visual_events_.pop();}
     [[nodiscard]] std::size_t pending_visual_cues() const noexcept {return visual_events_.size();}

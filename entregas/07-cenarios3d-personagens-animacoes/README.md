@@ -34,11 +34,11 @@ O piloto de 03/12/2026 adiciona quatro peças à fachada do Terminal no Hub 3D. 
 
 - **Arquivos** — Os [modelos originais em GLB](terminal-3d/tripo-out/) estão no commit `7dcad7b`. Na Unreal, abra `Content → Hub → TerminalKit` para encontrar malhas, materiais e texturas.
 - **Conferido** — Compilação Win64, carregamento das quatro peças, geometria em panorama e vínculos entre materiais e texturas.
-- **Validação pendente** — Abrir a [prévia do Hub 3D](../../Abrir-Preview-Hub3D.cmd), conferir cores e iluminação no panorama e depois a composição na aproximação pela esquerda, centro e direita. A captura automatizada saiu em cinza. EXE e APK anteriores ainda não incluem o piloto.
+- **Validação pendente** — Abrir a [prévia do Hub 3D](../../version_pre_alfa_0.0.0.48.06-previa-hub-3d.cmd), conferir cores e iluminação no panorama e depois a composição na aproximação pela esquerda, centro e direita. A captura automatizada saiu em cinza. EXE e APK anteriores ainda não incluem o piloto.
 
 ## Elenco 3D da História — 03/12/2026
 
-**Batalha de teste.** O [atalho do elenco](../../Abrir-Preview-Elenco-Batalha.cmd) abre Felipe, Filhote, Dálmata e Michel no mesmo time contra ECO-1 e ECO-2. Os três aliados usam uma habilidade básica provisória e as animações de teste dos rigs. Os kits e as animações de ataque próprios seguem pendentes. Progresso e formações do cenário de QA usam arquivos separados.
+**Batalha de teste.** O [atalho do elenco](../../version_pre_alfa_0.0.0.48.06-previa-elenco-batalha.cmd) abre Felipe, Filhote, Dálmata e Michel no mesmo time contra ECO-1 e ECO-2. Os três aliados usam uma habilidade básica provisória e as animações de teste dos rigs. Os kits e as animações de ataque próprios seguem pendentes. Progresso e formações do cenário de QA usam arquivos separados.
 
 Na prévia local, abra **Biblioteca → Atlas Geral** e selecione o retrato do personagem. Arraste para girar e toque no modelo para reproduzir a animação de teste. Com Movimento Reduzido ativo, a rotação continua disponível.
 
@@ -178,3 +178,11 @@ Coloque documentos/imagens/vídeos desta área em **recebidos/**, nesta pasta. P
 
 
 </details>
+
+## Elenco recebido — 05/12/2026
+
+| Personagem | Resultado da validação | Integração |
+|---|---|---|
+| Gib / Filhote v02 | A caminhada de prova passou na inspeção visual depois do retargeting com a pose de referência preservada. | Malha, esqueleto, material, textura e repouso em `Content/Characters/Elenco/GibV02`. Usa a ficha e as regras existentes do Gib no Atlas e na batalha de teste. |
+| Jackky | A caminhada de prova passou na inspeção visual com a pose de referência preservada. | Malha, esqueleto, material, textura e repouso em `Content/Characters/Elenco/Jackky`. Disponível no Atlas, com ficha de combate pendente. |
+| Igor / Mestiço v02 | A malha estica na região dos bolsos durante a caminhada. | Aguardando revisão da geometria e dos pesos nessa região. O Igor / Dálmata anterior segue no jogo. |

@@ -18,7 +18,8 @@ enum class Phase { Running, Finished };
 enum class ActionType { Attack, Guard, Skill, Skip };
 enum class EndReason { Elimination, ActionLimit, TechnicalLimit };
 enum class LimitOutcome { Draw, DefeatA, DefeatB };
-enum class TimingProfile { FixedRounds, ActionBar };
+enum class TimingProfile { FixedRounds, ActionBar, ClassicATB };
+inline constexpr std::int64_t action_bar_max=1'000'000, classic_atb_max=10'000;
 enum class TurnKind { Natural, Extra };
 enum class TickPolicy { NaturalOnly, EveryTurn };
 enum class TargetRule { Enemy, Ally, Self, EnemyTeam };
@@ -81,6 +82,7 @@ struct EffectDefinition {
     OperationScope operation_scope=OperationScope::CommonOnly;
     bool operator==(const EffectDefinition&) const = default;
 };
+enum class ClassicSkillKind { Ability, Martial, Magic, Special };
 struct SkillDefinition {
     std::string id;
     std::string owner;
@@ -89,6 +91,8 @@ struct SkillDefinition {
     std::vector<EffectDefinition> effects;
     TickPolicy cooldown_clock = TickPolicy::NaturalOnly;
     bool basic=false;
+    ClassicSkillKind classic_kind=ClassicSkillKind::Ability;
+    std::uint32_t sp_cost=0;
     bool operator==(const SkillDefinition&) const = default;
 };
 
@@ -119,7 +123,7 @@ enum class ActionError {
     None, BattleFinished, UnknownActor, ActorDefeated, NotActorsTurn,
     UnknownAction, UnexpectedGuardTarget, UnknownTarget, FriendlyTarget, TargetDefeated,
     GuardDisabled, UnknownSkill, SkillOnCooldown, InvalidSkillTarget, ActorBlocked, NotBlocked,
-    SkillConditionNotMet, ActorSilenced
+    SkillConditionNotMet, ActorSilenced, InsufficientSP, LimitNotReady
 };
 enum class EventType {
     Attack, GuardSet, GuardConsumed, FighterDefeated,
@@ -150,6 +154,7 @@ struct Definition {
     EntityRole role=EntityRole::Fighter;
     std::string summoner_id;
     numeric::BasisPoints ap_reduction_resistance=0;
+    std::uint32_t classic_max_sp=100;
     bool operator==(const Definition&) const = default;
 };
 
@@ -188,6 +193,10 @@ struct Fighter {
     std::vector<Cooldown> cooldowns;
     std::uint32_t vigil_charges=0;
     bool summon_dismissed=false;
+    std::uint64_t atb_ready_since=0;
+    int atb_ready_speed=0;
+    std::uint32_t classic_sp=0;
+    std::uint32_t classic_limit=0;
     bool operator==(const Fighter&) const = default;
 };
 
@@ -317,6 +326,7 @@ public:
     [[nodiscard]] std::optional<EndReason> end_reason() const noexcept { return end_reason_; }
     [[nodiscard]] std::optional<std::uint64_t> remaining_actions() const noexcept;
     [[nodiscard]] Snapshot snapshot() const;
+    void tick_classic_atb(std::uint32_t ticks);
     [[nodiscard]] ActionResult apply(const Action& action);
     [[nodiscard]] bool current_actor_blocked() const noexcept;
     [[nodiscard]] bool current_actor_cooldowns_frozen() const noexcept;
@@ -368,6 +378,7 @@ private:
     void operate_statuses(std::size_t source,std::size_t target,const EffectDefinition& effect,const ActionContext& context,std::uint32_t ordinal,std::vector<Event>& events);
     void drain_deaths(std::vector<std::size_t>& deaths,const ActionContext& context,std::uint32_t hit_index,std::uint32_t planned_hits,std::vector<Event>& events,std::vector<PendingReaction>& reactions,std::vector<PendingRevive>& revives);
     void finish(EndReason reason, std::optional<Team> winner, const std::string& actor, std::vector<Event>& events);
+    void select_classic_actor();
     void select_bar_actor();
     void end_turn(std::vector<Event>& events);
     void hit(std::size_t attacker, std::size_t target, bool derived, const std::string& source,

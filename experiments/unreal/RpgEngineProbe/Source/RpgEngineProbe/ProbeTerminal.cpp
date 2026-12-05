@@ -139,6 +139,11 @@ void AProbeArenaHUD::DrawTerminalTickets(const Rect& safe, bool worldDock, bool 
             Pointer.cancel_until_release();
             return true;
         }
+        if(ticket.route==rpg::presentation::TerminalRoute::Bus){
+            if(!button(TEXT("Ver chefes"),action)){return false;}
+            OpenBossGallery();
+            return BossGalleryWidget!=nullptr;
+        }
         if(!ticket.available){unavailable(action);return false;}
         return button(TEXT("Embarcar"),action) && embark(ticket.route);
     };
@@ -175,7 +180,7 @@ void AProbeArenaHUD::DrawTerminalTickets(const Rect& safe, bool worldDock, bool 
             if(rpg::presentation::pointer_clicked(Input,{dock.x,dock.y,dock.width*0.13,dock.height})){close();HideTerminalWorldDock();}
             return;
         }
-        box(dock,FLinearColor(0.025f,0.05f,0.10f,0.88f));
+        box(dock,FLinearColor(0.025f,0.05f,0.10f));
         box({dock.x,dock.y,dock.width,2},FLinearColor(0.23f,0.43f,0.62f));
         const double backWidth=dock.width*0.13;
         const double portraitWidth=FMath::Min(48.0,dock.width*0.15);
@@ -206,31 +211,36 @@ void AProbeArenaHUD::DrawTerminalTickets(const Rect& safe, bool worldDock, bool 
     constexpr bool mobilePlatform=false;
 #endif
     auto& firstTicket=TerminalShortcutOpen?TerminalShortcutFirstTicket:TerminalFirstTicket;
-    const bool focused=HubView==rpg::presentation::HubView::Focused || mobileView || mobilePlatform;
+    const bool focused=focused3D || HubView==rpg::presentation::HubView::Focused || mobileView || mobilePlatform;
     if(TerminalArt && focused && !worldDock){
         // Crop out the mock balances and the baked navigation bar. Place real controls in the art's coordinate space.
         constexpr double artLeft=165,artTop=185,artWidth=1675,artHeight=2545;
-        const double scale=FMath::Min3((safe.width-12)/artWidth,(safe.height-56)/artHeight,0.52);
-        const Rect scene{safe.x+(safe.width-artWidth*scale)*0.5,safe.y,artWidth*scale,artHeight*scale};
-        const auto artX=[&](double value){return scene.x+(value-artLeft)*scale;};
-        const auto artY=[&](double value){return scene.y+(value-artTop)*scale;};
+        const Rect scene{safe.x,safe.y,safe.width,FMath::Max(1.0,safe.height-52.0)};
+        const double sx=scene.width/artWidth,sy=scene.height/artHeight;
+        const auto artX=[&](double value){return scene.x+(value-artLeft)*sx;};
+        const auto artY=[&](double value){return scene.y+(value-artTop)*sy;};
+        // Draw the backdrop through the notch inset. Restore the safe area before any controls.
+        Canvas->PopSafeZoneTransform();
+        DrawTexture(TerminalArt,0,0,Canvas->SizeX,Canvas->SizeY,artLeft/2000,artTop/3000,
+            artWidth/2000,artHeight/3000,FLinearColor::White,BLEND_Opaque);
+        Canvas->ApplySafeZoneTransform();
         DrawTexture(TerminalArt,scene.x,scene.y,scene.width,scene.height,artLeft/2000,artTop/3000,
             artWidth/2000,artHeight/3000,FLinearColor::White,BLEND_Opaque);
         neonHeader({scene.x+12,artY(258),scene.width-24,33},{scene.x+12,artY(438),scene.width-24,19});
-        if(qa){qaHeader({scene.x+12,artY(505),scene.width-24,FMath::Min(26.0,90*scale)});}
-        const double actionHeight=FMath::Max(44.0,154*scale);
+        if(qa){qaHeader({scene.x+12,artY(505),scene.width-24,FMath::Min(26.0,90*sy)});}
+        const double actionHeight=FMath::Max(44.0,154*sy);
         for(const auto& ticket:rpg::presentation::terminal_tickets()){
             const auto& style=StyleFor(ticket.route);
             const double center=style.ArtTop+135;
-            const double nameWidth=670*scale;
-            const double ticketHeight=330*scale;
-            if(!ticket.available && ticket.route!=rpg::presentation::TerminalRoute::RegionalTrain){box({artX(294),artY(style.ArtTop-35),1418*scale,335*scale},FLinearColor(0.f,0.f,0.f,0.38f));}
+            const double nameWidth=670*sx;
+            const double ticketHeight=330*sy;
+            if(!ticket.available && ticket.route!=rpg::presentation::TerminalRoute::RegionalTrain && ticket.route!=rpg::presentation::TerminalRoute::Bus){box({artX(294),artY(style.ArtTop-35),1418*sx,335*sy},FLinearColor(0.f,0.f,0.f,0.38f));}
             ticketName(ticket,style.Accent,{artX(660),artY(center-130),nameWidth,ticketHeight*0.23});
             text(UTF8_TO_TCHAR(ticket.subtitle),{artX(660),artY(center-24),nameWidth,ticketHeight*0.18},FColor(195,212,233),2.f);
             qaNote(ticket.route,{artX(660),artY(center+45),nameWidth,ticketHeight*0.17});
-            const Rect action{artX(1410),artY(center)-actionHeight/2,274*scale,actionHeight};
+            const Rect action{artX(1410),artY(center)-actionHeight/2,274*sx,actionHeight};
             // Mask the entire baked action label, including the arrows, before drawing the real state.
-            box({artX(1398),artY(center-86),296*scale,172*scale},FLinearColor(0.04f,0.075f,0.14f));
+            box({artX(1398),artY(center-86),296*sx,172*sy},FLinearColor(0.04f,0.075f,0.14f));
             if(ticketAction(ticket,action)){return;}
         }
         tabs({scene.x,scene.y+scene.height+4,scene.width,44});
@@ -241,7 +251,7 @@ void AProbeArenaHUD::DrawTerminalTickets(const Rect& safe, bool worldDock, bool 
     const int32 ticketCount=static_cast<int32>(tickets.size());
     constexpr double gap=8;
     const double viewWidth=worldDock && focused3D?FMath::Min(canvasSize.X,canvasSize.Y*9.0/16.0):canvasSize.X;
-    const double viewHeight=worldDock && focused3D?viewWidth*16.0/9.0:canvasSize.Y;
+    const double viewHeight=worldDock && focused3D?FMath::Max(viewWidth*16.0/9.0,canvasSize.Y):canvasSize.Y;
     const double viewY=(canvasSize.Y-viewHeight)*0.5;
     const double width=FMath::Min(680.0,FMath::Min(safe.width,viewWidth)-20);
     const double x=safe.x+(safe.width-width)*0.5;
@@ -274,9 +284,11 @@ void AProbeArenaHUD::DrawTerminalTickets(const Rect& safe, bool worldDock, bool 
     }
     const double footer=FMath::Min(safe.y+safe.height,viewY+viewHeight)-52;
     const double listTop=top+(qa?94:64);
-    const double listHeight=footer-listTop-54;
-    const double rowHeight=FMath::Clamp(listHeight/ticketCount-gap,56.0,96.0);
-    const int32 count=FMath::Clamp(FMath::FloorToInt((listHeight+gap)/(rowHeight+gap)),1,ticketCount);
+    const double available=footer-listTop-8;
+    const bool fill=focused && available>=ticketCount*52.0+(ticketCount-1)*gap;
+    const double listHeight=fill?available:available-46;
+    const double rowHeight=fill?(listHeight-(ticketCount-1)*gap)/ticketCount:FMath::Clamp(listHeight/ticketCount-gap,56.0,96.0);
+    const int32 count=fill?ticketCount:FMath::Clamp(FMath::FloorToInt((listHeight+gap)/(rowHeight+gap)),1,ticketCount);
     const int32 maxFirst=ticketCount-count;
     const Rect list{x,listTop,width,listHeight};
     int32 scroll=0;
@@ -313,7 +325,7 @@ void AProbeArenaHUD::DrawTerminalTickets(const Rect& safe, bool worldDock, bool 
         }else{
             box({x+7,y+8,artSize,rowHeight-16},accent);
         }
-        if(!ticket.available && ticket.route!=rpg::presentation::TerminalRoute::RegionalTrain){box(row,FLinearColor(0.f,0.f,0.f,0.38f));}
+        if(!ticket.available && ticket.route!=rpg::presentation::TerminalRoute::RegionalTrain && ticket.route!=rpg::presentation::TerminalRoute::Bus){box(row,FLinearColor(0.f,0.f,0.f,0.38f));}
         ticketName(ticket,style.Accent,{labelX,y+rowHeight*0.12,labelWidth,rowHeight*0.23});
         text(UTF8_TO_TCHAR(ticket.subtitle),{labelX,y+rowHeight*0.44,labelWidth,rowHeight*0.18},FColor(183,202,223),2.f);
         qaNote(ticket.route,{labelX,y+rowHeight*0.68,labelWidth,rowHeight*0.20});

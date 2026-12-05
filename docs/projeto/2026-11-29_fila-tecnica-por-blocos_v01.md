@@ -118,7 +118,7 @@ A montagem provisória pode começar com os recursos atuais. Malhas, rigs, clipe
 
 ## Editor de Fases na Unreal
 
-- **Status.** Planejado. Reaproveitar as definições existentes de fases e encontros e o fluxo de combate compartilhado.
+- **Status.** Piloto com rascunho editável e prévia isolada em mapa duplicável. [Guia na Unreal](EDITOR-FASES-UNREAL.md). Publicação por capítulo, seleção de equipe e ampliação do catálogo seguem pendentes.
 - **Primeira versão.** Criar ou duplicar uma fase de exemplo. Escolher arena, inimigos, posições, ondas e condição de vitória. Validar referências e campos obrigatórios ao salvar.
 - **Teste e publicação no jogo.** Carregar a fase na prévia da Unreal com progresso de teste isolado. Dar a opção de vincular a fase validada a um capítulo.
 - **Critério de aceite.** Criar uma fase a partir do exemplo, editar e salvar, reabrir a fase, concluir o combate de teste e abrir a fase pelo capítulo vinculado, sem editar código.
@@ -199,3 +199,22 @@ Os nomes de classes, IDs e falas do exemplo orientam o protótipo e precisam ser
 - **Depende de autorização ou material.** Distribuição externa, loja, serviços, Patreon, PvP online, backend e MCP têm frentes próprias. [Pacote atual](2026-11-28_pre-alfa-34-60_v01.md) · [Android](ANDROID-DEPENDENCIAS.md).
 
 [Pendências por rota](PENDENCIAS.md) · [Recebíveis](../../entregas/NECESSIDADES-ATUAIS.md)
+## Clássico e equipamentos — diretrizes de 04/12
+
+[Documento mestre recebido](../../entregas/04-modos-pve-e-classico/recebidos/2026-12-04_documento-mestre-modo-classico-ff9_v01.docx). A base Atacar, Defender e inspeção de VIS-01 serve de regressão. O perfil de regras Clássico continua independente do layout e o Padrão mantém suas regras.
+
+**Piloto de prontidão.** ATB clássico com relógio inteiro e ordem por tempo pronto, velocidade e slot. Wait é o padrão, Active pode ser selecionado com `-ClassicATB=Active`. O HUD Padrão lê o AP do núcleo e realça o combatente da vez. O Active preserva a ordem dos combatentes prontos pelo pulso de chegada, pela velocidade registrada nesse pulso e pelo slot. A seleção de comandos continua por turno. O núcleo já inclui SP de Defender, Silêncio por categoria e carga de Limite. Os kits, o menu de habilidades executáveis e o envio de comandos simultâneos seguem na expansão.
+
+1. **SIS / ENG — Núcleo Clássico.** Começar pelo ATB inteiro de 0 a 10.000, desempate por tempo pronto, SPD e slot, modos Wait/Active e recusas atômicas. Depois integrar dano inteiro, fileiras, afinidades, SP, consumíveis e Limite. Rodar regressões com seeds fixas e comparar sequências entre layouts.
+2. **CIC / SIS — Dados e progressão.** Conferir os dois JSON já presentes. Validar cinco slots clássicos, vínculos de habilidade, AP persistente e Cristais. Integrar cobertura, guarda e contra-ataque na ordem definida. Fichas Clássicas e recibos ficam no contexto Clássico.
+3. **VIS / ENG — Apresentação.** HUD Clássico com cinco comandos e indicadores de HP, SP, ATB, Limite, fileira e guarda. Tela unificada com seis slots no Padrão, cinco no Clássico e aba de mochila. Prever filtros, aprimoramento, unicidade física e confirmação de transferência. Manter nomes de exibição editáveis durante o desenvolvimento, com IDs estáveis.
+4. **LAB-QA / AUT-16 — Aceite.** Piloto com Felipe, Filhote, Michel e Dálmata contra três oponentes. Validar vitória, Fichas, AP, save, teclado, controle e toque em 16:9 e 9:16, com Movimento Reduzido. Confirmar regressão do Padrão.
+5. **Comandos e Silêncio.** Itens é sempre a última opção. Quando Especial estiver disponível, aparece no topo. Silêncio bloqueia Habilidades e Magias. Técnicas marciais são físicas e continuam disponíveis sob Silêncio.
+6. **Carga de Limite por dano.** A perda de 1,5% dos PV máximos concede 100 pontos de Limite, equivalentes a 1% da barra de 10.000 pontos. Com arredondamento para baixo por evento, use `floor(dano_real_em_PV * 20_000 / (PV_max * 3))`. Esse cálculo substitui a expressão da seção 3.2 do documento recebido.
+7. **Nomenclatura pendente.** Resolver a correspondência entre o perfil `Team` atual e `Standard_Teams` antes de mudar interfaces ou formatos persistidos.
+
+### Retrato mobile e direção de visão
+
+Android e iOS usam retrato em todo o aplicativo. As opções panorâmicas são de enquadramento interno. Na Unreal, o `ClassicViewPattern` pode ser definido via Preferências, em `[RpgPrototype] ClassicViewPattern` no DefaultGame.ini, ou por `-ClassicViewPattern=Auto|PortraitStacked|HorizontalSide`. A linha de comando prevalece. O modo Auto usa a proporção da janela no desktop e retrato empilhado no mobile. A escolha pertence à apresentação. A ordem confirmada dos comandos mantém Itens por último e coloca Especial no topo quando disponível.
+
+O piloto usa o Canvas existente para câmera, tabela e menu. As gavetas usam a inspeção e a paginação disponíveis. A mochila de combate, os kits, a fileira tática no núcleo e a migração para o widget UMG seguem na expansão. O aceite de Safe Zones, 48dp e retrato em todos os subsistemas deve cobrir Android e iOS nativos, além da prévia da Unreal.

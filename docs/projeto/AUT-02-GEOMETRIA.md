@@ -28,4 +28,4 @@ Binaries e Intermediate da pasta nova foram preservados em `build/migration-cach
 
 AUT-02: geometria configurável implementada/testada e adaptador Unreal compilado. Aceite visual, safe area física e aparelhos pendentes. Não declarar o conjunto VIS ou mobile finalizado. AUT-03 (entrada comum mouse/toque, cancelamento e prevenção de duplicação) é o próximo bloco de código; AUT-04 trata painéis/textos.
 
-O usuário pode testar com Abrir-Preview.cmd ou Abrir-Preview-Mobile.cmd na raiz nova. O segundo continua sendo Windows em retrato. Percentual geral permanece aproximadamente22% da demo até novos aceites;34 testes de apresentação não significam34 testes de combate nem paridade Android.
+O usuário pode testar com version_pre_alfa_0.0.0.48.06-previa-windows.cmd ou version_pre_alfa_0.0.0.48.06-previa-windows-retrato.cmd na raiz nova. O segundo continua sendo Windows em retrato. Percentual geral permanece aproximadamente22% da demo até novos aceites;34 testes de apresentação não significam34 testes de combate nem paridade Android.

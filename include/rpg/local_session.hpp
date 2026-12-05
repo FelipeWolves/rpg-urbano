@@ -27,6 +27,7 @@ public:
     [[nodiscard]] ActionResult apply(const Action& action);
     [[nodiscard]] ActionResult apply_slot(std::uint32_t position,std::string target);
     [[nodiscard]] bool settle();
+    void tick_classic_atb(std::uint32_t ticks){battle_.tick_classic_atb(ticks);}
     void reset();
     // Only on a pristine session; resumes BETWEEN battles with a fresh attempt ID.
     void restore_progress(const LocalProgress& progress);

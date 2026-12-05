@@ -1,5 +1,19 @@
 # Pendências por rota e necessidade
 
+## Reteste Android por fluxo
+
+Em 05/12/2026, o emulador confirmou o deslize do Volume 1 ao 2 e o botão **‹ Compêndios**, o giro da Cobrinha por deslize, um acerto no Ritmo por arraste e o novo layout do Felipe no Atlas. Na r10, Biblioteca e Pub abriram em 3D pelo hub 3D. O Terminal 3D exibiu os cinco destinos em retrato. A r11 foi instalada no emulador e o Terminal 2D apresentou a arte até o topo, com os cinco destinos e sem os valores ilustrativos. Na r10, o Ônibus também abriu a vitrine e iniciou a batalha do Kouryshuu com a trilha. A comparação de iluminação em outros horários e condições fica para reteste.
+
+| Rota | Aceite informado | Próximo reteste |
+|---|---|---|
+| Hub 2D, Biblioteca 2D e Compêndios | Entrada validada. A lista de contos abriu nos livros com conteúdo. | Conferir retorno com **‹ Compêndios**, setas azuis e transição por deslize em retrato e nas duas visões do Windows. |
+| Terminal pelo Hub 2D ou 3D | A tela 2D deixou uma faixa vazia em retrato no pacote testado. | Conferir arte até as bordas, área segura, os cinco destinos e retorno em retrato e na visão focada. |
+| Hub 3D → Biblioteca e Pub | A cor e a iluminação do Hub 3D ficaram diferentes no Android. Os interiores 3D não abriam no perfil mobile. | Retestar dia, noite e chuva no Android. Confirmar entrada e retorno pelos interiores 3D e navegação 2D ao partir do Hub 2D. |
+| Atlas Geral | Quatro personagens exibidos, com giro e animação ao tocar. | Conferir personagem inteiro à esquerda, ficha à direita e leitura em janela estreita. |
+| Games | Trilhos, Quebra-cabeça e Fusão validados. Cobrinha funcional. | Testar deslize da Cobrinha e toque ou arraste nas quatro faixas de Ritmo, com a faixa musical ativa. |
+| Batalha do Kouryshuu, Lab da Bola Perdida, Arena PvP e Praça | Validados pelo usuário no pacote testado. | Conferir abertura ao atualizar o pacote. |
+
+
 **Atualizado em 29/11/2026.** Consulte as [pendências por bloco e sigla](2026-11-29_fila-tecnica-por-blocos_v01.md), com distinção entre implementação, validação e dependência. Esta tabela complementa a fila técnica com os percursos em jogo.
 
 | Rota ou frente | Reteste / aceite em jogo | Trabalho que pode avançar sozinho | Material, decisão ou etapa posterior |
@@ -10,7 +24,8 @@
 | Terminal → Trem Regional → História | Conferir estante, capas, Livro → Conto → Fases, *Último Embarque*, estrelas, save e retorno ao Terminal. | Catálogo editável da divisão oficial integrado aos detalhes dos contos. [Formato das fases](2026-11-28_catalogo-fases-historia_v01.md). | Divisão oficial em fases e batalhas, nomes faltantes das partes, conteúdo do Livro 5, arte final e vínculos por conto. |
 | História → Fases do catálogo (QA) | Conferir 0%, desbloqueio sequencial, derrota, abandono, conclusão e retomada do save. | Duas fases jogáveis com progresso isolado. | [Catálogo das fases](2026-11-28_catalogo-fases-historia_v01.md). |
 | História → Prévia do YouTube | Retestar abertura, reprodução e retorno ao capítulo no Windows e Android. | Catálogo por conto e fase de QA integrado. Atribuir vídeos adicionais conforme forem selecionados. | [Registro da prévia](2026-11-28_previa-youtube-historia_v01.md). |
-| Terminal → Ônibus, Metrô e Loja | Conferir indicação **Em breve** e ausência de embarque. Trilhas e Expedição seguem bloqueadas. | Desenhar estados e destinos em QA quando priorizados. | Chefes de equipamentos, recursos, Torre, loja reservada e conteúdo próprio das abas precisam de regras. |
+| Terminal → Ônibus → Chefes de Equipamentos | Validar ida e volta pelos hubs 2D e 3D, no desktop e no Android em retrato. | Vitrine editável em `Content/UI/WBP_BossGallery` com Kouryshuu em 3D, dois espaços indisponíveis e acesso à batalha de pontuação por dano. | Definir dificuldade, recompensas e próximos chefes. |
+| Terminal → Metrô e Loja | Conferir indicação **Em breve** e ausência de embarque. Trilhas e Expedição seguem bloqueadas. | Desenhar estados e destinos em QA quando priorizados. | Recursos, Torre, loja reservada e conteúdo próprio das abas precisam de regras. |
 | Biblioteca → Panorama | Letreiros, posições e modo focado aprovados na prévia. Retestar destinos, deslize, toque e Movimento Reduzido nos próximos pacotes. | Preparar regressão por rota para o próximo empacotamento. | [Roteiro da Biblioteca](2026-11-28_biblioteca-estante-2d_v01.md). |
 | Biblioteca → Atlas Geral e Sociograma | Fichas antes/depois de registrar, ligação História → Atlas, dependências, resgate único, recibos e retorno ao Hub. | Preparar testes com catálogo fictício e validar dados do acervo. | Personagens-chave por livro e conto, arte, recompensas e buffs definitivos. Ala Privada experimental. |
 | Biblioteca → Compêndios | Acesso pelos Hubs 2D e 3D confirmado no Pixel 7 virtual na versão anterior. Acabamento da estante aprovado na prévia. | Retestar seleção, troca de capa e ida ao Modo História no próximo pacote. | [Roteiro da estante 2D](2026-11-28_biblioteca-estante-2d_v01.md). Capítulo atual e progresso oficial dependem da divisão em fases. |
@@ -46,6 +61,8 @@
 > **Terminal 3D — piloto de cenário em 03/12/2026.** Fachada, marquise, painel lateral e banco com luminária gerados em módulos. Os arquivos GLB estão em `entregas/07-cenarios3d-personagens-animacoes/terminal-3d/tripo-out`. Os recursos da Unreal estão em `/Game/Hub/TerminalKit`. Validar enquadramento e iluminação em panorama e nos três setores em foco antes de estender o fluxo a outros mapas.
 
 **Kouryshuu · LAB-PVE-04.** Carregamento e primeiro ataque verificados. O aceite manual ainda precisa cobrir a janela completa de 12 ações, o placar e o recibo. Desenvolvimento pendente para rig, animações e kit próprio.
+
+**Música do Kouryshuu · LAB-PVE-04 / Áudio.** A prévia da Unreal confirmou início, repetição após 31,5 s e saída gradual ao encerrar as 12 ações. No Android virtual, foram conferidos os três controles de volume, mudo, suspensão e retomada do áudio ao alternar de aplicativo e parada ao abandonar o encontro. O APK r8 corrigiu a persistência usando a pasta de dados do aplicativo. O jogo recarregou os três volumes e o mudo após reiniciar. Os ajustes do emulador voltaram a 100%, com mudo desligado. Seguem pendentes a conferência auditiva da emenda e do equilíbrio com impactos, o teste em aparelho físico e a verificação em novo EXE.
 
 ## Pendências atuais da demo
 
@@ -719,7 +736,7 @@ Documento do usuário preservado e comparado aos contratos. [Revisão e matriz](
 
 ### Fechamento e próxima entrega
 
-✅ Usuário confirmou texto sem corte, seleção funcional e batalha conforme combinado. Fontes/logo conectadas; aceite integral ainda parcial. ✅ Seletor no chão corrigido e aceito visualmente pelo usuário. Investigar apresentação mobile separadamente; fluidez aguarda critérios. Prévia por Abrir-Preview.cmd; editor por Abrir-Editor.cmd, ambos usando build aprovado. Nesta entrega final só se validaram os lançadores sem abrir programas. [Evidências](HUB-IDENTIDADE.md).
+✅ Usuário confirmou texto sem corte, seleção funcional e batalha conforme combinado. Fontes/logo conectadas; aceite integral ainda parcial. ✅ Seletor no chão corrigido e aceito visualmente pelo usuário. Investigar apresentação mobile separadamente; fluidez aguarda critérios. Prévia por version_pre_alfa_0.0.0.48.06-previa-windows.cmd; editor por Abrir-Editor.cmd, ambos usando build aprovado. Nesta entrega final só se validaram os lançadores sem abrir programas. [Evidências](HUB-IDENTIDADE.md).
 
 Seletor: correção por linhas3D com profundidade junto à base do modelo implementada e posteriormente aceita visualmente pelo usuário; o assistente não abriu a prévia nessa entrega. [Escopo e roteiro](VIS-SELETOR-CHAO.md). Não altera regras nem resolve mobile/fluidez; não repetir esse aceite sem mudança ou defeito novo.
 

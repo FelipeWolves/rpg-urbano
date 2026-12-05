@@ -1,3 +1,6 @@
+> **04/12/2026.** APK local de desenvolvimento 0.0.0.48.06-pre-alpha, código 5, ARM64/ASTC com dados embutidos, gerado em `build/releases/version_pre_alfa_0.0.0.48.06`. Assinatura verificada. Atualização instalada sobre o código 4 no Pixel 7 virtual LOBO_API36_x64, com data de primeira instalação preservada. Inicialização com Vulkan, toque, Hub 3D e fluxo do Kouryshuu conferidos. O HUD em retrato ainda sobrepõe parte da cabeça do chefe. Aparelho físico pendente.
+
+
 > **28/11/2026.** O APK 0.0.0.34.60-pre-alpha, código 4 com a Estante de contos, está instalado no Pixel 7 virtual LOBO_API36_x64. Inicialização com Vulkan e carregamento do Hub confirmados. Reteste da Estante pendente. [Pacote e roteiro](2026-11-28_pre-alfa-34-60_v01.md).
 
 > **Entrega concluída:** [projeto Unreal estável e guia de abertura](UNREAL-PROJETO-ESTAVEL.md). Controle de tela encerrado por solicitação; nova interação com o editor exige nova liberação. Atualização documental/Git apenas após essa solicitação.

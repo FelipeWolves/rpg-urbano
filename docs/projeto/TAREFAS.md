@@ -2,6 +2,8 @@
 
 A [fila técnica por blocos](2026-11-29_fila-tecnica-por-blocos_v01.md) é a referência atual. A ordem e o estado de cada bloco estão na fila técnica. Consulte cada bloco para ver tarefas disponíveis, aceites e dependências. Abaixo ficam os registros anteriores.
 
+**Diretrizes de 04/12 · SIS / ENG / CIC / VIS.** O documento mestre do Clássico e da tela unificada entrou na fila. O primeiro recorte implementável é ATB determinístico com Wait/Active e regressão da base VIS-01.
+
 **Próximo bloco · EXP / CIC.** Mapear a História e construir o piloto de diálogos 2D de A Bola Perdida. Em paralelo, preparar os movimentos de ataque do elenco em ART / HAB / AUT-13. [Pendências atuais](PENDENCIAS.md#pendências-atuais-da-demo).
 
 **Na fila · Editor de Fases na Unreal.** Criar, duplicar e testar batalhas sem editar código, com opção de vincular fases validadas a capítulos. [Escopo e critérios de aceite](2026-11-29_fila-tecnica-por-blocos_v01.md#editor-de-fases-na-unreal).

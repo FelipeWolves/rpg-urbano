@@ -397,8 +397,12 @@ void AProbeArenaHUD::DrawAtlasQa(const Rect& safe){
         label(TEXT("RETRATOS DO ELENCO"),{x,y,width,20},FColor::Cyan);
         for(int32 i=0;i<portraitCount;++i){
             const double left=x+i*columnWidth+(columnWidth-size)*0.5;
-            if(auto* portrait=BattlePortrait(AtlasCharacters[i].Portrait)){
+            if(auto* portrait=*AtlasCharacters[i].Portrait?BattlePortrait(AtlasCharacters[i].Portrait):nullptr){
                 DrawTexture(portrait,left,y+23,size,size,0,0,1,1,FLinearColor::White,BLEND_Translucent);
+            }
+            if(!*AtlasCharacters[i].Portrait){
+                DrawRect(FLinearColor(0.045f,0.10f,0.16f),left,y+23,size,size);
+                label(TEXT("3D"),{left+size*0.30,y+23+size*0.35,size*0.66,size*0.55},FColor::Cyan);
             }
             const Rect portraitBounds{x+i*columnWidth,y+21,columnWidth,size+27};
             label(AtlasCharacters[i].Name,{x+i*columnWidth+4,y+size+28,columnWidth-8,18},FColor::Cyan);
@@ -414,7 +418,7 @@ void AProbeArenaHUD::DrawAtlasQa(const Rect& safe){
     const bool catalog=AtlasTab==AtlasQaTab::Catalog;
     if(catalog && y==safe.y+42){
         constexpr int32 count=UE_ARRAY_COUNT(AtlasCharacters);
-        const double tile=(width-3*gap)/count;
+        const double tile=(width-(count-1)*gap)/count;
         for(int32 i=0;i<count;++i){
             if(button(AtlasCharacters[i].ShortName,{x+i*(tile+gap),y,tile,36})){
                 AtlasGalleryCharacter=i;
@@ -476,12 +480,14 @@ void AProbeArenaHUD::DrawAtlasGallery(const Rect& safe)
     const auto& character=AtlasCharacters[FMath::Clamp(AtlasGalleryCharacter,0,static_cast<int32>(UE_ARRAY_COUNT(AtlasCharacters))-1)];
     DrawText(character.Name,FColor::White,safe.x+134,safe.y+8,HubBodyFont,1.04f);
     if(safe.width<236 || safe.height<324){return;}
-    const bool stacked=safe.width<650;
-    const double size=FMath::Min(stacked?safe.width-28:safe.width-312,safe.height-(stacked?215:85));
-    const Rect modelRect{stacked?safe.x+(safe.width-size)*0.5:safe.x+16,safe.y+49,size,size};
-    const double panelX=stacked?safe.x+14:modelRect.x+size+22;
-    const double panelY=stacked?modelRect.y+size+22:modelRect.y+4;
-    const double panelWidth=safe.x+safe.width-panelX-14;
+    const bool compact=safe.width<650;
+    const double modelWidth=safe.width*(compact?0.53:0.52);
+    const double size=FMath::Min(modelWidth,safe.height*0.68);
+    const double bottom=safe.y+safe.height-(compact?64:44);
+    const Rect modelRect{safe.x+12+(modelWidth-size)*0.5,bottom-size,size,size};
+    const double panelX=safe.x+modelWidth+22;
+    const double panelY=FMath::Min(modelRect.y+size*0.18,bottom-140);
+    const double panelWidth=safe.x+safe.width-panelX-10;
 
     if(!AtlasGalleryCamera){
         auto* model=LoadObject<USkeletalMesh>(nullptr,character.Mesh);
@@ -559,13 +565,13 @@ void AProbeArenaHUD::DrawAtlasGallery(const Rect& safe)
             AtlasGalleryNextCapture=now+1.0/30.0;
         }
         DrawTexture(AtlasGalleryRender,modelRect.x,modelRect.y,size,size,0,0,1,1,FLinearColor::White,BLEND_Opaque);
-        DrawText(HubReducedMotion?TEXT("Arraste para girar"):TEXT("Arraste para girar · toque para animar"),
-            FColor::White,modelRect.x,modelRect.y+size+3,HubBodyFont,0.68f);
+        DrawText(TEXT("Arraste para girar"),FColor::White,modelRect.x,bottom+5,HubBodyFont,0.68f);
+        if(!HubReducedMotion){DrawText(TEXT("Toque para animar"),FColor::White,modelRect.x,bottom+22,HubBodyFont,0.68f);}
     }else{
         DrawText(TEXT("Modelo 3D indisponível"),FColor::White,modelRect.x,modelRect.y+10,HubBodyFont,0.8f);
     }
     if(AtlasGalleryCharacter!=0){
-        DrawText(TEXT("Ficha de combate em preparação"),FColor::Cyan,panelX,panelY,HubBodyFont,0.82f);
+        DrawText(TEXT("Ficha em preparação"),FColor::Cyan,panelX,panelY,HubBodyFont,0.82f);
         return;
     }
     const double optionWidth=FMath::Min(150.0,(panelWidth-8)*0.5);
@@ -574,7 +580,7 @@ void AProbeArenaHUD::DrawAtlasGallery(const Rect& safe)
     static const auto minimum=standard_tutorial_definition().stage.squad.front();
     static const auto maximum=rpg::felipe_pilot_setup().roster.front();
     const auto& stats=AtlasGalleryMaximum?maximum:minimum;
-    DrawText(AtlasGalleryMaximum?TEXT("Perfil de teste · Felipe"):TEXT("Perfil de teste · Felipe Jovem"),
+    DrawText(TEXT("Atributos"),
         FColor::Cyan,panelX,panelY+42,HubBodyFont,0.77f);
     DrawText(FString::Printf(TEXT("PV  %lld"),static_cast<long long>(stats.max_health)),
         FColor::White,panelX,panelY+66,HubBodyFont,0.86f);
@@ -757,9 +763,9 @@ void AProbeArenaHUD::DrawInteriorPanorama(const Rect& safe,rpg::presentation::De
     auto& focusInitialized=pub?PubFocusInitialized:LibraryFocusInitialized;
     auto& focusX=pub?PubFocusX:LibraryFocusX;
     auto& linkHover=pub?PubLinkHover:LibraryLinkHover;
-    const bool canUse3D=device==Device::Desktop;
+
     auto& interior3D=pub?Pub3DEnabled:Library3DEnabled;
-    const bool use3D=canUse3D && interior3D;
+    const bool use3D=interior3D;
     if(!use3D){DrawRect(FLinearColor(0.024f,0.017f,0.014f),0,0,Canvas->SizeX,Canvas->SizeY);}
     if(safe.width<200 || safe.height<200){return;}
     const double navigationY=safe.y+safe.height-46;
@@ -780,7 +786,7 @@ void AProbeArenaHUD::DrawInteriorPanorama(const Rect& safe,rpg::presentation::De
         const double footer=scene.y+scene.height;
         DrawRect(bar,0,footer,Canvas->SizeX,Canvas->SizeY-footer);
     }
-    if(canUse3D && button(use3D?TEXT("Ver em 2D"):TEXT("Ver em 3D"),
+    if(button(use3D?TEXT("Ver em 2D"):TEXT("Ver em 3D"),
         {safe.x+safe.width-110,safe.y,108,34})){
         interior3D=!interior3D;
         if(!interior3D){RestoreInteriorCamera();}

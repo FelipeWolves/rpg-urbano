@@ -275,7 +275,7 @@ void AProbeArenaHUD::DrawPreferences()
 {
     const auto frame=plan_hub_frame({static_cast<uint32>(Canvas->SizeX),static_cast<uint32>(Canvas->SizeY)},0,HubInsets);
     if(!frame){if(PlayerOwner->WasInputKeyJustPressed(EKeys::Escape)){Flow.back(false,false);}return;}
-    const double width=std::min(600.0,frame->safe.width-24),height=std::min(452.0,frame->safe.height-24);
+    const double width=std::min(600.0,frame->safe.width-24),height=std::min(510.0,frame->safe.height-24);
     const double x=frame->safe.x+(frame->safe.width-width)/2,y=frame->safe.y+(frame->safe.height-height)/2;
     DrawRect(HubPanel,static_cast<float>(x),static_cast<float>(y),static_cast<float>(width),static_cast<float>(height));
     const auto text=[&](const FString& value,double tx,double ty,FColor color){
@@ -283,7 +283,7 @@ void AProbeArenaHUD::DrawPreferences()
         DrawText(value,color,static_cast<float>(tx),static_cast<float>(ty),HubBodyFont,scale);
     };
     text(TEXT("PREFERÊNCIAS LOCAIS"),x+16,y+8,FColor::Cyan);text(PreferencesStatus,x+16,y+28,FColor::White);
-    const double rowStep=FMath::Min(52.0,(height-116)/6.0);
+    const double rowStep=FMath::Min(52.0,(height-116)/7.0);
     const auto button=[&](int row,const FString& value,bool enabled=true){
         Rect rect{x+16,y+52+row*rowStep,width-32,rowStep-4};
         DrawRect(enabled?FLinearColor(0.08f,0.20f,0.32f):FLinearColor(0.12f,0.12f,0.12f),static_cast<float>(rect.x),static_cast<float>(rect.y),static_cast<float>(rect.width),static_cast<float>(rect.height));
@@ -302,6 +302,14 @@ void AProbeArenaHUD::DrawPreferences()
     }
     if(button(5,FString(TEXT("Clima de teste: "))+weatherLabels[HubWeatherPreview])){
         HubWeatherPreview=(HubWeatherPreview+1)%UE_ARRAY_COUNT(weatherLabels);return;
+    }
+    bool visionForced=false;
+    const auto vision=GetClassicViewPattern(&visionForced);
+    const TCHAR* names[]={TEXT("Auto"),TEXT("PortraitStacked"),TEXT("HorizontalSide")};
+    if(button(6,FString(visionForced?TEXT("Visão Clássica nesta execução: "):TEXT("Visão Clássica: "))+names[static_cast<int32>(vision)],!visionForced)){
+        GConfig->SetString(TEXT("Lobo.Classic"),TEXT("ViewPattern"),names[(static_cast<int32>(vision)+1)%3],GGameUserSettingsIni);
+        GConfig->Flush(false,GGameUserSettingsIni);
+        return;
     }
     const Rect close{x+16,y+height-56,width-32,48};
     DrawRect(FLinearColor(0.08f,0.20f,0.32f),static_cast<float>(close.x),static_cast<float>(close.y),static_cast<float>(close.width),48);
@@ -490,6 +498,14 @@ void AProbeArenaHUD::DrawStoryQa(const Rect& safe){
     fittedText(StoryQaStatus,{safe.x+10,bottom+100,safe.width-20,20},FColor::Cyan);
 }
 
+void AProbeArenaHUD::EnterPveLab(rpg::presentation::PveLabKind kind){
+    auto& selected=PveLabs[static_cast<std::size_t>(kind)];
+    if(!selected){selected=std::make_unique<rpg::presentation::PveVisualSession>(rpg::presentation::pve_lab_definition(kind));}
+    else if(selected->finished() || selected->state().stopped){selected->reset();}
+    if(Flow.new_attempt_required()){Session.reset();}Flow.acknowledge_new_attempt();
+    if(Flow.enter_arena(selected->finished())){TutorialActive=false;PveActive=true;SelectedPveLab=kind;WavesActive=false;SequenceActive=false;SharedActive=false;SelectedSlot=0;SelectedTarget.Empty();Gesture.cancel();Pointer.cancel_until_release();RefreshArenaActors();NextAutomatic=GetWorld()->GetTimeSeconds()+0.5;Message=TEXT("Teste local; consulte objetivo e limites no HUD.");}
+}
+
 void AProbeArenaHUD::ReturnToHub(){
     if(Flow.screen()!=UiScreen::Hub && !Flow.return_hub()){return;}HasActionFeedback=false;Gesture.cancel();PopupLines.Empty();SelectedSlot=0;SelectedTarget.Empty();
     if(PubQaBattle){
@@ -515,7 +531,13 @@ void AProbeArenaHUD::ReturnToHub(){
         Flow.acknowledge_new_attempt();Flow.open_location();Pointer.cancel_until_release();return;
     }
     RitualFormationBattle.reset();
+    DraftTitle.Reset();
     if(PveActive || WavesActive || SequenceActive || SharedActive || TutorialActive){Flow.acknowledge_new_attempt();PveActive=false;WavesActive=false;SequenceActive=false;SharedActive=false;TutorialActive=false;RefreshArenaActors();}
+    if(BossGalleryBattle){
+        BossGalleryBattle=false;
+        if(Flow.open_location()){OpenBossGallery();}
+        return;
+    }
     if(HubPanelRoute==HubRoute::Terminal && TerminalNav.return_to_labs(Flow)){Pointer.cancel_until_release();}
     UE_LOG(LogTemp,Display,TEXT("HUB_RETURN attempt=%llu"),static_cast<unsigned long long>(Session.state().progress.attempt));
 }
@@ -527,7 +549,15 @@ int32 AProbeArenaHUD::DrawInfoPanel(const FString& title,const TArray<FString>& 
     float tw=0,th=0;GetTextSize(TEXT("Ágj"),tw,th,HubBodyFont);
     const float textScale=Preferences.text_percent/100.f;
     const double step=std::max(22.0,static_cast<double>(th)*textScale+4);
-    const auto layout=plan_info_panel(frame->safe,step,action);
+    const bool classicDrawer=bUseVerticalStackedClassicView && Flow.screen()==UiScreen::Arena &&
+        (title==TEXT("Habilidades e magias") || title==TEXT("Bolsa de batalha"));
+    auto panelSpace=frame->safe;
+    if(classicDrawer){
+        panelSpace.y+=panelSpace.height*0.22;
+        panelSpace.height*=0.51;
+    }
+    auto layout=plan_info_panel(panelSpace,step,action);
+    if(!layout && classicDrawer){layout=plan_info_panel(frame->safe,step,action);}
     if(!layout){return PlayerOwner->WasInputKeyJustPressed(EKeys::Escape)?1:0;}
     const auto& p=*layout;
     DrawRect(HubPanel,static_cast<float>(p.box.x),static_cast<float>(p.box.y),static_cast<float>(p.box.width),static_cast<float>(p.box.height));
@@ -552,8 +582,12 @@ int32 AProbeArenaHUD::DrawInfoPanel(const FString& title,const TArray<FString>& 
     }
     const FString previous=FString::Printf(TEXT("Anterior (%d/%d)"),page+1,static_cast<int32>(slice.pages));
     if(button(p.close,closeLabel,true) || PlayerOwner->WasInputKeyJustPressed(EKeys::Escape)){return 1;}
-    if(button(p.previous,previous,slice.page>0)){--page;}
-    if(button(p.next,TEXT("Próxima"),slice.page+1<slice.pages)){++page;}
+    const bool drag=classicDrawer && Input.released && contains(p.body,Input.origin_x,Input.origin_y);
+    const double delta=drag?Input.y-Input.origin_y:0.0;
+    if(button(p.previous,previous,slice.page>0) || (slice.page>0 && classicDrawer &&
+       (delta>36 || PlayerOwner->WasInputKeyJustPressed(EKeys::MouseScrollUp)))){--page;}
+    if(button(p.next,TEXT("Próxima"),slice.page+1<slice.pages) || (slice.page+1<slice.pages && classicDrawer &&
+       (delta< -36 || PlayerOwner->WasInputKeyJustPressed(EKeys::MouseScrollDown)))){++page;}
     if(p.action && button(*p.action,actionLabel,true)){return 2;}
     return 0;
 }
@@ -653,7 +687,7 @@ bool AProbeArenaHUD::ShowHubNavigation(const Rect& first,const Rect& last,bool p
 }
 
 void AProbeArenaHUD::DrawHub(){
-    RequestAndroidOrientation((PubQaOpen?PubView:(AtlasQaOpen || StoryQaFromLibrary?LibraryView:HubView))==HubView::Panoramic);
+    EnforceMobilePortrait();
     if(Canvas->SizeX<1 || Canvas->SizeY<1){return;}
     const bool focused3D=HubView==HubView::Focused || (HubView==HubView::Auto &&
         (DeviceProfile(Preferences.mode)==Device::Mobile || Canvas->SizeX/float(Canvas->SizeY)<HubAspectThreshold));
@@ -883,19 +917,12 @@ void AProbeArenaHUD::DrawHub(){
     if(Flow.screen()==UiScreen::Location){
         if(HubPanelRoute==HubRoute::Terminal){
             const double x=layout.safe.x+12,w=std::max(48.0,std::min(400.0,layout.safe.width-24)),y=layout.header.y+104;
-            const auto enterPve=[&](rpg::presentation::PveLabKind kind){
-                auto& selected=PveLabs[static_cast<std::size_t>(kind)];
-                if(!selected){selected=std::make_unique<rpg::presentation::PveVisualSession>(rpg::presentation::pve_lab_definition(kind));}
-                else if(selected->finished() || selected->state().stopped){selected->reset();}
-                if(Flow.new_attempt_required()){Session.reset();}Flow.acknowledge_new_attempt();
-                if(Flow.enter_arena(selected->finished())){TutorialActive=false;PveActive=true;SelectedPveLab=kind;WavesActive=false;SequenceActive=false;SharedActive=false;SelectedSlot=0;SelectedTarget.Empty();Gesture.cancel();Pointer.cancel_until_release();RefreshArenaActors();NextAutomatic=GetWorld()->GetTimeSeconds()+0.5;Message=TEXT("Teste local; consulte objetivo e limites no HUD.");}
-            };
             if(RitualFormationMenu){
                 const double menuY=layout.safe.y+12;
                 DrawRect(HubPanel,layout.safe.x,layout.safe.y,layout.safe.width,layout.safe.height);
                 DrawText(TEXT("RITUAL LOCAL · PREPARAÇÃO"),FColor::Cyan,x,menuY,HubBodyFont);
                 if(button({x,menuY+34,w,42},TEXT("Jogar com Felipe · padrão"))){
-                    RitualFormationMenu=false;enterPve(PveLabKind::Ritual);return;
+                    RitualFormationMenu=false;EnterPveLab(PveLabKind::Ritual);return;
                 }
                 for(int32 slot=1;slot<=3;++slot){
                     const auto& ids=RitualFormations[slot-1];
@@ -955,15 +982,15 @@ void AProbeArenaHUD::DrawHub(){
                     }
                     RitualFormationMenu=true;RitualFormationStatus.Reset();Pointer.cancel_until_release();return;
                 }
-                if(button({x,y+108,w,48},TEXT("Ritual — fases do chefe"))){enterPve(rpg::presentation::PveLabKind::Phased);return;}
+                if(button({x,y+108,w,48},TEXT("Ritual — fases do chefe"))){EnterPveLab(rpg::presentation::PveLabKind::Phased);return;}
                 if(button({x,y+162,w,48},TEXT("Ondas consecutivas — Felipe"))){
                     if(!Waves){Waves=std::make_unique<rpg::presentation::WaveVisualSession>();}else if(Waves->finished() || Waves->state().stopped){Waves->reset();}
                     if(Flow.new_attempt_required()){Session.reset();}Flow.acknowledge_new_attempt();
                     if(Flow.enter_arena(Waves->finished())){TutorialActive=false;WavesActive=true;PveActive=false;SequenceActive=false;SharedActive=false;SelectedSlot=0;SelectedTarget.Empty();Gesture.cancel();Pointer.cancel_until_release();RefreshArenaActors();NextAutomatic=GetWorld()->GetTimeSeconds()+0.5;Message=TEXT("Conclua as duas ondas; transicoes seguem WaveV2.");}return;
                 }
             }else if(TerminalNav.lab_page()==1){
-                if(button({x,y,w,48},TEXT("Kouryshuu — pontuação por dano"))){enterPve(rpg::presentation::PveLabKind::Score);return;}
-                if(button({x,y+54,w,48},TEXT("Sobrevivencia — 3 turnos do chefe"))){enterPve(rpg::presentation::PveLabKind::Survival);return;}
+                if(button({x,y,w,48},TEXT("Kouryshuu — pontuação por dano"))){EnterPveLab(rpg::presentation::PveLabKind::Score);return;}
+                if(button({x,y+54,w,48},TEXT("Sobrevivencia — 3 turnos do chefe"))){EnterPveLab(rpg::presentation::PveLabKind::Survival);return;}
             }
             if(TerminalNav.lab_page()==1){
                 const auto enterSequence=[&](bool phases){
@@ -1005,7 +1032,7 @@ void AProbeArenaHUD::DrawHub(){
             if(Flow.open_location()){
                 HubPanelRoute=link.route;
                 PubQaOpen=true;PubSelection.reset();
-                Pub3DEnabled=preview3D && DeviceProfile(Preferences.mode)==Device::Desktop;
+                Pub3DEnabled=preview3D;
                 Pointer.cancel_until_release();
             }
             return;
@@ -1014,7 +1041,7 @@ void AProbeArenaHUD::DrawHub(){
             if(Flow.open_location()){
                 HubPanelRoute=link.route;
                 AtlasQaOpen=true;
-                Library3DEnabled=preview3D && DeviceProfile(Preferences.mode)==Device::Desktop;
+                Library3DEnabled=preview3D;
                 Pointer.cancel_until_release();
             }
             return;
@@ -1035,7 +1062,7 @@ void AProbeArenaHUD::DrawHub(){
         auto visibleScene=layout.scene;
         if(focused3D){
             const double width=FMath::Min(static_cast<double>(Canvas->SizeX),Canvas->SizeY*9.0/16.0);
-            const double height=width*16.0/9.0;
+            const double height=static_cast<double>(Canvas->SizeY);
             const double left=(Canvas->SizeX-width)*0.5;
             const double top=(Canvas->SizeY-height)*0.5;
             const double right=FMath::Min(visibleScene.x+visibleScene.width,left+width);

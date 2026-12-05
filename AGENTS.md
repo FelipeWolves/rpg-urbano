@@ -139,7 +139,7 @@ Hub tema: Cormorant Garamond principal/Lora complementar, Cinzel excluída; LOBO
 
 Atualização vigente da identidade: fontes Cormorant Garamond/Lora e PNG da logo conectados ao HUD; fontes locais com OFL, sem instalação global.44 entradas preparadas; ver [resultado e limites](docs/projeto/HUB-IDENTIDADE.md). [Sequência e entregas independentes](docs/projeto/PROXIMAS-FASES.md); [percentuais revisados](docs/projeto/PROGRESSO-GERAL.md). Esta atualização prevalece sobre menções anteriores de fontes/logo ainda não recebidas.
 
-Fechamento: usuário confirmou texto final sem corte, seleção e batalha; seletor no chão foi corrigido e aceito posteriormente pelo usuário. Mobile não carregou apresentação esperada, causa aberta; fluidez sem contrato novo. Abrir-Preview.cmd e Abrir-Editor.cmd leem o último HUB-IDENTIDADE-BUILD aprovado; não executar por inferência. Relato e limites em HUB-IDENTIDADE.md; resumo HUB-IDENTIDADE-RUNTIME.json. Percentuais revisados, sem novo aumento neste fechamento.
+Fechamento: usuário confirmou texto final sem corte, seleção e batalha; seletor no chão foi corrigido e aceito posteriormente pelo usuário. Mobile não carregou apresentação esperada, causa aberta; fluidez sem contrato novo. version_pre_alfa_0.0.0.48.06-previa-windows.cmd e Abrir-Editor.cmd leem o último HUB-IDENTIDADE-BUILD aprovado; não executar por inferência. Relato e limites em HUB-IDENTIDADE.md; resumo HUB-IDENTIDADE-RUNTIME.json. Percentuais revisados, sem novo aumento neste fechamento.
 
 ## Central de entregas do usuário
 

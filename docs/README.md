@@ -16,6 +16,8 @@ Atualizado em19/11/2026. Comece pelas sínteses atuais; relatórios datados deli
 - [Pesquisa recebida sobre habilidades/itens](batalhas/PESQUISA-HABILIDADES-ITENS-HIERARQUIA-USUARIO.md), [revisão técnica](projeto/REVISAO-PESQUISA-HABILIDADES-ITENS.md) e [proveniência/hash](relatorios/atuais/PESQUISA-HABILIDADES-RECEPCAO.json). Alegações externas ainda não auditadas.
 - [Visão](projeto/VISAO.md), [arquitetura](projeto/ARQUITETURA.md), [decisões](projeto/DECISOES.md), [ferramentas](projeto/FERRAMENTAS.md), [contribuição](../CONTRIBUTING.md) e [orientações](../AGENTS.md).
 
+[Vitrine de chefes PvE na Unreal](projeto/VITRINE_CHEFES.md)
+
 ## Evidências atuais
 
 | Área | Relatório | Alcance e limite |

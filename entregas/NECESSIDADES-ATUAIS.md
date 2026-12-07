@@ -1,5 +1,7 @@
 # Recebíveis, desenvolvimento e validação
 
+**Estado em 07/12.** Consulte a [direção da primeira sessão](../docs/projeto/DIRECAO-PRIMEIRA-SESSAO.md), os [percentuais da demo](../docs/projeto/PROGRESSO-GERAL.md) e os [próximos retestes](../docs/projeto/PENDENCIAS.md#prioridades-de-07-de-dezembro). Os materiais já recebidos de abertura e personagem atendem ao próximo corte. Novos recebíveis se concentram em diálogos finais, clipes e referências autorais quando forem necessários. A matriz de 29/11 abaixo oferece o contexto das entregas anteriores.
+
 **29/11/2026 · Pré-Alfa.** Consulte a [fila técnica por siglas](../docs/projeto/2026-11-29_fila-tecnica-por-blocos_v01.md) para ver a ordem de implementação, os aceites e as dependências de cada bloco.
 
 **Kouryshuu · LAB-PVE-04 / ART.** Modelo modular disponível na prévia local. Pendentes a validação das 12 ações e do recibo e a definição do kit visual e de combate. [Roteiro](../docs/projeto/LAB-PVE-04-SCORE-SOBREVIVENCIA.md).

@@ -5,7 +5,7 @@ $root=Split-Path $PSScriptRoot -Parent
 $destination=Join-Path $root 'experiments/unreal/RpgEngineProbe/Content/Presentation'
 $boundary=[IO.Path]::GetFullPath($destination)+[IO.Path]::DirectorySeparatorChar
 $results=@()
-foreach($name in @('intro-desk.mp4','intro-mobile.mp4')){
+foreach($name in @('sonhando-abertura-paisagem.mp4','sonhando-abertura-retrato.mp4')){
     $relative='assets/runtime/video/'+$name
     $source=Join-Path $root $relative
     $target=[IO.Path]::GetFullPath((Join-Path $destination $relative))

@@ -19,6 +19,8 @@
 
 # Vídeo e cinematics — guia vigente
 
+**07/12/2026 · Atualização vigente.** Sonhando é a abertura provisória aprovada em retrato no Windows. Fontes locais em recebidos/sonhando-abertura-paisagem.mp4 e recebidos/sonhando-abertura-retrato.mp4. Para preparar outra cópia, coloque os MP4 em assets/runtime/video com esses nomes e execute scripts/preparar-midias-unreal.ps1 em destino sem cópias da nova abertura. O catálogo usa reprodução local. [Direção e critérios](../../docs/projeto/DIRECAO-PRIMEIRA-SESSAO.md).
+
 Atualizado em **22/11/2026**. Demo **~28%**. Sua preparação e o desenvolvimento são frentes paralelas: entregar amostras é suficiente; nada aqui pede para refazer material já definido.
 
 ## Sua próxima contribuição

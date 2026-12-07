@@ -1,5 +1,17 @@
 # Pendências por rota e necessidade
 
+## Prioridades de 07 de dezembro
+
+| Rota | Confirmado | Falta verificar ou decidir |
+|---|---|---|
+| Abertura → hub | Vídeo vertical ocupa a janela 450 × 800 e volta ao hub. Aceite do usuário no Windows. | Abrir o pacote novo no S23 Ultra e conferir som, pulo e retorno. |
+| Hub → Terminal → Trem Regional | Grade removida. Entrada pelo letreiro testada. Terminal 2D abre em retrato. Tutorial inicia pelo Trem Regional. | Testar Começar história com progresso limpo. Conferir todos os destinos por setor, iluminação e toque. |
+| A Bola Perdida → inventário | A1 imediata verificada em retrato e paisagem. Selo, efeito, persistência e desequipar verificados em perfil de teste. | Vencer pelo fluxo normal, abrir o inventário no resultado e confirmar o bônus na próxima tentativa. Falas e recompensa final seguem como decisões autorais. |
+| Biblioteca → Atlas | Corpo inteiro do Felipe nas duas orientações. Seletor de atributos e troca para o Gib verificados em retrato. | Rever olho e pupila em close, orientação inicial do Gib, ficha dos demais e nitidez no Android. |
+| Ônibus → Kouryshuu | Batalha aprovada no APK anterior. | Rig ofensivo, reação, vitrine no pacote novo e teste completo de pontuação e recibo. |
+
+A execução pode avançar nos recortes de arte e no roteiro de validação usando os materiais atuais. A construção do Terminal 3D está adiada. Os testes a seguir pertencem a revisões anteriores.
+
 ## Reteste Android por fluxo
 
 Em 05/12/2026, o emulador confirmou o deslize do Volume 1 ao 2 e o botão **‹ Compêndios**, o giro da Cobrinha por deslize, um acerto no Ritmo por arraste e o novo layout do Felipe no Atlas. Na r10, Biblioteca e Pub abriram em 3D pelo hub 3D. O Terminal 3D exibiu os cinco destinos em retrato. A r11 foi instalada no emulador e o Terminal 2D apresentou a arte até o topo, com os cinco destinos e sem os valores ilustrativos. Na r10, o Ônibus também abriu a vitrine e iniciou a batalha do Kouryshuu com a trilha. A comparação de iluminação em outros horários e condições fica para reteste.

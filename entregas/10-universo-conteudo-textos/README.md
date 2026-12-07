@@ -31,6 +31,8 @@ Para o conteúdo final, reunir falas e expressões, fundos horizontal e vertical
 
 # Narrativa e tutorial — guia vigente
 
+**07/12/2026 · Atualização vigente.** O Trem Regional abre A Bola Perdida na estante de História. Introdução e conclusão em jogo já existem. O próximo passo é fechar diálogo, combate e consequência na mesma sessão. FFIX orienta o ritmo narrativo dos contos autorais. [Direção e critérios](../../docs/projeto/DIRECAO-PRIMEIRA-SESSAO.md).
+
 Atualizado em **22/11/2026**. Demo **~28%**. Sua preparação e o desenvolvimento são frentes paralelas: entregar amostras é suficiente; nada aqui pede para refazer material já definido.
 
 ## Sua próxima contribuição

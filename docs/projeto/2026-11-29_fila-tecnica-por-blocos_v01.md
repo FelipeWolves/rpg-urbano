@@ -1,19 +1,20 @@
 # Fila técnica do LOBO por blocos
 
-**Atualizado em 04/12/2026 · v0.28-pre-alpha.** Este quadro consolida a fila vigente. As siglas e IDs dos contratos foram preservados. Compilação, teste em jogo e aceite do usuário são evidências distintas. A [estimativa ponderada da demo](PROGRESSO-GERAL.md) foi atualizada para **48,06%**.
+**07/12/2026 · v0.28-pre-alpha.** [Estimativa ponderada da demo: 50,94%](PROGRESSO-GERAL.md). Os contratos e IDs existentes seguem abaixo. A [direção da primeira sessão](DIRECAO-PRIMEIRA-SESSAO.md) governa a ordem de execução. Aceites históricos correspondem aos cortes indicados.
 
 ## Ordem de implementação disponível
 
-1. **AUT-11 / AUD** — controle de volume da abertura local integrado à prévia. Aceite auditivo pendente.
-2. **AUT-13 / VIS / AUD** — tipo de ação e destaque de múltiplos alvos integrados à HUD. Aceite visual pendente.
-3. **SIS / CIC / AUT-09** — consulta inicial do Inventário de QA integrada ao saldo literário existente. Aceite em jogo pendente.
-4. **LAB-PVE / CIC** — Ritual com Felipe e Ritual do Chefe testados com sucesso pelo usuário. As três formações salvas seguem para teste específico.
-5. **EXP / CIC** — trilha de fases de QA ligada ao catálogo, combate e save separado. Aceite em jogo pendente.
+| Bloco | Integrado na prévia Windows | Próxima implementação | Validação ou dependência |
+|---|---|---|---|
+| AUT-10 / AUT-11 / AUD | Sonhando em dois formatos, abertura automática e retorno ao hub | Conferir áudio e transição no próximo pacote | Retrato Windows aceito pelo usuário. APK anterior usa outro recorte. |
+| HUB / VIS | Hub 3D de entrada em retrato, grade retirada dos dois hubs e Terminal 2D nas duas rotas | Acabamento da visão central, laterais e materiais. Manter a direção atual do Terminal ilustrado. | Testar pontos interativos, iluminação e toque no celular. Terminal 3D adiado. |
+| EXP / CIC | A Bola Perdida pelo Trem Regional com introdução e resultado | Evoluir o diálogo autoral e a passagem entre cenas | Executar uma sessão limpa da abertura à vitória. Falas e cenas finais seguem como recebíveis. |
+| SIS / ESC / CIC / AUT-09 | Selo da Tempestade de QA, inventário, equipar e desequipar | Acertar a apresentação da progressão com o fluxo de teste | Persistência verificada com conclusão preparada. Validar entrega pela vitória. Valores e economia finais pendentes. |
+| VIS / AUT-13 / ART | Alvo e habilidade em duas interações no padrão. Atlas responsivo com troca de personagem. | Acabamento do Felipe por partes e uma A1 completa com pose, contato e retorno | A1 direta em retrato e paisagem verificada. Validar corpo inteiro e close, movimentos e orientação do elenco. |
+| LAB-PVE / ART / AUD | Vitrine e laboratório do Kouryshuu no recorte anterior | Rig de cabeça, asas e cauda, preparação e impacto do primeiro ataque | Confirmar 12 ações, resultado e recibo na rota atual. |
+| AMB / LAB-QA | Prévia local recompilada | Gerar artefatos quando o próximo pacote for autorizado | EXE e APK anteriores. Retestar AVD e S23 Ultra após gerar a revisão. |
 
-**HUB / VIS — Aceites e retorno.** Telas do Pub e Terminal panorâmico 3D aprovados na prévia. O Terminal ganhou o botão Voltar na barra superior quando acessado pelo Hub 3D. Retorno pelo botão Voltar confirmado pelo usuário. Verificar atalho 2D, toque e outras proporções no próximo pacote.
-
-**Próximo bloco de implementação · EXP / CIC.** Mapear seleção, cena, batalha e pós-batalha de A Bola Perdida e definir o contrato de dados do diálogo 2D. ART / AUT-13 pode avançar na aproximação, ataque e retorno do elenco. A direção do Terminal e a retomada dos pacotes seguem em aberto.
-
+## Contratos por bloco e histórico
 ## HUB / VIS — Fundo panorâmico do Terminal (adiado)
 
 Usar o fundo urbano noturno da tela 2D de bilhetes como base do Terminal em vista panorâmica. Estender a composição pelas laterais com arquitetura, pontes, trilhos e iluminação coerentes com a arte atual. Preservar as proporções da área central e manter letreiros, bilhetes e navegação como elementos interativos. Retomar quando solicitado.

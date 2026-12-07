@@ -24,6 +24,8 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "ImageUtils.h"
 #include "Misc/Paths.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "rpg/hub_style.hpp"
 #include "rpg/reference_encounter.hpp"
 #include <algorithm>
@@ -467,27 +469,64 @@ void AProbeArenaHUD::CloseAtlasGallery()
 void AProbeArenaHUD::DrawAtlasGallery(const Rect& safe)
 {
     using namespace rpg::presentation;
-    constexpr float Side=0.f;
-    const auto button=[&](const FString& label,const Rect& rect,bool selected=false){
+    constexpr double margin=12;
+    constexpr int32 characterCount=UE_ARRAY_COUNT(AtlasCharacters);
+    const auto label=[&](const FString& value,const Rect& bounds,FColor color,float maximum=0.9f){
+        float width=0,height=0;
+        GetTextSize(value,width,height,HubBodyFont);
+        const float scale=FMath::Min(maximum,float(bounds.width)/FMath::Max(width,1.f));
+        DrawText(value,color,bounds.x,bounds.y,HubBodyFont,scale);
+    };
+    const auto button=[&](const FString& title,const Rect& rect,bool selected=false){
         const bool hover=InputWindowActive && contains(rect,Input.x,Input.y);
         DrawRect(selected || hover?FLinearColor(0.13f,0.30f,0.37f):FLinearColor(0.058f,0.115f,0.17f),
             rect.x,rect.y,rect.width,rect.height);
-        DrawText(label,FColor::White,rect.x+10,rect.y+8,HubBodyFont,0.83f);
+        label(title,{rect.x+9,rect.y+12,rect.width-18,rect.height},FColor::White);
         return pointer_clicked(Input,rect);
     };
-    const Rect back{safe.x+10,safe.y+8,110,35};
-    if(button(TEXT("Voltar"),back)){BackFromAtlasQa();return;}
-    const auto& character=AtlasCharacters[FMath::Clamp(AtlasGalleryCharacter,0,static_cast<int32>(UE_ARRAY_COUNT(AtlasCharacters))-1)];
-    DrawText(character.Name,FColor::White,safe.x+134,safe.y+8,HubBodyFont,1.04f);
-    if(safe.width<236 || safe.height<324){return;}
-    const bool compact=safe.width<650;
-    const double modelWidth=safe.width*(compact?0.53:0.52);
-    const double size=FMath::Min(modelWidth,safe.height*0.68);
-    const double bottom=safe.y+safe.height-(compact?64:44);
-    const Rect modelRect{safe.x+12+(modelWidth-size)*0.5,bottom-size,size,size};
-    const double panelX=safe.x+modelWidth+22;
-    const double panelY=FMath::Min(modelRect.y+size*0.18,bottom-140);
-    const double panelWidth=safe.x+safe.width-panelX-10;
+    const Rect back{safe.x+margin,safe.y+8,100,48};
+    if(button(TEXT("‹ Atlas"),back)){BackFromAtlasQa();return;}
+    const auto& character=AtlasCharacters[FMath::Clamp(AtlasGalleryCharacter,0,characterCount-1)];
+    label(character.Name,{safe.x+124,safe.y+21,safe.width-136,38},FColor::White,1.15f);
+    if(safe.width<236 || safe.height<340){return;}
+
+    const bool compact=safe.width<700 || safe.height>safe.width;
+    const double contentTop=safe.y+64;
+    const double trayY=safe.y+safe.height-78;
+    const double contentWidth=safe.width-margin*2;
+    const double stageWidth=compact?contentWidth:contentWidth*0.61;
+    const double modelSpace=compact?trayY-contentTop-153:trayY-contentTop-24;
+    const double size=FMath::Min(stageWidth,FMath::Max(64.0,modelSpace));
+    const Rect modelRect{safe.x+margin+(stageWidth-size)*0.5,contentTop+(compact?0:(modelSpace-size)*0.5),size,size};
+    const double panelX=compact?safe.x+margin:safe.x+margin+stageWidth+16;
+    const double panelY=compact?modelRect.y+size+24:contentTop+24;
+    const double panelWidth=safe.x+safe.width-margin-panelX;
+
+    const double gap=6;
+    const double tileWidth=(contentWidth-(characterCount-1)*gap)/characterCount;
+    for(int32 index=0;index<characterCount;++index){
+        const auto& option=AtlasCharacters[index];
+        const Rect tile{safe.x+margin+index*(tileWidth+gap),trayY,tileWidth,66};
+        const bool selected=index==AtlasGalleryCharacter;
+        const bool hover=InputWindowActive && contains(tile,Input.x,Input.y);
+        DrawRect(selected || hover?FLinearColor(0.10f,0.26f,0.34f):FLinearColor(0.04f,0.09f,0.14f),
+            tile.x,tile.y,tile.width,tile.height);
+        if(selected){DrawRect(HubCyan,tile.x,tile.y,tile.width,2);}
+        if(auto* portrait=*option.Portrait?BattlePortrait(option.Portrait):nullptr){
+            const double icon=FMath::Min(tile.width-8,39.0);
+            DrawTexture(portrait,tile.x+(tile.width-icon)*0.5,tile.y+4,icon,icon,0,0,1,1,FLinearColor::White,BLEND_Translucent);
+        }else{
+            label(TEXT("3D"),{tile.x+8,tile.y+12,tile.width-16,26},FColor::Cyan,0.76f);
+        }
+        label(option.ShortName,{tile.x+6,tile.y+45,tile.width-12,20},selected?FColor::Cyan:FColor::White,0.77f);
+        if(!selected && pointer_clicked(Input,tile)){
+            CloseAtlasGallery();
+            AtlasGalleryCharacter=index;
+            AtlasGalleryOpen=true;
+            Pointer.cancel_until_release();
+            return;
+        }
+    }
 
     if(!AtlasGalleryCamera){
         auto* model=LoadObject<USkeletalMesh>(nullptr,character.Mesh);
@@ -496,12 +535,23 @@ void AProbeArenaHUD::DrawAtlasGallery(const Rect& safe)
             const auto bounds=model->GetBounds();
             AtlasGalleryWolf=GetWorld()->SpawnActor<ASkeletalMeshActor>(origin,FRotator::ZeroRotator);
             const FVector center=origin+FVector(0,0,bounds.Origin.Z);
-            const double distance=FMath::Max(300.0,bounds.BoxExtent.GetMax()*3.65);
-            const FVector camera=center+FVector(0,-distance,35);
+            // Fit height and the widest point of a full rotation, including the mesh's depth.
+            const FVector extent=bounds.BoxExtent;
+            const double radius=FVector2D(extent.X+FMath::Abs(bounds.Origin.X),extent.Y+FMath::Abs(bounds.Origin.Y)).Size();
+            const double halfFrame=FMath::Max(extent.Z,radius);
+            const double distance=FMath::Max(100.0,halfFrame/FMath::Tan(FMath::DegreesToRadians(19.0))*1.10+radius*0.25);
+            const FVector camera=center+FVector(0,-distance,extent.Z*0.04);
             AtlasGalleryCamera=GetWorld()->SpawnActor<ASceneCapture2D>(camera,(center-camera).Rotation());
             if(!AtlasGalleryWolf || !AtlasGalleryCamera){BackFromAtlasQa();return;}
             auto* visual=AtlasGalleryWolf->GetSkeletalMeshComponent();
             visual->SetSkeletalMeshAsset(model);
+            if(AtlasGalleryCharacter==0 && !FParse::Param(FCommandLine::Get(),TEXT("AtlasJacketOriginal"))){
+                if(auto* jacket=LoadObject<UMaterialInterface>(nullptr,
+                    TEXT("/Game/Characters/Lobo/Base/M_Lobo_Atlas_Jaqueta.M_Lobo_Atlas_Jaqueta"))){
+                    visual->SetMaterial(0,jacket);
+                    UE_LOG(LogTemp,Display,TEXT("ATLAS_FELIPE_JACKET_FINISH"));
+                }
+            }
             visual->VisibilityBasedAnimTickOption=EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
             visual->SetCollisionEnabled(ECollisionEnabled::NoCollision);
             AtlasGalleryRender=NewObject<UTextureRenderTarget2D>(this);
@@ -509,7 +559,7 @@ void AProbeArenaHUD::DrawAtlasGallery(const Rect& safe)
             auto* capture=AtlasGalleryCamera->GetCaptureComponent2D();
             capture->TextureTarget=AtlasGalleryRender;
             capture->CaptureSource=SCS_FinalColorLDR;
-            capture->FOVAngle=36;
+            capture->FOVAngle=38;
             capture->bCaptureEveryFrame=false;
             capture->bCaptureOnMovement=false;
             capture->PrimitiveRenderMode=ESceneCapturePrimitiveRenderMode::PRM_UseShowOnlyList;
@@ -518,14 +568,31 @@ void AProbeArenaHUD::DrawAtlasGallery(const Rect& safe)
             capture->ShowFlags.SetBloom(false);
             capture->ShowFlags.SetEyeAdaptation(false);
             capture->ShowFlags.SetAtmosphere(false);
-            for(const FVector& offset : {FVector(-170,-240,170),FVector(165,-150,65),FVector(30,230,180)}){
+            struct GalleryLight {
+                FVector Offset;
+                float Intensity;
+                FColor Color;
+            };
+            const GalleryLight standardLights[]{
+                {{-170,-240,170},4500,FColor::White},
+                {{165,-150,65},4500,FColor::White},
+                {{30,230,180},4500,FColor::White}
+            };
+            const GalleryLight felipeLights[]{
+                {{-140,-245,205},5200,FColor(255,241,220)},
+                {{160,-190,85},2450,FColor(216,233,255)},
+                {{65,165,160},4600,FColor(175,210,255)}
+            };
+            const auto& lights=AtlasGalleryCharacter==0?felipeLights:standardLights;
+            for(const auto& setup:lights){
                 auto* light=NewObject<UPointLightComponent>(AtlasGalleryCamera);
                 AtlasGalleryCamera->AddInstanceComponent(light);
                 light->SetMobility(EComponentMobility::Movable);
-                light->SetIntensity(4500);
+                light->SetIntensity(setup.Intensity);
+                light->SetLightColor(setup.Color);
                 light->SetAttenuationRadius(800);
                 light->SetupAttachment(capture);
-                light->SetWorldLocation(center+offset);
+                light->SetWorldLocation(center+setup.Offset);
                 light->RegisterComponent();
             }
             AtlasGalleryAnimationEnd=GetWorld()->GetTimeSeconds()+3.0;
@@ -560,13 +627,18 @@ void AProbeArenaHUD::DrawAtlasGallery(const Rect& safe)
                 }
             }
         }
+        const auto* visibleMaterial=AtlasGalleryWolf->GetSkeletalMeshComponent()->GetMaterial(0);
+        if(visibleMaterial && visibleMaterial->IsCompiling()){
+            // Refresh once compilation completes, even if the model is idle.
+            AtlasGalleryAnimationEnd=FMath::Max(AtlasGalleryAnimationEnd,now+0.15);
+        }
         if((capture && Input.released) || (now>=AtlasGalleryNextCapture && (capture || now<=AtlasGalleryAnimationEnd))){
             AtlasGalleryCamera->GetCaptureComponent2D()->CaptureScene();
             AtlasGalleryNextCapture=now+1.0/30.0;
         }
         DrawTexture(AtlasGalleryRender,modelRect.x,modelRect.y,size,size,0,0,1,1,FLinearColor::White,BLEND_Opaque);
-        DrawText(TEXT("Arraste para girar"),FColor::White,modelRect.x,bottom+5,HubBodyFont,0.68f);
-        if(!HubReducedMotion){DrawText(TEXT("Toque para animar"),FColor::White,modelRect.x,bottom+22,HubBodyFont,0.68f);}
+        label(HubReducedMotion?TEXT("Arraste para girar"):TEXT("Arraste para girar · toque para animar"),
+            {modelRect.x+6,modelRect.y+size+2,modelRect.width-12,18},FColor(171,200,215),0.68f);
     }else{
         DrawText(TEXT("Modelo 3D indisponível"),FColor::White,modelRect.x,modelRect.y+10,HubBodyFont,0.8f);
     }
@@ -575,19 +647,24 @@ void AProbeArenaHUD::DrawAtlasGallery(const Rect& safe)
         return;
     }
     const double optionWidth=FMath::Min(150.0,(panelWidth-8)*0.5);
-    if(button(TEXT("Mínimo"),{panelX,panelY,optionWidth,35},!AtlasGalleryMaximum)){AtlasGalleryMaximum=false;}
-    if(button(TEXT("Máximo"),{panelX+optionWidth+8,panelY,optionWidth,35},AtlasGalleryMaximum)){AtlasGalleryMaximum=true;}
+    if(button(TEXT("Mínimo"),{panelX,panelY,optionWidth,48},!AtlasGalleryMaximum)){AtlasGalleryMaximum=false;}
+    if(button(TEXT("Máximo"),{panelX+optionWidth+8,panelY,optionWidth,48},AtlasGalleryMaximum)){AtlasGalleryMaximum=true;}
     static const auto minimum=standard_tutorial_definition().stage.squad.front();
     static const auto maximum=rpg::felipe_pilot_setup().roster.front();
     const auto& stats=AtlasGalleryMaximum?maximum:minimum;
-    DrawText(TEXT("Atributos"),
-        FColor::Cyan,panelX,panelY+42,HubBodyFont,0.77f);
-    DrawText(FString::Printf(TEXT("PV  %lld"),static_cast<long long>(stats.max_health)),
-        FColor::White,panelX,panelY+66,HubBodyFont,0.86f);
-    DrawText(FString::Printf(TEXT("Ataque  %lld"),static_cast<long long>(stats.attack)),
-        FColor::White,panelX,panelY+87,HubBodyFont,0.86f);
-    DrawText(FString::Printf(TEXT("Velocidade  %lld"),static_cast<long long>(stats.speed)),
-        FColor::White,panelX,panelY+108,HubBodyFont,0.86f);
+    const double statWidth=panelWidth/(compact?3.0:1.0);
+    const auto stat=[&](const TCHAR* name,long long value,int32 index){
+        const double x=panelX+(compact?index*statWidth:0);
+        const double y=panelY+54+(compact?0:index*23);
+        label(FString::Printf(TEXT("%s  %lld"),name,value),{x,y,statWidth-6,22},FColor::White,0.83f);
+    };
+    stat(TEXT("PV"),stats.max_health,0);
+    stat(TEXT("Ataque"),stats.attack,1);
+    stat(TEXT("Vel."),stats.speed,2);
+    const double equipmentY=panelY+(compact?81:137);
+    label(TEXT("EQUIPAMENTO"),{panelX,equipmentY,panelWidth,20},FColor::Cyan,0.75f);
+    label(TutorialCompleted.standard && StormSealEquipped?TEXT("Selo da Tempestade · equipado"):TEXT("Selo · espaço livre"),
+        {panelX,equipmentY+21,panelWidth,20},FColor::White,0.79f);
 }
 
 void AProbeArenaHUD::RestoreInteriorCamera()

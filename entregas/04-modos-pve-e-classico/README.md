@@ -37,6 +37,8 @@
 
 # Modos e encontros — guia vigente
 
+**07/12/2026 · Atualização vigente.** A vitrine e o laboratório do Kouryshuu seguem como referência do PvE. O próximo recorte do chefe é rig e animação de combate, com validação de pontuação e recibo. A ação imediata recente pertence ao padrão. [Direção e critérios](../../docs/projeto/DIRECAO-PRIMEIRA-SESSAO.md).
+
 Atualizado em **22/11/2026**. Demo **~28%**. Sua preparação e o desenvolvimento são frentes paralelas: entregar amostras é suficiente; nada aqui pede para refazer material já definido.
 
 ## Sua próxima contribuição

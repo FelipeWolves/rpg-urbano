@@ -194,9 +194,8 @@ void AProbeArenaMode::BeginPlay()
         const FRotator rotation=classic?FRotator(-33,90,0):FRotator(-40,90,0);
         auto* camera=GetWorld()->SpawnActor<ACameraActor>(location,rotation);
         if(camera){
-#if PLATFORM_ANDROID || PLATFORM_IOS
+            // A constrained world view also bounds the HUD Canvas, including the startup movie.
             camera->GetCameraComponent()->SetConstraintAspectRatio(false);
-#endif
             pc->SetViewTarget(camera);
         }
         pc->bShowMouseCursor=true;
@@ -303,6 +302,12 @@ void AProbeArenaHUD::BeginPlay()
     if(GetWorld()->GetMapName().EndsWith(TEXT("BattleArena")) || FParse::Param(FCommandLine::Get(),TEXT("Arena"))){startInHub=false;}
     Flow=rpg::presentation::ScreenFlow(startInHub?rpg::presentation::UiScreen::Hub:rpg::presentation::UiScreen::Arena);
     Hub3DEnabled=GetWorld()->GetMapName().EndsWith(TEXT("EditableHub")) || FParse::Param(FCommandLine::Get(),TEXT("Hub3D"));
+    FString startupPresentation;
+    FParse::Value(FCommandLine::Get(),TEXT("Presentation="),startupPresentation);
+    if(startInHub && startupPresentation.Equals(TEXT("Mobile"),ESearchCase::IgnoreCase)){Hub3DEnabled=true;}
+#if PLATFORM_ANDROID || PLATFORM_IOS
+    if(startInHub){Hub3DEnabled=true;}
+#endif
     LoadHubCatalog();LoadUiResources();LoadTutorialProgress();
     FString inspection;
     const bool namedInspection=FParse::Value(FCommandLine::Get(),TEXT("Inspection="),inspection);
@@ -948,6 +953,10 @@ void AProbeArenaHUD::DrawHUD()
         }
         UE_LOG(LogTemp,VeryVerbose,TEXT("VIS_CUE revision=%llu phase=%d index=%llu"),cue->revision,static_cast<int32>(cue->phase),static_cast<uint64>(cue->index));
     }
+    if(!StartupIntroRequested && HubEnabled && InputWindowActive && Flow.screen()==rpg::presentation::UiScreen::Hub && !InspectionMode && !SearchActive && PopupLines.IsEmpty()){
+        StartupIntroRequested=true;
+        if(!FParse::Param(FCommandLine::Get(),TEXT("SkipStartupIntro"))){StartIntro();}
+    }
     if(IntroActive){DrawIntro();return;}
     if(SearchActive){DrawClassicSearch();return;}
     // Hub dialogs must be rendered before any underlying hub/team actions.
@@ -1051,7 +1060,7 @@ void AProbeArenaHUD::DrawHUD()
     const bool classicRules=view.combat.profile==rpg::CombatProfile::Classic;
     const bool running=InspectionMode?view.combat.battle.phase==rpg::Phase::Running:!ActiveFinished() || LoboAttack.IsActive();
     const bool manual=running && !LoboAttack.IsActive() && !view.automatic && !view.stopped && Flow.accepts_actions(!PopupLines.IsEmpty());
-    if(SelectedSlot && SelectionRevision!=view.revision){SelectedSlot=0;SelectedTarget.Empty();}
+    if((SelectedSlot || !SelectedTarget.IsEmpty()) && SelectionRevision!=view.revision){SelectedSlot=0;SelectedTarget.Empty();}
     const auto& currentId=view.combat.battle.current_actor;
     const auto classicActor=std::ranges::find_if(view.combat.battle.fighters,[&](const rpg::Fighter& unit){return currentId==unit.definition.id;});
     const auto special=std::ranges::find_if(view.combat.battle.rules.skills,[&](const rpg::SkillDefinition& skill){
@@ -1565,11 +1574,33 @@ void AProbeArenaHUD::DrawHUD()
         if(selected){DrawLine(x+2,bottom+2,x+cardWidth-2,bottom+2,FLinearColor::Yellow,2);}
         if(pressed && PopupLines.IsEmpty() && inside(x,bottom,cardWidth,50)){Gesture.press(ability.slot.position,now,view.revision);}
         if(shortSlot==ability.slot.position && inside(x,bottom,cardWidth,50)){
-            if(!ready){SelectedSlot=0;SelectedTarget.Empty();Message=TutorialActive && !Tutorial->allowed_slot(ability.slot.position)?TEXT("Neste primeiro passo, use A1 — Garra do Asfalto."):Label(card.reason);return;}
+            if(!ready){Message=TutorialActive && !Tutorial->allowed_slot(ability.slot.position)?TEXT("Neste primeiro passo, use A1 — Garra do Asfalto."):Label(card.reason);return;}
             SelectedSlot=static_cast<int32>(ability.slot.position);SelectionRevision=view.revision;
-            const auto ids=ActiveTargets(view,ability.slot.position);SelectedTarget.Empty();
-            if(!classic && !ids.empty()){SelectedTarget=Label(ids[static_cast<std::size_t>(FMath::RandHelper(static_cast<int32>(ids.size())))]);}
-            Message=classic?TEXT("Choose a valid target."):TEXT("Target suggested. Change it or confirm.");return;
+            const auto ids=ActiveTargets(view,ability.slot.position);
+            if(!classicRules){
+                candidates=ids;
+                const bool marked=!SelectedTarget.IsEmpty();
+                if(marked && validTarget(TCHAR_TO_UTF8(*SelectedTarget))){
+                    const FString target=SelectedTarget;
+                    submit(target);
+                }else if(!marked && ids.size()==1){
+                    submit(Label(ids.front()));
+                }else{
+                    SelectedTarget.Empty();
+                    Message=TEXT("Escolha o alvo da habilidade.");
+                }
+                return;
+            }
+            const bool hadTarget=!SelectedTarget.IsEmpty();
+            const bool keepsTarget=hadTarget && !classic && std::ranges::find(ids,TCHAR_TO_UTF8(*SelectedTarget))!=ids.end();
+            if(!keepsTarget){
+                SelectedTarget.Empty();
+                if(!classic && !ids.empty() && (!hadTarget || ids.size()==1)){
+                    SelectedTarget=Label(ids.front());
+                }
+            }
+            Message=SelectedTarget.IsEmpty()?TEXT("Escolha um alvo válido."):TEXT("Confirme a ação ou troque o alvo.");
+            return;
         }
     }
     if(classicView && PopupLines.IsEmpty() && running &&
@@ -1640,19 +1671,35 @@ void AProbeArenaHUD::DrawHUD()
         if(classicView){ClassicDiagonalCamera.Reset();}
         ResetActiveBattle();Flow.finish();Flow.restart_result();Gesture.cancel();SelectedSlot=0;SelectedTarget.Empty();NextAutomatic=0;Message=TEXT("New attempt.");UE_LOG(LogTemp,Display,TEXT("VIS_RESET"));return;
     }
-    if(!classic && button(Canvas->SizeX-205.f,bottom+(classicRules?90.f:58.f),180,30,classicRules?TEXT("Confirmar"):TEXT("Confirm action"),manual && !SelectedTarget.IsEmpty() && SelectedSlot!=0)){
+    if(classicRules && !classic && button(Canvas->SizeX-205.f,bottom+90.f,180,30.f,TEXT("Confirmar"),
+        manual && SelectedSlot!=0 && !SelectedTarget.IsEmpty())){
         submit(SelectedTarget);return;
     }
     if(PopupLines.IsEmpty() && clicked && manual && SelectedSlot){
         if(const auto target=rpg::presentation::pick_target(Input,targetRegions)){
-            if(classic || (classicRules && SelectedSlot==5)){submit(Label(*target));}else{SelectedTarget=Label(*target);Message=TEXT("Alvo alterado. Confirme quando estiver pronto.");}
-            UE_LOG(LogTemp,Display,TEXT("VIS_TARGET_SELECTED slot=%d revision=%llu"),SelectedSlot,static_cast<unsigned long long>(view.revision));
+            const int32 slot=SelectedSlot;
+            if(!classicRules || classic || slot==5){
+                submit(Label(*target));
+            }else{
+                SelectedTarget=Label(*target);
+                Message=TEXT("Alvo alterado. Confirme quando estiver pronto.");
+            }
+            UE_LOG(LogTemp,Display,TEXT("VIS_TARGET_SELECTED slot=%d revision=%llu"),slot,static_cast<unsigned long long>(view.revision));
+            return;
         }
     }
     if(PopupLines.IsEmpty() && clicked && SelectedSlot==0){
         if(const auto id=rpg::presentation::pick_target(Input,targetRegions)){
             const auto fighter=std::ranges::find(fighters,*id,[](const rpg::Fighter& unit){return unit.definition.id;});
             if(fighter!=fighters.end()){
+                if(!classicRules && manual && classicActor!=fighters.end() &&
+                    fighter->definition.team!=classicActor->definition.team && SelectedTarget!=Label(*id)){
+                    SelectedTarget=Label(*id);
+                    SelectionRevision=view.revision;
+                    Message=TEXT("Alvo marcado. Escolha uma habilidade.");
+                    UE_LOG(LogTemp,Display,TEXT("VIS_TARGET_PRESELECTED revision=%llu"),static_cast<unsigned long long>(view.revision));
+                    return;
+                }
                 auto details=rpg::presentation::effect_details(*fighter);
                 details.insert(details.begin(),"PV: "+std::to_string(fighter->health)+" / "+std::to_string(fighter->definition.max_health));
                 OpenInfo(BattleFighterName(*id),details);
@@ -1702,6 +1749,11 @@ void AProbeArenaHUD::DrawInspectionControls()
 void AProbeArenaHUD::HandleBack()
 {
     if(LoboAttack.IsActive()){return;}
+    if(TutorialInventoryOpen){
+        TutorialInventoryOpen=false;
+        Pointer.cancel_until_release();
+        return;
+    }
     if(RitualFormationMenu && Flow.screen()==rpg::presentation::UiScreen::Location && PopupLines.IsEmpty()){
         RitualFormationMenu=false;Pointer.cancel_until_release();return;
     }

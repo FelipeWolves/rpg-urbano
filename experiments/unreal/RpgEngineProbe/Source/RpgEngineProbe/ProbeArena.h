@@ -27,6 +27,13 @@ private:
     bool TutorialActive=false,SearchActive=false;
     rpg::presentation::TutorialCompletion TutorialCompleted;FString TutorialSaveStatus;
     void LoadTutorialProgress();
+    void StartStandardTutorial();
+    void DrawTutorialInventory(bool fromTutorial);
+    bool TutorialInventoryOpen=false;
+    bool StormSealEquipped=false;
+    bool StormSealSaveReadable=true;
+    int32 TutorialInventoryPage=0;
+    FString TutorialInventoryStatus;
     void RecordTutorialCompletion(bool classic);
     UPROPERTY(Transient) TMap<FString,TObjectPtr<UTexture2D>> UiTextures;
     UPROPERTY(Transient) TObjectPtr<UFont> HubLabelFont=nullptr;
@@ -236,7 +243,7 @@ private:
     const rpg::presentation::PveVisualSession* ActivePve()const{return PubQaBattle?PubQaBattle.get():StoryQaBattle?StoryQaBattle.get():RitualFormationBattle?RitualFormationBattle.get():PveLabs[static_cast<std::size_t>(SelectedPveLab)].get();}
     rpg::presentation::VisualState ActiveState()const{return TutorialActive?Tutorial->state():SharedActive?ActiveShared()->state():SequenceActive?ActiveSequence()->state():WavesActive?Waves->state():PveActive?ActivePve()->state():Session.state();}
     bool ActiveFinished()const{return TutorialActive?Tutorial->finished():SharedActive?ActiveShared()->finished():SequenceActive?ActiveSequence()->finished():WavesActive?Waves->finished():PveActive?ActivePve()->finished():Session.state().combat.battle.phase==rpg::Phase::Finished;}
-    void ResetActiveBattle(){if(TutorialActive){Tutorial->reset();}else if(SharedActive){ActiveShared()->reset();}else if(SequenceActive){ActiveSequence()->reset();}else if(WavesActive){Waves->reset();}else if(PveActive){ActivePve()->reset();}else{Session.reset();}HasActionFeedback=false;}
+    void ResetActiveBattle(){if(TutorialActive){Tutorial=std::make_unique<rpg::presentation::TutorialSession>(TutorialCompleted.standard && StormSealEquipped);}else if(SharedActive){ActiveShared()->reset();}else if(SequenceActive){ActiveSequence()->reset();}else if(WavesActive){Waves->reset();}else if(PveActive){ActivePve()->reset();}else{Session.reset();}HasActionFeedback=false;}
     rpg::presentation::VisualResult SubmitActiveSlot(uint64 revision,uint32 slot,std::string target){return TutorialActive?Tutorial->submit(revision,slot,std::move(target)):SharedActive?ActiveShared()->submit(revision,slot,std::move(target)):SequenceActive?ActiveSequence()->submit(revision,slot,std::move(target)):WavesActive?Waves->submit(revision,slot,std::move(target)):PveActive?ActivePve()->submit(revision,slot,std::move(target)):Session.submit(revision,slot,std::move(target));}
     rpg::presentation::VisualResult SubmitActiveAction(uint64 revision,const rpg::Action& action){return TutorialActive?Tutorial->submit_action(revision,action):SharedActive?ActiveShared()->submit_action(revision,action):SequenceActive?ActiveSequence()->submit_action(revision,action):WavesActive?Waves->submit_action(revision,action):PveActive?ActivePve()->submit_action(revision,action):Session.submit_action(revision,action);}
     rpg::presentation::VisualResult StepActiveBattle(){return TutorialActive?Tutorial->step_automatic():SharedActive?ActiveShared()->step_automatic():SequenceActive?ActiveSequence()->step_automatic():WavesActive?Waves->step_automatic():PveActive?ActivePve()->step_automatic():Session.step_automatic();}
@@ -274,6 +281,7 @@ private:
     bool IntroActive=false;
     FString IntroWatchPath;
     FString IntroWatchToken;
+    bool StartupIntroRequested=false;
     void StartIntro();
     void EnforceMobilePortrait();
     enum class EClassicViewPattern : uint8 { Auto, PortraitStacked, HorizontalSide };

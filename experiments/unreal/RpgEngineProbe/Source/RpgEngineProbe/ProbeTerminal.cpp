@@ -132,7 +132,7 @@ void AProbeArenaHUD::DrawTerminalTickets(const Rect& safe, bool worldDock, bool 
     };
     const auto ticketAction=[&](const rpg::presentation::TerminalTicket& ticket,const Rect& action){
         if(ticket.route==rpg::presentation::TerminalRoute::RegionalTrain){
-            if(!button(TEXT("História (QA)"),action)){return false;}
+            if(!button(TEXT("História"),action)){return false;}
             StoryQaOpen=true;
             StoryQaFromTerminal=true;
             HideTerminalWorldDock();

@@ -12,6 +12,8 @@
 
 # Ordem vigente após AUT e correções Windows
 
+Ordem vigente em 07/12: consulte a [fila técnica](2026-11-29_fila-tecnica-por-blocos_v01.md) e a [direção da primeira sessão](DIRECAO-PRIMEIRA-SESSAO.md). Os blocos abaixo registram a execução histórica pós-AUT.
+
 22/11/2026. AUT-01–16 e implementação SIS/REG/HAB/ESC/SIS/PvE já tiveram entregas. Não reiniciar SIS-02-B nem reabrir cliques/vídeo aceitos.
 
 Fila atual: LAB-PVE-01 contrato de adaptadores/HUD → LAB-PVE-02 Ritual → LAB-PVE-03 ondas/fases → LAB-PVE-04 score/sobrevivência → LAB-PVE-05 sequenciais → LAB-PVE-06 frentes compartilhadas. Feedback/QA acompanha cada entrega.

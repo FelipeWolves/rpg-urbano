@@ -2,6 +2,8 @@
 
 # Documentação — índice vigente
 
+A revisão de 07/12 reúne a [direção da primeira sessão](projeto/DIRECAO-PRIMEIRA-SESSAO.md), a [estimativa por área](projeto/PROGRESSO-GERAL.md) e a [fila técnica](projeto/2026-11-29_fila-tecnica-por-blocos_v01.md).
+
 Atualizado em19/11/2026. Comece pelas sínteses atuais; relatórios datados delimitam a evidência de cada versão.
 
 ## Visão do projeto inteiro

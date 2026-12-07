@@ -1,5 +1,13 @@
 # Histórico
 
+## 2026-12-07 — Primeira sessão da demo
+
+- Sonhando é a abertura provisória local, com versões em paisagem e retrato e retorno ao hub.
+- A grade de destinos saiu dos hubs. O Terminal 2D recebe os dois acessos, e A Bola Perdida pode ser aberta pelo Trem Regional.
+- O combate padrão permite marcar um alvo e disparar a habilidade imediatamente. O tutorial libera um selo de teste com equipar, desequipar e persistência.
+- O Atlas ganhou disposição responsiva e troca de personagem no rodapé. Luz e acabamento de jaqueta, nariz e olho do Felipe foram refinados no Atlas.
+- Prévia Windows recompilada. Os MP4 autorais e pacotes ficam locais. Consulte [direção e critérios](docs/projeto/DIRECAO-PRIMEIRA-SESSAO.md) e [progresso por área](docs/projeto/PROGRESSO-GERAL.md).
+
 ## 2026-11-18 — organização do repositório
 
 - Mantida a estrutura C++20 `include/rpg`, `src`, `app`, `tests` e `tools`.

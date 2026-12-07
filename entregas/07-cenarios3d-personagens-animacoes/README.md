@@ -85,6 +85,8 @@ Especificação recebida em 29/11/2026. Arena neutra, pontos de ancoragem, câme
 
 # 3D e animação — guia vigente
 
+**07/12/2026 · Atualização vigente.** Felipe base sem asas é a referência do piloto de qualidade. No Atlas, a luz e o acabamento de jaqueta, nariz e olho já receberam ajustes locais. Próximos recortes: olhar em close, materiais, repouso e A1. Rig do Kouryshuu segue em bloco próprio. [Direção e critérios](../../docs/projeto/DIRECAO-PRIMEIRA-SESSAO.md).
+
 Atualizado em **22/11/2026**. Demo **~28%**. Sua preparação e o desenvolvimento são frentes paralelas: entregar amostras é suficiente; nada aqui pede para refazer material já definido.
 
 ## Sua próxima contribuição

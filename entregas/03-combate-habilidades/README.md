@@ -21,6 +21,8 @@
 
 # Combate e habilidades — guia vigente
 
+**07/12/2026 · Atualização vigente.** O combate padrão usa ação imediata ao combinar alvo válido e habilidade. O teste Windows cobriu retrato e paisagem. Próximo corte visual: preparação, aproximação, contato e retorno da A1 do Felipe. [Direção e critérios](../../docs/projeto/DIRECAO-PRIMEIRA-SESSAO.md).
+
 Atualizado em **22/11/2026**. Demo **~28%**. Sua preparação e o desenvolvimento são frentes paralelas: entregar amostras é suficiente; nada aqui pede para refazer material já definido.
 
 ## Sua próxima contribuição

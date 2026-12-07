@@ -7,8 +7,9 @@ std::string encode_tutorial_completion(const TutorialCompletion& value){return s
 TutorialCompletion decode_tutorial_completion(std::string_view text){for(const auto candidate:{TutorialCompletion{},TutorialCompletion{true,false},TutorialCompletion{false,true},TutorialCompletion{true,true}}){if(text==encode_tutorial_completion(candidate)){return candidate;}}throw SaveError("Registro de tutorial invalido; arquivo preservado.");}
 TutorialCompletion load_tutorial_completion(storage::Files& files,const storage::Keys& keys){storage::validate_keys(keys,false);const auto read=storage::bounded_read(files,keys.primary,256);if(read.state==storage::ReadState::Missing){return {};}if(read.state!=storage::ReadState::Ready){throw SaveError("Registro de tutorial ilegivel; arquivo preservado.");}return decode_tutorial_completion(read.bytes);}
 TutorialCompletion record_tutorial_completion(storage::Files& files,const storage::Keys& keys,bool classic){auto current=load_tutorial_completion(files,keys);if(classic){current.classic=true;}else{current.standard=true;}const auto bytes=encode_tutorial_completion(current);if(!files.ensure_directory()||!files.write(keys.temporary,bytes)||!files.replace(keys.primary,keys.temporary)){throw SaveError("Conclusao nao gravada; tente novamente. Saves de outros modos preservados.");}return current;}
-WaveVisualDefinition standard_tutorial_definition(){
+WaveVisualDefinition standard_tutorial_definition(bool storm_seal_equipped){
  auto pilot=felipe_pilot_setup(true);auto ally=pilot.roster[0];ally.id="CHAR_FELIPE_JOVEM";ally.max_health=11500;ally.attack=1350;ally.speed=115;ally.stats.defense=950;
+ if(storm_seal_equipped){ally.max_health+=ally.max_health/20;}
  auto kit=pilot.loadouts[0];kit.fighter_id=ally.id;
  std::vector<SkillDefinition> core;for(auto skill:pilot.rules.skills){if(skill.owner=="FELIPE"){skill.owner=ally.id;core.push_back(skill);}}
  Definition first{"MOB_TEMPESTADE_01",Team::B,8500,850,102};first.stats.defense=700;
@@ -27,17 +28,17 @@ WaveVisualDefinition standard_tutorial_definition(){
  return {StageDefinition{"tutorial-bola-perdida",2,{ally},std::move(waves),CarryPolicy::PreserveHealth,ActionBudget{200,LimitOutcome::Draw},RuntimeCarry::WaveV2},std::move(sets)};
 }
 std::vector<std::string> TutorialSession::lesson()const{
- if(intro_){return {"A BOLA PERDIDA — TUTORIAL PADRAO","O jovem Lobo desce das nuvens. As manifestacoes da tempestade sao obstaculos de treino.","Selecione um alvo e use Garra do Asfalto (A1). O alvo didatico ja tem Sangramento; a regra da A1 permanece a mesma.","Recarga, cargas e debuffs seguem as regras normais. Nao ha defesa generica neste perfil."};}return notes_;
+ if(intro_){return {"A BOLA PERDIDA — TUTORIAL PADRAO","A bola caiu das nuvens. O jovem Lobo desce para procurá-la, mas a tempestade bloqueia o caminho.","Toque na manifestação da tempestade e use Garra do Asfalto (A1). O Sangramento já está ativo para este primeiro golpe.","Dissipe a tempestade para seguir a busca."};}return notes_;
 }
 VisualResult TutorialSession::observe(VisualResult result){if(!result.accepted()){return result;}
  const auto s=session_.state();const auto wave=session_.wave_index();
  bool passive=false,special=false,slow=false;for(const auto& e:result.action.events){passive|=e.type==EventType::PassiveTriggered;special|=e.type==EventType::SkillUsed&&result.action.action_context&&result.action.action_context->skill=="FELIPE-A3";slow|=e.status_kind==EffectKind::SpeedDown;}
  if(lesson_==0){notes_={"A1 e efeitos","O Sangramento inicial atende a condicao de debuff da A1. Um novo Sangramento ainda depende dos testes normais de acerto/resistencia.","A3 — Eclipse na Floresta de Pedra: tres hits em area, dissipa ate dois buffs comuns e entra em recarga4."};lesson_=1;}
- if(passive){notes_={"Postura de Vigilia","A2 e passiva. A pre-carga4/5 permite demonstrar a reacao quando um ataque inimigo elegivel completar as cargas.","O contra-ataque e o escudo usam as mesmas regras do piloto. A passiva nao e um botao de acao."};lesson_=std::max<std::size_t>(lesson_,2);}
+ if(passive){notes_={"Postura de Vigilia","A2 e passiva. A pre-carga4/5 permite demonstrar a reacao quando um ataque inimigo elegivel completar as cargas.","Quando o escudo estiver ativo, procure a faixa azul-clara sob a barra de vida. A Postura de Vigília reage sozinha."};lesson_=std::max<std::size_t>(lesson_,2);}
  if(special){notes_.push_back("A3 executada. Consulte a recarga e os efeitos atuais; uma habilidade em recarga nao esta pronta para nova acao.");}
  if(slow){notes_.push_back("SPD -15% altera o ganho de AP. O efeito dura2oportunidades naturais do portador; reacao fora de turno nao e oportunidade.");}
  if(wave==1&&lesson_<4){notes_={"ONDA2 — RAJADA E TROVAO","A transicao usa WaveV2: limpeza de efeitos comuns e cura30% do PV maximo, limitada ao PV maximo.","Rajada usa buff+20%ATK. Observe sua presenca antes de dissipar com A3. Trovao inicia com Sangramento para exercitar A1.","Escolha prioridade de alvo. O teto de200acoes encerra em empate, nao em vitoria."};lesson_=4;}
- if(session_.finished()){notes_={s.combat.battle.winner==Team::A?"O ceu comeca a abrir. O jovem Lobo segue em busca da bola.":"Tentativa encerrada. Consulte o resultado e tente novamente.","Conclusao em arquivo proprio do tutorial; sem moeda ou alteracao dos saves dos outros laboratorios."};}
+ if(session_.finished()){notes_={s.combat.battle.winner==Team::A?"A tempestade cedeu. O jovem Lobo pode continuar a busca pela bola.":"A tempestade ainda bloqueia o caminho. Você pode tentar de novo."};}
  return result;
 }
 VisualResult TutorialSession::submit(std::uint64_t revision,std::uint32_t slot,std::string target){if(awaiting_lesson()){return {VisualError::NotPlayerTurn,{}};}if(!allowed_slot(slot)){return {VisualError::CoreRejected,ActionResult{ActionError::SkillConditionNotMet}};}return observe(session_.submit(revision,slot,std::move(target)));}

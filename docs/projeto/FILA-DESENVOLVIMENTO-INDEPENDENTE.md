@@ -1,17 +1,14 @@
-# Quadro vigente — 29/11/2026
+# Fila de desenvolvimento independente
 
-A [fila técnica por blocos](2026-11-29_fila-tecnica-por-blocos_v01.md) é a referência atual. A ordem e o estado de cada bloco estão na fila técnica. Consulte cada bloco para ver tarefas disponíveis, aceites e dependências. Abaixo ficam os registros anteriores.
+**07/12/2026.** A [fila técnica por blocos](2026-11-29_fila-tecnica-por-blocos_v01.md) é a referência para implementação e aceites. A [direção da primeira sessão](DIRECAO-PRIMEIRA-SESSAO.md) registra o que as referências mudaram no projeto.
 
-**HUB / VIS.** Pub e Terminal panorâmico 3D aprovados pelo usuário. Botão Voltar ao Hub 3D validado pelo usuário.
+1. **ART / VIS / AUT-13** — avançar por partes no acabamento do Felipe. Jaqueta, nariz e olho já receberam um corte no Atlas. Próximos recortes são revisão do olhar em close, materiais restantes, repouso e A1.
+2. **HUB / VIS / EXP** — revisar a leitura do hub em retrato e completar o tutorial de ponta a ponta. Manter o Terminal 2D como chegada principal.
+3. **SIS / CIC / LAB-QA** — conferir a entrega pela vitória e o selo equipado na tentativa seguinte. O teste isolado já cobriu equipar, reabrir e desequipar.
+4. **LAB-PVE / ART / AUD** — prototipar o rig de combate do Kouryshuu. Trabalhar movimentos de preparo, ataque, reação e retorno.
+5. **AMB** — produzir novo pacote e verificar no S23 Ultra quando a rodada de empacotamento for retomada.
 
-**VIS / AUT-13.** Arena BattleArena e âncoras editáveis disponíveis na prévia dedicada. O próximo corte é a câmera híbrida, seguido da HUD e dos aceites por tipo de encontro. A fila técnica detalha a regressão do Clássico lateral. Produção de assets e mapa editável continuam adiados.
-
-**VIS / ART / AUT-13.** Recebidos seis fundos de combate e três retratos. Próxima integração visual pelo par de fundos genéricos. Os pares de A Bola Perdida aguardam associação às fases.
-
-**EXP / CIC — História em diálogos 2D.** A análise do fluxo atual e o contrato narrativo podem começar com os recursos de QA. Depois, avançar para o widget responsivo e o piloto de A Bola Perdida, com verificação da ida à batalha e do retorno. O aceite em jogo e os recursos finais de cada conto ficam na fila. [Ordem e critérios](./2026-11-29_fila-tecnica-por-blocos_v01.md#exp--cic--cenas-de-história-e-diálogos-2d).
-
-**Fila atual.** Avançar no piloto narrativo de A Bola Perdida e nos movimentos de ataque do elenco com os recursos de QA disponíveis. A direção do Terminal e os aceites dos próximos pacotes seguem na lista de pendências. [Responsabilidades e validações](PENDENCIAS.md#pendências-atuais-da-demo).
-
+## Registros anteriores
 **LAB-PVE-04 — Kouryshuu.** A prévia usa o chefe no modo de pontuação, com o modelo revisado e a regra existente de 12 ações. O teste manual completo pode ocorrer em paralelo à História e ao trabalho de animação. [Roteiro](LAB-PVE-04-SCORE-SOBREVIVENCIA.md).
 
 ## Histórico e referências

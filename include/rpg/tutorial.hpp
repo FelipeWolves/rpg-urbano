@@ -7,13 +7,13 @@ std::string encode_tutorial_completion(const TutorialCompletion& value);
 TutorialCompletion decode_tutorial_completion(std::string_view text);
 TutorialCompletion load_tutorial_completion(storage::Files& files,const storage::Keys& keys);
 TutorialCompletion record_tutorial_completion(storage::Files& files,const storage::Keys& keys,bool classic);
-[[nodiscard]] WaveVisualDefinition standard_tutorial_definition();
+[[nodiscard]] WaveVisualDefinition standard_tutorial_definition(bool storm_seal_equipped=false);
 class TutorialSession {
  WaveVisualSession session_;
  bool intro_=true;std::size_t lesson_=0;std::vector<std::string> notes_;
  VisualResult observe(VisualResult result);
 public:
- TutorialSession():session_(standard_tutorial_definition()){}
+ explicit TutorialSession(bool storm_seal_equipped=false):session_(standard_tutorial_definition(storm_seal_equipped)){}
  VisualState state()const{return session_.state();}
  WaveHud hud()const{return session_.hud();}
  bool finished()const{return session_.finished();}

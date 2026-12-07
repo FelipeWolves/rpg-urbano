@@ -37,6 +37,8 @@
 
 # Hub e arte 2D — guia vigente
 
+**07/12/2026 · Atualização vigente.** Hub 3D em retrato com visão central ajustada. Os letreiros são a navegação dos dois hubs. O Terminal ilustrado abre pelas duas rotas e leva A Bola Perdida pelo Trem Regional. Terminal 3D adiado. [Direção e critérios](../../docs/projeto/DIRECAO-PRIMEIRA-SESSAO.md).
+
 Atualizado em **22/11/2026**. Demo **~28%**. Sua preparação e o desenvolvimento são frentes paralelas: entregar amostras é suficiente; nada aqui pede para refazer material já definido.
 
 ## Sua próxima contribuição

@@ -485,7 +485,7 @@ bool AProbeArenaHUD::UpdateHub3D(bool focused)
     auto* camera=Hub3DCamera->GetCameraComponent();
     camera->SetAspectRatio(9.f/16.f);
     camera->SetConstraintAspectRatio(focused && Canvas->SizeX>Canvas->SizeY*9.0/16.0);
-    camera->SetFieldOfView(focused?40.f:55.f);
+    camera->SetFieldOfView(focused?46.f:55.f);
         Hub3DCamera->GetCameraComponent()->SetFieldOfView(75);
         const auto finish=[&](FLinearColor color,float roughness){
             auto* parent=LoadObject<UMaterialInterface>(nullptr,TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
@@ -564,7 +564,7 @@ bool AProbeArenaHUD::UpdateHub3D(bool focused)
     auto* camera=Hub3DCamera->GetCameraComponent();
     camera->SetAspectRatio(9.f/16.f);
     camera->SetConstraintAspectRatio(focused && Canvas->SizeX>Canvas->SizeY*9.0/16.0);
-    camera->SetFieldOfView(focused?40.f:55.f);
+    camera->SetFieldOfView(focused?46.f:55.f);
     if(PlayerOwner->GetViewTarget()!=Hub3DCamera){
         Hub3DOriginalCamera=PlayerOwner->GetViewTarget();
         PlayerOwner->SetViewTarget(Hub3DCamera);
@@ -584,7 +584,7 @@ bool AProbeArenaHUD::UpdateHub3D(bool focused)
         }
     }
     const bool approaching=Flow.screen()==UiScreen::Location && HubPanelRoute==HubRoute::Terminal;
-    const double target=approaching?1.0:0.0;
+    const double target=approaching && TerminalShortcutOpen?1.0:0.0;
     Hub3DApproach=HubReducedMotion?target:FMath::FInterpConstantTo(Hub3DApproach,target,static_cast<double>(GetWorld()->GetDeltaSeconds()),1.35);
     const double blend=FMath::SmoothStep(0.0,1.0,Hub3DApproach);
     const auto selectedSide=[&](){return HubArea==HubArea::Left?-1.0:HubArea==HubArea::Right?1.0:0.0;};
@@ -659,8 +659,8 @@ bool AProbeArenaHUD::UpdateHub3D(bool focused)
     const double terminalSide=TerminalSector==HubArea::Left?-1.0:TerminalSector==HubArea::Right?1.0:0.0;
     TerminalCameraSide=HubReducedMotion?terminalSide:FMath::FInterpTo(
         TerminalCameraSide,terminalSide,static_cast<double>(GetWorld()->GetDeltaSeconds()),6.0);
-    const FVector eye=FMath::Lerp(FVector(focused?-1160:-1360,Hub3DSide*470,715),FVector(390,-82+TerminalCameraSide*125,318),blend);
-    const FVector look=FMath::Lerp(FVector(660,Hub3DSide*850,focused?250:130),FVector(960,TerminalCameraSide*180,275),blend);
+    const FVector eye=FMath::Lerp(FVector(focused?-930:-1360,Hub3DSide*470,545),FVector(390,-82+TerminalCameraSide*125,318),blend);
+    const FVector look=FMath::Lerp(FVector(785,Hub3DSide*850,focused?235:130),FVector(960,TerminalCameraSide*180,275),blend);
     Hub3DCamera->SetActorLocationAndRotation(PlazaOrigin+eye,(look-eye).Rotation());
     return true;
 }

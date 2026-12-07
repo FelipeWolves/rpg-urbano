@@ -192,7 +192,13 @@ void AProbeArenaHUD::DrawStoryShelf(const rpg::presentation::Rect& safe){
         const int32 rows=(static_cast<int32>(books.size())+columns-1)/columns;
         const double cardWidth=(width-(columns-1)*8)/columns;
         const double cardHeight=FMath::Min(315.0,(footer-top-56-(rows-1)*8)/rows);
-        if(button(TEXT("Fases do catálogo (QA)"),{x,footer-46,width,39})){
+        const double tutorialWidth=StoryQaFromTerminal?(width-8)*0.56:0;
+        if(StoryQaFromTerminal && button(TEXT("A Bola Perdida"),{x,footer-52,tutorialWidth,46})){
+            StartStandardTutorial();
+            return;
+        }
+        const double qaOffset=StoryQaFromTerminal?tutorialWidth+8:0;
+        if(button(TEXT("Fases do catálogo (QA)"),{x+qaOffset,footer-46,width-qaOffset,39})){
             OpenStoryCatalogQa();Pointer.cancel_until_release();return;
         }
         for(std::size_t i=0;i<books.size();++i){

@@ -28,9 +28,41 @@ void AProbeArenaHUD::LoadUiResources(){
  }
  if(auto* logo=UiTexture(TEXT("logo-lobo-v01"))){HubLogo=logo;}
 }
+void AProbeArenaHUD::StartStandardTutorial(){
+    if(!Flow.enter_arena(false)){return;}
+    TutorialInventoryOpen=false;
+    Tutorial=std::make_unique<rpg::presentation::TutorialSession>(TutorialCompleted.standard && StormSealEquipped);
+    TutorialActive=true;
+    PveActive=WavesActive=SequenceActive=SharedActive=false;
+    HasActionFeedback=false;
+    SelectedSlot=0;
+    SelectedTarget.Empty();
+    HubPanelPage=0;
+    Gesture.cancel();
+    Pointer.cancel_until_release();
+    RefreshArenaActors();
+    NextAutomatic=GetWorld()->GetTimeSeconds()+0.5;
+    Message=TEXT("A Bola Perdida");
+    UE_LOG(LogTemp,Display,TEXT("BALL_TUTORIAL_STARTED"));
+}
+
 void AProbeArenaHUD::DrawTutorialLesson(){
- TArray<FString> lines;for(const auto& line:Tutorial->lesson()){lines.Add(UTF8_TO_TCHAR(line.c_str()));}if(Tutorial->finished()){lines.Add(TutorialSaveStatus);}
- const int32 action=DrawInfoPanel(TEXT("A BOLA PERDIDA — TUTORIAL"),lines,HubPanelPage,false,TEXT(""),TEXT("Continuar"));
+ if(TutorialInventoryOpen){DrawTutorialInventory(true);return;}
+ TArray<FString> lines;
+ for(const auto& line:Tutorial->lesson()){lines.Add(UTF8_TO_TCHAR(line.c_str()));}
+ const bool completed=Tutorial->finished() && Tutorial->hud().objective_met;
+ if(completed){
+     lines.Add(TutorialCompleted.standard?TEXT("Recompensa desbloqueada · Selo da Tempestade"):TEXT("Não foi possível salvar o progresso."));
+ }
+ const int32 action=DrawInfoPanel(completed?TEXT("A BOLA PERDIDA — ETAPA CONCLUÍDA"):TEXT("A BOLA PERDIDA"),
+     lines,HubPanelPage,completed && TutorialCompleted.standard,TEXT("Abrir inventário"),completed?TEXT("Ver resultado"):TEXT("Continuar"));
+ if(action==2){
+     TutorialInventoryOpen=true;
+     TutorialInventoryPage=0;
+     TutorialInventoryStatus.Reset();
+     Pointer.cancel_until_release();
+     return;
+ }
  if(action==1){Tutorial->acknowledge();HubPanelPage=0;Pointer.cancel_until_release();NextAutomatic=GetWorld()->GetTimeSeconds()+0.5;}
 }
 void AProbeArenaHUD::DrawClassicSearch(){

@@ -93,6 +93,12 @@ Device DeviceProfile(PresentationMode preference){
 void AProbeArenaHUD::LoadTutorialProgress(){
  try{UnrealSaveFiles files(FPaths::ProjectSavedDir()/TEXT("Tutorials"),true);TutorialCompleted=rpg::presentation::load_tutorial_completion(files,StorageKeys(TEXT("bola-perdida-v1.txt")));TutorialSaveStatus=TEXT("Conclusoes locais carregadas.");}
  catch(const std::exception& e){TutorialSaveStatus=Text(e.what());}
+ const auto keys=StorageKeys(TEXT("equipment-v1.txt"));
+ UnrealSaveFiles files(FPaths::ProjectSavedDir()/TEXT("Tutorials"),true);
+ const auto record=rpg::storage::bounded_read(files,keys.primary,128);
+ StormSealEquipped=record.state==rpg::storage::ReadState::Ready && record.bytes=="SLOT_SEAL=QA_STORM_SEAL\n";
+ StormSealSaveReadable=record.state==rpg::storage::ReadState::Missing || StormSealEquipped ||
+     (record.state==rpg::storage::ReadState::Ready && record.bytes=="SLOT_SEAL=\n");
 }
 void AProbeArenaHUD::RecordTutorialCompletion(bool classic){
  try{UnrealSaveFiles files(FPaths::ProjectSavedDir()/TEXT("Tutorials"),true);TutorialCompleted=rpg::presentation::record_tutorial_completion(files,StorageKeys(TEXT("bola-perdida-v1.txt")),classic);TutorialSaveStatus=TEXT("Conclusao salva em Saved/Tutorials/bola-perdida-v1.txt; sem moedas.");}
@@ -698,7 +704,7 @@ void AProbeArenaHUD::DrawHub(){
     const bool preview3D=!libraryScene && !pubScene && UpdateHub3D(focused3D);
     if(!preview3D){RestoreHubSun();}
     SetSceneFogHidden(preview3D || pubScene);
-    const auto framePlan=plan_hub_frame({static_cast<uint32>(Canvas->SizeX),static_cast<uint32>(Canvas->SizeY)},static_cast<uint32>(HubLinks.size()),HubInsets);
+    const auto framePlan=plan_hub_frame({static_cast<uint32>(Canvas->SizeX),static_cast<uint32>(Canvas->SizeY)},0,HubInsets);
     if(!framePlan){DrawText(TEXT("Amplie a janela ou reduza as margens simuladas."),FColor::White,8,20);return;}
     const auto& layout=*framePlan;
     const float mx=static_cast<float>(Input.x),my=static_cast<float>(Input.y);
@@ -750,12 +756,7 @@ void AProbeArenaHUD::DrawHub(){
         UE_LOG(LogTemp,Display,TEXT("HUB_BATTLE attempt=%llu"),static_cast<unsigned long long>(Session.state().progress.attempt));
     };
     if(Flow.screen()==UiScreen::Location && HubPanelRoute==HubRoute::Terminal && !TerminalNav.labs_open()){
-        if(preview3D && Hub3DApproach<0.99){return;}
-        if(preview3D && InputWindowActive && PlayerOwner->WasInputKeyJustPressed(EKeys::F2)){
-            ToggleTerminalShortcut();
-            return;
-        }
-        DrawTerminalTickets(layout.safe,preview3D && !TerminalShortcutOpen,focused3D);
+        DrawTerminalTickets(layout.safe,false,focused3D);
         return;
     }
     HideTerminalWorldDock();
@@ -966,9 +967,8 @@ void AProbeArenaHUD::DrawHub(){
             DrawText(FString::Printf(TEXT("TERMINAL — TESTES LOCAIS %d/4"),TerminalNav.lab_page()+1),FColor::Cyan,static_cast<float>(x),static_cast<float>(y-35),HubBodyFont,0.8f);
             if(TerminalNav.lab_page()==3){
                 if(button({x,y,w,48},TEXT("Tutorial padrao — A Bola Perdida"))){
-                    if(!Tutorial){Tutorial=std::make_unique<rpg::presentation::TutorialSession>();}else{Tutorial->reset();}
-                    Flow.acknowledge_new_attempt();
-                    if(Flow.enter_arena(false)){TutorialActive=true;PveActive=false;WavesActive=false;SequenceActive=false;SharedActive=false;HasActionFeedback=false;SelectedSlot=0;SelectedTarget.Empty();HubPanelPage=0;Gesture.cancel();Pointer.cancel_until_release();RefreshArenaActors();NextAutomatic=GetWorld()->GetTimeSeconds()+0.5;Message=TEXT("Tutorial padrao de teste; conclusao local separada, sem moedas.");}return;
+                    StartStandardTutorial();
+                    return;
                 }
                 if(button({x,y+54,w,48},TEXT("< Outros laboratorios"))){TerminalNav.show_first_lab_page();Pointer.cancel_until_release();return;}
                 if(button({x,y+108,w,48},TEXT("Voltar aos bilhetes"))){TerminalNav.close_labs();Pointer.cancel_until_release();return;}return;
@@ -1058,6 +1058,12 @@ void AProbeArenaHUD::DrawHub(){
         TerminalCameraSide=TerminalSector==HubArea::Left?-1.0:TerminalSector==HubArea::Right?1.0:0.0;
         HubPanelPage=0;TerminalNav.show_first_lab_page();TerminalFirstTicket=0;TerminalNav.close_labs();Flow.open_location();
     };
+    if(!TutorialCompleted.standard && Flow.screen()==UiScreen::Hub && layout.safe.width>=350 &&
+        button({layout.safe.x+184,layout.header.y+112,160,48},TEXT("Começar história"))){
+        for(const auto& link:HubLinks){
+            if(link.route==HubRoute::Terminal){openDestination(link);Pointer.cancel_until_release();return;}
+        }
+    }
     if(preview3D){
         auto visibleScene=layout.scene;
         if(focused3D){
@@ -1091,20 +1097,6 @@ void AProbeArenaHUD::DrawHub(){
         DrawAnimatedHubLabel(link,index,labelText,label.x+12,label.y+6,scale,tw,th,hover,PanoramaLabelOpacity);
         if(!panoramaMoving && PanoramaLabelOpacity>=1.f && pointer_clicked(Input,*hit)){openDestination(link);return;}
     }
-    // Fixed dock keeps every destination reachable when its source region is cropped.
-
-    for(std::size_t index=0;index<HubLinks.size();++index){
-        const auto& link=HubLinks[index];
-        const Rect& tile=layout.destinations[index];
-        const bool hover=contains(tile,mx,my);
-        DrawRect(HubPanel,static_cast<float>(tile.x),static_cast<float>(tile.y),static_cast<float>(tile.width),static_cast<float>(tile.height));
-        const FString text=Text(rpg::presentation::hub_uppercase(link.label));
-        float tw=0,th=0;GetTextSize(text,tw,th,HubBodyFont);
-        const float scale=static_cast<float>(std::min(0.85,(tile.width-12)/std::max(1.0,static_cast<double>(tw))));
-        DrawText(text,(hover?HubAmber:FLinearColor::White).ToFColorSRGB(),static_cast<float>(tile.x+(tile.width-tw*scale)/2),static_cast<float>(tile.y+4),HubBodyFont,scale);
-        DrawText(link.id=="games"?TEXT("Minijogos"):link.id=="pub"?TEXT("Caçadas / QA"):link.id=="library"?TEXT("Atlas / QA"):link.id=="arena-pvp"?TEXT("Teste local"):link.route==HubRoute::Unavailable?TEXT("Em breve"):TEXT("Abrir"),FColor(180,190,200),static_cast<float>(tile.x+6),static_cast<float>(tile.y+25),HubBodyFont,0.55f);
-        if(pointer_clicked(Input,tile)){openDestination(link);return;}
-    }
     const bool panoramic=preview3D?!focused3D:plan.view==rpg::presentation::HubView::Panoramic;
     const bool umg=ShowHubNavigation(layout.navigation[0],layout.navigation[4],panoramic);
     const auto navClick=[&](int32 index,const TCHAR* label){
@@ -1133,7 +1125,45 @@ void AProbeArenaHUD::DrawHub(){
 
 
 
+void AProbeArenaHUD::DrawTutorialInventory(bool fromTutorial){
+    const bool owned=TutorialCompleted.standard;
+    TArray<FString> lines{
+        TEXT("Felipe · Selo / Frequência"),
+        owned?TEXT("Selo da Tempestade · 1"):TEXT("Selo da Tempestade · Conclua A Bola Perdida para desbloquear."),
+        TEXT("Equipamento de teste · +5% de PV máximo na próxima tentativa de A Bola Perdida."),
+        owned && StormSealEquipped?TEXT("Equipado em Felipe."):TEXT("Espaço de selo livre.")
+    };
+    if(!fromTutorial){
+        lines.Add(FString::Printf(TEXT("Item de troca de skin literária · Quantidade: %d"),StoryCoverQa.has_item?1:0));
+        lines.Add(StoryCoverQa.unlocked()?TEXT("Item consumido no desbloqueio da edição física do Volume 1."):
+            TEXT("Obtenção no piloto Último Embarque. Use o item no Volume 1 após completar o volume de QA."));
+    }
+    if(!StormSealSaveReadable){lines.Add(TEXT("O registro local de equipamento está indisponível."));}
+    if(!TutorialInventoryStatus.IsEmpty()){lines.Add(TutorialInventoryStatus);}
+    const int32 action=DrawInfoPanel(TEXT("INVENTÁRIO"),lines,TutorialInventoryPage,
+        owned && StormSealSaveReadable,StormSealEquipped?TEXT("Desequipar"):TEXT("Equipar em Felipe"),TEXT("Voltar"));
+    if(action==1){
+        TutorialInventoryOpen=false;
+        Pointer.cancel_until_release();
+    }else if(action==2){
+        const auto keys=StorageKeys(TEXT("equipment-v1.txt"));
+        UnrealSaveFiles files(FPaths::ProjectSavedDir()/TEXT("Tutorials"),true);
+        const bool equip=!StormSealEquipped;
+        const std::string_view record=equip?"SLOT_SEAL=QA_STORM_SEAL\n":"SLOT_SEAL=\n";
+        if(files.ensure_directory() && files.write(keys.temporary,record) && files.replace(keys.primary,keys.temporary)){
+            StormSealEquipped=equip;
+            TutorialInventoryStatus=equip?TEXT("Equipamento salvo."):TEXT("Selo devolvido ao inventário.");
+            UE_LOG(LogTemp,Display,TEXT("TUTORIAL_SEAL_EQUIPPED %d"),equip?1:0);
+        }else{
+            files.discard(keys.temporary);
+            TutorialInventoryStatus=TEXT("Não foi possível salvar a alteração.");
+        }
+        Pointer.cancel_until_release();
+    }
+}
+
 void AProbeArenaHUD::DrawTeamSetup(){
+    if(TutorialInventoryOpen){DrawTutorialInventory(false);return;}
     const auto frame=plan_hub_frame({static_cast<uint32>(Canvas->SizeX),static_cast<uint32>(Canvas->SizeY)},0,HubInsets);
     if(!frame){return;}
     const auto& safe=frame->safe;
@@ -1234,14 +1264,12 @@ void AProbeArenaHUD::DrawTeamSetup(){
         OpenEquipmentCatalog(ReferenceProfile==rpg::CombatProfile::Classic);return;
     }
 #endif
-    if(button(7,TEXT("Inventário de QA"))){
+    if(button(7,TEXT("Inventário"))){
         LoadStoryQaProgress();
-        OpenInfo(TEXT("Inventário de QA"),{
-            Utf8(FString::Printf(TEXT("Item de troca de skin literária · Quantidade: %d"),StoryCoverQa.has_item?1:0)),
-            Utf8(StoryCoverQa.unlocked()?TEXT("Item consumido no desbloqueio da edição física do Volume 1."):
-                TEXT("Obtenção no piloto Último Embarque. Use o item no Volume 1 após completar o volume de QA.")),
-            Utf8(LiteraryQaStatus)
-        });
+        TutorialInventoryOpen=true;
+        TutorialInventoryPage=0;
+        TutorialInventoryStatus.Reset();
+        Pointer.cancel_until_release();
         return;
     }
     if(button(6,TEXT("Formações de equipe"))){TeamFormationsOpen=true;TeamMenuPage=0;return;}

@@ -117,7 +117,7 @@ foreach($entry in $battleArt.GetEnumerator()){
         $manifest+=@{Original=$entry.Value;StagedRelative="Content/Presentation/assets/runtime/battle/$($entry.Key)"}
     }
 }
-foreach($resource in @('assets/runtime/video/intro-desk.mp4','assets/runtime/video/intro-mobile.mp4')){$manifest+=@{Original=$resource;StagedRelative=('Content/Presentation/'+$resource)}}
+foreach($resource in @('assets/runtime/video/sonhando-abertura-paisagem.mp4','assets/runtime/video/sonhando-abertura-retrato.mp4')){$manifest+=@{Original=$resource;StagedRelative=('Content/Presentation/'+$resource)}}
 # Validate all inputs before staging; no generated source is treated as canonical.
 foreach($item in $manifest){if(!(Test-Path -LiteralPath (Join-Path $root $item.Original) -PathType Leaf)){throw 'Missing canonical input'}}
 foreach($item in $manifest){

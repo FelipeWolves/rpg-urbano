@@ -31,6 +31,8 @@
 
 # Progressão e save — guia vigente
 
+**07/12/2026 · Atualização vigente.** O Selo da Tempestade é um item único de QA desbloqueado pela conclusão padrão de A Bola Perdida. Equipar, desequipar e reabrir foram conferidos em perfil isolado. Bônus de +5% de PV máximo nas próximas tentativas do tutorial. Economia definitiva segue na fila. [Direção e critérios](../../docs/projeto/DIRECAO-PRIMEIRA-SESSAO.md).
+
 Atualizado em **22/11/2026**. Demo **~28%**. Sua preparação e o desenvolvimento são frentes paralelas: entregar amostras é suficiente; nada aqui pede para refazer material já definido.
 
 ## Sua próxima contribuição

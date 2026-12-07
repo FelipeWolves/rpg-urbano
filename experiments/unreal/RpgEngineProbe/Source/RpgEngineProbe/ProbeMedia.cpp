@@ -19,6 +19,8 @@
 #include "HAL/PlatformMisc.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "HAL/FileManager.h"
 #include "HAL/PlatformProcess.h"
 #include "Modules/ModuleManager.h"
@@ -43,7 +45,7 @@ void AProbeArenaHUD::EnforceMobilePortrait(){
 void AProbeArenaHUD::StartIntro(){
     if(IntroActive || Flow.screen()!=UiScreen::Hub){return;}
     StopIntro();Gesture.cancel();Input={};
-    // Isolated opt-in from the hub. No startup autoplay before playback acceptance.
+    // Local playback is shared by first arrival at the hub and manual replay.
     try{
         const FString root=FPaths::ConvertRelativePathToFull(FPaths::ProjectContentDir()/TEXT("Presentation"));
         const FString catalogPath=root/TEXT("data/presentation/startup.json");
@@ -70,7 +72,12 @@ void AProbeArenaHUD::StartIntro(){
         GConfig->GetBool(TEXT("RpgPrototype"),TEXT("AndroidIntroPreferLandscape"),preferLandscape,GGameIni);
         const bool mobile=!preferLandscape;
 #else
-        const bool mobile=Preferences.mode==PresentationMode::Mobile || (Preferences.mode==PresentationMode::Auto && Canvas && Canvas->SizeY>Canvas->SizeX);
+        FString requestedPresentation;
+        const auto mode=FParse::Value(FCommandLine::Get(),TEXT("Presentation="),requestedPresentation)
+            ? parse_presentation_mode(TCHAR_TO_UTF8(*requestedPresentation)).value_or(Preferences.mode)
+            : Preferences.mode;
+        const bool mobile=HubView==HubView::Focused || mode==PresentationMode::Mobile ||
+            (Canvas && Canvas->SizeY>Canvas->SizeX);
 #endif
         const auto* asset=select_variant(variants,mobile?Device::Mobile:Device::Desktop);
         if(!asset){throw std::runtime_error("Nenhuma abertura local cadastrada.");}
@@ -94,7 +101,7 @@ void AProbeArenaHUD::StartIntro(){
 #endif
         FString flag;const bool watched=canRememberIntro && IFileManager::Get().FileSize(*IntroWatchPath)<=256 && FFileHelper::LoadFileToString(flag,*IntroWatchPath) && flag==IntroWatchToken;
         IntroFlow.background(false);IntroTicket=IntroFlow.begin(*asset,watched);
-        UE_LOG(LogTemp,Display,TEXT("INTRO_REQUEST ticket=%llu watched=%d"),IntroTicket,watched?1:0);
+        UE_LOG(LogTemp,Display,TEXT("INTRO_REQUEST ticket=%llu watched=%d asset=%s"),IntroTicket,watched?1:0,*FPaths::GetCleanFilename(path));
         IntroPlayer=NewObject<UMediaPlayer>(this);IntroPlayer->PlayOnOpen=false;IntroPlayer->SetLooping(false);
         IntroPlayer->OnEndReached.AddDynamic(this,&AProbeArenaHUD::IntroEnded);
         IntroTexture=NewObject<UMediaTexture>(this);IntroTexture->SetMediaPlayer(IntroPlayer);IntroTexture->UpdateResource();
@@ -328,11 +335,29 @@ void AProbeArenaHUD::DrawIntro(){
         UE_LOG(LogTemp,Display,TEXT("INTRO_TERMINAL ticket=%llu state=%d failure=%d"),IntroTicket,static_cast<int32>(IntroFlow.state()),static_cast<int32>(IntroFlow.failure()));
         const bool seen=IntroFlow.watched();const bool failed=IntroFlow.state()==MediaState::Failed;
         if(seen){IFileManager::Get().MakeDirectory(*FPaths::GetPath(IntroWatchPath),true);if(!FFileHelper::SaveStringToFile(IntroWatchToken,*IntroWatchPath,FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM)){Message=TEXT("Vídeo visto; não foi possível salvar essa preferência.");}}
-        StopIntro();Pointer.cancel_until_release();
+        StopIntro();
+        Flow=ScreenFlow(UiScreen::Hub);
+        Input={};
+        Pointer.cancel_until_release();
+        UE_LOG(LogTemp,Display,TEXT("INTRO_TO_HUB canvas=%dx%d"),Canvas->SizeX,Canvas->SizeY);
+        DrawHub();
         if(failed){OpenInfo(TEXT("Mídia local"),{"Nao foi possivel reproduzir a abertura. Retorno seguro ao hub; video nao marcado como assistido."});}return;
     }
     DrawRect(FLinearColor(0.004f,0.005f,0.01f),0,0,Canvas->SizeX,Canvas->SizeY);
-    if(auto plan=IntroFlow.layout({static_cast<uint32>(Canvas->SizeX),static_cast<uint32>(Canvas->SizeY)},Device::Desktop,false);plan && IntroTexture){const auto& r=plan->content;DrawTexture(IntroTexture,static_cast<float>(r.x),static_cast<float>(r.y),static_cast<float>(r.width),static_cast<float>(r.height),0,0,1,1,FLinearColor::White,BLEND_Opaque);}
+    const PixelSize viewport{static_cast<uint32>(Canvas->SizeX),static_cast<uint32>(Canvas->SizeY)};
+    if (const auto plan=IntroFlow.layout(viewport,Device::Desktop,false); plan && IntroTexture) {
+        const auto& content=plan->content;
+        if (viewport.height>viewport.width && content.width>0 && content.height>0) {
+            const double scale=FMath::Max(viewport.width/content.width,viewport.height/content.height);
+            const float uWidth=viewport.width/(content.width*scale);
+            const float vHeight=viewport.height/(content.height*scale);
+            DrawTexture(IntroTexture,0,0,viewport.width,viewport.height,
+                (1.f-uWidth)*0.5f,(1.f-vHeight)*0.5f,uWidth,vHeight,FLinearColor::White,BLEND_Opaque);
+        } else {
+            DrawTexture(IntroTexture,content.x,content.y,content.width,content.height,
+                0,0,1,1,FLinearColor::White,BLEND_Opaque);
+        }
+    }
     const double margin=16;Rect skip{Canvas->SizeX-196.0-HubInsets.right,margin+HubInsets.top,180,48};
     const bool skipHovered=focused && contains(skip,Input.x,Input.y);
     DrawRect(skipHovered?FLinearColor(0.35f,0.22f,0.07f,0.95f):HubPanel,static_cast<float>(skip.x),static_cast<float>(skip.y),180,48);DrawText(IntroFlow.watched()?TEXT("Pular"):TEXT("Segure para pular"),FColor::White,static_cast<float>(skip.x+8),static_cast<float>(skip.y+10),HubBodyFont,0.8f);

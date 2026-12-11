@@ -1,14 +1,16 @@
 # Pendências por rota e necessidade
 
-**Prioridade de 10/12.** Use a [matriz de aceites da Rota Dourada](ROTA-DOURADA-BOLA-PERDIDA.md#percurso-e-evidências) para a próxima rodada. A primeira sessão e a retomada física definem o portão de Alfa.
+**Prioridade após a r13.** A [Rota Dourada](ROTA-DOURADA-BOLA-PERDIDA.md#percurso-e-evidências) fechou o recorte funcional no celular. O próximo aceite é o ciclo de criação de uma fase no Editor da Unreal. A legibilidade segue adiada.
+
+**Rota Dourada · aceite da r13.** O jogador confirmou progresso das duas fases, recompensa e selo equipado ao navegar e após fechar e reabrir o aplicativo. O bônus de **31 PV máximos** na nova tentativa e o **selo único** após repetir a vitória também foram confirmados. Persistência e recompensa da fatia 1-1/1-2 validadas no celular. Som audível e adequado e desempenho percebido aprovados no percurso testado. **Legibilidade em tela pequena** fica na fila de acabamento, adiada a pedido do jogador. [Registro da Rota Dourada](ROTA-DOURADA-BOLA-PERDIDA.md)
 
 ## Prioridades da r12
 
 | Rota | Confirmado | Falta verificar ou decidir |
 |---|---|---|
-| Abertura → hub | EXE r12 abre Sonhando e chega ao hub nas duas orientações. APK r12 chegou ao hub no emulador com GPU do computador. | Abrir o pacote novo no S23 Ultra e conferir som, pulo e retorno. |
-| Hub → Terminal → Trem Regional | Grade removida. Entrada pelo letreiro testada. Terminal 2D abre em retrato. Tutorial inicia pelo Trem Regional. | Testar Começar história com progresso limpo. Conferir todos os destinos por setor, iluminação e toque. |
-| A Bola Perdida → inventário | A1 imediata nas duas orientações. Duas vitórias na prévia, 2/10 gravados e selo e bônus restaurados na reabertura. | Vencer pelo fluxo normal, abrir o inventário no resultado e confirmar o bônus na próxima tentativa. Falas e recompensa final seguem como decisões autorais. |
+| Abertura → hub | EXE r12 abre Sonhando e chega ao hub nas duas orientações. APK r12 chegou ao hub no emulador com GPU do computador. | Na r13, vídeo, som e chegada ao hub foram aprovados no celular. Pulo e controles ficam para o acabamento. |
+| Hub → Terminal → Trem Regional | Grade removida. Entrada pelo letreiro testada. Terminal 2D abre em retrato. Tutorial inicia pelo Trem Regional. | Na r13, o percurso pelo Terminal e pela História foi aprovado. Outros destinos, iluminação e toque ficam para o reteste geral. |
+| A Bola Perdida → inventário | A1 imediata nas duas orientações. Duas vitórias na prévia, 2/10 gravados e selo e bônus restaurados na reabertura. | Na r13, vitória, inventário, selo único e bônus na retomada foram aprovados. As próximas falas e recompensas autorais seguem em produção. |
 | Biblioteca → Atlas | Corpo inteiro do Felipe nas duas orientações. Seletor de atributos e troca para o Gib verificados em retrato. | Rever olho e pupila em close, orientação inicial do Gib, ficha dos demais e nitidez no Android. |
 | Ônibus → Kouryshuu | Batalha aprovada no APK anterior. | Rig ofensivo, reação, vitrine no pacote novo e teste completo de pontuação e recibo. |
 

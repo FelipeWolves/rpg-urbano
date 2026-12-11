@@ -1,5 +1,11 @@
 # Histórico
 
+## 2026-12-10 — r13 e aceite da Rota Dourada
+
+- Corrigida a gravação de História no Android. O jogador confirmou o percurso 1-1/1-2, a retomada do progresso, o selo equipado, os 31 PV e a recompensa única.
+- Som e desempenho percebido aprovados no percurso testado. A revisão de legibilidade ficou para acabamento.
+- Demo reestimada em **55,72%**. [Aceite da r13](docs/projeto/ROTA-DOURADA-BOLA-PERDIDA.md) · [Painel](docs/projeto/PROGRESSO-GERAL.md).
+
 ## 2026-12-10 — Pré-Alfa r12 e autoria na Unreal
 
 - A Bola Perdida ganhou mapa por orientação, fases 1-1 e 1-2, combate do Jovem Lobo contra o Elemental do Vento e retorno com progresso persistido.

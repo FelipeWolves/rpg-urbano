@@ -4,7 +4,7 @@ A [fila técnica por blocos](2026-11-29_fila-tecnica-por-blocos_v01.md) é a ref
 
 **Diretrizes de 04/12 · SIS / ENG / CIC / VIS.** O documento mestre do Clássico e da tela unificada entrou na fila. O primeiro recorte implementável é ATB determinístico com Wait/Active e regressão da base VIS-01.
 
-**Prioridade · EXP / CIC / LAB-QA.** Validar a Rota Dourada pela interface até inventário e reabertura, no Windows e no S23 Ultra. As fases 1-1 e 1-2 já são jogáveis. [Matriz de aceite](ROTA-DOURADA-BOLA-PERDIDA.md)
+**EXP / CIC / LAB-QA · Aceito na r13.** A Rota Dourada funcional fechou no celular até vitória, inventário e reabertura, com selo único e 31 PV após voltar à batalha. A legibilidade fica para acabamento. A validação prioritária passa às ferramentas de autoria. [Matriz de aceite](ROTA-DOURADA-BOLA-PERDIDA.md)
 
 **FUN / ENG · Autoria na Unreal.** As duas abas foram compiladas e abertas pelo teste do Editor. Validar criar, editar, salvar, reabrir e jogar o rascunho e persistir os ajustes da vitrine. Seleção de equipe, catálogo ampliado e vínculo com capítulos seguem na fila. [Guia](EDITOR-FASES-UNREAL.md)
 

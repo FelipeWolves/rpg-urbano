@@ -1,6 +1,6 @@
 # Política oficial de versionamento, acesso e saves
 
-Contos de um Lobo na Cidade / Mundus Lupis Disco. Revisão de **10/12/2026**. O estágio oficial permanece **Pré-Alfa**, com **v0.28-pre-alpha** como identificador local vigente. Os **54,20%** de 10/12 medem a maturidade da demo. A promoção ocorre pelos critérios de entrada e pelas evidências registradas em cada portão.
+Contos de um Lobo na Cidade / Mundus Lupis Disco. Revisão de **10/12/2026**. O estágio oficial permanece **Pré-Alfa**, com **v0.28-pre-alpha** como identificador local vigente. Os **55,72%** após o aceite da r13 em 10/12 medem a maturidade da demo. A promoção ocorre pelos critérios de entrada e pelas evidências registradas em cada portão.
 
 | Fase | Versão | Critério de entrada | Acesso e save |
 |---|---|---|---|
@@ -12,4 +12,4 @@ Contos de um Lobo na Cidade / Mundus Lupis Disco. Revisão de **10/12/2026**. O 
 
 As regras de elegibilidade, autenticação e vínculo de apoiadores seguem na frente de distribuição. Quando o acesso Patreon for usado, o ID da conta poderá vincular a marca permanente **BETA_SUPPORTER**, preservada se houver reset de balanceamento na transição para produção. Recompensas e critérios de resgate serão definidos no contrato daquele lançamento.
 
-A r12 é a compilação interna atual. Ela usa o commit-base identificado no manifesto com as alterações locais. [Evidências e artefatos](VALIDACAO-PRE-ALFA-R12-2026-12-10.md). Os identificadores históricos dos atalhos e pacotes de teste permanecem associados às respectivas compilações. O novo portão de Alfa depende do [aceite registrado da Rota Dourada](ROTA-DOURADA-BOLA-PERDIDA.md). Os percentuais por área continuam no [painel da demo](PROGRESSO-GERAL.md).
+A r13 é a compilação Android com aceite funcional no celular. O EXE empacotado segue na r12. Ela usa o commit-base identificado no manifesto com as alterações locais. [Evidências e artefatos](VALIDACAO-PRE-ALFA-R12-2026-12-10.md). Os identificadores históricos dos atalhos e pacotes de teste permanecem associados às respectivas compilações. O novo portão de Alfa depende do [aceite registrado da Rota Dourada](ROTA-DOURADA-BOLA-PERDIDA.md). Os percentuais por área continuam no [painel da demo](PROGRESSO-GERAL.md).

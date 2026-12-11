@@ -1,8 +1,8 @@
 # Fila técnica do LOBO por blocos
 
-**Prioridade de 10/12.** Fechar a [Rota Dourada de A Bola Perdida](ROTA-DOURADA-BOLA-PERDIDA.md) até reabertura com progresso no S23 Ultra. As próximas etapas de roteiro, arte e áudio seguem no recorte do Volume 1. O Volume 1 abre o mapa de A Bola Perdida com dez pontos provisórios na ordem do roteiro. A fase inicia pelo ponto interativo correspondente. A 1-1 salva ao terminar o diálogo. A 1-2 usa o 1×1 autoral contra o Elemental do Vento e passou na verificação automatizada de vitória, equipamento e retomada Windows.
+**Prioridade após a r13.** A [Rota Dourada de A Bola Perdida](ROTA-DOURADA-BOLA-PERDIDA.md) fechou o recorte 1-1/1-2 no celular, com persistência, recompensa única, selo equipado e bônus após reabrir. O próximo aceite é criar, salvar, reabrir e testar uma fase na Unreal. A legibilidade em tela pequena segue adiada.
 
-**10/12/2026 · v0.28-pre-alpha.** [Estimativa ponderada da demo: 54,20%](PROGRESSO-GERAL.md). Os contratos e IDs existentes seguem abaixo. A [direção da primeira sessão](DIRECAO-PRIMEIRA-SESSAO.md) governa a ordem de execução. Aceites históricos correspondem aos cortes indicados.
+**10/12/2026 · v0.28-pre-alpha.** [Estimativa ponderada da demo: 55,72%](PROGRESSO-GERAL.md). Os contratos e IDs existentes seguem abaixo. A [direção da primeira sessão](DIRECAO-PRIMEIRA-SESSAO.md) governa a ordem de execução. Aceites históricos correspondem aos cortes indicados.
 
 ## Ordem de implementação disponível
 
@@ -10,11 +10,11 @@
 |---|---|---|---|
 | AUT-10 / AUT-11 / AUD | Sonhando em duas orientações. Chegada ao hub na r12 no EXE e no Android virtual | Revisar transições, volumes e emendas | Som, pulo e retorno no S23 Ultra. |
 | HUB / VIS | Hub 3D de entrada em retrato, grade retirada dos dois hubs e Terminal 2D nas duas rotas | Acabamento da visão central, laterais e materiais. Manter a direção atual do Terminal ilustrado. | Testar pontos interativos, iluminação e toque no celular. Terminal 3D adiado. |
-| EXP / CIC | A Bola Perdida pelo Trem Regional com introdução e resultado | Evoluir o diálogo autoral e a passagem entre cenas | Executar uma sessão limpa da abertura à vitória. Falas e cenas finais seguem como recebíveis. |
-| SIS / ESC / CIC / AUT-09 | Selo único, inventário, equipamento e bônus. Duas vitórias e reabertura isolada verificadas | Ajustar leitura do resultado e da recompensa | Validar pela interface e no físico. Economia definitiva pendente. |
+| EXP / CIC | 1-1 e 1-2 concluídas no celular pela rota de História | Desenvolver as próximas cenas do Volume 1 | Cenas 03–10 e recompensas autorais. |
+| SIS / ESC / CIC / AUT-09 | Persistência, selo equipado, 31 PV e item único aprovados na r13 | Evoluir apresentação do inventário e da progressão em recorte próprio | Economia definitiva e recompensas dos próximos encontros. |
 | VIS / AUT-13 / ART | Alvo e habilidade em duas interações no padrão. Atlas responsivo com troca de personagem. | Acabamento do Felipe por partes e uma A1 completa com pose, contato e retorno | A1 direta em retrato e paisagem verificada. Validar corpo inteiro e close, movimentos e orientação do elenco. |
 | LAB-PVE / ART / AUD | Vitrine e laboratório do Kouryshuu no recorte anterior | Rig de cabeça, asas e cauda, preparação e impacto do primeiro ataque | Confirmar 12 ações, resultado e recibo na rota atual. |
-| AMB / LAB-QA | EXE e APK r12 gerados. Abertura testada no EXE e no AVD com GPU do computador | Executar roteiro da Rota Dourada com perfil limpo | S23 Ultra, áudio, toque e desempenho. [Validações](VALIDACAO-PRE-ALFA-R12-2026-12-10.md) |
+| AMB / LAB-QA | EXE r12 e APK r13. Rota funcional, som e desempenho percebido aprovados no celular | Registrar o modelo do aparelho e preparar aceites das próximas entregas | Legibilidade adiada. [Aceite da r13](ROTA-DOURADA-BOLA-PERDIDA.md). |
 | FUN / ENG | Editor de Fases e Personagens e Chefes em Tools → LOBO. Abertura das abas aprovada | Validar edição completa e persistência dos ajustes | Publicação por capítulo, catálogo ampliado e seleção de equipe. |
 
 ## Contratos por bloco e histórico

@@ -18,7 +18,7 @@
 
 > **LAB-QA-01 — 22/11:** feedback de ações e recusas integrado; detalhes consultáveis e matriz de 16 aceites preparada. Código/testes não equivalem a aceite visual ou I/O real. Próximo independente: LAB-QA-01B, I/O em diretório isolado; usuário pode preencher a matriz em paralelo. Demo ~28% mantida. Ver docs/projeto/LAB-QA-01-FEEDBACK-E-ACEITES.md.
 
-> **Estado vigente · 10/12/2026.** A demo integrada está em **54,20%**. A r12 tem EXE e APK, e o projeto editável ganhou as abas Editor de Fases e Personagens e Chefes. A Pré-Alfa segue até o aceite da Rota Dourada no S23 Ultra. [Progresso](docs/projeto/PROGRESSO-GERAL.md) · [Validações da r12](docs/projeto/VALIDACAO-PRE-ALFA-R12-2026-12-10.md) · [Autoria na Unreal](docs/projeto/EDITOR-FASES-UNREAL.md)
+> **Estado vigente · 10/12/2026.** A demo integrada está em **55,72%**. O percurso funcional da Rota Dourada foi aprovado no celular com o APK r13. O próximo aceite é no Editor de Fases. O modelo do aparelho fica a confirmar para o registro formal da Alfa. [Progresso](docs/projeto/PROGRESSO-GERAL.md) · [Validações da r12](docs/projeto/VALIDACAO-PRE-ALFA-R12-2026-12-10.md) · [Autoria na Unreal](docs/projeto/EDITOR-FASES-UNREAL.md)
 # RPG Urbano — Mundus Lupis Disco / codinome LOBO
 
 Protótipo original de RPG urbano e musical. Núcleo C++20 independente, apresentação atual na Unreal Engine 5.8.4 e laboratório textual preservado. Demo recortada: Felipe, uma arena e inimigos provisórios; não é o escopo comercial completo.

@@ -22,7 +22,7 @@
 
 # Estado vigente do projeto
 
-**10/12/2026 · Pré-Alfa.** Demo integrada em **54,20%**, com faixa indicativa de 51% a 57%. A Alfa depende da Rota Dourada completa no S23 Ultra com persistência após reabertura.
+**10/12/2026 · Pré-Alfa.** Demo integrada em **55,72%**, com faixa indicativa de 53% a 59%. A Rota Dourada da r13 está funcionalmente fechada no celular. O modelo do aparelho fica a confirmar para o portão formal da Alfa no S23 Ultra. A próxima validação é o ciclo de criação, save, reabertura e combate no Editor de Fases.
 
 O EXE e o APK r12 estão prontos para teste. A abertura chegou ao hub nas duas orientações no EXE e em retrato no Android virtual com GPU do computador. A primeira fatia de História inclui o mapa, as fases 1-1 e 1-2 e o encontro do Jovem Lobo com o Elemental do Vento. A regressão isolada recuperou avanço, selo e bônus. [Evidências da r12](VALIDACAO-PRE-ALFA-R12-2026-12-10.md)
 

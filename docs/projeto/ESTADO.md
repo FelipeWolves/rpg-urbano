@@ -22,16 +22,10 @@
 
 # Estado vigente do projeto
 
-07/12/2026. **Demo integrada em aproximadamente 51%** (50,94% ponderados, faixa de 48% a 54%). [Estimativa por área e critérios](PROGRESSO-GERAL.md).
+**10/12/2026 · Pré-Alfa.** Demo integrada em **54,20%**, com faixa indicativa de 51% a 57%. A Alfa depende da Rota Dourada completa no S23 Ultra com persistência após reabertura.
 
-Windows: projeto padrão Unreal compilado; hub com Terminal e piloto Felipe na Arena PvP temporária. Ambos são testes locais, sem PvP online. Base Team comum, kits individuais e saves/sessões separados. Terminal com PV 8.000–14.000; clássico preservado fora da frente atual.
+O EXE e o APK r12 estão prontos para teste. A abertura chegou ao hub nas duas orientações no EXE e em retrato no Android virtual com GPU do computador. A primeira fatia de História inclui o mapa, as fases 1-1 e 1-2 e o encontro do Jovem Lobo com o Elemental do Vento. A regressão isolada recuperou avanço, selo e bônus. [Evidências da r12](VALIDACAO-PRE-ALFA-R12-2026-12-10.md)
 
-Usuário aprovou cliques únicos, vídeo/skip, esferas, seletor e batalha Felipe até o fim com recargas. Não reabrir por rotina. Novas telas, save real, tutorial específico, matriz de resolução e mobile não estão abrangidos por esse aceite.
-
-Core ESC/SIS/PvE e SIS/REG/HAB têm implementação/testes; modos avançados ainda não têm todos seus acessos/HUD. Próximo desenvolvimento é LAB-PVE-01 e depois Ritual no Terminal, conforme FILA-DESENVOLVIMENTO-INDEPENDENTE.md. Pode avançar com placeholders e dados existentes.
-
-O usuário pode preparar conteúdo final nas 12 pastas entregas/*/recebidos. Prioridade: ficha de um encontro; ícones/retratos/textos; amostra 3D e áudio. Não precisa entregar tudo para o código avançar.
-
-Android e MCP continuam adiados. Sem tela/editor/jogo/instalações/rede nesta revisão documental. Commits locais; push do usuário. Relatórios datados e Git preservam histórico, sem confundir estado anterior com fila atual.
+O projeto editável tem as abas Editor de Fases e Personagens e Chefes. A abertura foi verificada em automação. Seguem pendentes o aceite de uma edição completa de fase e da persistência dos ajustes da vitrine, além do vínculo com capítulos. [Guia](EDITOR-FASES-UNREAL.md)
 
 [Progresso](PROGRESSO-GERAL.md) · [Tarefas](TAREFAS.md) · [Pendências](PENDENCIAS.md) · [Recebíveis](../../entregas/NECESSIDADES-ATUAIS.md) · [Base comum](BASE-COMUM-LABORATORIOS.md).

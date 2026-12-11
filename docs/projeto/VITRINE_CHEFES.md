@@ -2,6 +2,8 @@
 
 Abra **Terminal → Ônibus → Ver chefes** na prévia do jogo. O Kouryshuu usa as mesmas peças 3D da batalha, com material próprio na vitrine.
 
+**Atalho de autoria.** Em **Tools → LOBO → Personagens e Chefes**, selecione **Kouryshuu** para editar holograma, giro e câmera. **Salvar ajustes** e **Prévia 3D** usam os valores da vitrine. O teste abriu a aba e carregou `WBP_BossGallery`. O ajuste seguido de reabertura pela interface está pendente. [Guia das abas](EDITOR-FASES-UNREAL.md)
+
 ## Composição e câmera
 
 1. No **Content Drawer**, abra `Content/UI/WBP_BossGallery`. Na aba **Designer**, ajuste a posição e o tamanho de `BossPreview`, do título e dos seletores. O widget usa uma **Safe Zone** como raiz.

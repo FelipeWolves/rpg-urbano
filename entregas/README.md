@@ -1,6 +1,8 @@
-# Recebíveis — 29/11/2026
+# Recebíveis — 10/12/2026
 
 Use a [central vigente](NECESSIDADES-ATUAIS.md) para encontrar os 12 guias por grupo. A [fila técnica por siglas](../docs/projeto/2026-11-29_fila-tecnica-por-blocos_v01.md) liga cada grupo à implementação, validação e dependências.
+
+Consulte a [Rota Dourada](../docs/projeto/ROTA-DOURADA-BOLA-PERDIDA.md) para as próximas cenas, arte e áudio de A Bola Perdida e as [validações da r12](../docs/projeto/VALIDACAO-PRE-ALFA-R12-2026-12-10.md) para os aceites dos pacotes.
 
 ## Histórico
 

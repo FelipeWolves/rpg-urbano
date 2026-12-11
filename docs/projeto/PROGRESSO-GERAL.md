@@ -1,31 +1,32 @@
 # Progresso geral do projeto
 
-Atualizado em **07/12/2026**. A **primeira demo integrada está em aproximadamente 51%**, com soma ponderada de **50,94%** e faixa de avaliação de **48% a 54%**. A revisão de 04/12 registrava 48,06%. O avanço estimado foi de **2,88 pontos percentuais**.
+**10/12/2026 · Pré-Alfa.** A primeira demo integrada está em **54,20%**, aproximadamente **54%**, com faixa indicativa de **51% a 57%**. A estimativa anterior era **50,94%** em 07/12, um avanço de **3,26 pontos percentuais**. Em 04/12, o mesmo painel registrava **48,06%**.
 
-A estimativa mede a maturidade da primeira demo com Felipe, uma arena, apresentação e validação no celular-alvo. Os pesos e o escopo da avaliação anterior foram preservados. A versão oficial segue a [política de versionamento](POLITICA-VERSIONAMENTO.md). O acabamento percebido na primeira sessão é avaliado pelo percurso inteiro, da abertura à recompensa.
+A avaliação preserva os 14 pesos anteriores e mede a maturidade da primeira demo. As notas são estimativas baseadas nas entregas e nos testes registrados. O escopo comercial completo ainda precisa ser fechado para receber uma porcentagem defensável. [Política de versionamento](POLITICA-VERSIONAMENTO.md) · [Rota Dourada](ROTA-DOURADA-BOLA-PERDIDA.md)
 
-| Área | Anterior | Atual | Peso | Evidência e trabalho restante |
-|---|---:|---:|---:|---|
-| Código core | 65% | 65% | 20% | Regras de combate preservadas. A seleção imediata reaproveita os validadores e o envio de ações. |
-| Integração Unreal | 78% | 80% | 10% | Abertura, rota do conto, inventário e galeria integrados na prévia. Empacotamento e regressão no Editor pendentes. |
-| Front / interface | 53% | 59% | 10% | Grade retirada dos hubs, ação imediata e Atlas responsivo. Fichas do elenco e toque físico pendentes. |
-| Hub / navegação | 62% | 67% | 7% | Hub inicial em retrato, enquadramento central e rota Terminal 2D → Trem Regional → A Bola Perdida. Laterais e legibilidade dos destinos a conferir. |
-| Arte 2D | 32% | 32% | 5% | Arte e capas existentes reaproveitadas. Camadas finais de história e cenário seguem pendentes. |
-| Cenários 3D | 42% | 43% | 10% | Novo enquadramento do hub reaproveita o cenário. Acabamento dos materiais, luz e desempenho mobile seguem na fila. |
-| Personagens / rig / animação | 45% | 47% | 12% | Felipe de corpo inteiro, luz no Atlas e acabamento pontual da jaqueta, nariz e olho. Malha final, clipes próprios e rig do Kouryshuu pendentes. |
-| VFX / cinematics / vídeo | 15% | 26% | 5% | Sonhando integrado em paisagem e retrato e retorno ao hub confirmado no Windows. Conteúdo audiovisual definitivo e Android pendentes. |
-| Áudio / música | 5% | 8% | 5% | Abertura com controle de volume e trilha piloto do Kouryshuu no recorte anterior. Faixas autorais de combate, ambientação e aceite auditivo em jogo pendentes. |
-| Conteúdo / tutorial | 27% | 34% | 5% | Entrada pelo Trem Regional, introdução, tutorial e painel de resultado integrados. Diálogos finais, cenas adicionais e validação da vitória pela rota normal pendentes. |
-| Progressão / save | 37% | 42% | 5% | Selo único liberado por conclusão. Equipar, desequipar e restauração verificados num perfil isolado. Economia definitiva e recuperação em execução pendentes. |
-| Mobile / otimização | 15% | 16% | 4% | Teste físico do APK anterior informou o diagnóstico. As alterações novas foram verificadas na janela retrato do Windows. Novo APK e desempenho no S23 Ultra pendentes. |
-| QA integrado | 72% | 75% | 1% | Abertura Windows aprovada, rota até o tutorial e A1 imediata verificadas. 20 testes do tutorial passaram. Primeira sessão limpa até a recompensa ainda precisa de execução manual. |
-| Documentação | 90% | 92% | 1% | Direção, prioridades, arquivos locais e critérios de avaliação reunidos nesta revisão. |
+| Área | 07/12 | 10/12 | Peso | Avanço ponderado | Evidência e trabalho restante |
+|---|---:|---:|---:|---:|---|
+| Código core | 65% | 66% | 20% | +0,20 pp | Encontro do Elemental com defesa e cura. Regressões nativas de combate, tutorial e save. |
+| Integração Unreal | 80% | 85% | 10% | +0,50 pp | Builds r12 em duas plataformas e duas abas de autoria abertas em automação. Falta validar uma sessão completa de edição. |
+| Front / interface | 59% | 62% | 10% | +0,30 pp | Mapa interativo, pontos de fase e reinício de teste. Toque, áreas seguras e fichas seguem em revisão. |
+| Hub / navegação | 67% | 69% | 7% | +0,14 pp | Abertura até o hub na r12. Trem Regional e retorno ao mapa conferidos na prévia. Falta reteste físico. |
+| Arte 2D | 32% | 36% | 5% | +0,20 pp | Mapas e fundos de A Bola Perdida nas duas orientações, narrador e Elemental integrados. Expressões e arte restante na fila. |
+| Cenários 3D | 43% | 43% | 10% | 0,00 pp | Materiais, iluminação e desempenho seguem na fila. |
+| Personagens / rig / animação | 47% | 51% | 12% | +0,48 pp | Jovem Lobo texturizado e orientado na arena, com corrida de aproximação. Retarget no elenco e rig do Kouryshuu pendentes. |
+| VFX / cinematics / vídeo | 26% | 30% | 5% | +0,20 pp | Sonhando até o hub nos pacotes em teste. Impacto, defesa e cura do Elemental têm efeitos distintos. |
+| Áudio / música | 8% | 10% | 5% | +0,10 pp | Som de chute ligado ao evento da cena. Balanço, emendas, audição no físico e trilhas finais pendentes. |
+| Conteúdo / tutorial | 34% | 43% | 5% | +0,45 pp | Dez pontos provisórios, com 1-1 e 1-2 jogáveis. 25 verificações de tutorial. Cenas 03–10 em elaboração. |
+| Progressão / save | 42% | 49% | 5% | +0,35 pp | Duas vitórias, recompensa única, retorno a 2/10 e recuperação de selo e bônus. Falta teste pela interface e no físico. |
+| Mobile / otimização | 16% | 22% | 4% | +0,24 pp | APK r12 instalado e abertura até o hub no AVD com GPU do computador. Falta o percurso no S23 Ultra. |
+| QA integrado | 75% | 83% | 1% | +0,08 pp | 154 verificações nativas, abertura dos pacotes, reabertura isolada e teste das duas abas. Ronda manual aberta. |
+| Documentação | 92% | 94% | 1% | +0,02 pp | Filas, critérios da Pré-Alfa, guia de autoria e validações r12 reconciliados. |
+| **Demo ponderada** | **50,94%** | **54,20%** | **100%** | **+3,26 pp** | Estágio oficial Pré-Alfa. |
 
-Pesos somados em 100%. Maiores contribuições para a revisão em pontos percentuais da demo: interface +0,60, vídeo +0,55, navegação +0,35, tutorial +0,35, progressão +0,25 e personagens +0,24. As notas das áreas são estimativas de maturidade, com histórico no Git.
+O cálculo soma a nota de cada área multiplicada pelo peso, dividido por 100. A faixa é qualitativa. Os [percentuais por família](MAPA-FAMILIAS-E-PRIORIDADES.md) acompanham áreas que se sobrepõem.
 
 ## Onde testar
 
-- Os atalhos `version_pre_alfa_0.0.0.48.06-previa-windows.cmd` e `version_pre_alfa_0.0.0.48.06-previa-windows-retrato.cmd` continuam apontando para a prévia local recompilada. Os nomes dos atalhos são identificadores históricos.
-- O EXE distribuível e o APK r11 correspondem a cortes anteriores. A compilação em retrato no Windows verifica a apresentação nesse formato. A validação do novo pacote físico fica em [Pendências](PENDENCIAS.md#prioridades-de-07-de-dezembro).
+- A r12 está disponível em EXE e APK. [Arquivos e validações da r12](VALIDACAO-PRE-ALFA-R12-2026-12-10.md)
+- Os atalhos históricos `version_pre_alfa_0.0.0.48.06-previa-windows.cmd` e `version_pre_alfa_0.0.0.48.06-previa-windows-retrato.cmd` abrem a prévia do projeto editável. Use **Tools → LOBO** no Editor para acessar as duas abas de autoria. [Guia da Unreal](EDITOR-FASES-UNREAL.md)
 
-[Direção de apresentação e referências](DIRECAO-PRIMEIRA-SESSAO.md) · [Fila técnica por blocos](2026-11-29_fila-tecnica-por-blocos_v01.md) · [Recebíveis](../../entregas/NECESSIDADES-ATUAIS.md)
+[Direção da primeira sessão](DIRECAO-PRIMEIRA-SESSAO.md) · [Fila técnica](2026-11-29_fila-tecnica-por-blocos_v01.md) · [Pendências](PENDENCIAS.md) · [Recebíveis](../../entregas/NECESSIDADES-ATUAIS.md)

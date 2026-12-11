@@ -1,18 +1,21 @@
 # Fila técnica do LOBO por blocos
 
-**07/12/2026 · v0.28-pre-alpha.** [Estimativa ponderada da demo: 50,94%](PROGRESSO-GERAL.md). Os contratos e IDs existentes seguem abaixo. A [direção da primeira sessão](DIRECAO-PRIMEIRA-SESSAO.md) governa a ordem de execução. Aceites históricos correspondem aos cortes indicados.
+**Prioridade de 10/12.** Fechar a [Rota Dourada de A Bola Perdida](ROTA-DOURADA-BOLA-PERDIDA.md) até reabertura com progresso no S23 Ultra. As próximas etapas de roteiro, arte e áudio seguem no recorte do Volume 1. O Volume 1 abre o mapa de A Bola Perdida com dez pontos provisórios na ordem do roteiro. A fase inicia pelo ponto interativo correspondente. A 1-1 salva ao terminar o diálogo. A 1-2 usa o 1×1 autoral contra o Elemental do Vento e passou na verificação automatizada de vitória, equipamento e retomada Windows.
+
+**10/12/2026 · v0.28-pre-alpha.** [Estimativa ponderada da demo: 54,20%](PROGRESSO-GERAL.md). Os contratos e IDs existentes seguem abaixo. A [direção da primeira sessão](DIRECAO-PRIMEIRA-SESSAO.md) governa a ordem de execução. Aceites históricos correspondem aos cortes indicados.
 
 ## Ordem de implementação disponível
 
 | Bloco | Integrado na prévia Windows | Próxima implementação | Validação ou dependência |
 |---|---|---|---|
-| AUT-10 / AUT-11 / AUD | Sonhando em dois formatos, abertura automática e retorno ao hub | Conferir áudio e transição no próximo pacote | Retrato Windows aceito pelo usuário. APK anterior usa outro recorte. |
+| AUT-10 / AUT-11 / AUD | Sonhando em duas orientações. Chegada ao hub na r12 no EXE e no Android virtual | Revisar transições, volumes e emendas | Som, pulo e retorno no S23 Ultra. |
 | HUB / VIS | Hub 3D de entrada em retrato, grade retirada dos dois hubs e Terminal 2D nas duas rotas | Acabamento da visão central, laterais e materiais. Manter a direção atual do Terminal ilustrado. | Testar pontos interativos, iluminação e toque no celular. Terminal 3D adiado. |
 | EXP / CIC | A Bola Perdida pelo Trem Regional com introdução e resultado | Evoluir o diálogo autoral e a passagem entre cenas | Executar uma sessão limpa da abertura à vitória. Falas e cenas finais seguem como recebíveis. |
-| SIS / ESC / CIC / AUT-09 | Selo da Tempestade de QA, inventário, equipar e desequipar | Acertar a apresentação da progressão com o fluxo de teste | Persistência verificada com conclusão preparada. Validar entrega pela vitória. Valores e economia finais pendentes. |
+| SIS / ESC / CIC / AUT-09 | Selo único, inventário, equipamento e bônus. Duas vitórias e reabertura isolada verificadas | Ajustar leitura do resultado e da recompensa | Validar pela interface e no físico. Economia definitiva pendente. |
 | VIS / AUT-13 / ART | Alvo e habilidade em duas interações no padrão. Atlas responsivo com troca de personagem. | Acabamento do Felipe por partes e uma A1 completa com pose, contato e retorno | A1 direta em retrato e paisagem verificada. Validar corpo inteiro e close, movimentos e orientação do elenco. |
 | LAB-PVE / ART / AUD | Vitrine e laboratório do Kouryshuu no recorte anterior | Rig de cabeça, asas e cauda, preparação e impacto do primeiro ataque | Confirmar 12 ações, resultado e recibo na rota atual. |
-| AMB / LAB-QA | Prévia local recompilada | Gerar artefatos quando o próximo pacote for autorizado | EXE e APK anteriores. Retestar AVD e S23 Ultra após gerar a revisão. |
+| AMB / LAB-QA | EXE e APK r12 gerados. Abertura testada no EXE e no AVD com GPU do computador | Executar roteiro da Rota Dourada com perfil limpo | S23 Ultra, áudio, toque e desempenho. [Validações](VALIDACAO-PRE-ALFA-R12-2026-12-10.md) |
+| FUN / ENG | Editor de Fases e Personagens e Chefes em Tools → LOBO. Abertura das abas aprovada | Validar edição completa e persistência dos ajustes | Publicação por capítulo, catálogo ampliado e seleção de equipe. |
 
 ## Contratos por bloco e histórico
 ## HUB / VIS — Fundo panorâmico do Terminal (adiado)
@@ -119,8 +122,8 @@ A montagem provisória pode começar com os recursos atuais. Malhas, rigs, clipe
 
 ## Editor de Fases na Unreal
 
-- **Status.** Piloto com rascunho editável e prévia isolada em mapa duplicável. [Guia na Unreal](EDITOR-FASES-UNREAL.md). Publicação por capítulo, seleção de equipe e ampliação do catálogo seguem pendentes.
-- **Primeira versão.** Criar ou duplicar uma fase de exemplo. Escolher arena, inimigos, posições, ondas e condição de vitória. Validar referências e campos obrigatórios ao salvar.
+- **Status.** Aba Editor de Fases disponível em Tools → LOBO, junto de Personagens e Chefes. O teste abriu ambas, carregou a arena base e a classe da vitrine. Publicação por capítulo, seleção de equipe e catálogo ampliado seguem pendentes. [Guia](EDITOR-FASES-UNREAL.md)
+- **Primeira versão.** Criar cópia da arena, editar as ondas e os dois Ecos iniciais, validar, salvar o mapa e jogar a prévia com Felipe. As posições continuam editáveis pelos pontos de ancoragem do mapa.
 - **Teste e publicação no jogo.** Carregar a fase na prévia da Unreal com progresso de teste isolado. Dar a opção de vincular a fase validada a um capítulo.
 - **Critério de aceite.** Criar uma fase a partir do exemplo, editar e salvar, reabrir a fase, concluir o combate de teste e abrir a fase pelo capítulo vinculado, sem editar código.
 - **Extensões futuras.** Objetivos especiais, chefes e recompensas.
@@ -194,10 +197,10 @@ Os nomes de classes, IDs e falas do exemplo orientam o protótipo e precisam ser
 
 ## AMB / Distribuição
 
-- **Entregue.** Pacotes internos Windows e Android. APK código 4 abriu com Vulkan no Pixel 7 virtual. Os recursos posteriores estão nas prévias.
+- **Entregue.** EXE e APK r12. Abertura nas duas orientações do Windows e no Android virtual com GPU do computador. [Validações da r12](VALIDACAO-PRE-ALFA-R12-2026-12-10.md)
 - **Pode avançar.** Preparar roteiro e manifesto para quando a distribuição for retomada.
-- **Validação.** Próximos EXE, APK e aparelho físico. Conferir instalação, rotação, áreas seguras, toque, áudio, save e desempenho.
-- **Depende de autorização ou material.** Distribuição externa, loja, serviços, Patreon, PvP online, backend e MCP têm frentes próprias. [Pacote atual](2026-11-28_pre-alfa-34-60_v01.md) · [Android](ANDROID-DEPENDENCIAS.md).
+- **Validação.** Percurso completo, retenção de progresso, toque, áreas seguras, áudio e desempenho no S23 Ultra.
+- **Depende de autorização ou material.** Distribuição externa, loja, serviços, Patreon, PvP online, backend e MCP têm frentes próprias. [Pacote atual](VALIDACAO-PRE-ALFA-R12-2026-12-10.md) · [Android](ANDROID-DEPENDENCIAS.md).
 
 [Pendências por rota](PENDENCIAS.md) · [Recebíveis](../../entregas/NECESSIDADES-ATUAIS.md)
 ## Clássico e equipamentos — diretrizes de 04/12

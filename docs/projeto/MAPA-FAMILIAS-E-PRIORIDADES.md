@@ -36,26 +36,26 @@ A [fila técnica por blocos](2026-11-29_fila-tecnica-por-blocos_v01.md) é a ref
 
 # Famílias, siglas e prioridades
 
-Atualizado em22/11/2026 após os aceites Windows. **Demo ~28%**, ponderação em PROGRESSO-GERAL.md. Percentuais por família se sobrepõem: não somar nem tirar média. VIS22→30, ENG45→50, HUB20→30; demais estimativas mantidas por ausência de nova evidência no respectivo escopo.
+Atualizado em 10/12/2026. Demo em **54,20%** pelo painel ponderado. As estimativas por família sobrepõem escopos e preservam as notas das frentes sem nova evidência. [Painel da demo](PROGRESSO-GERAL.md)
 
 | Sigla e significado | Estimativa | Prioridade | Próximo desenvolvimento possível | Dependência |
 |---|---:|---|---|---|
-| VIS — Visual e interação | 40% | P1 | HUD dos modos e feedback de ações/efeitos, com recursos provisórios. | Não requer nova arte para código; cada tela nova recebe aceite posterior. |
-| ENG — Integração Unreal | 58% | P1 | Adaptar controladores PvE ao projeto padrão e expor snapshots/eventos para UI. | Pode avançar sem MCP, Android ou recursos finais. |
-| HUB — Central de navegação | 45% | P1 | Terminal, Biblioteca e Pub já acessíveis pelos dois Hubs. Validar retorno e navegação no novo pacote. | Código com placeholders independente; conteúdo final depende de amostras. |
-| PvE — Encontros e chefes | 70% | P1 | Ritual, Pontuação e Sobrevivência integrados no Terminal. História e Pub já reutilizam encontros. Reteste por rota pendente. | Regras dos controladores prontas; integração independente de arte final; aceite após UI. |
-| WAVE — Ondas | 75% | P1 | Conectar contador de ondas e resumo de limpeza/cura ao encontro; usar WaveV2 já testado. | Um encontro integrado; conteúdo definitivo não impede a primeira versão. |
-| CIC — Ciclo de jogo e persistência | 37% | P1 | Definir identidade de encontro/modo nos dados e preparar persistência versionada de resultados/recibos; manter idempotência. | Definições econômicas para recompensas finais; armazenamento local pode avançar sem lojas/servidor. |
+| VIS — Visual e interação | 52% | P1 | Mapa do conto e feedback do Elemental integrados. Validar toque, legibilidade e fluxos por destino. | Aparelho físico e acabamento de UI. |
+| ENG — Integração Unreal | 72% | P1 | r12 empacotada e duas abas de autoria abertas em teste. Validar ciclo completo de edição. | Vínculo com capítulos, catálogo e validação interativa. |
+| HUB — Central de navegação | 58% | P1 | Abertura até o hub validada na r12. Conferir Terminal 2D, Trem Regional e volta no físico. | Reformulação do Terminal 3D adiada. |
+| PvE — Encontros e chefes | 72% | P1 | Encontro do Elemental e vitrine editável de Kouryshuu. Retestar pontuação, recibo e retorno. | Kits, rig e recompensas de produção. |
+| WAVE — Ondas | 78% | P1 | Ondas já editáveis no rascunho. Testar salvar, reabrir e concluir uma fase criada na aba. | Múltiplos inimigos por onda e seleção de equipe. |
+| CIC — Ciclo de jogo e persistência | 49% | P1 | Retorno a 2/10, selo único, equipamento e bônus verificados na prévia. Validar sessão comum e retomada no físico. | Economia e resultados de produção. |
 | HAB — Habilidades | 65% | P1/P2 | Organizar catálogo/dados do kit recebido e descrições; facilitar novos kits sobre os executores existentes. | Fichas novas somente para habilidades não definidas; não exigir o elenco inteiro. |
-| SIS — Sistemas gerais | 60% | P1/P2 | Formalizar dados e validação de atributos/resultados e interfaces de inventário/equipamento; separar sistemas por responsabilidade. | Pode estruturar contratos técnicos; regras novas de produto precisam de decisão antes da execução funcional. |
+| SIS — Sistemas gerais | 63% | P1/P2 | Conferir a entrega de recompensa e apresentação no inventário. Preservar as regras dos dois perfis. | Economia, catálogo e balanceamento definitivo. |
 | ESC — Escudos | 80% | P2 / integração | Reutilizar Standard/Silver e ligar suas camadas/descrições ao HUD e à inspeção. | Novos tipos de escudo dependem de ficha; os dois atuais não dependem de pesquisa nova. |
 | REG — Regras e contratos de combate | 80% | P2 / sob demanda | Garantir motivos de recusa e resultados observáveis; validar apenas novas regras que entrem no recorte. | Não depende de pesquisa para os contratos já fechados; regra inédita exige definição. |
 | SEQ — Equipes sequenciais | 75% | P2 / após Ritual e ondas | Preparar apresentação da equipe ativa, troca e resultado, usando o coordenador e a política v2. | Interface de um encontro e seus resultados integrada primeiro. |
 | PAR — Frentes paralelas locais | 70% | P2 / depois de SEQ | Preparar seleção/indicadores de frente, HP global e sinalização de área local/global. | Experiência de uma frente e seleção de alvos estáveis. |
-| ART — Arte e animação | 15% | P2 / paralelo | Preparar convenções de nomes, escala, pivô, importação e pontos de conexão; usar placeholders existentes. | Recursos autorais/licenciados para acabamento; planejamento e placeholders não dependem deles. |
-| AUD — Áudio, música e vozes | 5% | P2 / paralelo | Estruturar canais/volumes e eventos de áudio; preparar preferências, mute e movimento/ciclo de vida sem áudio final. | Sons/músicas/vozes próprios para integração final e teste auditivo. |
-| EXP — Expansão: eventos, campanha e DJ | 18% | P3 | Piloto de História, estante, Atlas, capas e caçadas integrados. Eventos autorais e DJ seguem em aberto. | Recorte e regras de cada experiência; dados narrativos recebidos devem ser reutilizados. |
-| AMB — Ambiente e ferramentas | 75% | P2 / quando retomar mobile | Manter ambiente Windows; não instalar MCP nem retomar Android nesta frente. | APK de desenvolvimento e atualização do emulador nesta entrega. Aparelho físico e lojas seguem etapas próprias. |
+| ART — Arte e animação | 28% | P2 / paralelo | Jovem Lobo com textura e corrida na arena. Retarget do clipe e rig do Kouryshuu seguem em aberto. | Arte autoral e validação de movimento. |
+| AUD — Áudio, música e vozes | 10% | P2 / paralelo | Abertura e som de chute ligados aos fluxos. Conferir audição, volume e transições. | Licenças e trilhas, vozes e sons de acabamento. |
+| EXP — Expansão: eventos, campanha e DJ | 30% | P1 História / P3 expansão | A Bola Perdida com mapa e 1-1/1-2 jogáveis. Completar o recorte inicial do Volume 1. | Cenas 03–10, outros contos, eventos e DJ. |
+| AMB — Ambiente e ferramentas | 82% | P1 físico | r12 gerada para Windows e Android. AVD abriu com GPU do computador. Testar no S23 Ultra. | Desempenho, distribuição pública e lojas. |
 | COM — Motor de combate | 85% | Manutenção | Reutilizar o motor; adicionar adaptadores ou casos apenas quando a entrega exigir. | Nenhuma nova pesquisa para a base entregue. |
 | TIME — Tempo, AP, recargas e extras | 90% | Manutenção | Conectar indicadores/pausa ao relógio existente sem criar relógios concorrentes. | Nova mecânica temporal exige contrato; atuais não precisam ser pesquisadas novamente. |
 | RES — Resolução causal e R04 | 90% | Manutenção | Consumir a fila de eventos na apresentação, mantendo o core como autoridade. | Não depende de novas entregas para as regras vigentes. |
@@ -65,6 +65,6 @@ AUT significa tarefas autônomas de preparação/integração que atravessam vá
 
 P1 libera a demo. P2 amplia ou prepara frentes paralelas. P3 é expansão posterior. Manutenção preserva o escopo encerrado e só repete testes quando uma alteração concreta justifica. FUN100% refere-se à fundação inicial, não ao projeto inteiro.
 
-Ordem imediata: adaptadores/HUD PvE → Ritual → ondas/fases → ScoreAttack/Survival → sequenciais → frentes paralelas. Feedback e documentação acompanham cada entrega. Clássico, Android e instalação de MCP não entram nessa sequência.
+Ordem imediata da Pré-Alfa: Rota Dourada → validação no S23 Ultra → aceite interativo das ferramentas de autoria. Os demais blocos seguem pela fila técnica.
 
 [Progresso](PROGRESSO-GERAL.md) · [Fila detalhada](FILA-DESENVOLVIMENTO-INDEPENDENTE.md) · [Preparação do usuário](../../entregas/NECESSIDADES-ATUAIS.md).

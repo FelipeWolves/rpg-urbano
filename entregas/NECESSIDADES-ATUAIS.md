@@ -1,6 +1,8 @@
 # Recebíveis, desenvolvimento e validação
 
-**Estado em 07/12.** Consulte a [direção da primeira sessão](../docs/projeto/DIRECAO-PRIMEIRA-SESSAO.md), os [percentuais da demo](../docs/projeto/PROGRESSO-GERAL.md) e os [próximos retestes](../docs/projeto/PENDENCIAS.md#prioridades-de-07-de-dezembro). Os materiais já recebidos de abertura e personagem atendem ao próximo corte. Novos recebíveis se concentram em diálogos finais, clipes e referências autorais quando forem necessários. A matriz de 29/11 abaixo oferece o contexto das entregas anteriores.
+**Recebimento de A Bola Perdida · 10/12.** Roteiro, cenários, narrador e trilhas foram localizados em [07 → Livro 1 → A Bola Perdida](<07-cenarios3d-personagens-animacoes/recebidos/Livro 1/A bola Perdida>). Os originais ficam no lugar atual. Consulte a [Rota Dourada](../docs/projeto/ROTA-DOURADA-BOLA-PERDIDA.md) para ver o recorte em integração, a fila e o destino dos próximos recebíveis.
+
+**Estado em 10/12.** EXE e APK r12 gerados. O teste físico e a edição completa de uma fase pela interface são os próximos aceites. Os novos recebíveis prioritários são cenas 03–10, expressões compostas do narrador, áudio com origem confirmada e clipes de combate. [Progresso](../docs/projeto/PROGRESSO-GERAL.md) · [Retestes](../docs/projeto/PENDENCIAS.md#prioridades-da-r12) · [Validações da r12](../docs/projeto/VALIDACAO-PRE-ALFA-R12-2026-12-10.md)
 
 **29/11/2026 · Pré-Alfa.** Consulte a [fila técnica por siglas](../docs/projeto/2026-11-29_fila-tecnica-por-blocos_v01.md) para ver a ordem de implementação, os aceites e as dependências de cada bloco.
 

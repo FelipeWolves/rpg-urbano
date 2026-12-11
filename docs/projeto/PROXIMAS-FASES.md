@@ -1,3 +1,7 @@
+# Próximas fases · 10/12/2026
+
+Primeiro, validar a [Rota Dourada](ROTA-DOURADA-BOLA-PERDIDA.md) pela interface e no S23 Ultra. Em paralelo, validar a criação de fases e os ajustes da vitrine no [Editor da Unreal](EDITOR-FASES-UNREAL.md). A [fila técnica](2026-11-29_fila-tecnica-por-blocos_v01.md) mantém os blocos de desenvolvimento e os aceites. Os registros abaixo documentam as rodadas anteriores.
+
 > **Fila vigente pós-AUT — 22/11:** [ordem reconciliada de execução](ORDEM-EXECUCAO-POS-AUT.md). Próxima tarefa: **SIS-02-A, mapa numérico/compatibilidade**; depois aritmética segura, migração, outcomes/RNG, funil, controles e Felipe A2. Aceites VIS/mídia seguem em trilha própria; ESC/TIME/RES/SEQ/PAR encerrados não são reabertos por rotina. Primeiro clique: provisório, **REVER**. Nesta revisão somente planejamento/documentação, sem execução das próximas tarefas. Esta ordem prevalece sobre prioridades históricas abaixo.
 
 > **Estado vigente — AUT-12 a AUT-16 (22/11):** [entregas, verificações e próximos passos](CONSOLIDACAO-AUT-12-16.md). Marcador runtime, fila visual, schema de referência, stage verificado e QA por área entregues em escopos próprios. Aceites gráficos/Shipping/mobile permanecem pendentes; AUT-11 ainda parcial. Clique inicial: aparentemente correto, **REVER** pelo usuário. Sem telas/editor/cook/Android/internet nesta rodada. Esta nota prevalece sobre os estados históricos abaixo.

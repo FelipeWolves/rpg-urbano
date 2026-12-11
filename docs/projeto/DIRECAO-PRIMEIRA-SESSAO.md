@@ -16,9 +16,9 @@ Fontes de referência: [universo do Dislyte](https://dislyte.farlightgames.com/)
 
 ## Primeiro percurso jogável
 
-1. **Sonhando → hub inicial.** Vídeo local pulável, versão em paisagem ou retrato e término no hub. A abertura retrato foi aprovada no Windows.
+1. **Sonhando → hub inicial.** Vídeo local pulável, versão em paisagem ou retrato e término no hub. A r12 confirmou a abertura até o hub nas duas orientações no EXE e em retrato no Android virtual com GPU do computador.
 2. **Hub → Terminal 2D → Trem Regional → A Bola Perdida.** Hub 3D abre no perfil de retrato e permite voltar ao 2D. O Terminal abre a tela ilustrada também ao entrar pelo 3D. A rota até o tutorial foi conferida na prévia. Reformulação do interior 3D do Terminal segue adiada.
-3. **Tutorial → resultado → inventário.** A1 entra no combate imediatamente depois do alvo marcado. Em caso de múltiplos alvos e habilidade escolhida primeiro, a ação espera a escolha de um alvo válido. A conclusão libera o Selo da Tempestade de QA, com +5% de PV máximo do Felipe nas tentativas seguintes do mesmo tutorial. O inventário e a persistência foram testados com uma conclusão preparada. Falta executar a vitória e a entrega completa em uma primeira sessão limpa.
+3. **Tutorial → resultado → inventário.** A1 entra no combate imediatamente depois do alvo marcado. Em caso de múltiplos alvos e habilidade escolhida primeiro, a ação espera a escolha de um alvo válido. A conclusão libera o Selo da Tempestade de QA, com +5% de PV máximo do Felipe nas tentativas seguintes do mesmo tutorial. Duas vitórias automatizadas confirmaram o selo único, o retorno a 2/10 e a recuperação do selo e do bônus. Falta validar uma sessão limpa pela interface e no S23 Ultra. [Resultados da r12](VALIDACAO-PRE-ALFA-R12-2026-12-10.md)
 4. **Atlas.** Corpo inteiro com elenco no rodapé, atributos e selo à direita em paisagem ou abaixo em retrato. Mínimo e máximo testados no Felipe. O Gib troca na galeria, ainda começa de costas e as fichas do restante do elenco estão em preparação.
 
 ## Próximo corte artístico

@@ -1,10 +1,10 @@
-> **Índice vigente — 22/11/2026:** [progresso ~28%](projeto/PROGRESSO-GERAL.md), [tarefas](projeto/TAREFAS.md), [fila independente](projeto/FILA-DESENVOLVIMENTO-INDEPENDENTE.md), [famílias](projeto/MAPA-FAMILIAS-E-PRIORIDADES.md) e [entregas por responsável](../entregas/NECESSIDADES-ATUAIS.md). Relatórios anteriores delimitam sua versão; não substituem estes painéis atuais.
-
 # Documentação — índice vigente
 
-A revisão de 07/12 reúne a [direção da primeira sessão](projeto/DIRECAO-PRIMEIRA-SESSAO.md), a [estimativa por área](projeto/PROGRESSO-GERAL.md) e a [fila técnica](projeto/2026-11-29_fila-tecnica-por-blocos_v01.md).
+A [Rota Dourada de A Bola Perdida](projeto/ROTA-DOURADA-BOLA-PERDIDA.md) reúne o alinhamento de 10/12, os recebíveis, os critérios de passagem à Alfa e o roteiro para o S23 Ultra.
 
-Atualizado em19/11/2026. Comece pelas sínteses atuais; relatórios datados delimitam a evidência de cada versão.
+A revisão de 10/12 reúne o [progresso ponderado de 54,20%](projeto/PROGRESSO-GERAL.md), a [fila técnica](projeto/2026-11-29_fila-tecnica-por-blocos_v01.md), as [validações da r12](projeto/VALIDACAO-PRE-ALFA-R12-2026-12-10.md) e o [guia das abas de autoria](projeto/EDITOR-FASES-UNREAL.md).
+
+Atualizado em 10/12/2026. Comece pelas sínteses atuais; relatórios datados delimitam a evidência de cada versão.
 
 ## Visão do projeto inteiro
 

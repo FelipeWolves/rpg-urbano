@@ -1,18 +1,18 @@
-# Quadro vigente — 29/11/2026
+# Quadro vigente — 10/12/2026
 
 A [fila técnica por blocos](2026-11-29_fila-tecnica-por-blocos_v01.md) é a referência atual. A ordem e o estado de cada bloco estão na fila técnica. Consulte cada bloco para ver tarefas disponíveis, aceites e dependências. Abaixo ficam os registros anteriores.
 
 **Diretrizes de 04/12 · SIS / ENG / CIC / VIS.** O documento mestre do Clássico e da tela unificada entrou na fila. O primeiro recorte implementável é ATB determinístico com Wait/Active e regressão da base VIS-01.
 
-**Próximo bloco · EXP / CIC.** Mapear a História e construir o piloto de diálogos 2D de A Bola Perdida. Em paralelo, preparar os movimentos de ataque do elenco em ART / HAB / AUT-13. [Pendências atuais](PENDENCIAS.md#pendências-atuais-da-demo).
+**Prioridade · EXP / CIC / LAB-QA.** Validar a Rota Dourada pela interface até inventário e reabertura, no Windows e no S23 Ultra. As fases 1-1 e 1-2 já são jogáveis. [Matriz de aceite](ROTA-DOURADA-BOLA-PERDIDA.md)
 
-**Na fila · Editor de Fases na Unreal.** Criar, duplicar e testar batalhas sem editar código, com opção de vincular fases validadas a capítulos. [Escopo e critérios de aceite](2026-11-29_fila-tecnica-por-blocos_v01.md#editor-de-fases-na-unreal).
+**FUN / ENG · Autoria na Unreal.** As duas abas foram compiladas e abertas pelo teste do Editor. Validar criar, editar, salvar, reabrir e jogar o rascunho e persistir os ajustes da vitrine. Seleção de equipe, catálogo ampliado e vínculo com capítulos seguem na fila. [Guia](EDITOR-FASES-UNREAL.md)
 
 **Elenco 3D da História · 03/12/2026.** Gib, Igor e Michel têm rigs e animações de teste na galeria do Atlas. O usuário confirmou clique e rotação dos modelos no Atlas. O usuário também confirmou os quatro em campo e a A1 na batalha de teste. Movimentos de ataque e kits próprios seguem pendentes. [Entrega e arquivos editáveis](../../entregas/07-cenarios3d-personagens-animacoes/README.md#elenco-3d-da-história--03122026).
 
 **Terminal 3D · 03/12/2026.** Piloto modular integrado ao Hub 3D no commit `7dcad7b`. Compilação Win64 e carregamento em panorama conferidos. A validação visual em cores e no modo focado segue na fila. [Entrega e roteiro](../../entregas/07-cenarios3d-personagens-animacoes/README.md#piloto-modular-do-terminal-3d).
 
-**Na fila · EXP / CIC — Cenas de História e diálogos 2D.** Mapear Biblioteca, Terminal, História e batalha. Definir o contrato de cenas e gatilhos antes do widget e do piloto com A Bola Perdida. [Tarefas e aceites](2026-11-29_fila-tecnica-por-blocos_v01.md#exp--cic--cenas-de-história-e-diálogos-2d).
+**Registro do planejamento · EXP / CIC — Cenas de História e diálogos 2D.** Mapear Biblioteca, Terminal, História e batalha. Definir o contrato de cenas e gatilhos antes do widget e do piloto com A Bola Perdida. [Tarefas e aceites](2026-11-29_fila-tecnica-por-blocos_v01.md#exp--cic--cenas-de-história-e-diálogos-2d).
 
 **Kouryshuu · LAB-PVE-04.** Disponível na prévia em Terminal → Monotrilho → Mais modos. Conferir as 12 ações, a pontuação e o recibo. Rig, animações e kit próprio seguem na fila.
 

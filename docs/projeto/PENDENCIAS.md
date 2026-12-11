@@ -1,14 +1,18 @@
 # Pendências por rota e necessidade
 
-## Prioridades de 07 de dezembro
+**Prioridade de 10/12.** Use a [matriz de aceites da Rota Dourada](ROTA-DOURADA-BOLA-PERDIDA.md#percurso-e-evidências) para a próxima rodada. A primeira sessão e a retomada física definem o portão de Alfa.
+
+## Prioridades da r12
 
 | Rota | Confirmado | Falta verificar ou decidir |
 |---|---|---|
-| Abertura → hub | Vídeo vertical ocupa a janela 450 × 800 e volta ao hub. Aceite do usuário no Windows. | Abrir o pacote novo no S23 Ultra e conferir som, pulo e retorno. |
+| Abertura → hub | EXE r12 abre Sonhando e chega ao hub nas duas orientações. APK r12 chegou ao hub no emulador com GPU do computador. | Abrir o pacote novo no S23 Ultra e conferir som, pulo e retorno. |
 | Hub → Terminal → Trem Regional | Grade removida. Entrada pelo letreiro testada. Terminal 2D abre em retrato. Tutorial inicia pelo Trem Regional. | Testar Começar história com progresso limpo. Conferir todos os destinos por setor, iluminação e toque. |
-| A Bola Perdida → inventário | A1 imediata verificada em retrato e paisagem. Selo, efeito, persistência e desequipar verificados em perfil de teste. | Vencer pelo fluxo normal, abrir o inventário no resultado e confirmar o bônus na próxima tentativa. Falas e recompensa final seguem como decisões autorais. |
+| A Bola Perdida → inventário | A1 imediata nas duas orientações. Duas vitórias na prévia, 2/10 gravados e selo e bônus restaurados na reabertura. | Vencer pelo fluxo normal, abrir o inventário no resultado e confirmar o bônus na próxima tentativa. Falas e recompensa final seguem como decisões autorais. |
 | Biblioteca → Atlas | Corpo inteiro do Felipe nas duas orientações. Seletor de atributos e troca para o Gib verificados em retrato. | Rever olho e pupila em close, orientação inicial do Gib, ficha dos demais e nitidez no Android. |
 | Ônibus → Kouryshuu | Batalha aprovada no APK anterior. | Rig ofensivo, reação, vitrine no pacote novo e teste completo de pontuação e recibo. |
+
+**Autoria na Unreal.** Teste de abertura das duas abas aprovado. Falta validar pela interface a criação, edição e retomada da fase e a persistência do enquadramento da vitrine. Seleção de equipe, catálogo ampliado e vínculo com capítulos seguem em desenvolvimento. [Validações da r12](VALIDACAO-PRE-ALFA-R12-2026-12-10.md)
 
 A execução pode avançar nos recortes de arte e no roteiro de validação usando os materiais atuais. A construção do Terminal 3D está adiada. Os testes a seguir pertencem a revisões anteriores.
 
@@ -83,7 +87,7 @@ Em 05/12/2026, o emulador confirmou o deslize do Volume 1 ao 2 e o botão **‹ 
 | Desenvolvimento | EXP / CIC | Mapear História → diálogo → batalha → pós-batalha. Definir dados e integrar o piloto de A Bola Perdida com as rotas existentes. |
 | Desenvolvimento | ART / HAB / AUT-13 | Criar e integrar aproximação, golpe, impacto e retorno para Filhote, Dálmata e Michel. Usar a A1 de QA para validar o fluxo. |
 | Desenvolvimento | VIS / LAB-QA / AUT-09 | Verificar HUD, alvos, foco, Movimento Reduzido e persistência em outras proporções. Preparar os testes de EXE/APK e investigar regressões do Editor se reaparecerem. |
-| Desenvolvimento | FUN / ENG | Editor de Fases na Unreal planejado. Reaproveitar o catálogo atual para criar, editar, testar e vincular encontros. |
+| Desenvolvimento | FUN / ENG | Editor de Fases e Personagens e Chefes disponíveis no Editor. Validar autoria, ampliar catálogo e vincular encontros aos capítulos. |
 | Usuário | EXP / CIC / ART / AUD | Quando o conteúdo final for priorizado, confirmar falas e expressões, fundos e retratos do piloto e referências de áudio. |
 | Usuário | HAB / ART | Quando os kits forem priorizados, definir habilidades e identidade dos golpes de Filhote, Dálmata e Michel. |
 | Usuário | HUB / VIS | Decidir a direção visual do Terminal antes de retomar essa frente. |

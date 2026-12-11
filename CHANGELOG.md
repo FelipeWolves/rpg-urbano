@@ -1,5 +1,12 @@
 # Histórico
 
+## 2026-12-10 — Pré-Alfa r12 e autoria na Unreal
+
+- A Bola Perdida ganhou mapa por orientação, fases 1-1 e 1-2, combate do Jovem Lobo contra o Elemental do Vento e retorno com progresso persistido.
+- Windows e Android r12 foram empacotados. A abertura chegou ao hub nas duas orientações no EXE e em retrato no emulador com GPU do computador.
+- O projeto editável ganhou Editor de Fases e Personagens e Chefes. Compilação e abertura das abas verificadas.
+- A demo foi reestimada em **54,20%**. [Painel](docs/projeto/PROGRESSO-GERAL.md) · [Validações](docs/projeto/VALIDACAO-PRE-ALFA-R12-2026-12-10.md)
+
 ## 2026-12-07 — Primeira sessão da demo
 
 - Sonhando é a abertura provisória local, com versões em paisagem e retrato e retorno ao hub.

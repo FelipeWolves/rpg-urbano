@@ -1,12 +1,14 @@
 # Fila de desenvolvimento independente
 
-**07/12/2026.** A [fila técnica por blocos](2026-11-29_fila-tecnica-por-blocos_v01.md) é a referência para implementação e aceites. A [direção da primeira sessão](DIRECAO-PRIMEIRA-SESSAO.md) registra o que as referências mudaram no projeto.
+**10/12/2026.** A [fila técnica por blocos](2026-11-29_fila-tecnica-por-blocos_v01.md) é a referência para implementação e aceites. A [direção da primeira sessão](DIRECAO-PRIMEIRA-SESSAO.md) registra o que as referências mudaram no projeto.
 
 1. **ART / VIS / AUT-13** — avançar por partes no acabamento do Felipe. Jaqueta, nariz e olho já receberam um corte no Atlas. Próximos recortes são revisão do olhar em close, materiais restantes, repouso e A1.
-2. **HUB / VIS / EXP** — revisar a leitura do hub em retrato e completar o tutorial de ponta a ponta. Manter o Terminal 2D como chegada principal.
-3. **SIS / CIC / LAB-QA** — conferir a entrega pela vitória e o selo equipado na tentativa seguinte. O teste isolado já cobriu equipar, reabrir e desequipar.
+   - **Corrida do Jovem Lobo.** Adaptar o clipe de 1,25 s no lugar aos bípedes já integrados. Começar pelo Gib/Filhote v02 e depois verificar Felipe, Michel e Igor/Dálmata. Conferir contato dos pés com o chão, passada e orientação no esqueleto de cada um.
+2. **HUB / VIS / EXP** — retestar a leitura em retrato e a rota pelo Terminal 2D até o tutorial.
+3. **SIS / CIC / LAB-QA** — validar vitória, inventário, selo e reabertura pela interface. A prévia automatizada já cobriu duas vitórias, retorno a 2/10 e retomada com bônus.
 4. **LAB-PVE / ART / AUD** — prototipar o rig de combate do Kouryshuu. Trabalhar movimentos de preparo, ataque, reação e retorno.
-5. **AMB** — produzir novo pacote e verificar no S23 Ultra quando a rodada de empacotamento for retomada.
+5. **AMB** — EXE e APK r12 gerados. Verificar a Rota Dourada no S23 Ultra com perfil limpo. [Resultado da r12](VALIDACAO-PRE-ALFA-R12-2026-12-10.md)
+6. **FUN / ENG** — validar o ciclo de autoria das duas abas, depois ampliar o catálogo e preparar o vínculo de fases com capítulos. [Guia da Unreal](EDITOR-FASES-UNREAL.md)
 
 ## Registros anteriores
 **LAB-PVE-04 — Kouryshuu.** A prévia usa o chefe no modo de pontuação, com o modelo revisado e a regra existente de 12 ações. O teste manual completo pode ocorrer em paralelo à História e ao trabalho de animação. [Roteiro](LAB-PVE-04-SCORE-SOBREVIVENCIA.md).

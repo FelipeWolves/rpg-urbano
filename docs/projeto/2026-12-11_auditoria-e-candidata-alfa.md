@@ -1,5 +1,7 @@
 # Auditoria de evolução do LOBO e preparação da primeira Alfa
 
+> **Confirmação posterior do aparelho.** O usuário confirmou que o aceite físico registrado da Rota Dourada na r13 foi realizado no Samsung Galaxy S23 Ultra. O novo acabamento do Hub tem seu próprio aceite em aparelho.
+
 **Corte da auditoria: 11/12/2026.** Projeto *Contos de Um Lobo na Cidade / Mundus Lupis Disco*. Referência versionada: `988eab3`, de 10/12, mais as mudanças locais observadas em 11/12.
 
 ## Resumo para leitura

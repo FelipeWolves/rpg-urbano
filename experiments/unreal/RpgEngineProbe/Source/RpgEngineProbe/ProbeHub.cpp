@@ -427,9 +427,18 @@ void AProbeArenaHUD::DrawPreferences()
     FString forcedMode;const bool forced=FParse::Value(FCommandLine::Get(),TEXT("Presentation="),forcedMode);
     if(button(3,forced?FString(TEXT("Apresentação desta execução: "))+forcedMode:FString(TEXT("Apresentação: "))+mode,!forced)){Preferences.mode=Preferences.mode==PresentationMode::Auto?PresentationMode::Desktop:Preferences.mode==PresentationMode::Desktop?PresentationMode::Mobile:PresentationMode::Auto;SavePresentationPreferences();return;}
     const TCHAR* timeLabels[]={TEXT("Automático (relógio local)"),TEXT("Amanhecer"),TEXT("Dia"),TEXT("Entardecer"),TEXT("Noite")};
+    const TCHAR* nightLabels[]={TEXT("Noite clara"),TEXT("Noite com chuva"),TEXT("Noite com tempestade")};
     const TCHAR* weatherLabels[]={TEXT("Limpo"),TEXT("Chuva"),TEXT("Tempestade")};
-    if(button(4,FString(TEXT("Horário do Hub: "))+timeLabels[HubTimePreview])){
-        HubTimePreview=(HubTimePreview+1)%UE_ARRAY_COUNT(timeLabels);return;
+    const int32 nightPeriod=UE_ARRAY_COUNT(timeLabels)-1;
+    const TCHAR* timeLabel=HubTimePreview==nightPeriod?nightLabels[HubWeatherPreview]:timeLabels[HubTimePreview];
+    if(button(4,FString(TEXT("Horário do Hub: "))+timeLabel)){
+        if(HubTimePreview==nightPeriod && HubWeatherPreview+1<UE_ARRAY_COUNT(nightLabels)){
+            ++HubWeatherPreview;
+        }else{
+            HubTimePreview=(HubTimePreview+1)%UE_ARRAY_COUNT(timeLabels);
+            if(HubTimePreview==nightPeriod || HubTimePreview==0){HubWeatherPreview=0;}
+        }
+        return;
     }
     if(button(5,FString(TEXT("Clima de teste: "))+weatherLabels[HubWeatherPreview])){
         HubWeatherPreview=(HubWeatherPreview+1)%UE_ARRAY_COUNT(weatherLabels);return;
@@ -825,7 +834,6 @@ bool AProbeArenaHUD::ShowHubNavigation(const Rect& first,const Rect& last,bool p
 }
 
 void AProbeArenaHUD::DrawHub(){
-    EnforceMobilePortrait();
     if(Canvas->SizeX<1 || Canvas->SizeY<1){return;}
 #if WITH_EDITOR
     static const bool captureAreaApplied=[this]{
@@ -835,6 +843,7 @@ void AProbeArenaHUD::DrawHub(){
                 area.Equals(TEXT("Right"),ESearchCase::IgnoreCase)?HubArea::Right:HubArea::Center;
             HubView=HubView::Focused;
         }
+        if(FParse::Param(FCommandLine::Get(),TEXT("HubCapturePanorama"))){HubView=HubView::Panoramic;}
         int32 weather=0;
         if(FParse::Value(FCommandLine::Get(),TEXT("HubCaptureWeather="),weather)){
             HubWeatherPreview=FMath::Clamp(weather,0,2);

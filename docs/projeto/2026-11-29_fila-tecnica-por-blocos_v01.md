@@ -1,5 +1,11 @@
 # Fila técnica do LOBO por blocos
 
+**13/12 · HUB / VIS / AMB · Próxima candidata.** O Panorama Android volta a pedir paisagem e o foco, retrato. Em Opções, o seletor Horário do Hub agora oferece noite clara, noite com chuva e noite com tempestade numa sequência direta. A versão também inclui a A1 do Felipe já aprovada na prévia Windows. O engasgo entre alas continua em investigação. A rotação e as três noites aguardam conferência no APK desta candidata.
+
+**13/12 · HUB / VIS / AMB · Android virtual r17.** Roteiro aceito no Pixel 7 virtual. Revisar rotação do Panorama 3D para paisagem e retorno ao retrato ao focar, incluir noite clara, chuva e tempestade nos testes e investigar o engasgo breve entre alas. [Detalhes do aceite e reteste](../../entregas/07-cenarios3d-personagens-animacoes/2026-12-11_diretriz-acabamento-hub-3d.md#aceite-no-pixel-7-virtual--android-código-17).
+
+**13/12 · HUB / VIS / ART.** Acabamento da praça, Jovem Lobo em repouso, monotrilho e marcadores aceitos na candidata com Android código 17. O EXE abriu o Hub e a instalação no Android virtual foi confirmada. A confirmação por aparelho e as medições de fluidez continuam em AMB. No bloco seguinte, a mistura da A1 do Felipe foi integrada e conferida na prévia em retrato e paisagem. A avaliação visual da passada e do contato das patas continua aberta. [Diretriz do Hub](../../entregas/07-cenarios3d-personagens-animacoes/2026-12-11_diretriz-acabamento-hub-3d.md)
+
 **11/12 · Candidata r15.** Chuva global e escoamento nas três alas concluídos no pacote. Em validação: os pontos de drenagem, o vento e o desempenho no Pixel 7 virtual e no S23 Ultra. Consulte o [registro da r15](VALIDACAO-ALFA-R15-2026-12-11.md).
 
 **11/12 · Candidata r14.** Chuva local, vento, copas e folhas integrados à praça. EXE e APK foram gerados na mesma revisão. Próximo aceite de AMB e HUB: conferir os perfis de GPU e a fluidez no Pixel 7 virtual e no S23 Ultra. Consulte o [registro da r14](VALIDACAO-ALFA-R14-2026-12-11.md).

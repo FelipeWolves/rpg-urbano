@@ -1,6 +1,7 @@
 #include "BossGalleryWidget.h"
 #include "TimerManager.h"
 #include "ProbeArena.h"
+#include "ProbeAttackAnimation.h"
 #include "ProbeBattleDraft.h"
 #include "Blueprint/UserWidget.h"
 #include "Blueprint/WidgetTree.h"
@@ -326,7 +327,7 @@ void AProbeArenaHUD::BeginPlay()
         *UDeviceProfileManager::Get().GetActiveDeviceProfileName(),*FAndroidMisc::GetDeviceModel(),*FAndroidMisc::GetGPUFamily(),
         effects?effects->GetInt():-1,shadows?shadows->GetInt():-1,scale?scale->GetFloat():-1.f);
 #endif
-    EnforceMobilePortrait();
+    UpdateMobileOrientation();
     HubEnabled=true;bool startInHub=true;
     GConfig->GetBool(TEXT("RpgPrototype"),TEXT("StartInHub"),startInHub,GGameIni);
     if(FParse::Param(FCommandLine::Get(),TEXT("Hub"))){startInHub=true;}
@@ -724,7 +725,28 @@ bool AProbeArenaHUD::StartLoboAttack(const std::string& actor,const std::string&
     LoboAttack.Started=GetWorld()->GetTimeSeconds();
     if(skeletal && !automatic){
         visual->SetWorldRotation(LoboAttack.Facing);
-        if(clip){
+        if(clip && !youngWolf){
+            auto* run=LoadObject<UAnimSequence>(nullptr,TEXT("/Game/Characters/Lobo/Base/AN_Felipe_Run.AN_Felipe_Run"));
+            auto* previous=skeletal->GetSingleNodeInstance();
+            auto* idle=previous?Cast<UAnimSequence>(previous->GetCurrentAsset()):nullptr;
+            const auto* mesh=skeletal->GetSkeletalMeshAsset();
+            if(mesh && run && idle && run->GetSkeleton()==mesh->GetSkeleton() &&
+                idle->GetSkeleton()==mesh->GetSkeleton() && clip->GetSkeleton()==mesh->GetSkeleton()){
+                LoboAttack.Idle=idle;
+                LoboAttack.IdlePosition=previous->GetCurrentTime();
+                LoboAttack.IdlePlayRate=previous->GetPlayRate();
+                skeletal->SetAnimInstanceClass(UProbeAttackAnimation::StaticClass());
+                if(auto* blend=Cast<UProbeAttackAnimation>(skeletal->GetAnimInstance())){
+                    LoboAttack.Blend=blend;
+                    LoboAttack.Run=run;
+                    LoboAttack.Claw=clip;
+                    blend->KeepClips(idle,run,clip);
+                    blend->SetSamples(idle,LoboAttack.IdlePosition,nullptr,0.0,0.f);
+                    UE_LOG(LogTemp,Display,TEXT("FELIPE_A1_BLEND run=%s claw=%s"),*run->GetName(),*clip->GetName());
+                }
+            }
+        }
+        if(clip && !LoboAttack.Blend.IsValid()){
             skeletal->PlayAnimation(clip,false);
             skeletal->SetPlayRate(youngWolf?2.7f:1.0f);
         }else if(castMember){
@@ -757,6 +779,9 @@ void AProbeArenaHUD::EndLoboAttack()
                 if(auto* idle=LoboAttack.Idle.Get()){
                     skeletal->PlayAnimation(idle,true);
                     skeletal->SetPlayRate(LoboAttack.IdlePlayRate);
+                    if(LoboAttack.Claw.IsValid()){
+                        skeletal->SetPosition(LoboAttack.IdlePosition,false);
+                    }
                 }else{
                     skeletal->SetAnimation(nullptr);
                 }
@@ -784,18 +809,64 @@ void AProbeArenaHUD::UpdateLoboAttack()
     // The authored clip runs at 30 fps. Reach each landing pose before holding it.
     constexpr double ApproachStart=1.0/30.0, ApproachLand=9.0/30.0;
     constexpr double Contact=11.0/30.0, RetreatStart=16.0/30.0, RetreatLand=23.0/30.0;
-    constexpr double Duration=25.0/30.0;
+    const bool blendedFelipe=LoboAttack.Blend.IsValid();
+    // Give the running half-cycle room to play, then shift the authored strike
+    // and the approved retreat together without altering their own timing.
+    const double approachExtension=blendedFelipe?8.0/30.0:0.0;
+    const double approachLand=ApproachLand+approachExtension;
+    const double contact=Contact+approachExtension;
+    const double retreatStart=RetreatStart+approachExtension;
+    const double retreatLand=blendedFelipe?25.0/30.0+approachExtension:RetreatLand;
+    const double duration=(blendedFelipe?28.0/30.0:25.0/30.0)+approachExtension;
     const double now=GetWorld()->GetTimeSeconds();
     const double elapsed=now-LoboAttack.Started;
-    const auto travel=[elapsed](double start,double land){
+    const auto travel=[elapsed](double start,double land,double exponent){
         const double alpha=FMath::Clamp((elapsed-start)/(land-start),0.0,1.0);
-        return FMath::InterpEaseInOut(0.0,1.0,alpha,2.0);
+        return FMath::InterpEaseInOut(0.0,1.0,alpha,exponent);
     };
-    const double approach=travel(ApproachStart,ApproachLand);
-    const double retreat=travel(RetreatStart,RetreatLand);
+    const double approach=travel(ApproachStart,approachLand,blendedFelipe?1.25:2.0);
+    const double retreat=travel(retreatStart,retreatLand,2.0);
     FVector position=FMath::Lerp(LoboAttack.Home.GetLocation(),LoboAttack.Approach,approach-retreat);
     if(LoboAttack.Automatic){
         position.Z+=72.0*(4.0*approach*(1.0-approach))+40.0*(4.0*retreat*(1.0-retreat));
+    }
+    if(auto* blend=LoboAttack.Blend.Get()){
+        auto* run=LoboAttack.Run.Get();
+        auto* claw=LoboAttack.Claw.Get();
+        auto* idle=Cast<UAnimSequence>(LoboAttack.Idle.Get());
+        const double halfCycle=run->GetPlayLength()*0.5;
+        const double approachSample=halfCycle*approach;
+        const double moveOut=FMath::Clamp((elapsed-retreatStart)/(retreatLand-retreatStart),0.0,1.0);
+        // Retrace the approach with the enemy still in front. Reverse the same
+        // half-stride so the two legs keep their phase while the body retreats.
+        const double retreatSample=halfCycle*(1.0-moveOut);
+        const double retreatBlendEnd=retreatStart+0.055;
+        const double settleStart=21.0/30.0+approachExtension;
+        const double settle=FMath::SmoothStep(settleStart,duration-1.0/30.0,elapsed);
+        const double clawTime=FMath::Clamp(elapsed-approachExtension,ApproachLand-0.06,static_cast<double>(claw->GetPlayLength()));
+        if(elapsed<ApproachStart+0.05){
+            blend->SetSamples(idle,LoboAttack.IdlePosition,run,approachSample,
+                FMath::SmoothStep(0.0,ApproachStart+0.05,elapsed));
+        }else if(elapsed<retreatStart-0.045){
+            blend->SetSamples(run,approachSample,claw,clawTime,
+                FMath::SmoothStep(approachLand-0.07,approachLand+0.025,elapsed));
+        }else if(elapsed<retreatBlendEnd){
+            blend->SetSamples(claw,clawTime,run,retreatSample,
+                FMath::SmoothStep(retreatStart-0.045,retreatBlendEnd,elapsed));
+        }else{
+            blend->SetSamples(run,retreatSample,idle,LoboAttack.IdlePosition,settle);
+        }
+        visual->SetWorldRotation(FQuat::Slerp(LoboAttack.Facing,LoboAttack.Home.GetRotation(),settle));
+        if(elapsed>=contact && !LoboAttack.ClawPoseLogged){
+            LoboAttack.ClawPoseLogged=true;
+            UE_LOG(LogTemp,Display,TEXT("FELIPE_A1_APPROACH travel_seconds=%.3f"),approachLand-ApproachStart);
+            UE_LOG(LogTemp,Display,TEXT("FELIPE_A1_CLAW source_time=%.3f"),clawTime);
+        }
+        if(elapsed>=retreatBlendEnd && !LoboAttack.RetreatPoseLogged){
+            LoboAttack.RetreatPoseLogged=true;
+            const double turn=FMath::RadiansToDegrees(LoboAttack.Facing.AngularDistance(visual->GetComponentQuat()));
+            UE_LOG(LogTemp,Display,TEXT("FELIPE_A1_RETREAT mode=backstep turn_deg=%.2f"),turn);
+        }
     }
     if(LoboAttack.Procedural){
         const double impact=FMath::Max(0.0,1.0-FMath::Abs(elapsed-Contact)/0.12);
@@ -812,7 +883,7 @@ void AProbeArenaHUD::UpdateLoboAttack()
             const double halfCycle=static_cast<double>(run->GetPlayLength())*0.5;
             const double animationTime=(returning?1.0+phase:phase)*halfCycle;
             CastChecked<USkeletalMeshComponent>(visual)->SetPosition(static_cast<float>(animationTime),false);
-            const double finish=FMath::SmoothStep(RetreatLand,Duration,elapsed);
+            const double finish=FMath::SmoothStep(RetreatLand,duration,elapsed);
             visual->SetWorldRotation(FQuat::Slerp(rotation.Quaternion(),LoboAttack.Home.GetRotation(),finish));
         }else{
             position.Z+=30.0*FMath::Sin(PI*(approach-retreat));
@@ -820,7 +891,7 @@ void AProbeArenaHUD::UpdateLoboAttack()
         }
     }
     visual->SetWorldLocation(position);
-    if(elapsed>=Contact && !LoboAttack.Applied){
+    if(elapsed>=contact && !LoboAttack.Applied){
         LoboAttack.Applied=true;
         const auto result=LoboAttack.Automatic?StepActiveBattle():SubmitActiveSlot(LoboAttack.Revision,1,LoboAttack.Target);
         ShowActionFeedback(result);
@@ -858,7 +929,7 @@ void AProbeArenaHUD::UpdateLoboAttack()
             }
         }
     }
-    if(elapsed>=Duration){
+    if(elapsed>=duration){
         const double landingError=FVector::Dist(visual->GetComponentLocation(),LoboAttack.Home.GetLocation());
         EndLoboAttack();
         UE_LOG(LogTemp,Display,TEXT("LOBO_ATTACK_RETURN landing_error=%.2f"),landingError);
@@ -1046,6 +1117,7 @@ bool AProbeArenaHUD::UpdateBattleBackdrop()
 void AProbeArenaHUD::DrawHUD()
 {
     Super::DrawHUD();if(!Canvas || !PlayerOwner){return;}
+    UpdateMobileOrientation();
     const double frameTime=GetWorld()->GetTimeSeconds();
     const double elapsed=AtbFrameTime<0?0:FMath::Clamp(frameTime-AtbFrameTime,0.0,0.25);
     AtbFrameTime=frameTime;

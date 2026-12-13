@@ -1,6 +1,6 @@
 # Rota Dourada de A Bola Perdida
 
-**Alinhamento de 10/12/2026 · Pré-Alfa.** O Volume 1 é a fatia vertical inicial. Os Volumes 2 a 4 entram em ondas posteriores, após estabilizar o ciclo principal. A estimativa de referência para a demo integrada é **55,72%**, revisada em 10/12. O recorte 1-1/1-2 da **Rota Dourada está funcionalmente fechado na r13**, com aceite do jogador no celular. O modelo do aparelho fica a confirmar para o registro formal do portão da Alfa no S23 Ultra.
+**Alinhamento de 10/12/2026 · Pré-Alfa.** O Volume 1 é a fatia vertical inicial. Os Volumes 2 a 4 entram em ondas posteriores, após estabilizar o ciclo principal. A estimativa de referência para a demo integrada é **55,72%**, revisada em 10/12. O recorte 1-1/1-2 da **Rota Dourada está funcionalmente fechado na r13**, com aceite do jogador no celular. O usuário confirmou o Samsung Galaxy S23 Ultra como aparelho do aceite físico da r13.
 
 ## Percurso e evidências
 
@@ -11,7 +11,7 @@
 | História → Volume 1 → A Bola Perdida | Mapa com artes próprias em retrato e paisagem e dez pontos provisórios, um por cena do roteiro. Os pontos 01 e 02 correspondem às etapas jogáveis 1-1 e 1-2. A 1-1 salva na última fala e abre a 1-2. A 1-2 leva ao 1×1 do Jovem Lobo contra o Elemental do Vento e salva na vitória. Os pontos 03 a 10 indicam cenas em preparação. | Seleção e conclusão das fases 1-1 e 1-2 confirmadas na r13. |
 | Combate | Padrão com alvo e habilidade em dois toques. Clássico mantém ATB e a opção ClassicViewPattern. | Vitória pelo Padrão aprovada no celular. A cobertura do Clássico segue em execução própria quando o encontro estiver ligado. |
 | Resultado → inventário → selo | Vitória, equipamento e selo único após repetir a fase aprovados na r13. | Aceite funcional concluído. |
-| Fechar → reabrir | Reabertura da r13 restaurou as duas fases, o item e o selo equipado. Nova tentativa começou com 31 PV máximos. | Aceite funcional concluído. O modelo do aparelho fica a confirmar para o registro da Alfa. |
+| Fechar → reabrir | Reabertura da r13 restaurou as duas fases, o item e o selo equipado. Nova tentativa começou com 31 PV máximos. | Aceite funcional concluído no Samsung Galaxy S23 Ultra, conforme confirmação do usuário. |
 
 Aceite da rota exige **novo APK identificado pelo commit**, perfil de teste sem progresso prévio, execução sem atalhos de debug e registro do resultado de cada etapa. [Validações da r12](VALIDACAO-PRE-ALFA-R12-2026-12-10.md). A rodada interna r12 contém o recorte atual em EXE e APK, a partir do commit-base 6609d72 com as mudanças locais identificadas no manifesto SHA-256. A abertura até o hub passou no Windows nas duas orientações e no emulador com a GPU do computador. A r12 antecede a correção do save e o aceite funcional da r13. Na prévia Windows em 450 × 800, um perfil isolado confirmou Sonhando, Começar história, Trem Regional, as seis falas da cena 1-1, a passagem para o jogo de futebol, as quatro telas de 1-2 e a abertura do tutorial, sem atalhos de debug. Na prévia Windows em 1024 × 576, foram conferidos o narrador de corpo inteiro, a entrada no campo e o retorno à estante. O aceite posterior no celular está registrado abaixo.
 

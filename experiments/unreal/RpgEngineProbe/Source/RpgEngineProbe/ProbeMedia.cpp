@@ -32,12 +32,20 @@ namespace {
 FString MediaString(const TSharedPtr<FJsonObject>& object,const TCHAR* key){FString value;if(!object || !object->TryGetStringField(key,value)){throw std::runtime_error("Campo textual de midia invalido.");}return value;}
 double MediaNumber(const TSharedPtr<FJsonObject>& object,const TCHAR* key){double value=0;if(!object || !object->TryGetNumberField(key,value)){throw std::runtime_error("Campo numerico de midia invalido.");}return value;}
 }
-void AProbeArenaHUD::EnforceMobilePortrait(){
+void AProbeArenaHUD::UpdateMobileOrientation(){
 #if PLATFORM_ANDROID || PLATFORM_IOS
-    constexpr auto orientation=EDeviceScreenOrientation::Portrait;
+    auto orientation=EDeviceScreenOrientation::Portrait;
+#if PLATFORM_ANDROID
+    const auto screen=Flow.screen();
+    const bool onPanoramicHub=HubEnabled && !IntroActive && HubView==HubView::Panoramic &&
+        (screen==UiScreen::Hub || screen==UiScreen::Options);
+    if(onPanoramicHub){orientation=EDeviceScreenOrientation::LandscapeLeft;}
+#endif
     if(FPlatformMisc::GetAllowedDeviceOrientation()!=orientation){
         FPlatformMisc::SetAllowedDeviceOrientation(orientation);
+        Gesture.cancel();
         Pointer.cancel_until_release();
+        UE_LOG(LogTemp,Display,TEXT("LOBO_MOBILE_ORIENTATION landscape=%d"),orientation==EDeviceScreenOrientation::LandscapeLeft);
     }
 #endif
 }
@@ -117,7 +125,7 @@ void AProbeArenaHUD::StartIntro(){
         RestoreHub3DCamera();
         IntroAndroidOrientation=Orientation::Portrait;
         IntroRotationStarted=IntroStarted;
-        EnforceMobilePortrait();
+        UpdateMobileOrientation();
 #endif
         if(!IntroPlayer->OpenFile(path)){IntroFlow.fail(IntroTicket,MediaFailure::OpenFailed);}
     }catch(const std::exception&){StopIntro();Message=TEXT("Abertura indisponível; hub preservado.");OpenInfo(TEXT("Mídia local"),{"Abertura indisponivel. Confira os arquivos locais; o hub continua acessivel."});}
@@ -133,7 +141,7 @@ void AProbeArenaHUD::StopIntro(){
 #if PLATFORM_ANDROID
     if(IntroActive){
         HubView=HubView::Focused;
-        EnforceMobilePortrait();
+        UpdateMobileOrientation();
         if(!IsActorBeingDestroyed()){SavePresentationPreferences();}
     }
     IntroAndroidOrientation=Orientation::Keep;

@@ -327,7 +327,7 @@ private:
     FString IntroWatchToken;
     bool StartupIntroRequested=false;
     void StartIntro();
-    void EnforceMobilePortrait();
+    void UpdateMobileOrientation();
     enum class EClassicViewPattern : uint8 { Auto, PortraitStacked, HorizontalSide };
     EClassicViewPattern GetClassicViewPattern(bool* forced=nullptr) const;
     bool bUseVerticalStackedClassicView=false;
@@ -464,6 +464,10 @@ private:
     struct FLoboAttack {
         TWeakObjectPtr<class UMeshComponent> Visual;
         TWeakObjectPtr<class UAnimSequence> Run;
+        TWeakObjectPtr<class UAnimSequence> Claw;
+        TWeakObjectPtr<class UProbeAttackAnimation> Blend;
+        float IdlePosition=0.f;
+        bool ClawPoseLogged=false, RetreatPoseLogged=false;
         TWeakObjectPtr<class UAnimationAsset> Idle;
         float IdlePlayRate=1.f;
         FTransform Home;
@@ -516,9 +520,17 @@ private:
     TArray<TWeakObjectPtr<class AVolumetricCloud>> HubOriginalClouds;
     FVector2D HubSkyLighting{1.0,0.0};
     UPROPERTY(Transient) TObjectPtr<class UMaterialInstanceDynamic> HubFountainWater;
+    UPROPERTY(Transient) TObjectPtr<class UMaterialInstanceDynamic> HubUrbanSignal;
+    UPROPERTY(Transient) TArray<TObjectPtr<class UPointLightComponent>> HubUrbanLights;
     UPROPERTY(Transient) TObjectPtr<class UMaterialInstanceDynamic> HubPlazaStone;
     float HubStoneWetness=0.f;
     float HubAmbientElapsed=0.f;
+    UPROPERTY(Transient) TObjectPtr<class UPoseableMeshComponent> HubYoungWolf;
+    UPROPERTY(Transient) TObjectPtr<class AActor> HubMonorail;
+    int32 HubWolfHead=INDEX_NONE;
+    int32 HubWolfChest=INDEX_NONE;
+    void CreateHubAmbientActors(TFunctionRef<UMaterialInterface*(FLinearColor,float)> finish);
+    void UpdateHubAmbientActors(bool visible);
     FProbePlazaWeather HubPlazaWeather;
     void CreateHubSky();
     void RestoreHubSun();

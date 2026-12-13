@@ -140,3 +140,34 @@ O trecho central recebeu lajes de pedra com chanfros e juntas, um anel segmentad
 As lajes compartilham uma malha de 108 triângulos e duas texturas de 512 × 512, de cor e relevo. O material usa o parâmetro `Umidade` para escurecer a pedra e suavizar a rugosidade sob chuva. A mudança aparece principalmente junto ao aro da fonte e ao ponto baixo, com menos intensidade junto à marquise. A pedra clareia gradualmente quando o tempo seca. O escoamento continua sendo calculado pelas superfícies do Hub.
 
 O acabamento entra no panorama e nos focos do Hub 3D. A prévia Windows confirmou 59 lajes, o anel, o canteiro e a grelha no panorama e no foco central, com capturas de tempo seco e chuva. A etapa de validação em aparelho mantém o Galaxy S23 Ultra e o Pixel 7 virtual como referências.
+
+## Kit urbano e iluminação das três alas
+
+O lote inclui poste, banco, módulos reto e de canto de guarda-corpo, totem, caixa de serviço, floreira e friso. As peças usam instâncias por malha, um atlas compartilhado e luzes sem sombras dinâmicas. O [manifesto do kit](recebidos/2026-12-13_kit-urbano-blender/MANIFESTO.md) registra as contagens. O Blender, os FBX e os mapas ficam junto ao manifesto. O custo no Tripo.ai foi de zero créditos.
+
+O checkpoint A abrange a praça de dia, a praça sob chuva noturna e o panorama de todas as alas, sempre em retrato e paisagem. A revisão em aparelho físico do novo acabamento permanece na fila. O Galaxy S23 Ultra foi confirmado como o aparelho do aceite físico anterior da Rota Dourada.
+
+## Praça em movimento e marcadores do Hub 3D · 13/12/2026
+
+O checkpoint A foi aprovado. A praça central agora tem o Jovem Lobo ao lado da fonte. O modelo usa os ossos do tórax e da cabeça para respirar e olhar ao redor. Movimento Reduzido mantém uma respiração menor e desativa os movimentos de cabeça, o deslocamento do monotrilho e a pulsação dos totens. O fluxo da fonte, o brilho dos totens, as folhas, as nuvens e a chuva usam os materiais e os efeitos existentes. O trem cruza o trecho elevado à direita. A transição entre alas mantém a duração de 0,45 s.
+
+Os destinos usam marcadores 2D projetados a partir dos pontos editáveis do mapa. Cada marcador tem ícone, nome e uma ligação ao ponto de origem quando deslocado. A projeção respeita a área visível, separa os alvos para evitar toques ambíguos e aplica área mínima de toque de 48 × 48 ajustada pela escala da interface. O foco mostra os destinos da própria ala. O Terminal mantém acesso à interface 2D.
+
+A prévia em Windows registrou praça diurna, chuva noturna e panorama em retrato e paisagem. O log da chuva confirmou o escoamento nas três alas. No Galaxy S23 Ultra, verificar leitura e toque dos marcadores, fluidez da mudança de ala e do ambiente, Movimento Reduzido e escoamento sob chuva. O Android virtual recebe a instalação sem abrir o jogo.
+
+### Entrega candidata `0.5.56-alfa-candidata-hub-3d-animado-e-marcadores`
+
+O script local gerou o Windows e o Android (`versionCode 17`) no mesmo snapshot de trabalho. A pasta da versão contém o manifesto, os logs das duas plataformas e os hashes SHA-256. O EXE empacotado confirmou a inicialização do kit, do céu e do rig do Jovem Lobo. A prévia final também registrou Movimento Reduzido em retrato e paisagem. A instalação no Pixel 7 virtual foi concluída com sucesso via ADB. O usuário deu o aceite do acabamento do Hub nesta candidata em 13/12/2026. O registro do aceite fica vinculado à build de código Android 17. A mensagem de aceite não informou o aparelho usado nem resultados individuais de fluidez, toque ou drenagem.
+
+### Aceite no Pixel 7 virtual · Android código 17
+
+O usuário informou que os pontos do roteiro do Android virtual estão aprovados e registrou três itens para a próxima revisão do Hub 3D.
+
+- **HUB / AMB · Orientação do panorama.** Ao tocar em Panorama, a câmera centraliza e a tela fica em retrato. O comportamento esperado é abrir o panorama em paisagem e voltar ao retrato ao tocar em Focar área. O panorama é uma exceção de orientação do Hub. Comparar com o [reteste anterior no Pixel 7 virtual](../../docs/projeto/ANDROID-DEPENDENCIAS.md).
+- **HUB / VIS · Cenários noturnos.** A rodada de teste deixou de fora noite clara, noite com chuva e noite com tempestade. Incluir os três cenários na próxima conferência.
+- **HUB / AMB · Fluidez.** Houve um breve engasgo ao transitar entre as alas. Reproduzir no virtual, identificar em que momento ocorre e conferir novamente após o ajuste.
+
+
+### Revisão do Panorama e noites de teste
+
+No Android, a opção Panorama do Hub pede orientação horizontal. Focar área ou abrir um destino pede retrato. O menu Opções mantém a orientação do Hub enquanto está aberto. Em Opções, o botão Horário do Hub passa por noite clara, noite com chuva e noite com tempestade antes de voltar ao relógio local. No Hub 3D, os três estados têm precipitação distinta. No Hub 2D, chuva e tempestade à noite compartilham a ilustração disponível. O engasgo entre alas continua na fila de AMB.

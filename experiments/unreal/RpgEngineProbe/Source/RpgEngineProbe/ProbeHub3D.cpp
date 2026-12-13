@@ -1,5 +1,9 @@
 #include "ProbeArena.h"
 #include "ProbeSceneArt.h"
+#include "ProbeCastModels.h"
+#include "Components/PoseableMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
+#include "Engine/UserInterfaceSettings.h"
 #include "Algo/AnyOf.h"
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
@@ -33,6 +37,9 @@
 namespace {
 const FVector PlazaOrigin(18000,0,0);
 constexpr float HubPortraitFov=57.f;
+const FVector HubTrainTrack[]={
+    {930,365,378},{865,610,369},{655,835,359},{355,1045,350},{30,1230,342},{-410,1430,334}
+};
 
 double HubMoonPhase()
 {
@@ -225,10 +232,8 @@ bool BuildHubGeometry(UWorld& world,TFunctionRef<UMaterialInterface*(FLinearColo
 
     // Track turns out of the Terminal and advances toward the near right edge.
     current=rail;
-    const FVector track[]={{930,365,378},{865,610,369},{655,835,359},
-        {355,1045,350},{30,1230,342},{-410,1430,334}};
-    for(int i=1;i<UE_ARRAY_COUNT(track);++i){
-        const FVector start=track[i-1],end=track[i];
+    for(int i=1;i<UE_ARRAY_COUNT(HubTrainTrack);++i){
+        const FVector start=HubTrainTrack[i-1],end=HubTrainTrack[i];
         const FVector delta=end-start;
         const FVector midpoint=(start+end)*0.5;
         const FVector lateral=FVector::CrossProduct(FVector::UpVector,delta).GetSafeNormal();
@@ -327,9 +332,41 @@ bool BuildEditableHub(UWorld& world)
 }
 #endif
 namespace {
+struct UrbanPlacement
+{
+    FVector Foot;
+    double Yaw=0.0;
+};
+
+UInstancedStaticMeshComponent* PlaceUrbanProps(AActor& actor,const TCHAR* name,
+    TConstArrayView<UrbanPlacement> positions,UMaterialInstanceDynamic* signal)
+{
+    const FString path=FString::Printf(TEXT("/Game/Hub/SceneArt/Props/SM_%s.SM_%s"),name,name);
+    auto* mesh=LoadObject<UStaticMesh>(nullptr,*path,nullptr,LOAD_NoWarn);
+    if(!mesh){return nullptr;}
+    auto* group=NewObject<UInstancedStaticMeshComponent>(&actor);
+    actor.AddInstanceComponent(group);
+    group->SetupAttachment(actor.GetRootComponent());
+    group->SetStaticMesh(mesh);
+    group->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    for(int32 slot=0;slot<mesh->GetStaticMaterials().Num();++slot){
+        const auto& material=mesh->GetStaticMaterials()[slot];
+#if WITH_EDITOR
+        if(FApp::CanEverRender() && material.MaterialInterface){material.MaterialInterface->EnsureIsComplete();}
+#endif
+        if(signal && material.MaterialSlotName==FName(TEXT("Sinal"))){group->SetMaterial(slot,signal);}
+    }
+    for(const auto& entry:positions){
+        group->AddInstance(FTransform(FRotator(0,entry.Yaw,0),entry.Foot));
+    }
+    group->RegisterComponent();
+    return group;
+}
+
 void BuildHubExteriorDetails(UWorld& world,TFunctionRef<UMaterialInterface*(FLinearColor,float)> finish,
     TObjectPtr<UMaterialInstanceDynamic>& fountainWater,TObjectPtr<UMaterialInstanceDynamic>& plazaStone,
-    FProbePlazaWeather& plazaWeather)
+    FProbePlazaWeather& plazaWeather,TObjectPtr<UMaterialInstanceDynamic>& urbanSignal,
+    TArray<TObjectPtr<UPointLightComponent>>& urbanLights)
 {
     auto* cube=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cube.Cube"));
     auto* cylinder=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
@@ -628,13 +665,152 @@ void BuildHubExteriorDetails(UWorld& world,TFunctionRef<UMaterialInterface*(FLin
             }
         }
     }
-    for(const FVector lamp:{FVector(-710,-555,0),FVector(50,-620,0),FVector(386,562,0),FVector(-420,886,-150)}){
-        put(iron,lamp+FVector(0,0,90),{0.11,0.11,1.8});
-        put(iron,lamp+FVector(0,0,13),{0.26,0.26,0.24});
-        put(lampGlass,lamp+FVector(0,0,191),{0.21,0.21,0.30});
-        put(iron,lamp+FVector(0,0,211),{0.29,0.29,0.10});
+    if(auto* emissive=LoadObject<UMaterialInterface>(nullptr,
+        TEXT("/Game/Hub/SceneArt/Props/M_HubUrbanoSinal.M_HubUrbanoSinal"),nullptr,LOAD_NoWarn)){
+        urbanSignal=UMaterialInstanceDynamic::Create(emissive,details);
+    }
+    const UrbanPlacement lamps[]={{{-710,-555,0}},{{305,-1020,-3}},{{386,562,-3}},{{-420,886,-150}}};
+    const UrbanPlacement benches[]={{{-170,-330,1.25},88},{{280,-730,-3},-20},{{360,600,-3},-6}};
+    const UrbanPlacement rails[]={{{110,728,-3},0},{{291,728,-3},0},{{885,1270,-3},0}};
+    const UrbanPlacement corner[]={{{463,728,-3},0}};
+    const UrbanPlacement signs[]={{{659,-225,1.25},-90},{{734,-982,-3},-73}};
+    const UrbanPlacement boxes[]={{{455,-1285,-3},-55},{{-415,1312,-150},-92}};
+    const UrbanPlacement planters[]={{{-165,-606,-3},0},{{668,-770,-3},-28},{{573,706,-3},-12}};
+    const UrbanPlacement trim[]={{{-578,-345,15},90},{{29,93,43},90},{{925,-931,410},55}};
+    const auto place=[&](const TCHAR* name,TConstArrayView<UrbanPlacement> points){
+        return PlaceUrbanProps(*details,name,points,urbanSignal.Get())!=nullptr;
+    };
+    const bool hasLamps=place(TEXT("HubPosteUrbano"),lamps);
+    const bool hasBenches=place(TEXT("HubBancoPraca"),benches);
+    const bool hasRails=place(TEXT("HubGuardaCorpo"),rails);
+    const bool hasCorner=place(TEXT("HubGuardaCorpoCanto"),corner);
+    const bool hasSigns=place(TEXT("HubTotemTerminal"),signs);
+    const bool hasBoxes=place(TEXT("HubCaixaUrbana"),boxes);
+    const bool hasPlanters=place(TEXT("HubFloreiraUrbana"),planters);
+    const bool hasTrim=place(TEXT("HubFrisoUrbano"),trim);
+    if(hasBenches){
+        for(TActorIterator<AStaticMeshActor> part(&world);part;++part){
+            if(part->GetStaticMeshComponent()->GetStaticMesh()==cube &&
+                part->GetActorLocation().Equals(PlazaOrigin+FVector(-170,-330,35),0.5) &&
+                part->GetActorScale3D().Equals(FVector(0.6,2,0.65),0.002)){
+                part->SetActorHiddenInGame(true);
+                break;
+            }
+        }
+    }
+    const auto practical=[&](FVector location,FLinearColor color,float radius){
+        auto* light=NewObject<UPointLightComponent>(details);
+        details->AddInstanceComponent(light);
+        light->SetupAttachment(root);
+        light->SetMobility(EComponentMobility::Movable);
+        light->SetRelativeLocation(location);
+        light->SetCastShadows(false);
+        light->SetLightColor(color);
+        light->SetAttenuationRadius(radius);
+        light->SetIntensity(0.f);
+        light->RegisterComponent();
+        urbanLights.Add(light);
+    };
+    if(hasLamps){
+        for(const auto& lamp:lamps){practical(lamp.Foot+FVector(0,0,219),FLinearColor(1.f,0.61f,0.28f),315.f);}
+    }else{
+        for(const auto& lamp:lamps){
+            put(iron,lamp.Foot+FVector(0,0,90),{0.11,0.11,1.8});
+            put(lampGlass,lamp.Foot+FVector(0,0,191),{0.21,0.21,0.30});
+        }
+    }
+    if(hasSigns){practical({871,-150,166},FLinearColor(0.08f,0.66f,0.86f),285.f);}
+    UE_LOG(LogTemp,Display,TEXT("LOBO_HUB_URBAN lamps=%d benches=%d rails=%d corner=%d signs=%d boxes=%d planters=%d trim=%d lights=%d"),
+        hasLamps,hasBenches,hasRails,hasCorner,hasSigns,hasBoxes,hasPlanters,hasTrim,urbanLights.Num());
+}
+}
+
+void AProbeArenaHUD::CreateHubAmbientActors(TFunctionRef<UMaterialInterface*(FLinearColor,float)> finish)
+{
+    if(auto* mesh=LoadObject<USkeletalMesh>(nullptr,BallStoryWolf.Mesh)){
+        if(auto* actor=GetWorld()->SpawnActor<AActor>()){
+            HubYoungWolf=NewObject<UPoseableMeshComponent>(actor,TEXT("JovemLobo"));
+            actor->SetRootComponent(HubYoungWolf);
+            HubYoungWolf->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            HubYoungWolf->SetSkinnedAssetAndUpdate(mesh);
+            const FBoxSphereBounds bounds=mesh->GetBounds();
+            const double scale=165.0/FMath::Max(1.0,bounds.BoxExtent.Z*2.0);
+            actor->SetActorScale3D(FVector(scale));
+            actor->SetActorLocationAndRotation(PlazaOrigin+FVector(-412,-105,4.0+(bounds.BoxExtent.Z-bounds.Origin.Z)*scale),
+                FRotator(0,110,0));
+            HubYoungWolf->RegisterComponent();
+            const auto& skeleton=mesh->GetRefSkeleton();
+            for(int32 index=0;index<skeleton.GetNum();++index){
+                const FString name=skeleton.GetBoneName(index).ToString().ToLower();
+                if(name.EndsWith(TEXT("head"))){HubWolfHead=index;}
+                if(name.EndsWith(TEXT("spine2")) || name.EndsWith(TEXT("spine_03")) || name.EndsWith(TEXT("upperchest"))){HubWolfChest=index;}
+            }
+            UE_LOG(LogTemp,Display,TEXT("LOBO_HUB_IDLE head=%d chest=%d"),HubWolfHead,HubWolfChest);
+        }
+    }
+    auto* cube=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cube.Cube"));
+    if(!cube){return;}
+    HubMonorail=GetWorld()->SpawnActor<AActor>();
+    if(!HubMonorail){return;}
+    auto* root=NewObject<USceneComponent>(HubMonorail,TEXT("Trem"));
+    HubMonorail->SetRootComponent(root);
+    root->RegisterComponent();
+    auto* body=finish({0.14f,0.23f,0.29f,1.f},0.38f);
+    auto* glass=HubUrbanSignal?static_cast<UMaterialInterface*>(HubUrbanSignal.Get()):finish({0.20f,0.57f,0.68f,1.f},0.35f);
+    const auto part=[&](FVector center,FVector size,UMaterialInterface* material){
+        auto* component=NewObject<UStaticMeshComponent>(HubMonorail);
+        component->SetupAttachment(root);
+        component->SetStaticMesh(cube);
+        component->SetRelativeLocation(center);
+        component->SetRelativeScale3D(size/100.0);
+        component->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        component->SetCastShadow(false);
+        component->SetMaterial(0,material);
+        component->RegisterComponent();
+    };
+    for(const double offset:{-48.,48.}){
+        part({offset,0,21},{91,68,42},body);
+        part({offset,-34.0,28},{63,1.5,13},glass);
+        part({offset,34.0,28},{63,1.5,13},glass);
     }
 }
+
+void AProbeArenaHUD::UpdateHubAmbientActors(bool visible)
+{
+    const bool animate=visible && !HubReducedMotion;
+    const double t=animate?HubAmbientElapsed:0.0;
+    if(HubYoungWolf){
+        HubYoungWolf->SetVisibility(visible);
+        if(visible){
+            auto* mesh=Cast<USkeletalMesh>(HubYoungWolf->GetSkinnedAsset());
+            const auto& pose=mesh->GetRefSkeleton().GetRefBonePose();
+            const auto applyRotation=[&](int32 index,const FRotator& rotation){
+                if(!HubYoungWolf->BoneSpaceTransforms.IsValidIndex(index)){return;}
+                auto& bone=HubYoungWolf->BoneSpaceTransforms[index];
+                bone=pose[index];
+                bone.SetRotation((bone.GetRotation()*rotation.Quaternion()).GetNormalized());
+            };
+            const double breathing=HubReducedMotion?0.32*FMath::Sin(GetWorld()->GetTimeSeconds()*1.3):
+                1.15*FMath::Sin(t*1.75);
+            applyRotation(HubWolfChest,FRotator(breathing,0,0));
+            applyRotation(HubWolfHead,FRotator(0.9*FMath::Sin(t*0.83),2.6*FMath::Sin(t*0.71),0));
+            HubYoungWolf->MarkRefreshTransformDirty();
+        }
+    }
+    if(HubMonorail){
+        HubMonorail->SetActorHiddenInGame(!visible);
+        if(visible){
+            constexpr int32 lastSegment=UE_ARRAY_COUNT(HubTrainTrack)-2;
+            const double distance=(0.5-0.5*FMath::Cos(t*0.25))*(lastSegment+1);
+            const int32 segment=FMath::Min(FMath::FloorToInt(distance),lastSegment);
+            const double progress=distance-segment;
+            const FVector point=FMath::Lerp(HubTrainTrack[segment],HubTrainTrack[segment+1],progress);
+            const FVector previous=HubTrainTrack[FMath::Max(0,segment-1)];
+            const FVector next=HubTrainTrack[FMath::Min(lastSegment+1,segment+2)];
+            const FVector tangent=FMath::Lerp(HubTrainTrack[segment+1]-previous,next-HubTrainTrack[segment],progress);
+            HubMonorail->SetActorLocationAndRotation(PlazaOrigin+point+FVector(0,0,38),FRotator(0,tangent.Rotation().Yaw,0));
+        }
+    }
 }
 
 bool AProbeArenaHUD::UpdateHub3D(bool focused)
@@ -669,7 +845,8 @@ bool AProbeArenaHUD::UpdateHub3D(bool focused)
         if(!GetWorld()->GetMapName().EndsWith(TEXT("EditableHub"))){
             if(!BuildHubGeometry(*GetWorld(),finish)){return false;}
         }
-        BuildHubExteriorDetails(*GetWorld(),finish,HubFountainWater,HubPlazaStone,HubPlazaWeather);
+        BuildHubExteriorDetails(*GetWorld(),finish,HubFountainWater,HubPlazaStone,HubPlazaWeather,HubUrbanSignal,HubUrbanLights);
+        CreateHubAmbientActors(finish);
         APointLight* light=nullptr;
         double nearest=FMath::Square(3800.0);
         for(TActorIterator<APointLight> it(GetWorld());it;++it){
@@ -723,13 +900,15 @@ bool AProbeArenaHUD::UpdateHub3D(bool focused)
     auto* camera=Hub3DCamera->GetCameraComponent();
     camera->SetAspectRatio(9.f/16.f);
     camera->SetConstraintAspectRatio(focused && Canvas->SizeX>Canvas->SizeY*9.0/16.0);
-    camera->SetFieldOfView(focused?HubPortraitFov:55.f);
+    const bool portraitPanorama=!focused && Canvas->SizeY>Canvas->SizeX;
+    camera->SetFieldOfView(focused?HubPortraitFov:portraitPanorama?83.f:55.f);
     if(PlayerOwner->GetViewTarget()!=Hub3DCamera){
         Hub3DOriginalCamera=PlayerOwner->GetViewTarget();
         PlayerOwner->SetViewTarget(Hub3DCamera);
     }
     using namespace rpg::presentation;
     UpdateHub3DAtmosphere();
+    UpdateHubAmbientActors(Flow.screen()==UiScreen::Hub);
     const bool animateAmbient=!HubReducedMotion && Flow.screen()==UiScreen::Hub;
     const double ambientTime=GetWorld()->GetTimeSeconds();
     static const FName SignalColor(TEXT("Color"));
@@ -819,7 +998,7 @@ bool AProbeArenaHUD::UpdateHub3D(bool focused)
     TerminalCameraSide=HubReducedMotion?terminalSide:FMath::FInterpTo(
         TerminalCameraSide,terminalSide,static_cast<double>(GetWorld()->GetDeltaSeconds()),6.0);
     const double centerWeight=focused?1.0-FMath::Abs(Hub3DSide):0.0;
-    const FVector plazaEye(focused?-1060-250*centerWeight:-1520,Hub3DSide*470-150*centerWeight,
+    const FVector plazaEye(focused?-1060-250*centerWeight:portraitPanorama?-1780:-1520,Hub3DSide*470-150*centerWeight,
         focused?298.0-22.0*centerWeight:305.0);
     const FVector plazaLook(785,Hub3DSide*850-62*centerWeight,focused?368.0:380.0);
     const FVector eye=FMath::Lerp(plazaEye,FVector(390,-82+TerminalCameraSide*125,318),blend);
@@ -831,6 +1010,7 @@ bool AProbeArenaHUD::UpdateHub3D(bool focused)
 void AProbeArenaHUD::RestoreHub3DCamera()
 {
     HideTerminalWorldDock();
+    UpdateHubAmbientActors(false);
     HubPlazaWeather.Hide();
     RestoreHubSun();
     if(Hub3DCamera && PlayerOwner->GetViewTarget()==Hub3DCamera && IsValid(Hub3DOriginalCamera)){
@@ -894,9 +1074,9 @@ void AProbeArenaHUD::UpdateHub3DAtmosphere()
     };
     static const Lighting periods[]={
         {{1.f,0.73f,0.51f},0.61f,{-16,-110,0},-0.45f,1.02f,0.63f},
-        {{1.f,0.93f,0.82f},0.91f,{-40,-42,0},-0.10f,1.f,0.78f},
+        {{1.f,0.89f,0.74f},0.91f,{-40,-42,0},-0.10f,1.f,0.78f},
         {{1.f,0.56f,0.34f},0.48f,{-13,110,0},-0.60f,1.04f,0.58f},
-        {{0.53f,0.70f,1.f},0.24f,{3,125,0},-0.32f,0.90f,0.67f}
+        {{0.58f,0.72f,1.f},0.27f,{3,125,0},-0.19f,0.93f,0.72f}
     };
     const int32 timePeriod=ResolveHubTimePeriod();
     const auto& period=periods[timePeriod-1];
@@ -918,15 +1098,31 @@ void AProbeArenaHUD::UpdateHub3DAtmosphere()
         HubAmbientElapsed+=GetWorld()->GetDeltaSeconds();
     }
     if(HubFountainWater){
-        HubFountainWater->SetScalarParameterValue(TEXT("MotionSeconds"),HubAmbientElapsed);
+        HubFountainWater->SetScalarParameterValue(TEXT("MotionSeconds"),HubReducedMotion?0.f:HubAmbientElapsed);
     }
 
-    if(Flow.screen()==rpg::presentation::UiScreen::Hub){
-        int32 quality=2;
+    int32 quality=2;
 #if PLATFORM_ANDROID
-        static const auto* effects=IConsoleManager::Get().FindConsoleVariable(TEXT("sg.EffectsQuality"));
-        quality=effects?effects->GetInt():1;
+    static const auto* effects=IConsoleManager::Get().FindConsoleVariable(TEXT("sg.EffectsQuality"));
+    quality=effects?effects->GetInt():1;
 #endif
+    static const float practicalLevels[]={0.46f,0.03f,0.74f,1.f};
+    const float practicalLevel=FMath::Max(practicalLevels[timePeriod-1],HubRainAmount*0.53f);
+    if(HubUrbanSignal){
+        const float pulse=HubReducedMotion?0.f:0.07f*FMath::Sin(HubAmbientElapsed*0.86f);
+        HubUrbanSignal->SetScalarParameterValue(TEXT("Intensidade"),0.32f+practicalLevel*1.05f+pulse);
+    }
+    for(int32 i=0;i<HubUrbanLights.Num();++i){
+        auto* light=HubUrbanLights[i].Get();
+        if(!light){continue;}
+        // The lightest profile keeps the emissive geometry and one practical near the plaza.
+        const bool budgetAllows=quality>=2 || (quality==1 && i<3) || i==0;
+        const float target=budgetAllows?practicalLevel*(i+1==HubUrbanLights.Num()?1050.f:1850.f):0.f;
+        if(!FMath::IsNearlyEqual(light->Intensity,target,0.5f)){
+            light->SetIntensity(FMath::Lerp(light->Intensity,target,blend));
+        }
+    }
+    if(Flow.screen()==rpg::presentation::UiScreen::Hub){
         HubPlazaWeather.Update(GetWorld()->GetDeltaSeconds(),HubRainAmount,HubReducedMotion,quality);
     }else{
         HubPlazaWeather.Hide();
@@ -983,7 +1179,7 @@ void AProbeArenaHUD::UpdateHub3DAtmosphere()
     atmosphere.BloomIntensity=0.22f;
     atmosphere.bOverride_MotionBlurAmount=true;
     atmosphere.MotionBlurAmount=0.f;
-    atmosphere.AutoExposureBias=FMath::Lerp(atmosphere.AutoExposureBias,period.exposure-weather*0.64f,blend);
+    atmosphere.AutoExposureBias=FMath::Lerp(atmosphere.AutoExposureBias,period.exposure-weather*0.47f,blend);
     atmosphere.ColorSaturation.W=FMath::Lerp(atmosphere.ColorSaturation.W,
         double(period.saturation*(1.f-weather*0.33f)),double(blend));
 
@@ -993,7 +1189,7 @@ void AProbeArenaHUD::UpdateHub3DAtmosphere()
 #else
         const float target=HubAtmosphereBaseIntensity*period.fill*(1.f-weather*0.47f);
 #endif
-        const FLinearColor plazaFill=timePeriod==4?FLinearColor(1.f,0.67f,0.39f):FLinearColor(0.78f,0.87f,1.f);
+        const FLinearColor plazaFill=timePeriod==4?FLinearColor(0.64f,0.76f,1.f):FLinearColor(0.78f,0.87f,1.f);
         const auto color=HubAtmosphereBaseColor*FMath::Lerp(plazaFill,FLinearColor(0.56f,0.72f,1.f),weather*0.65f);
         if(!FMath::IsNearlyEqual(HubAtmosphereLight->Intensity,target,0.5f)){
             HubAtmosphereLight->SetIntensity(FMath::Lerp(HubAtmosphereLight->Intensity,target,blend));
@@ -1055,6 +1251,14 @@ const rpg::presentation::HubHotspot* AProbeArenaHUD::DrawHub3DScene(const rpg::p
             }
         }
     }
+    const auto* uiSettings=GetDefault<UUserInterfaceSettings>();
+    const double minimumTouch=48.0*FMath::Max(1.f,uiSettings->GetDPIScaleBasedOnSize(
+        FIntPoint(Canvas->SizeX,Canvas->SizeY)));
+    constexpr double edgeMargin=8.0;
+    const Rect available{scene.x+edgeMargin,scene.y+edgeMargin,scene.width-2.0*edgeMargin,scene.height-2.0*edgeMargin};
+    if(available.width<minimumTouch || available.height<minimumTouch){return nullptr;}
+    TArray<Rect,TInlineAllocator<8>> targets;
+    const HubHotspot* selected=nullptr;
     for(std::size_t index=0;index<HubLinks.size();++index){
         const auto& link=HubLinks[index];
         const DestinationAnchor* anchor=nullptr;
@@ -1067,25 +1271,72 @@ const rpg::presentation::HubHotspot* AProbeArenaHUD::DrawHub3DScene(const rpg::p
         if(!PlayerOwner->ProjectWorldLocationToScreen(placed?*placed:PlazaOrigin+anchor->point,projected)){continue;}
         const auto point=viewport_to_canvas(projected.X,projected.Y,CanvasCoordinates);
         if(!point || !contains(scene,point->x,point->y)){continue;}
-        const auto upper=hub_uppercase(link.label);
-        const FString label=UTF8_TO_TCHAR(upper.c_str());
+        const FString label(UTF8_TO_TCHAR(link.label.c_str()));
         float width=0,height=0;
         GetTextSize(label,width,height,HubLabelFont?HubLabelFont.Get():HubTitleFont.Get());
-        constexpr double sideMargin=8.0;
-        if(scene.width<=48.0+2.0*sideMargin){continue;}
-        const Rect labelArea{scene.x+sideMargin,scene.y,scene.width-2.0*sideMargin,scene.height};
-        const float fittedScale=FMath::Min(1.f,static_cast<float>((labelArea.width-16.0)/FMath::Max(width,1.f)));
-        const float scale=(focused?0.76f:0.56f)*fittedScale;
-        const double labelWidth=width*scale;
-        // Give the Library sign clearance from the Terminal in the wide view.
-        const double labelCenterX=point->x-(!focused && anchor->area==HubArea::Left && link.id=="library"?26.0:0.0);
-        const double labelX=FMath::Clamp(labelCenterX-labelWidth/2.0,labelArea.x+8.0,labelArea.x+labelArea.width-labelWidth-8.0);
-        const double hitWidth=width*fittedScale+16.0;
-        const auto target=minimum_target({labelX+(labelWidth-hitWidth)/2.0,point->y-24.0,hitWidth,48.0},labelArea);
-        if(!target){continue;}
-        const bool hover=interactive && InputWindowActive && contains(*target,Input.x,Input.y);
-        DrawAnimatedHubLabel(link,index,label,labelX,point->y-height*scale/2.0,scale,width,height,hover,Hub3DLabelOpacity);
-        if(interactive && pointer_clicked(Input,*target)){return &link;}
+        constexpr double textInset=27.0;
+        const float scale=FMath::Min(focused?0.62f:0.54f,
+            static_cast<float>((available.width-textInset-9.0)/FMath::Max(width,1.f)));
+        const double badgeWidth=FMath::Max(minimumTouch,width*scale+textInset+9.0);
+        const double badgeHeight=FMath::Max(24.0,height*scale+7.0);
+        const double hitHeight=FMath::Max(minimumTouch,badgeHeight);
+        const double x=FMath::Clamp(point->x-badgeWidth/2.0,available.x,available.x+available.width-badgeWidth);
+        const auto collides=[&](const Rect& box){
+            return Algo::AnyOf(targets,[&](const Rect& other){
+                return box.x<other.x+other.width+3.0 && box.x+box.width+3.0>other.x &&
+                    box.y<other.y+other.height+3.0 && box.y+box.height+3.0>other.y;
+            });
+        };
+        Rect target{x,0,badgeWidth,hitHeight};
+        bool found=false;
+        for(const double offset:{0.,-1.,1.,-2.,2.,-3.,3.}){
+            target.y=FMath::Clamp(point->y-hitHeight/2.0+offset*(hitHeight+4.0),
+                available.y,available.y+available.height-hitHeight);
+            if(!collides(target)){found=true;break;}
+        }
+        if(!found){continue;}
+        targets.Add(target);
+        const double y=target.y+(hitHeight-badgeHeight)/2.0;
+        const bool hover=interactive && InputWindowActive && contains(target,Input.x,Input.y);
+        const float opacity=Hub3DLabelOpacity;
+        const FLinearColor accent(0.31f,0.81f,0.96f,(hover?0.95f:0.63f)*opacity);
+        const FVector2D center(x+badgeWidth/2.0,y+badgeHeight/2.0);
+        if(!contains({x,y,badgeWidth,badgeHeight},point->x,point->y)){
+            const double connectorX=FMath::Clamp(point->x,x+3.0,x+badgeWidth-3.0);
+            const double connectorY=FMath::Clamp(point->y,y,y+badgeHeight);
+            DrawLine(connectorX,connectorY,point->x,point->y,accent,1.f);
+            DrawRect(accent,point->x-1.5,point->y-1.5,3,3);
+        }
+        DrawRect(FLinearColor(0.02f,0.05f,0.09f,(hover?0.92f:0.76f)*opacity),x,y,badgeWidth,badgeHeight);
+        DrawRect(accent,x,y,2.0,badgeHeight);
+        DrawRect(FLinearColor(0.25f,0.58f,0.68f,0.34f*opacity),x,y+badgeHeight-1.0,badgeWidth,1.0);
+        const double iconX=x+14.0, iconY=center.Y;
+        const auto line=[&](double x1,double y1,double x2,double y2){
+            DrawLine(iconX+x1,iconY+y1,iconX+x2,iconY+y2,accent,1.3f);
+        };
+        const auto outline=[&](double left,double top,double right,double bottom){
+            line(left,top,right,top);line(right,top,right,bottom);
+            line(right,bottom,left,bottom);line(left,bottom,left,top);
+        };
+        if(link.id=="terminal"){
+            outline(-5,-6,5,3);line(-4,6,-2,3);line(4,6,2,3);line(-4,-1,4,-1);
+        }else if(link.id=="library"){
+            outline(-6,-5,6,5);line(0,-5,0,5);line(-4,-2,-2,-2);line(2,-2,4,-2);
+        }else if(link.id=="lab-exp"){
+            line(-2,-6,2,-6);line(-2,-6,-2,-1);line(2,-6,2,-1);
+            line(-2,-1,-6,5);line(2,-1,6,5);line(-6,5,6,5);
+        }else if(link.id=="plaza"){
+            line(-6,4,6,4);line(-4,4,-2,0);line(4,4,2,0);line(0,4,0,-6);
+            line(-4,-2,0,-6);line(0,-6,4,-2);
+        }else if(link.id=="games"){
+            outline(-7,-4,7,4);line(-5,0,-1,0);line(-3,-2,-3,2);line(3,-1,5,-1);
+        }else if(link.id=="pub"){
+            line(-5,-5,5,-5);line(-5,-5,0,0);line(5,-5,0,0);line(0,0,0,5);line(-3,5,3,5);
+        }else{
+            line(-5,-5,5,5);line(5,-5,-5,5);line(-6,2,-2,6);line(2,6,6,2);
+        }
+        DrawAnimatedHubLabel(link,index,label,x+textInset,center.Y-height*scale/2.0,scale,width,height,hover,opacity);
+        if(interactive && pointer_clicked(Input,target)){selected=&link;}
     }
-    return nullptr;
+    return selected;
 }

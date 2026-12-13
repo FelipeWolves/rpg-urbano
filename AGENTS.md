@@ -1,8 +1,10 @@
-> **Fila vigente — 29/11/2026.** Consulte o [quadro técnico por blocos](docs/projeto/2026-11-29_fila-tecnica-por-blocos_v01.md) para selecionar a próxima implementação e localizar validações e recebíveis por sigla. Os registros abaixo preservam os contratos e evidências históricas.
+> [Estado oficial do LOBO](docs/projeto/ESTADO.md) · [Pendências e aceites](docs/projeto/PENDENCIAS.md). Use a versão, a maturidade e os aceites do estado oficial ao planejar o trabalho. As notas datadas abaixo registram a situação de cada rodada.
+
+> **Fila de trabalho.** Consulte o [quadro técnico por blocos](docs/projeto/2026-11-29_fila-tecnica-por-blocos_v01.md) para selecionar a próxima implementação e localizar validações e recebíveis por sigla. Os registros abaixo preservam os contratos e evidências históricas.
 
 > **Diretrizes LOBO vigentes.** A fila e os contratos existentes têm prioridade. Consulte o [alinhamento de desenvolvimento e design](docs/projeto/2026-11-23_diretrizes-desenvolvimento-lobo_v01.md) para planejar telas, organizar entregas e relatar verificações.
 
-> **Versionamento vigente.** Para preparar versões ou planejar acesso, saves e recompensas, siga a [política oficial de versionamento](docs/projeto/POLITICA-VERSIONAMENTO.md). A fase vigente é v0.28-pre-alpha.
+> **Versionamento.** Consulte a [política de acesso e saves](docs/projeto/POLITICA-VERSIONAMENTO.md). O manifesto identifica cada pacote e os percentuais medem a demo.
 
 > **Halo/mouse23/11:** glow por mascara Gaussiana dos glifos, texto nitido; GameOnly substituido por GameAndUI/DoNotLock e foco explicito. Fonte/brilho anterior preservados. Ponteiro10/10, build e stage101 aprovados; confinamento real/clique/halo aguardam reteste. Fonte docs/projeto/HUB-HALO-E-MOUSE-2026-11-23.md. Demo~28% mantida.
 

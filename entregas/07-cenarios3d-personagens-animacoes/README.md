@@ -1,9 +1,17 @@
-## Quadro vigente — 29/11/2026
+# Cenários 3D, personagens e animações
+
+[Estado oficial do LOBO](../../docs/projeto/ESTADO.md) · [Pendências e aceites](../../docs/projeto/PENDENCIAS.md)
+
+## Inventário integrado
+
+O Hub integra o [mapa EditableHub.umap](../../experiments/unreal/RpgEngineProbe/Content/EditableHub.umap), [Felipe 3D](../../experiments/unreal/RpgEngineProbe/Content/Characters/Lobo/) e as oito peças do [kit urbano do Blender](recebidos/2026-12-13_kit-urbano-blender/MANIFESTO.md). Em [Content/Hub/SceneArt/Props](../../experiments/unreal/RpgEngineProbe/Content/Hub/SceneArt/Props/) estão poste, banco, guarda-corpo reto e de canto, totem, caixa de serviço, floreira e friso, com os materiais e mapas Base, Normal e ORM.
+
+## Quadro de trabalho
 
 - **Blocos** — ART / HUB / AUT-13.
 - **Desenvolvimento independente** — Aproveitar os materiais e sinais já aprovados e avançar no feedback provisório compatível com Movimento Reduzido.
 - **Validação pendente** — Rever enquadramento e leitura nos próximos pacotes.
-- **Sua contribuição ou decisão** — Mapa editável e Felipe 3D estão adiados. Quando retomados, definir o formato do mapa e entregar modelo, rig e animações.
+- **Próxima decisão** — Validação física final da r18 no S23 Ultra. No Atlas, o aceite atual limita-se à orientação frontal.
 
 [Fila por bloco](../../docs/projeto/2026-11-29_fila-tecnica-por-blocos_v01.md#art--aud) · [Central de recebíveis](../NECESSIDADES-ATUAIS.md)
 
@@ -19,12 +27,12 @@ Nas fases de coleta de itens ou equipamentos, prever uma apresentação opcional
 
 ## Refinamento do Hub 3D, Biblioteca e Pub
 
-A [diretriz vigente de acabamento do Hub 3D](2026-12-11_diretriz-acabamento-hub-3d.md), de 11/12/2026, parte da praça em retrato com os modelos atuais. O Portão A cobre composição, materiais, iluminação e toque. O Portão B cobre movimento, desempenho e navegação.
+A [diretriz vigente de acabamento do Hub 3D](Cenarios/2026-12-11_diretriz-acabamento-hub-3d.md), de 11/12/2026, parte da praça em retrato com os modelos atuais. O Portão A cobre composição, materiais, iluminação e toque. O Portão B cobre movimento, desempenho e navegação.
 
 - **Hub 3D** — Fonte com escultura de lobo na Praça, quiosque de cúpula em Games e fachada com colunas e portas de madeira na Biblioteca.
 - **Biblioteca** — Estantes de carvalho, arcos de pedra e mesas com livros, pergaminhos e esfera armilar. A claraboia recebe as variações de luz e chuva já existentes.
 - **Pub** — Quadro negro de moldura rústica, balcão com garrafas e o conjunto de microfone e violão no palco à direita. O palco e a cortina são reaproveitados.
-- **Arquivos** — [Modelos de origem em GLB](cenarios-tripo/tripo-out/). Malhas estáticas, materiais e texturas de cor, superfície e relevo ficam em `Content → Hub → SceneArt` na Unreal. Os módulos importados têm até 6.000 triângulos cada. A decoração é posicionada pelo código de cada rota.
+- **Arquivos** — [Modelos de origem em GLB](Cenarios/cenarios-tripo/tripo-out/). Malhas estáticas, materiais e texturas de cor, superfície e relevo ficam em `Content → Hub → SceneArt` na Unreal. Os módulos importados têm até 6.000 triângulos cada. A decoração é posicionada pelo código de cada rota.
 - **Tripo** — Nove gerações de texto para 3D, 30 créditos por peça e 270 no total. Os identificadores e recibos ficam nos arquivos locais `task.json` junto a cada modelo.
 
 
@@ -34,7 +42,7 @@ A [diretriz vigente de acabamento do Hub 3D](2026-12-11_diretriz-acabamento-hub-
 
 O piloto de 03/12/2026 adiciona quatro peças à fachada do Terminal no Hub 3D. A fachada marca a entrada, a marquise cobre o acesso, o painel lateral é reutilizado nos dois lados e o banco com luminária fica junto à fachada. A geração consumiu 120 créditos Tripo, 30 por peça.
 
-- **Arquivos** — Os [modelos originais em GLB](terminal-3d/tripo-out/) estão no commit `7dcad7b`. Na Unreal, abra `Content → Hub → TerminalKit` para encontrar malhas, materiais e texturas.
+- **Arquivos** — Os [modelos originais em GLB](Cenarios/terminal-3d/tripo-out/) estão no commit `7dcad7b`. Na Unreal, abra `Content → Hub → TerminalKit` para encontrar malhas, materiais e texturas.
 - **Conferido** — Compilação Win64, carregamento das quatro peças, geometria em panorama e vínculos entre materiais e texturas.
 - **Validação pendente** — Abrir a [prévia do Hub 3D](../../version_pre_alfa_0.0.0.48.06-previa-hub-3d.cmd), conferir cores e iluminação no panorama e depois a composição na aproximação pela esquerda, centro e direita. A captura automatizada saiu em cinza. EXE e APK anteriores ainda não incluem o piloto.
 
@@ -46,9 +54,9 @@ Na prévia local, abra **Biblioteca → Atlas Geral** e selecione o retrato do p
 
 | Personagem | Triângulos do FBX recebido | Fonte editável |
 |---|---:|---|
-| Gib / Filhote | 10.537 | [Gib-rig-v01.blend](Filhote%20-%20Gib/Gib-rig-v01.blend) |
-| Igor / Dálmata | 21.578 | [Igor-rig-v01.blend](O%20Daltama%20-%20Igor/Igor-rig-v01.blend) |
-| Michel / Tigre Branco | 20.419 | [Michel-rig-v01.blend](Michel%20-%20O%20Tigre/Michel-rig-v01.blend) |
+| Gib / Filhote | 10.537 | [Gib-rig-v01.blend](Personagens/Filhote/Filhote%20-%20Gib/Gib-rig-v01.blend) |
+| Igor / Dálmata | 21.578 | [Igor-rig-v01.blend](Personagens/Igor/O%20Daltama%20-%20Igor/Igor-rig-v01.blend) |
+| Michel / Tigre Branco | 20.419 | [Michel-rig-v01.blend](Personagens/Michel/Michel-rig-v01.blend) |
 
 Cada arquivo Blender tem sua textura empacotada, um esqueleto de 23 ossos e uma animação de teste de dois segundos. Na Unreal, os recursos ficam em `Content/Characters/Elenco`. A importação confirmou o vínculo de cada animação ao esqueleto e do material à malha. As capturas confirmaram Gib e Michel em 1280×720 e Igor na prévia vertical de 640×980. A captura vertical de 450×800 atingiu o limite da área visível da prévia. O usuário confirmou clique e rotação no Atlas. O usuário também confirmou os quatro modelos em campo e o funcionamento da A1 na batalha de teste. Movimentos de ataque individuais e kits próprios do Filhote, do Dálmata e do Michel seguem pendentes. O arquivo pesado do Lobo alado pertence à frente de evolução.
 
@@ -73,7 +81,7 @@ Especificação recebida em 29/11/2026. Arena neutra, pontos de ancoragem, câme
 
 ## Orientações anteriores e histórico
 
-> **Terminal 3D.** O molde atual já tem [câmera por setor e atalho 2D](../../docs/projeto/2026-11-28_terminal-3d-setores-atalho_v01.md), compilados em Win64. Reteste em jogo pendente. Modelo do Felipe e mapa editável continuam adiados.
+> **Terminal 3D.** O molde atual já tem [câmera por setor e atalho 2D](../../docs/projeto/2026-11-28_terminal-3d-setores-atalho_v01.md), compilados em Win64. Reteste em jogo pendente. Felipe 3D e mapa editável já integrados.
 
 > **27/11/2026.** O refinamento provisório do Hub pode avançar. Para o Terminal futuro, avaliar câmeras por setor e um atalho para os bilhetes. Cena final e pacote opcional ficam para prova de conceito. [Parecer](../../docs/projeto/2026-11-27_parecer-arquitetura-lobo_v01.md).
 
@@ -192,3 +200,9 @@ Coloque documentos/imagens/vídeos desta área em **recebidos/**, nesta pasta. P
 | Igor / Mestiço v02 | A malha estica na região dos bolsos durante a caminhada. | Aguardando revisão da geometria e dos pesos nessa região. O Igor / Dálmata anterior segue no jogo. |
 
 A validação de carregamento do Gib v02 e do Jackky na prévia do jogo foi interrompida a pedido. As inspeções de caminhada foram feitas em um projeto de teste separado. O APK r11 foi validado antes dessa integração e não contém os dois modelos novos.
+
+## Organização das fontes — 13/12/2026
+
+As fontes de Felipe, Gib, Igor, Jackky e Michel estão em [Personagens](Personagens/). Os modelos de origem dos cenários estão em [Cenarios](Cenarios/). A inspeção da nova dupla de Jackky recomendou o Smart para o jogo e o HD como fonte de acabamento. O FBX Smart guarda os clipes agree (4 s) e bow (6 s). A textura de cor foi recuperada da exportação original e está ao lado do FBX na pasta .fbm. Veja as [pendências da integração](../../docs/projeto/PENDENCIAS.md#personagens--revisão-das-fontes-em-13122026).
+
+O Smart está integrado como a variante inicial do Jackky no Atlas. Os arquivos derivados ficam em [Smart-integracao](Personagens/Jackky/Smart-integracao/) e preservam a exportação de origem. O HD pode ser consultado por render no Atlas. Os clipes foram exportados também sem malha para a pasta [Movimentos](Personagens/Movimentos/README.md). A validação visual da nova integração no celular está na fila de pendências.

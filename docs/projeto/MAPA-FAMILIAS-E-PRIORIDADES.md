@@ -1,4 +1,6 @@
-# Quadro vigente — 29/11/2026
+# Mapa de famílias e prioridades
+
+[Estado oficial do LOBO](ESTADO.md) · [Pendências e aceites](PENDENCIAS.md). Os percentuais por família têm escopos sobrepostos. A medição consolidada usa somente os 14 blocos do painel da demo.
 
 A [fila técnica por blocos](2026-11-29_fila-tecnica-por-blocos_v01.md) é a referência atual. A ordem e o estado de cada bloco estão na fila técnica. Consulte cada bloco para ver tarefas disponíveis, aceites e dependências. Abaixo ficam os registros anteriores.
 
@@ -55,7 +57,7 @@ Atualizado em 10/12/2026. Demo em **55,72%** pelo painel ponderado. As estimativ
 | ART — Arte e animação | 28% | P2 / paralelo | Jovem Lobo com textura e corrida na arena. Retarget do clipe e rig do Kouryshuu seguem em aberto. | Arte autoral e validação de movimento. |
 | AUD — Áudio, música e vozes | 13% | P2 / paralelo | Som audível e adequado no percurso da r13. | Mixagem final, licenças e áudio do restante do jogo. |
 | EXP — Expansão: eventos, campanha e DJ | 33% | P1 História / P3 expansão | Etapas 1-1 e 1-2 aprovadas no celular. Seguir com o Volume 1. | Cenas 03–10, outros contos, eventos e DJ. |
-| AMB — Ambiente e ferramentas | 86% | P2 / físico | APK r13 com percurso e desempenho percebido aprovados. Confirmar modelo do aparelho no registro. | Distribuição pública, lojas e testes mais amplos. |
+| AMB — Ambiente e ferramentas | 86% | P2 / físico | APK r13 com percurso e desempenho percebido aprovados. S23 Ultra confirmado. Validação final da r18 em aberto. | Distribuição pública, lojas e testes mais amplos. |
 | COM — Motor de combate | 85% | Manutenção | Reutilizar o motor; adicionar adaptadores ou casos apenas quando a entrega exigir. | Nenhuma nova pesquisa para a base entregue. |
 | TIME — Tempo, AP, recargas e extras | 90% | Manutenção | Conectar indicadores/pausa ao relógio existente sem criar relógios concorrentes. | Nova mecânica temporal exige contrato; atuais não precisam ser pesquisadas novamente. |
 | RES — Resolução causal e R04 | 90% | Manutenção | Consumir a fila de eventos na apresentação, mantendo o core como autoridade. | Não depende de novas entregas para as regras vigentes. |
@@ -65,6 +67,6 @@ AUT significa tarefas autônomas de preparação/integração que atravessam vá
 
 P1 libera a demo. P2 amplia ou prepara frentes paralelas. P3 é expansão posterior. Manutenção preserva o escopo encerrado e só repete testes quando uma alteração concreta justifica. FUN100% refere-se à fundação inicial, não ao projeto inteiro.
 
-Próximo aceite da Pré-Alfa: criar uma fase na Unreal, salvar, reabrir e jogar. A Rota Dourada da r13 passou funcionalmente no celular.
+Ciclo de autoria a acompanhar — criar uma fase na Unreal, salvar, reabrir e jogar. A Rota Dourada da r13 passou funcionalmente no celular.
 
 [Progresso](PROGRESSO-GERAL.md) · [Fila detalhada](FILA-DESENVOLVIMENTO-INDEPENDENTE.md) · [Preparação do usuário](../../entregas/NECESSIDADES-ATUAIS.md).

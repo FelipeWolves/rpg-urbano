@@ -1,6 +1,8 @@
 # Rota Dourada de A Bola Perdida
 
-**Alinhamento de 10/12/2026 · Pré-Alfa.** O Volume 1 é a fatia vertical inicial. Os Volumes 2 a 4 entram em ondas posteriores, após estabilizar o ciclo principal. A estimativa de referência para a demo integrada é **55,72%**, revisada em 10/12. O recorte 1-1/1-2 da **Rota Dourada está funcionalmente fechado na r13**, com aceite do jogador no celular. O usuário confirmou o Samsung Galaxy S23 Ultra como aparelho do aceite físico da r13.
+[Estado oficial do LOBO](ESTADO.md) · [Pendências e aceites](PENDENCIAS.md)
+
+**Escopo aprovado.** O Volume 1 é a fatia vertical inicial. Os Volumes 2 a 4 entram em ondas posteriores, após estabilizar o ciclo principal. A estimativa de referência para a demo integrada é **55,72%**, revisada em 10/12. O recorte 1-1/1-2 da **Rota Dourada está funcionalmente fechado na r13**, com aceite do jogador no celular. O usuário confirmou o Samsung Galaxy S23 Ultra como aparelho do aceite físico da r13.
 
 ## Percurso e evidências
 
@@ -13,7 +15,13 @@
 | Resultado → inventário → selo | Vitória, equipamento e selo único após repetir a fase aprovados na r13. | Aceite funcional concluído. |
 | Fechar → reabrir | Reabertura da r13 restaurou as duas fases, o item e o selo equipado. Nova tentativa começou com 31 PV máximos. | Aceite funcional concluído no Samsung Galaxy S23 Ultra, conforme confirmação do usuário. |
 
-Aceite da rota exige **novo APK identificado pelo commit**, perfil de teste sem progresso prévio, execução sem atalhos de debug e registro do resultado de cada etapa. [Validações da r12](VALIDACAO-PRE-ALFA-R12-2026-12-10.md). A rodada interna r12 contém o recorte atual em EXE e APK, a partir do commit-base 6609d72 com as mudanças locais identificadas no manifesto SHA-256. A abertura até o hub passou no Windows nas duas orientações e no emulador com a GPU do computador. A r12 antecede a correção do save e o aceite funcional da r13. Na prévia Windows em 450 × 800, um perfil isolado confirmou Sonhando, Começar história, Trem Regional, as seis falas da cena 1-1, a passagem para o jogo de futebol, as quatro telas de 1-2 e a abertura do tutorial, sem atalhos de debug. Na prévia Windows em 1024 × 576, foram conferidos o narrador de corpo inteiro, a entrada no campo e o retorno à estante. O aceite posterior no celular está registrado abaixo.
+## Dados e combate
+
+O mapa de dez cenas está em ProbeStoryShelf.cpp. Os pontos 01 e 02 usam os dados de abertura e futebol. O catálogo genérico story-phase-plan.json não determina esses dez pontos. No encontro 1-2, bola-perdida-wind.json define 30 PV para o Jovem Lobo. O selo equipado acrescenta 5% com truncamento inteiro, totalizando 31 PV. O tutorial de laboratório em duas ondas é separado do duelo contra o Elemental do Vento.
+
+## Histórico de validação
+
+O protocolo inicial exigia **novo APK identificado pelo commit**, perfil de teste sem progresso prévio, execução sem atalhos de debug e registro do resultado de cada etapa. [Validações da r12](VALIDACAO-PRE-ALFA-R12-2026-12-10.md). A rodada interna r12 contém o recorte atual em EXE e APK, a partir do commit-base 6609d72 com as mudanças locais identificadas no manifesto SHA-256. A abertura até o hub passou no Windows nas duas orientações e no emulador com a GPU do computador. A r12 antecede a correção do save e o aceite funcional da r13. Na prévia Windows em 450 × 800, um perfil isolado confirmou Sonhando, Começar história, Trem Regional, as seis falas da cena 1-1, a passagem para o jogo de futebol, as quatro telas de 1-2 e a abertura do tutorial, sem atalhos de debug. Na prévia Windows em 1024 × 576, foram conferidos o narrador de corpo inteiro, a entrada no campo e o retorno à estante. O aceite posterior no celular está registrado abaixo.
 
 **Mapa e save · 10/12/2026.** Em um perfil isolado, a prévia Windows em retrato abriu o mapa com 0/3, bloqueou a 1-2, manteve 0/3 ao sair do diálogo antes da conclusão e gravou 1/3 ao concluir a 1-1. A 1-2 abriu pelo próprio ponto e voltou ao mapa com 1/3 ao abandonar o tutorial. Após fechar o jogo, o mesmo perfil mostrou 1/3 em paisagem com a 1-2 disponível. Em teste automatizado posterior, a prévia Windows venceu o 1×1 duas vezes, voltou ao mapa, registrou um único selo, equipou e restaurou o avanço e o bônus na reabertura. O aceite posterior da retomada no Android está registrado na r13.
 

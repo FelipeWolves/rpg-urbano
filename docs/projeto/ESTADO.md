@@ -1,3 +1,23 @@
+# Estado oficial do LOBO
+
+**13/12/2026 · Candidata à Alfa**
+
+- **Versão vigente** — `0.5.56-alfa-candidata-panorama-horizontal-e-noites-do-hub` · **r18** · Android **versionCode 18**. EXE e APK gerados. O manifesto local fica em `build/versoes/LOBO-0.5.56-alfa-candidata-panorama-horizontal-e-noites-do-hub/build.json`.
+- **Demo integrada** — **55,72%** nos [14 blocos ponderados](PROGRESSO-GERAL.md). O 56 no nome da versão é o arredondamento da medição da r13. Não houve nova pontuação.
+- **Aparelho físico confirmado** — Samsung Galaxy S23 Ultra. O Pixel 7 virtual é um ambiente separado.
+- **[Rota Dourada](ROTA-DOURADA-BOLA-PERDIDA.md)** — 1-1 e 1-2 funcionalmente aprovadas, incluindo persistência após reabertura, Selo da Tempestade único e equipado e retorno com 31 PV máximos.
+- **Decisão em aberto** — a promoção à Alfa depende da validação física final da r18 pelo usuário no S23 Ultra. Os [aceites parciais e defeitos](PENDENCIAS.md) continuam registrados por área.
+
+## Hub e navegação
+
+No Android, o Hub abre em retrato. Panorama pede paisagem, inclusive em Opções. Focar uma área ou entrar num destino restaura o retrato. O iOS permanece em retrato.
+
+Panorama e os três horários noturnos (noite clara, com chuva e com tempestade) foram aprovados. A [próxima revisão visual](../../entregas/07-cenarios3d-personagens-animacoes/Cenarios/2026-12-13_evolucao-visual-hub-3d.md) parte do [inventário 3D](../../entregas/07-cenarios3d-personagens-animacoes/README.md) já integrado. Fluidez, flashes, vento e nuvens seguem em investigação.
+
+## Histórico de rodadas
+
+Os registros abaixo descrevem suas respectivas datas. Para a fila atual, consulte o [quadro técnico](2026-11-29_fila-tecnica-por-blocos_v01.md).
+
 > **11/12/2026 · candidata à Alfa r15.** Panorama e três focos compartilham a chuva e o escoamento do Hub. APK e EXE atualizados. Consulte o [registro da r15](VALIDACAO-ALFA-R15-2026-12-11.md) para evidências e aceites.
 
 > **11/12/2026 · candidata à Alfa r14.** EXE e APK produzidos a partir da mesma revisão com chuva, vento e folhagem do Hub. Consulte o [registro da r14](VALIDACAO-ALFA-R14-2026-12-11.md) para evidências e próximos aceites.

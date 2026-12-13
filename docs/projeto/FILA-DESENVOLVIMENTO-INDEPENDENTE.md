@@ -1,5 +1,7 @@
 # Fila de desenvolvimento independente
 
+[Estado oficial do LOBO](ESTADO.md) · [Pendências e aceites](PENDENCIAS.md). Priorizar as [cinco frentes do Hub](../../entregas/07-cenarios3d-personagens-animacoes/Cenarios/2026-12-13_evolucao-visual-hub-3d.md) com o mapa editável, Felipe 3D e o kit urbano existentes. A A1 do Felipe foi aprovada na r18.
+
 **10/12/2026.** A [fila técnica por blocos](2026-11-29_fila-tecnica-por-blocos_v01.md) é a referência para implementação e aceites. A [direção da primeira sessão](DIRECAO-PRIMEIRA-SESSAO.md) registra o que as referências mudaram no projeto.
 
 1. **ART / VIS / AUT-13** — avançar por partes no acabamento do Felipe. Jaqueta, nariz e olho já receberam um corte no Atlas. Próximos recortes são revisão do olhar em close, materiais restantes, repouso e A1.
@@ -8,7 +10,7 @@
 2. **HUB / VIS / EXP** — adiar a legibilidade em tela pequena para a rodada de acabamento. A entrada pela História até a 1-2 foi aprovada no celular.
 3. **SIS / CIC / LAB-QA · Aceito na r13** — vitória, selo único, equipamento, reabertura e bônus de 31 PV validados no celular.
 4. **LAB-PVE / ART / AUD** — prototipar o rig de combate do Kouryshuu. Trabalhar movimentos de preparo, ataque, reação e retorno.
-5. **AMB** — a r13 passou no percurso funcional no celular, com som e desempenho percebido aprovados. O modelo do aparelho fica a confirmar para o registro formal da Alfa. [Aceite da Rota Dourada](ROTA-DOURADA-BOLA-PERDIDA.md)
+5. **AMB** — a r13 passou no percurso funcional no celular, com som e desempenho percebido aprovados. O S23 Ultra está confirmado. A decisão final sobre a r18 cabe ao usuário. [Aceite da Rota Dourada](ROTA-DOURADA-BOLA-PERDIDA.md)
 6. **FUN / ENG · Próxima validação** — criar uma fase pela aba, salvar, reabrir e jogar. Depois, ampliar o catálogo e preparar o vínculo com capítulos. [Guia da Unreal](EDITOR-FASES-UNREAL.md)
 
 ## Registros anteriores
@@ -20,7 +22,7 @@
 
 > **Mapa editável do Hub 3D — adiado em 28/11/2026.** Retomar quando solicitado. O molde com acabamentos e sinalização ambiental aprovados serve de base. O primeiro corte do TerminalCore está integrado e aguarda reteste em jogo.
 
-> **Prioridade vigente — 27/11/2026.** Validar os pacotes Windows e Android de 28/11 e retestar navegação, toque e acabamento provisório de combate. As rotas de História, Biblioteca e Pub têm roteiros próprios. O aceite de enquadramento do Terminal no RpgEngineProbe segue registrado. Os acabamentos provisórios dos sete destinos do Hub 3D foram compilados e receberam aceite visual. [Registro do Hub 3D](HUB-PREVIA-3D.md). A sinalização ambiental do Hub 3D recebeu aceite visual em 28/11/2026. A presença 3D do Felipe, inclusive o placeholder, foi adiada. Para o mapa editável, falta definir o formato. O catálogo e o retorno do Monotrilho já estão integrados no TerminalCore.
+> **Prioridade vigente — 27/11/2026.** Validar os pacotes Windows e Android de 28/11 e retestar navegação, toque e acabamento provisório de combate. As rotas de História, Biblioteca e Pub têm roteiros próprios. O aceite de enquadramento do Terminal no RpgEngineProbe segue registrado. Os acabamentos provisórios dos sete destinos do Hub 3D foram compilados e receberam aceite visual. [Registro do Hub 3D](HUB-PREVIA-3D.md). A sinalização ambiental do Hub 3D recebeu aceite visual em 28/11/2026. A presença 3D do Felipe, inclusive o placeholder, foi adiada. O mapa EditableHub já está integrado. O catálogo e o retorno do Monotrilho já estão integrados no TerminalCore.
 
 > **Terminal 2D — 27/11/2026.** A prévia funcional dos cinco bilhetes está implementada. Monotrilho abre os laboratórios e o tutorial já disponíveis. A seleção do layout conforme o parâmetro de apresentação foi aceita no RpgEngineProbe. O reteste de toque em um novo APK segue pendente. Camadas separadas, retrato dinâmico e economia ficam para o acabamento. [Recebimento e critérios de teste](2026-11-27_terminal-2d-referencia-visual_v01.md).
 
@@ -65,7 +67,7 @@ Quatro módulos integrados ao Hub 3D e compilados para a prévia local. Próximo
 
 ### Evolução visual e interativa do Hub 3D — a fazer
 
-**11/12/2026 · HUB / VIS / ART / AMB.** Primeiro lote integrado à prévia Windows. A praça central ganhou novo enquadramento em retrato, materiais e luz de dia e à noite. O aceite visual em aparelho segue pendente. O Portão B inclui câmera mais baixa com aberturas para o céu, vento compartilhado por folhas e partículas e fluidez aceitável no Pixel 7 virtual, com acabamento conferido no S23 Ultra. A [diretriz de acabamento](../../entregas/07-cenarios3d-personagens-animacoes/2026-12-11_diretriz-acabamento-hub-3d.md) define a sequência e os aceites para leitura, movimento e desempenho no S23 Ultra.
+**11/12/2026 · HUB / VIS / ART / AMB.** Primeiro lote integrado à prévia Windows. A praça central ganhou novo enquadramento em retrato, materiais e luz de dia e à noite. O aceite visual em aparelho segue pendente. O Portão B inclui câmera mais baixa com aberturas para o céu, vento compartilhado por folhas e partículas e fluidez aceitável no Pixel 7 virtual, com acabamento conferido no S23 Ultra. A [diretriz de acabamento](../../entregas/07-cenarios3d-personagens-animacoes/Cenarios/2026-12-11_diretriz-acabamento-hub-3d.md) define a sequência e os aceites para leitura, movimento e desempenho no S23 Ultra.
 
 - **Cena e câmera.** Partir do molde atual, com a disposição espacial e as cores sólidas já existentes. Animar discretamente luzes, sinais, elementos distantes ou atmosfera. Refinar as transições já implementadas entre alas. Manter o panorama em telas largas e o foco com deslize em telas estreitas, respeitando a orientação vigente. Com Movimento Reduzido, trocar de enquadramento imediatamente e evitar balanço e animações ambientais que prejudiquem a leitura.
 - **Protagonista — adiado.** Quando retomado, adicionar presença e animação básica em reação à ala ativa ou ao foco em um destino. Prever uma representação leve para o modo de baixo desempenho.
@@ -130,7 +132,9 @@ APK de desenvolvimento validado no Pixel 7 virtual. Próximo teste Android em ap
 
 > **LAB-PVE-01 entregue — 22/11:** [observação e contrato de HUD](LAB-PVE-01-CONTRATO-HUD.md), sem nova tela/rota habilitada. Próximo: **LAB-PVE-02, Ritual no Terminal**; não depende de nova entrega. Demais itens da fila continuam planejados. Progresso global ~28% mantido.
 
-# Fila de desenvolvimento independente das entregas
+# Fila de desenvolvimento independente
+
+[Estado oficial do LOBO](ESTADO.md) · [Pendências e aceites](PENDENCIAS.md). Priorizar as [cinco frentes do Hub](../../entregas/07-cenarios3d-personagens-animacoes/Cenarios/2026-12-13_evolucao-visual-hub-3d.md) com o mapa editável, Felipe 3D e o kit urbano existentes. A A1 do Felipe foi aprovada na r18. das entregas
 
 22/11/2026. Planejamento vigente, sem executar os itens nesta revisão. Não espera arte, áudio ou pesquisa adicionais para os cortes abaixo. Cada entrega segue código → teste pertinente → compile se aplicável → documentação/commit → aceite visual posterior. Sem processo autônomo em segundo plano.
 

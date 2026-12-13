@@ -1,3 +1,15 @@
+# Android · Ambiente de referência
+
+[Estado oficial do LOBO](ESTADO.md) · [Pendências e aceites](PENDENCIAS.md)
+
+Samsung Galaxy S23 Ultra confirmado. O aceite final da candidata pelo usuário segue aberto. O Pixel 7 virtual tem registro próprio.
+
+No Android, o Hub abre em retrato. Panorama pede paisagem, inclusive em Opções. Focar uma área ou entrar num destino restaura o retrato. O iOS permanece em retrato.
+
+A Unreal seleciona o perfil do dispositivo. O registro LOBO_GPU_PROFILE informa o perfil ativo, modelo, GPU, efeitos, sombras e escala. A presença do registro por si só não comprova fluidez.
+
+## Histórico técnico
+
 > **10/12/2026 · r12.** APK de desenvolvimento ARM64/ASTC, código 12, API 36, com assinatura verificada e atualização instalada no emulador LOBO_API36_x64. Com GPU do computador, a abertura em retrato chegou ao hub. O SwiftShader parou na checagem do perfil Vulkan. O percurso completo no S23 Ultra permanece pendente. [Pacote e evidências](VALIDACAO-PRE-ALFA-R12-2026-12-10.md).
 
 > **04/12/2026.** APK local de desenvolvimento 0.0.0.48.06-pre-alpha, código 5, ARM64/ASTC com dados embutidos, gerado em `build/releases/version_pre_alfa_0.0.0.48.06`. Assinatura verificada. Atualização instalada sobre o código 4 no Pixel 7 virtual LOBO_API36_x64, com data de primeira instalação preservada. Inicialização com Vulkan, toque, Hub 3D e fluxo do Kouryshuu conferidos. O HUD em retrato ainda sobrepõe parte da cabeça do chefe. Aparelho físico pendente.

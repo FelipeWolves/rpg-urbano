@@ -1,12 +1,18 @@
 # Fila técnica do LOBO por blocos
 
+[Estado oficial do LOBO](ESTADO.md) · [Pendências e aceites](PENDENCIAS.md). A r18 aguarda a decisão física final. Os pedidos de reteste das rodadas anteriores são históricos quando já houver aceite posterior.
+
+**13/12 · ART / VIS / AUT-13 · Reteste do Atlas.** Aceite restrito à vista frontal inicial de todo o elenco. Investigar o tecido esticado na corrida do Gib v02, os blocos de textura no Igor Mestiço v02 e no Jovem Lobo e as interpenetrações entre mãos e roupa do Jackky Smart. Ampliar a automação para detectar esses defeitos em capturas e na malha deformada. Após as correções, retirar do Atlas os dois pilotos do Lobo, com textura e sem textura. Consulte os [critérios de investigação e validação](PENDENCIAS.md#reteste-do-atlas--aceite-e-investigação-em-13122026).
+
+**13/12 · ART / VIS / AUT-13 · Personagens.** Jackky Smart integrado no Atlas com novo avatar, dois gestos, correção dos pesos do casaco e um nível de detalhe leve. Gib v02 e Igor Mestiço receberam materiais com textura vinculada. As variantes do elenco estão disponíveis no Atlas, e os movimentos compartilháveis têm pasta própria. Próximo aceite nos dois Androids: textura, toque, giro e troca de detalhe. Movimentos próprios de combate seguem na fila. Consulte a [revisão das fontes](PENDENCIAS.md#personagens--revisão-das-fontes-em-13122026).
+
 **13/12 · r18 no Galaxy S23 Ultra.** Abertura, save, equipamento, bola, navegação, clima/escoamento, A1 e deslize dos livros confirmados. Pendências por rota: vento e passagem das nuvens no S23 Ultra, flashes no gesto rápido, vitrine e áudio do Kouryshuu, giro e visibilidade no Atlas. A próxima integração do Clássico é a entrada jogável pelo Lab-Exp. A vitrine oficial deve ser publicável para todos os aparelhos e para produção. Consulte o [retorno do S23 Ultra](PENDENCIAS.md#retorno-da-r18-no-galaxy-s23-ultra).
 
-**13/12 · HUB / VIS / AMB · Próxima candidata.** O Panorama Android volta a pedir paisagem e o foco, retrato. Em Opções, o seletor Horário do Hub agora oferece noite clara, noite com chuva e noite com tempestade numa sequência direta. A versão também inclui a A1 do Felipe já aprovada na prévia Windows. No Pixel 7 virtual, o usuário aprovou a rotação do Panorama e as opções de horário da r18 e relatou ter testado a A1. O engasgo entre alas continua em investigação.
+**13/12 · HUB / VIS / AMB · Candidata r18 entregue.** O Panorama Android volta a pedir paisagem e o foco, retrato. Em Opções, o seletor Horário do Hub agora oferece noite clara, noite com chuva e noite com tempestade numa sequência direta. A versão também inclui a A1 do Felipe já aprovada na prévia Windows. No Pixel 7 virtual, o usuário aprovou a rotação do Panorama e as opções de horário da r18 e relatou ter testado a A1. O engasgo entre alas continua em investigação.
 
-**13/12 · HUB / VIS / AMB · Android virtual r17.** Roteiro aceito no Pixel 7 virtual. Revisar rotação do Panorama 3D para paisagem e retorno ao retrato ao focar, incluir noite clara, chuva e tempestade nos testes e investigar o engasgo breve entre alas. [Detalhes do aceite e reteste](../../entregas/07-cenarios3d-personagens-animacoes/2026-12-11_diretriz-acabamento-hub-3d.md#aceite-no-pixel-7-virtual--android-código-17).
+**13/12 · HUB / VIS / AMB · Android virtual r17.** Roteiro aceito no Pixel 7 virtual. Revisar rotação do Panorama 3D para paisagem e retorno ao retrato ao focar, incluir noite clara, chuva e tempestade nos testes e investigar o engasgo breve entre alas. [Detalhes do aceite e reteste](../../entregas/07-cenarios3d-personagens-animacoes/Cenarios/2026-12-11_diretriz-acabamento-hub-3d.md#aceite-no-pixel-7-virtual--android-código-17).
 
-**13/12 · HUB / VIS / ART.** Acabamento da praça, Jovem Lobo em repouso, monotrilho e marcadores aceitos na candidata com Android código 17. O EXE abriu o Hub e a instalação no Android virtual foi confirmada. A confirmação por aparelho e as medições de fluidez continuam em AMB. No bloco seguinte, a mistura da A1 do Felipe foi integrada e conferida na prévia em retrato e paisagem. A avaliação visual da passada e do contato das patas continua aberta. [Diretriz do Hub](../../entregas/07-cenarios3d-personagens-animacoes/2026-12-11_diretriz-acabamento-hub-3d.md)
+**13/12 · HUB / VIS / ART.** Acabamento da praça, Jovem Lobo em repouso, monotrilho e marcadores aceitos na candidata com Android código 17. O EXE abriu o Hub e a instalação no Android virtual foi confirmada. A confirmação por aparelho e as medições de fluidez continuam em AMB. No bloco seguinte, a mistura da A1 do Felipe foi integrada e conferida na prévia em retrato e paisagem. A avaliação visual da passada e do contato das patas continua aberta. [Diretriz do Hub](../../entregas/07-cenarios3d-personagens-animacoes/Cenarios/2026-12-11_diretriz-acabamento-hub-3d.md)
 
 **11/12 · Candidata r15.** Chuva global e escoamento nas três alas concluídos no pacote. Em validação: os pontos de drenagem, o vento e o desempenho no Pixel 7 virtual e no S23 Ultra. Consulte o [registro da r15](VALIDACAO-ALFA-R15-2026-12-11.md).
 
@@ -14,19 +20,19 @@
 
 **Prioridade após a r13.** A [Rota Dourada de A Bola Perdida](ROTA-DOURADA-BOLA-PERDIDA.md) fechou o recorte 1-1/1-2 no celular, com persistência, recompensa única, selo equipado e bônus após reabrir. O próximo aceite é criar, salvar, reabrir e testar uma fase na Unreal. A legibilidade em tela pequena segue adiada.
 
-**10/12/2026 · v0.28-pre-alpha.** [Estimativa ponderada da demo: 55,72%](PROGRESSO-GERAL.md). Os contratos e IDs existentes seguem abaixo. A [direção da primeira sessão](DIRECAO-PRIMEIRA-SESSAO.md) governa a ordem de execução. Aceites históricos correspondem aos cortes indicados.
+**Medição de 10/12/2026.** [Estimativa ponderada da demo: 55,72%](PROGRESSO-GERAL.md). Os contratos e IDs existentes seguem abaixo. A [direção da primeira sessão](DIRECAO-PRIMEIRA-SESSAO.md) governa a ordem de execução. Aceites históricos correspondem aos cortes indicados.
 
 ## Ordem de implementação disponível
 
 | Bloco | Integrado na prévia Windows | Próxima implementação | Validação ou dependência |
 |---|---|---|---|
 | AUT-10 / AUT-11 / AUD | Sonhando em duas orientações. Chegada ao hub na r12 no EXE e no Android virtual | Revisar transições, volumes e emendas | Som, pulo e retorno no S23 Ultra. |
-| HUB / VIS | Hub 3D de entrada em retrato, grade retirada dos dois hubs e Terminal 2D nas duas rotas | Acabamento da visão central, laterais e materiais. Manter a direção atual do Terminal ilustrado. | Testar pontos interativos, iluminação e toque no celular. Terminal 3D adiado. |
+| HUB / VIS | Hub 3D de entrada em retrato, grade retirada dos dois hubs e Terminal 2D nas duas rotas | [Cinco frentes](../../entregas/07-cenarios3d-personagens-animacoes/Cenarios/2026-12-13_evolucao-visual-hub-3d.md) em ordem, com evidências em retrato e horizontal. Manter o Terminal ilustrado. | Uma rodada final de EXE e APK via script. Apenas instalar no virtual. Aceite físico pelo usuário no S23 Ultra. Terminal 3D adiado. |
 | EXP / CIC | 1-1 e 1-2 concluídas no celular pela rota de História | Desenvolver as próximas cenas do Volume 1 | Cenas 03–10 e recompensas autorais. |
 | SIS / ESC / CIC / AUT-09 | Persistência, selo equipado, 31 PV e item único aprovados na r13 | Evoluir apresentação do inventário e da progressão em recorte próprio | Economia definitiva e recompensas dos próximos encontros. |
 | VIS / AUT-13 / ART | Alvo e habilidade em duas interações no padrão. Atlas responsivo com troca de personagem. | Acabamento do Felipe por partes e uma A1 completa com pose, contato e retorno | A1 direta em retrato e paisagem verificada. Validar corpo inteiro e close, movimentos e orientação do elenco. |
 | LAB-PVE / ART / AUD | Vitrine e laboratório do Kouryshuu no recorte anterior | Rig de cabeça, asas e cauda, preparação e impacto do primeiro ataque | Confirmar 12 ações, resultado e recibo na rota atual. |
-| AMB / LAB-QA | EXE r12 e APK r13. Rota funcional, som e desempenho percebido aprovados no celular | Registrar o modelo do aparelho e preparar aceites das próximas entregas | Legibilidade adiada. [Aceite da r13](ROTA-DOURADA-BOLA-PERDIDA.md). |
+| AMB / LAB-QA | EXE r12 e APK r13. Rota funcional, som e desempenho percebido aprovados no celular | Concluir a validação física final da r18 no S23 Ultra | Legibilidade adiada. [Aceite da r13](ROTA-DOURADA-BOLA-PERDIDA.md). |
 | FUN / ENG | Editor de Fases e Personagens e Chefes em Tools → LOBO. Abertura das abas aprovada | Validar edição completa e persistência dos ajustes | Publicação por capítulo, catálogo ampliado e seleção de equipe. |
 
 ## Contratos por bloco e histórico
@@ -82,7 +88,7 @@ Usar o fundo urbano noturno da tela 2D de bilhetes como base do Terminal em vist
 
 **Primeiro corte da HUD na prévia.** O modo Padrão tem painel de chefe com HP percentual, escudo em faixa separada no painel e no campo, rodapé de AP atual e cartões de habilidade ajustados para telas estreitas. A fila de AP mostra valores atuais em ordem decrescente. Ainda faltam previsão de turnos, limiares e inspeção de passivas do chefe, nível e elemento, e validação da leitura em jogo.
 
-A montagem provisória pode começar com os recursos atuais. Malhas, rigs, clipes finais e mapa editável do Hub seguem adiados. [Especificação recebida](../../entregas/07-cenarios3d-personagens-animacoes/recebidos/2026-11-29_especificacao-campo-de-batalha-e-hud_v01.md).
+A montagem provisória pode começar com os recursos atuais. O mapa editável está integrado. Malhas, rigs e clipes finais seguem em acabamento. [Especificação recebida](../../entregas/07-cenarios3d-personagens-animacoes/recebidos/2026-11-29_especificacao-campo-de-batalha-e-hud_v01.md).
 
 ## VIS / AUT-13 — Fatia 3D
 
@@ -153,7 +159,7 @@ A montagem provisória pode começar com os recursos atuais. Malhas, rigs, clipe
 - **Entregue.** TerminalCore, bilhetes, seleção de setores, acesso 2D/3D, panorama da Biblioteca, Compêndios, Atlas, Sociograma e rotas de Pub e Games. Panorama e estante da Biblioteca aprovados na prévia.
 - **Pode avançar.** Refinar somente estados e rotas já autorizados. Manter âncoras e retornos independentes de posição.
 - **Validação.** Entrada, retorno, janela estreita, toque, foco e Movimento Reduzido nos próximos pacotes. Revalidar Biblioteca, Terminal, Games e Lab - Exp em 2D e 3D.
-- **Depende de direção ou material.** Arte em camadas para o acabamento do Terminal. Mapa editável e presença 3D do Felipe permanecem adiados.
+- **Depende de direção ou material.** Arte em camadas para o acabamento do Terminal. EditableHub e Felipe 3D estão integrados.
 
 ## EXP / CIC — Cenas de História e diálogos 2D
 
@@ -199,7 +205,7 @@ Os nomes de classes, IDs e falas do exemplo orientam o protótipo e precisam ser
 - **Entregue.** Materiais e sinais ambientais provisórios do Hub 3D receberam aceite na prévia. Áudio provisório de impacto usa os eventos de combate.
 - **Pode avançar.** Volume da abertura, tratamento de sinais provisórios e preparação de recursos para integração posterior.
 - **Validação.** Áudio, leitura visual e desempenho por plataforma.
-- **Depende de material.** Arte, clips, rig, efeitos e faixas autorizadas. Ritmo musical, mapa editável e Felipe 3D permanecem adiados.
+- **Depende de material.** Arte, clips, rig, efeitos e faixas autorizadas. Mapa editável e Felipe 3D integrados.
 
 ## FUN / ENG
 

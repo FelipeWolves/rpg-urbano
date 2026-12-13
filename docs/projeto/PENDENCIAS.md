@@ -1,5 +1,51 @@
 # Pendências por rota e necessidade
 
+## Em aberto · 13/12/2026
+
+[Estado oficial do LOBO](ESTADO.md) · Candidata à Alfa
+
+- [ ] **AMB / ENG** — Validação física final da r18 (Android versionCode 18) pelo usuário no Samsung Galaxy S23 Ultra. Aparelho confirmado e Rota Dourada 1-1 e 1-2 aprovada.
+- [ ] **HUB / AMB** — Investigar o breve engasgo na transição entre alas e os flashes brancos em deslizes normais ou rápidos perto das bordas.
+- [ ] **HUB / VIS** — Ajustar o vento fraco e a passagem irregular das nuvens no S23 Ultra.
+- [ ] **Atlas** — Aceite restrito à orientação frontal inicial. Permanecem abertos textura, deformação, contato entre mãos e roupa e validação automática conforme o reteste abaixo.
+- [ ] **VIS / ENG** — Disponibilizar a entrada jogável do Combate Clássico pelo Lab-Exp.
+
+
+## Hub 3D · [Evolução visual em cinco frentes](../../entregas/07-cenarios3d-personagens-animacoes/Cenarios/2026-12-13_evolucao-visual-hub-3d.md)
+
+Na fila de HUB / VIS / ART / AMB, começar pela profundidade da cidade. Seguir com materiais, iluminação e clima, movimento e marcadores. Registrar retrato e horizontal a cada etapa. Os relatos do S23 Ultra sobre nuvens, vento e flashes continuam abertos nas frentes 3 e 4.
+
+## Personagens — revisão das fontes em 13/12/2026
+
+As fontes de Felipe, Gib, Igor, Jackky e Michel estão em [Personagens](../../entregas/07-cenarios3d-personagens-animacoes/Personagens/). A prévia Windows em retrato confirmou o carregamento do Jackky Smart, do Gib v02 e do Igor Mestiço v02. Os testes de toque, giro e textura nos Androids seguem abertos.
+
+| Personagem | Integrado | Próxima ação |
+| --- | --- | --- |
+| Jackky Smart | Variante Smart no Atlas com novo avatar e gestos agree e bow alternados por toque. Corrigidos pesos de dedos que puxavam a barra do casaco. Malha principal de 53.936 triângulos e nível de detalhe de 29.621 importado. | Investigar o cruzamento da mão com a roupa, conferir a cauda ao longo dos dois gestos e medir a troca de detalhe no Galaxy S23 Ultra e no Pixel 7 virtual. Para batalha, faltam locomoção, golpe, reação e ficha. |
+| Jackky Original / HD | Original preservado como variante 3D. HD de quase 5 milhões de triângulos aparece por render no Atlas e fica como fonte de acabamento. | Quando o acabamento for priorizado, testar transferência de detalhes do HD para o Smart por bake. |
+| Gib / Filhote | v02 e Original selecionáveis. A malha v02 usa material com a textura RGB original de 4K em sRGB e coordenadas UV de precisão completa. O toque do v02 usa a corrida presente na batalha e restaura a pose ao terminar. | Conferir cor e visibilidade antes, durante e depois do toque no S23 Ultra e no virtual. Investigar o estiramento do tecido durante a corrida e definir golpe e kit próprios. |
+| Igor | Dálmata continua jogável. Mestiço v02 aparece no Atlas com textura própria e influências distantes do braço corrigidas. | Investigar os blocos da textura no Atlas e conferir a correção também nos Androids. O Mestiço precisa validar geometria e movimento na região dos bolsos antes de receber caminhada em jogo. |
+| Michel | Disponível no Atlas e na batalha de teste com corrida adaptada. | Validar contato das patas no avanço e retorno e preparar o golpe próprio quando a ficha estiver definida. |
+| Felipe / Lobo | Adulto, Jovem, Piloto e Alado no Atlas. A A1 do Adulto foi aprovada na r18. | Manter o Adulto como base jogável e o Alado para a evolução. Investigar os blocos de textura do Jovem no Atlas. Após as correções, retirar as duas variantes piloto do Atlas, com textura e sem textura. |
+
+O arrasto horizontal do Atlas foi alinhado ao gesto. Os clipes de gesto e a corrida do Jovem estão na [pasta de movimentos](../../entregas/07-cenarios3d-personagens-animacoes/Personagens/Movimentos/README.md).
+
+**Reteste do elenco.** No reteste do Atlas, o usuário confirmou textura e movimento dos demais personagens e aprovou a corrida do Gib v02. O Gib v02 mantinha a aparência irregular e o Jackky Smart abria sem cor e com a cauda longa. Foram corrigidos os vínculos de materiais do Gib v02, do Jackky Smart e do Igor Mestiço v02. A cauda do Jackky Smart foi reduzida em 80% na malha principal e no nível de detalhe leve. A captura da cor base na Unreal confirmou a remoção dos blocos nos dois modelos com UV de precisão completa e as texturas de origem de 4K sem mipmaps. Resta confirmar a aparência no Atlas e medir memória e fluidez nos dois Androids.
+
+**Reteste de enquadramento e movimentos.** O Atlas lista as versões da mais antiga à mais recente e abre cada uma de frente. Felipe aparece como Piloto, Alado, Adulto e Jovem. Gib aparece como Original e V2. Jackky aparece como Original, Smart e Referência HD. A cauda do Jackky Smart foi remodelada com curva ascendente e ponta afilada, mantendo cerca de 20% da projeção original. A escala dos dois gestos do Jackky foi igualada à escala de referência da malha. A corrida do Gib v2 conserva as pernas e alterna braços e cotovelos em oposição à passada. A malha das mangas foi reajustada com a escala e a pose de referência preservadas. O caimento do casaco durante o ciclo completo fica no aceite visual. A prévia Windows confirmou a ordem e a orientação inicial de Gib e Jackky, e os três clipes passaram na amostragem automática de poses. A [verificação automática do Atlas](../../scripts/unreal/Conferir-Atlas.ps1) confere materiais, escala e alcance dos gestos e a alternância dos braços em relação às pernas. Para repetir, execute o script com PowerShell. Ele usa o Editor em segundo plano e grava Conferir-Atlas.log em Saved/Logs. O reteste visual por toque e a fluidez nos aparelhos continuam na fila.
+
+### Reteste do Atlas — aceite e investigação em 13/12/2026
+
+**Aceite do usuário.** A vista frontal inicial está correta para todo o elenco. O aceite desta rodada cobre apenas a orientação inicial. Texturas, deformações e acabamento durante os movimentos seguem em investigação. Os retornos anteriores permanecem registrados como histórico.
+
+| Bloco | Pendência | Critério para incluir na validação automática |
+| --- | --- | --- |
+| ART / VIS / AUT-13 · Gib v02 | O print mostra uma faixa de tecido esticada entre as mãos e sobre o tronco durante a corrida. Investigar se a deformação vem dos pesos, da pose ou de ambos. A alternância dos braços já é medida pelo script, mas o teste passou mesmo com esse defeito visual. | Amostrar o ciclo inteiro, incluindo as transições de entrada e saída. Medir estiramento de trechos da malha em relação à referência e cruzamentos entre braços, mãos, tronco e roupa. Guardar o quadro, o instante do clipe e a região que disparou o alerta. |
+| ART / VIS / AUT-13 · Igor Mestiço v02 e Jovem Lobo | Ambos exibem regiões de textura em blocos nos prints. Reproduzir na vitrine e investigar UV, material e amostragem. Incluir Gib v02 e Jackky Smart na cobertura de regressão de textura. | Além de verificar os vínculos, renderizar a cor base em enquadramento e resolução fixos e comparar com referências aprovadas. Repetir com o material e a iluminação da vitrine e validar a versão empacotada nos Androids. O relatório deve identificar a variante e registrar a captura divergente. |
+| ART / VIS / AUT-13 · Jackky Smart | Investigar mão, dedos, mangas e casaco que se atravessam ou parecem unidos durante os gestos. | Avaliar a malha deformada no repouso, nos dois gestos e na volta à pose inicial. Detectar penetração e deformação nas regiões anotadas, respeitando os contatos previstos entre mãos e roupa. Registrar o quadro e tratar interpenetração indevida como falha do teste. |
+| ART / VIS · Pilotos do Lobo | Remover posteriormente do Atlas as duas variantes piloto, com textura e sem textura, após as correções acima. Confirmar no catálogo quais entradas correspondem a esses dois pilotos antes da retirada. | Na etapa de remoção, conferir que as duas entradas saíram do Atlas e que as versões mantidas continuam acessíveis e abrem de frente. |
+
+A [verificação atual](../../scripts/unreal/Conferir-Atlas.ps1) cobre vínculos de materiais, escala e alcance de gestos e alternância entre braços e pernas. Captura comparativa de textura e inspeção da malha deformada entram na fila de ampliação da automação.
 
 ## Retorno da r18 no Galaxy S23 Ultra
 
@@ -12,7 +58,7 @@
 | LAB-PVE / FUN · Vitrine | Kouryshuu voltou ao enquadramento de corpo inteiro nos três ambientes. O ajuste havia sido salvo no Windows, possivelmente na r15. Continua pendente reproduzir a reabertura no mesmo perfil. | Verificar a persistência do rascunho local. Implementar publicação de uma configuração oficial de vitrine por chefe. Publicar uma alteração reconhecível e conferir que ela prevalece nas telas que exibem a vitrine, em Windows, Android e futuras versões de produção. |
 | LAB-PVE / VIS / AMB | Varredura luminosa vertical fluida no Windows, muito lenta no virtual e mais rápida, porém irregular, no S23 Ultra. | Comparar velocidade e regularidade do holograma nas três plataformas. |
 | LAB-PVE / AUD | O jogador ouve a trilha da batalha. Os impactos ficaram inaudíveis no teste e baixar o volume de fundo teve efeito menor que o esperado. | Conferir se os impactos disparam e ficam audíveis. Alterar o volume da música e comparar a resposta com a trilha e com os efeitos durante o encontro. |
-| VIS / ART · Atlas | Arrastar para a direita ou esquerda gira no sentido contrário ao esperado. Um toque faz Jackky e Gib v02 desaparecerem. | Corrigir o eixo horizontal e confirmar que toque e animação mantêm a malha visível dos dois, em especial no retrato do Android. |
+| VIS / ART · Atlas | Arrastar para a direita ou esquerda gira no sentido contrário ao esperado. Um toque faz Jackky e Gib v02 desaparecerem. | Ajustes integrados após a r18. Confirmar que o giro segue o gesto e que Jackky Smart e Gib v02 ficam visíveis ao tocar e ao voltar ao repouso no retrato do Android. |
 | VIS / ENG · Clássico | Adicionar **Combate Clássico** como entrada jogável em **Lab-Exp**, acessível pelo Hub. A r18 seleciona o perfil no lançamento. | Entrar em Lab-Exp pelo Hub, iniciar a batalha pelo novo botão e conferir ATB, comandos e retorno ao Lab-Exp. Repetir em retrato no S23 Ultra. |
 
 
@@ -52,7 +98,7 @@ Em 05/12/2026, o emulador confirmou o deslize do Volume 1 ao 2 e o botão **‹ 
 
 | Rota ou frente | Reteste / aceite em jogo | Trabalho que pode avançar sozinho | Material, decisão ou etapa posterior |
 | --- | --- | --- | --- |
-| Hub 2D e Hub 3D | Entrar e voltar de Biblioteca, Terminal e Lab - Exp nos dois Hubs. Conferir janela estreita, foco e Movimento Reduzido. | Preparar roteiro de regressão por destino e critérios de navegação. | Mapa editável e presença 3D do Felipe seguem adiados. Arte e áudio finais são entregas próprias. |
+| Hub 2D e Hub 3D | Entrar e voltar de Biblioteca, Terminal e Lab - Exp nos dois Hubs. Conferir janela estreita, foco e Movimento Reduzido. | Preparar roteiro de regressão por destino e critérios de navegação. | EditableHub e Felipe 3D integrados. Arte e áudio finais são entregas próprias. |
 | Terminal 2D e 3D | Percurso pelos dois Hubs, estados dos bilhetes, piloto 2D com e sem saldo, contorno de câmera por setor, atalho 2D e retorno. A seta Voltar já teve aceite com mouse em ambos os moldes. | Organizar regressão e revisar dados de QA. | [Pacotes de desenvolvimento prontos](2026-11-28_pre-alfa-34-60_v01.md). APK atualizado no emulador. Reteste visual, toque e aparelho físico continuam no roteiro. Arte final em camadas e economia para acabamento. |
 | Terminal → Monotrilho | Entrar nos laboratórios e no tutorial, sair para a mesma página e embarcar novamente na primeira página. | Reutilizar os encontros e preparar regressão das variantes já integradas. | Novos encontros e aceites específicos conforme a fila de PvE. |
 | Terminal → Trem Regional → História | Conferir estante, capas, Livro → Conto → Fases, *Último Embarque*, estrelas, save e retorno ao Terminal. | Catálogo editável da divisão oficial integrado aos detalhes dos contos. [Formato das fases](2026-11-28_catalogo-fases-historia_v01.md). | Divisão oficial em fases e batalhas, nomes faltantes das partes, conteúdo do Livro 5, arte final e vínculos por conto. |

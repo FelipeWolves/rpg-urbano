@@ -1,4 +1,12 @@
-## Quadro vigente — 29/11/2026
+# Hub e identidade visual
+
+[Estado oficial do LOBO](../../docs/projeto/ESTADO.md) · [Pendências e aceites](../../docs/projeto/PENDENCIAS.md)
+
+No Android, o Hub abre em retrato. Panorama pede paisagem, inclusive em Opções. Focar uma área ou entrar num destino restaura o retrato. O iOS permanece em retrato.
+
+O [inventário 3D](../07-cenarios3d-personagens-animacoes/README.md) registra os elementos integrados. Manter o Terminal 2D e a paleta autoral nas [cinco frentes visuais](../07-cenarios3d-personagens-animacoes/Cenarios/2026-12-13_evolucao-visual-hub-3d.md).
+
+## Quadro de trabalho
 
 - **Blocos** — HUB / VIS / ENG.
 - **Desenvolvimento independente** — Manter as rotas do Hub, Terminal, Biblioteca e Games e consolidar estados de navegação.
@@ -121,7 +129,7 @@ Filhote, Igor/Dálmata e Michel/Tigre Branco na pasta [recebidos](recebidos/). S
 
 ## Referência para a praça do Hub 3D
 
-A arte panorâmica da tela inicial do LOBO é a referência para composição, arquitetura e atmosfera. A [diretriz de acabamento do Hub 3D](../07-cenarios3d-personagens-animacoes/2026-12-11_diretriz-acabamento-hub-3d.md) relaciona a arte aos recursos da Unreal e aos testes por etapa.
+A arte panorâmica da tela inicial do LOBO é a referência para composição, arquitetura e atmosfera. A [diretriz de acabamento do Hub 3D](../07-cenarios3d-personagens-animacoes/Cenarios/2026-12-11_diretriz-acabamento-hub-3d.md) relaciona a arte aos recursos da Unreal e aos testes por etapa.
 
 ## Panorama do Pub
 

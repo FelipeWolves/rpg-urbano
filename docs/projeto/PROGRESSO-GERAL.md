@@ -1,6 +1,6 @@
 # Progresso geral do projeto
 
-**10/12/2026 · Pré-Alfa, após o aceite da r13.** A primeira demo integrada está em **55,72%**, aproximadamente **56%**, com faixa indicativa de **53% a 59%**. São **1,52 pontos percentuais** acima dos **54,20%** da r12 e **4,78 pontos percentuais** acima dos **50,94%** de 07/12. Em 04/12, a estimativa era de 48,06%.
+**Medição de 10/12/2026 · r13.** A primeira demo integrada está em **55,72%**, aproximadamente **56%**, com faixa indicativa de **53% a 59%**. São **1,52 pontos percentuais** acima dos **54,20%** da r12 e **4,78 pontos percentuais** acima dos **50,94%** de 07/12. Em 04/12, a estimativa era de 48,06%.
 
 Os 14 pesos anteriores foram preservados. As notas estimam a maturidade da primeira demo. O escopo comercial completo ainda precisa ser fechado para receber uma porcentagem defensável. [Política de versionamento](POLITICA-VERSIONAMENTO.md) · [Rota Dourada](ROTA-DOURADA-BOLA-PERDIDA.md)
 
@@ -17,16 +17,20 @@ Os 14 pesos anteriores foram preservados. As notas estimam a maturidade da prime
 | Áudio / música | 10% | 13% | 5% | +0,15 pp | Som audível e adequado no percurso testado. Trilhas, vozes e mixagem final seguem na fila. |
 | Conteúdo / tutorial | 43% | 46% | 5% | +0,15 pp | O jogador concluiu pela interface as duas fases e repetiu a vitória em 1-2. Cenas 03–10 em elaboração. |
 | Progressão / save | 49% | 57% | 5% | +0,40 pp | Save corrigido. Após reabrir, as duas fases, o item e o equipamento persistiram. Confirmados 31 PV e um único selo após nova vitória. |
-| Mobile / otimização | 22% | 29% | 4% | +0,28 pp | Percurso funcional, som e desempenho percebido aprovados no celular. Modelo do aparelho a confirmar para o portão formal. Legibilidade adiada. |
+| Mobile / otimização | 22% | 29% | 4% | +0,28 pp | Percurso funcional, som e desempenho percebido aprovados no celular. Samsung Galaxy S23 Ultra confirmado. Legibilidade adiada. |
 | QA integrado | 83% | 88% | 1% | +0,05 pp | Defeito da r12 reproduzido. Correção r13 e percurso completo validados pelo jogador. Autoria ainda precisa de teste pela interface. |
 | Documentação | 94% | 95% | 1% | +0,01 pp | Aceites, evidências e filas atualizados para a r13. |
-| **Demo ponderada** | **54,20%** | **55,72%** | **100%** | **+1,52 pp** | Estágio registrado Pré-Alfa. |
+| **Demo ponderada** | **54,20%** | **55,72%** | **100%** | **+1,52 pp** | Pré-Alfa na data da medição. |
 
 O cálculo soma as notas multiplicadas pelos pesos e divide o resultado por 100. A faixa é qualitativa. As [estimativas por família](MAPA-FAMILIAS-E-PRIORIDADES.md) acompanham blocos com escopos sobrepostos.
 
-**Rota Dourada.** O recorte 1-1/1-2 está funcionalmente fechado na r13. O modelo do celular fica a confirmar para o registro formal no Galaxy S23 Ultra. A próxima validação é criar uma fase, salvar, reabrir e jogar pela interface da Unreal.
+**Rota Dourada.** Fases 1-1 e 1-2 aprovadas no Samsung Galaxy S23 Ultra. A validação física final da candidata continua aberta.
 
 ## Onde testar
+
+Use o EXE e o APK identificados no [Estado oficial do LOBO](ESTADO.md). A etiqueta 56 arredonda a medição acima.
+
+## Pacotes anteriores e atalhos de desenvolvimento
 
 - **Candidata r15.** APK e EXE com chuva global, escoamento entre níveis e vento nas seis árvores. A abertura Windows passou. A verificação física permanece na fila. Consulte o [registro da r15](VALIDACAO-ALFA-R15-2026-12-11.md).
 

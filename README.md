@@ -1,3 +1,11 @@
+# LOBO · Contos de Um Lobo na Cidade
+
+[Estado oficial do LOBO](docs/projeto/ESTADO.md) · [Pendências e aceites](docs/projeto/PENDENCIAS.md) · [Progresso da demo](docs/projeto/PROGRESSO-GERAL.md)
+
+A Rota Dourada de A Bola Perdida está aprovada nas fases 1-1 e 1-2. A candidata à Alfa aguarda a validação física final do usuário.
+
+## Histórico de desenvolvimento
+
 > **29/11/2026 — progresso da Pré-Alfa.** A demo integrada foi reestimada em **38,25%** após os avanços nos cenários 3D, na edição pela Unreal e na navegação. Os pacotes Windows e Android ainda são da rodada anterior.
 
 > **28/11/2026 — revisão da Pré-Alfa.** A demo integrada foi reestimada em **34,60%**. O Terminal compartilhado, a História, a Biblioteca, as capas e o Quadro Negro estão integrados no recorte de QA. Retestes de jogo e conteúdo definitivo seguem em aberto.

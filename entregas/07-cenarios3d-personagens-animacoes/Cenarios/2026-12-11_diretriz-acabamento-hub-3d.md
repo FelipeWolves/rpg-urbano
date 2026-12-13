@@ -1,12 +1,18 @@
 # Diretriz de acabamento visual do Hub 3D
 
-**11/12/2026 · Pré-Alfa · HUB / VIS / ART / AMB**
+[Estado oficial do LOBO](../../../docs/projeto/ESTADO.md) · [Pendências e aceites](../../../docs/projeto/PENDENCIAS.md)
+
+**HUB / VIS / ART / AMB · 13/12/2026.** No Android, o Hub abre em retrato. Panorama pede paisagem, inclusive em Opções. Focar uma área ou entrar num destino restaura o retrato. O iOS permanece em retrato.
+
+A r18 confirmou o Panorama e as opções noturnas. O engasgo entre alas continua aberto. Os pedidos de reteste por rodada abaixo registram o histórico de cada versão.
+
+**Próximo ciclo · 13/12/2026.** Seguir a [evolução visual em cinco frentes](2026-12-13_evolucao-visual-hub-3d.md) para a sequência de trabalho, evidências e publicação da prévia.
 
 ## Resultado esperado
 
 Ao abrir o LOBO em retrato, o jogador reconhece a praça, entende quais destinos pode tocar e navega com um deslize suave entre as três alas. A cena tem profundidade e silhuetas claras, com materiais e luz próprios da cidade. A água, os letreiros e a câmera dão sinais breves de movimento onde ajudam a leitura.
 
-O [panorama diurno original do LOBO](../05-hub-identidade-e-arte2d/recebidos/BG-tela-inicial-Prototipo-02/bg_home_middle_day_sunny.png) orienta arquitetura, enquadramento, materiais e atmosfera. As variantes de horário orientam a leitura da mesma praça em outras condições. A tela principal do Dislyte é a referência para profundidade, hierarquia, movimento discreto e integração da interface. A [direção da primeira sessão](../../docs/projeto/DIRECAO-PRIMEIRA-SESSAO.md) já relaciona essas referências aos destinos do LOBO.
+O [panorama diurno original do LOBO](../../05-hub-identidade-e-arte2d/recebidos/BG-tela-inicial-Prototipo-02/bg_home_middle_day_sunny.png) orienta arquitetura, enquadramento, materiais e atmosfera. As variantes de horário orientam a leitura da mesma praça em outras condições. A tela principal do Dislyte é a referência para profundidade, hierarquia, movimento discreto e integração da interface. A [direção da primeira sessão](../../../docs/projeto/DIRECAO-PRIMEIRA-SESSAO.md) já relaciona essas referências aos destinos do LOBO.
 
 ## Base disponível e ponto de intervenção
 
@@ -17,7 +23,7 @@ O [panorama diurno original do LOBO](../05-hub-identidade-e-arte2d/recebidos/BG-
 | Câmera e interação | A vista focada já tem arrasto horizontal, transição de 0,45 s entre alas e opção Movimento Reduzido. Há aproximação própria do Terminal. | Ajustar o enquadramento e o amortecimento existente. Avaliar aproximações curtas por destino depois de validar foco, toque e retorno. |
 | Interface | `WBP_HubNavigation` atende à barra de navegação. Os letreiros 3D e suas áreas de clique são tratados em Canvas, com posições projetadas a partir do mundo. A implementação usa 48 unidades de Canvas para a altura dos letreiros interativos. | Corrigir as margens e a área de toque no Canvas e conferir a barra separadamente. Medir a equivalência a 48×48dp no aparelho e manter cada letreiro associado ao mesmo destino ao reposicioná-lo. |
 
-[Montagem, câmera e letreiros em ProbeHub3D.cpp](../../experiments/unreal/RpgEngineProbe/Source/RpgEngineProbe/ProbeHub3D.cpp) · [Barra de navegação em ProbeHub.cpp](../../experiments/unreal/RpgEngineProbe/Source/RpgEngineProbe/ProbeHub.cpp)
+[Montagem, câmera e letreiros em ProbeHub3D.cpp](../../../experiments/unreal/RpgEngineProbe/Source/RpgEngineProbe/ProbeHub3D.cpp) · [Barra de navegação em ProbeHub.cpp](../../../experiments/unreal/RpgEngineProbe/Source/RpgEngineProbe/ProbeHub.cpp)
 
 ## Portão A — Praça central, materiais e leitura
 
@@ -40,7 +46,7 @@ O [panorama diurno original do LOBO](../05-hub-identidade-e-arte2d/recebidos/BG-
 7. **Aprimorar o céu diurno e noturno.** O mapa de entrada já contém atmosfera e nuvens volumétricas, e a HUD desenha estrelas e Lua em Canvas. A Lua atual usa uma fase aproximada calculada pela data. Conferir o movimento e o material das nuvens na execução antes de ligar sua deriva à direção geral do vento, com velocidade própria. Na noite, calibrar exposição, variar brilho e tamanho das estrelas e deixar nuvens encobrirem o brilho celeste de forma coerente. Preferir uma representação leve das nuvens como opção para a configuração de menor custo, caso a volumetria comprometa a fluidez no virtual. Verificar céu limpo, parcialmente nublado e chuva, com os controles sempre legíveis.
 8. **Limitar as camadas do primeiro teste.** Validar câmera e céu com as condições existentes, depois fazer um piloto de vento com uma copa e um conjunto pequeno de folhas ou partículas. Expandir a quantidade conforme o resultado no virtual. O protagonista na praça segue como extensão posterior.
 
-**Aceite:** verificar a câmera baixa de dia e à noite, a leitura dos destinos, o deslize e o toque, com e sem Movimento Reduzido. Registrar fluidez aceitável no aparelho virtual e fazer o aceite de qualidade no S23 Ultra. Verificar Hub → Terminal 2D → Trem Regional → História → Livro 1 → *A Bola Perdida*, incluindo conclusão, recompensa e retomada após reabrir. O interior 3D do Terminal segue adiado. [Perfil Android virtual do projeto](../../docs/projeto/ANDROID-DEPENDENCIAS.md)
+**Aceite:** verificar a câmera baixa de dia e à noite, a leitura dos destinos, o deslize e o toque, com e sem Movimento Reduzido. Registrar fluidez aceitável no aparelho virtual e fazer o aceite de qualidade no S23 Ultra. Verificar Hub → Terminal 2D → Trem Regional → História → Livro 1 → *A Bola Perdida*, incluindo conclusão, recompensa e retomada após reabrir. O interior 3D do Terminal segue adiado. [Perfil Android virtual do projeto](../../../docs/projeto/ANDROID-DEPENDENCIAS.md)
 
 ### Comparação visual do céu
 
@@ -53,7 +59,7 @@ O primeiro comparativo usa a câmera aprovada como referência e a câmera baixa
 
 ### Composição aprovada no conceito
 
-A [imagem conceitual de dia e à noite](recebidos/2026-12-11_hub-conceito/conceito-hub-dia-noite.png), gerada a partir das capturas do jogo, é a referência aprovada para profundidade e distribuição dos destinos no modo focado. O centro mantém a fonte em primeiro plano e o Terminal como destino principal. A borda da Biblioteca pode aparecer como pista da ala esquerda, com o letreiro e o alvo de toque associados ao foco dessa ala. Arena e Pub ganham leitura na ala direita. Distribuir os demais destinos pelos recortes onde são mais legíveis, reaproveitando o deslize e os botões de ala. Conferir que cada destino permanece acessível na rota correspondente, inclusive por toque.
+A [imagem conceitual de dia e à noite](../recebidos/2026-12-11_hub-conceito/conceito-hub-dia-noite.png), gerada a partir das capturas do jogo, é a referência aprovada para profundidade e distribuição dos destinos no modo focado. O centro mantém a fonte em primeiro plano e o Terminal como destino principal. A borda da Biblioteca pode aparecer como pista da ala esquerda, com o letreiro e o alvo de toque associados ao foco dessa ala. Arena e Pub ganham leitura na ala direita. Distribuir os demais destinos pelos recortes onde são mais legíveis, reaproveitando o deslize e os botões de ala. Conferir que cada destino permanece acessível na rota correspondente, inclusive por toque.
 
 No primeiro protótipo, usar as malhas atuais e avaliar a altura de câmera, a separação dos planos, a linha do horizonte e o número de letreiros visíveis por vista. A densidade de detalhes das superfícies, dos modelos e da iluminação na imagem conceitual orienta refinamentos posteriores. A comparação de enquadramento pode ser aprovada com o cenário atual em jogo.
 
@@ -98,7 +104,7 @@ A árvore deve ser reconhecível pela copa irregular, pelos ramos e pela distrib
 
 ### Ajuste automático de qualidade
 
-O Galaxy S23 Ultra é a referência física para testar o acabamento do perfil alto. O Pixel 7 virtual é a referência de navegação com fluidez aceitável. O orçamento final depende de medições em ambos. A configuração Android no projeto já habilita Vulkan. No Android, a qualidade inicial é selecionada pelo perfil de GPU da Unreal. O emulador usa o perfil leve e o Hub ajusta a quantidade de pingos da chuva ao nível de efeitos. A seleção e a fluidez ainda precisam ser conferidas no Pixel 7 virtual e no Galaxy S23 Ultra. [Perfis Android e conferência pelo log](../../docs/projeto/ANDROID-DEPENDENCIAS.md#qualidade-gráfica-automática-por-gpu).
+O Galaxy S23 Ultra é a referência física para testar o acabamento do perfil alto. O Pixel 7 virtual é a referência de navegação com fluidez aceitável. O orçamento final depende de medições em ambos. A configuração Android no projeto já habilita Vulkan. No Android, a qualidade inicial é selecionada pelo perfil de GPU da Unreal. O emulador usa o perfil leve e o Hub ajusta a quantidade de pingos da chuva ao nível de efeitos. A seleção e a fluidez ainda precisam ser conferidas no Pixel 7 virtual e no Galaxy S23 Ultra. [Perfis Android e conferência pelo log](../../../docs/projeto/ANDROID-DEPENDENCIAS.md#qualidade-gráfica-automática-por-gpu).
 
 Partir dos perfis de dispositivo e das regras de escalabilidade da Unreal para selecionar um nível inicial pela GPU e pelas capacidades detectadas. Usar um nível leve como ponto de partida para o emulador e conferir seu comportamento nas opções de QA. Registrar perfil inicial, nível aplicado e tempos de quadro em repouso, durante o deslize e sob chuva. Se a medição justificar um ajuste automático em execução, reduzir um nível depois de lentidão sustentada, usando um intervalo de estabilidade para evitar alternância constante.
 
@@ -106,7 +112,7 @@ Nos perfis mais leves, reduzir densidade e distância das gotas, alcance dos res
 
 [Perfis de dispositivo e escalabilidade Android na Unreal](https://dev.epicgames.com/documentation/en-us/unreal-engine/customizing-device-profiles-and-scalability-in-unreal-engine-projects-for-android)
 
-O piloto da praça usa a malha SM_HubPracaArvore em um canteiro ao lado da fonte. A malha tem tronco e galhos próprios, folhas modeladas em grupos, 6.140 triângulos e dois materiais com cor por vértice. A [origem editável no Blender](recebidos/2026-12-11_arvore-piloto/HubPracaArvore.blend) fica na pasta de entregas 3D. Após o aceite do piloto, seis árvores da praça receberam essa malha, com variações de altura, largura e rotação. Elas compartilham uma malha e dois materiais por meio de instâncias. Conferir o custo no Android antes de ampliar a vegetação. O piloto de vento e folhas entrou na candidata r14. A folhagem recortada e os galhos das seis árvores reaproveitam a geometria já aprovada. Os materiais deslocam a copa em função da altura e preservam a base. Folhas soltas seguem o vento com deriva e oscilação. Folhas pousadas aparecem perto das árvores. A deriva acumulada das nuvens usa o mesmo vento, com duas velocidades de camada. O perfil leve reduz a quantidade de folhas e gotas. Movimento Reduzido fixa o céu e a precipitação na composição corrente, deixa as copas em repouso e mantém as folhas pousadas.
+O piloto da praça usa a malha SM_HubPracaArvore em um canteiro ao lado da fonte. A malha tem tronco e galhos próprios, folhas modeladas em grupos, 6.140 triângulos e dois materiais com cor por vértice. A [origem editável no Blender](../recebidos/2026-12-11_arvore-piloto/HubPracaArvore.blend) fica na pasta de entregas 3D. Após o aceite do piloto, seis árvores da praça receberam essa malha, com variações de altura, largura e rotação. Elas compartilham uma malha e dois materiais por meio de instâncias. Conferir o custo no Android antes de ampliar a vegetação. O piloto de vento e folhas entrou na candidata r14. A folhagem recortada e os galhos das seis árvores reaproveitam a geometria já aprovada. Os materiais deslocam a copa em função da altura e preservam a base. Folhas soltas seguem o vento com deriva e oscilação. Folhas pousadas aparecem perto das árvores. A deriva acumulada das nuvens usa o mesmo vento, com duas velocidades de camada. O perfil leve reduz a quantidade de folhas e gotas. Movimento Reduzido fixa o céu e a precipitação na composição corrente, deixa as copas em repouso e mantém as folhas pousadas.
 
 ### Piloto de chuva em espaço 3D · r14
 
@@ -135,7 +141,7 @@ As capturas Windows cobriram o panorama e os focos esquerdo, central e direito. 
 
 ## Acabamento do percurso da fonte ao Terminal
 
-O trecho central recebeu lajes de pedra com chanfros e juntas, um anel segmentado junto à fonte, um canteiro moldado e uma grelha de bronze e ferro junto ao ponto baixo do piso. As quatro peças são editáveis no mesmo [arquivo do Blender](recebidos/2026-12-12_piso-praca-blender/PracaPiso-LOBO.blend). A pasta também guarda as malhas FBX e as texturas PNG. Os recursos da Unreal ficam em `/Game/Hub/SceneArt`.
+O trecho central recebeu lajes de pedra com chanfros e juntas, um anel segmentado junto à fonte, um canteiro moldado e uma grelha de bronze e ferro junto ao ponto baixo do piso. As quatro peças são editáveis no mesmo [arquivo do Blender](../recebidos/2026-12-12_piso-praca-blender/PracaPiso-LOBO.blend). A pasta também guarda as malhas FBX e as texturas PNG. Os recursos da Unreal ficam em `/Game/Hub/SceneArt`.
 
 As lajes compartilham uma malha de 108 triângulos e duas texturas de 512 × 512, de cor e relevo. O material usa o parâmetro `Umidade` para escurecer a pedra e suavizar a rugosidade sob chuva. A mudança aparece principalmente junto ao aro da fonte e ao ponto baixo, com menos intensidade junto à marquise. A pedra clareia gradualmente quando o tempo seca. O escoamento continua sendo calculado pelas superfícies do Hub.
 
@@ -143,7 +149,7 @@ O acabamento entra no panorama e nos focos do Hub 3D. A prévia Windows confirmo
 
 ## Kit urbano e iluminação das três alas
 
-O lote inclui poste, banco, módulos reto e de canto de guarda-corpo, totem, caixa de serviço, floreira e friso. As peças usam instâncias por malha, um atlas compartilhado e luzes sem sombras dinâmicas. O [manifesto do kit](recebidos/2026-12-13_kit-urbano-blender/MANIFESTO.md) registra as contagens. O Blender, os FBX e os mapas ficam junto ao manifesto. O custo no Tripo.ai foi de zero créditos.
+O lote inclui poste, banco, módulos reto e de canto de guarda-corpo, totem, caixa de serviço, floreira e friso. As peças usam instâncias por malha, um atlas compartilhado e luzes sem sombras dinâmicas. O [manifesto do kit](../recebidos/2026-12-13_kit-urbano-blender/MANIFESTO.md) registra as contagens. O Blender, os FBX e os mapas ficam junto ao manifesto. O custo no Tripo.ai foi de zero créditos.
 
 O checkpoint A abrange a praça de dia, a praça sob chuva noturna e o panorama de todas as alas, sempre em retrato e paisagem. A revisão em aparelho físico do novo acabamento permanece na fila. O Galaxy S23 Ultra foi confirmado como o aparelho do aceite físico anterior da Rota Dourada.
 
@@ -163,7 +169,7 @@ O script local gerou o Windows e o Android (`versionCode 17`) no mesmo snapshot 
 
 O usuário informou que os pontos do roteiro do Android virtual estão aprovados e registrou três itens para a próxima revisão do Hub 3D.
 
-- **HUB / AMB · Orientação do panorama.** Ao tocar em Panorama, a câmera centraliza e a tela fica em retrato. O comportamento esperado é abrir o panorama em paisagem e voltar ao retrato ao tocar em Focar área. O panorama é uma exceção de orientação do Hub. Comparar com o [reteste anterior no Pixel 7 virtual](../../docs/projeto/ANDROID-DEPENDENCIAS.md).
+- **HUB / AMB · Orientação do panorama.** Ao tocar em Panorama, a câmera centraliza e a tela fica em retrato. O comportamento esperado é abrir o panorama em paisagem e voltar ao retrato ao tocar em Focar área. O panorama é uma exceção de orientação do Hub. Comparar com o [reteste anterior no Pixel 7 virtual](../../../docs/projeto/ANDROID-DEPENDENCIAS.md).
 - **HUB / VIS · Cenários noturnos.** A rodada de teste deixou de fora noite clara, noite com chuva e noite com tempestade. Incluir os três cenários na próxima conferência.
 - **HUB / AMB · Fluidez.** Houve um breve engasgo ao transitar entre as alas. Reproduzir no virtual, identificar em que momento ocorre e conferir novamente após o ajuste.
 

@@ -28,10 +28,47 @@ void AProbeArenaHUD::LoadUiResources(){
  }
  if(auto* logo=UiTexture(TEXT("logo-lobo-v01"))){HubLogo=logo;}
 }
-void AProbeArenaHUD::StartStandardTutorial(){
-    if(!Flow.enter_arena(false)){return;}
+namespace {
+std::optional<rpg::presentation::BallStoryEncounter> LoadBallStoryEncounter(){
+    const FString path=FPaths::ProjectContentDir()/TEXT("Presentation/data/presentation/bola-perdida-wind.json");
+    const auto bytes=IFileManager::Get().FileSize(*path);
+    FString json;
+    TSharedPtr<FJsonObject> data;
+    if(bytes<=0 || bytes>4096 || !FFileHelper::LoadFileToString(json,*path) ||
+       !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(json),data) || !data){return {};}
+    double version=0;
+    FString id;
+    if(!data->TryGetNumberField(TEXT("schemaVersion"),version) || version!=1 ||
+       !data->TryGetStringField(TEXT("id"),id) || id!=TEXT("bola-perdida-1-2")){return {};}
+    rpg::presentation::BallStoryEncounter result;
+    const auto read=[&](const TCHAR* name,int& output,int maximum){
+        double value=0;
+        if(!data->TryGetNumberField(name,value) || !FMath::IsFinite(value) ||
+           value<1 || value>maximum || FMath::FloorToDouble(value)!=value){return false;}
+        output=static_cast<int>(value);
+        return true;
+    };
+    if(!read(TEXT("wolfHealth"),result.wolf_health,1000) || !read(TEXT("wolfAttack"),result.wolf_attack,1000) ||
+       !read(TEXT("wolfSpeed"),result.wolf_speed,255) || !read(TEXT("elementalHealth"),result.elemental_health,1000) ||
+       !read(TEXT("elementalAttack"),result.elemental_attack,1000) || !read(TEXT("elementalSpeed"),result.elemental_speed,255) ||
+       !read(TEXT("elementalHeal"),result.elemental_heal,1000) || !read(TEXT("healCooldown"),result.heal_cooldown,99) ||
+       !read(TEXT("guardCooldown"),result.guard_cooldown,99)){return {};}
+    return result;
+}
+}
+bool AProbeArenaHUD::StartStandardTutorial(bool ballStory){
+    const auto story=ballStory?LoadBallStoryEncounter():std::optional<rpg::presentation::BallStoryEncounter>{};
+    if(ballStory && !story){
+        UE_LOG(LogTemp,Warning,TEXT("BALL_STORY_ENCOUNTER_INVALID"));
+        return false;
+    }
+    if(!Flow.enter_arena(false)){return false;}
+    const bool equipped=TutorialCompleted.standard && StormSealEquipped;
+    Tutorial=story?std::make_unique<rpg::presentation::TutorialSession>(*story,equipped):
+        std::make_unique<rpg::presentation::TutorialSession>(equipped);
+    BallStoryBattleActive=ballStory;
+    BallStoryHitAt=BallStoryGuardAt=BallStoryHealAt=-1;
     TutorialInventoryOpen=false;
-    Tutorial=std::make_unique<rpg::presentation::TutorialSession>(TutorialCompleted.standard && StormSealEquipped);
     TutorialActive=true;
     PveActive=WavesActive=SequenceActive=SharedActive=false;
     HasActionFeedback=false;
@@ -43,7 +80,8 @@ void AProbeArenaHUD::StartStandardTutorial(){
     RefreshArenaActors();
     NextAutomatic=GetWorld()->GetTimeSeconds()+0.5;
     Message=TEXT("A Bola Perdida");
-    UE_LOG(LogTemp,Display,TEXT("BALL_TUTORIAL_STARTED"));
+    UE_LOG(LogTemp,Display,TEXT("BALL_TUTORIAL_STARTED story=%d"),ballStory);
+    return true;
 }
 
 void AProbeArenaHUD::DrawTutorialLesson(){

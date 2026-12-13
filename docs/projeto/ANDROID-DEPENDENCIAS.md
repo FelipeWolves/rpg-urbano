@@ -75,3 +75,13 @@ O indicador de vídeo assistido não persistiu entre reproduções no AVD. Revis
 - Este pacote de teste prefere o MP4 horizontal existente. AndroidIntroPreferLandscape=False restaura a preferência pela variante vertical, com fallback para o outro vídeo cadastrado. Essa opção seleciona o arquivo, e a proporção do arquivo selecionado determina a orientação.
 
 Reteste de orientação no Pixel 7 virtual (API 36): Panorama 2D e 3D alternaram de 1080 × 2400 para 2400 × 1080. Focar área restaurou 1080 × 2400 nos dois. O MP4 horizontal girou a tela ao abrir nos dois Hubs e preservou o quadro inteiro. O fim natural no Hub 2D e o comando de pular no Hub 3D restauraram retrato sem falha. O APK de teste da variante vertical manteve 1080 × 2400 durante a reprodução. A opção do projeto foi restaurada para preferir o MP4 horizontal no pacote principal de teste.
+
+## Qualidade gráfica automática por GPU
+
+Em 11/12/2026, o projeto habilitou o seletor de perfis Android da Unreal. A qualidade inicial usa as regras da engine por família de GPU e capacidade gráfica. Quando o aparelho cai no perfil Android genérico, distância de visão, sombras, texturas, efeitos e folhagem usam o nível médio como base. O Pixel 7 virtual deve usar o perfil leve de emulador. O Hub ajusta o orçamento de chuva ao nível de efeitos. As configurações de Vulkan foram preservadas.
+
+No próximo teste, abrir o jogo no emulador com aceleração gráfica e no Galaxy S23 Ultra. Conferir o perfil escolhido, a família da GPU e os níveis de efeitos e sombras no log, e observar a fluidez do Hub 3D em dia e chuva. O perfil é escolhido na inicialização.
+
+```powershell
+adb logcat -d | Select-String 'LOBO_GPU_PROFILE'
+```

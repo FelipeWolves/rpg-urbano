@@ -1,5 +1,8 @@
 #include "ProbeArena.h"
 #include "Engine/Canvas.h"
+#include "CanvasItem.h"
+#include "Kismet/GameplayStatics.h"
+#include "Sound/SoundWave.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/World.h"
 #include "Framework/Application/SlateApplication.h"
@@ -11,6 +14,7 @@
 #include "Misc/FileHelper.h"
 #include "Serialization/JsonSerializer.h"
 #include "Engine/Texture2D.h"
+#include "TextureResource.h"
 #include "ImageUtils.h"
 #include "Misc/Paths.h"
 #include <algorithm>
@@ -21,10 +25,152 @@ FString ShelfText(std::u8string_view value){
     const FUTF8ToTCHAR converted(value.data(),static_cast<int32>(value.size()));
     return FString(converted.Length(),converted.Get());
 }
+
+bool IsStoryPortraitImage(const FString& name)
+{
+    if(name.Len()<5 || name.Len()>96 || !name.EndsWith(TEXT(".png")) || name.Contains(TEXT(".."))){return false;}
+    for(const TCHAR ch:name){
+        if(!((ch>='a' && ch<='z') || (ch>='A' && ch<='Z') || (ch>='0' && ch<='9') ||
+            ch=='-' || ch=='_' || ch=='.')){return false;}
+    }
+    return true;
+}
+
+template<int32 Size>
+bool StoryPortraitNumbers(const FJsonObject& object,const TCHAR* key,double (&result)[Size])
+{
+    const TArray<TSharedPtr<FJsonValue>>* values=nullptr;
+    if(!object.TryGetArrayField(key,values) || values->Num()!=Size){return false;}
+    for(int32 i=0;i<Size;++i){
+        if((*values)[i]->Type!=EJson::Number || !(*values)[i]->TryGetNumber(result[i]) ||
+            !FMath::IsFinite(result[i])){return false;}
+    }
+    return true;
+}
+
+double StorySpriteFalloff(double value,double center,double radius)
+{
+    const double weight=FMath::Clamp(1.0-FMath::Abs(value-center)/radius,0.0,1.0);
+    return weight*weight*(3.0-2.0*weight);
+}
+
+struct NarratorPose
+{
+    rpg::presentation::Rect Bounds;
+    double Sway, Lift, LeftWave, RightWave, CrownWave, Blink;
+
+    FVector2D Project(FVector2D uv) const
+    {
+        const double hairX=(uv.X-0.34)/0.42, hairY=uv.Y/0.128;
+        const double left=StorySpriteFalloff(hairX,0.16,0.26)*StorySpriteFalloff(hairY,0.52,0.49);
+        const double right=StorySpriteFalloff(hairX,0.92,0.20)*StorySpriteFalloff(hairY,0.42,0.41);
+        const double crown=StorySpriteFalloff(hairX,0.47,0.43)*StorySpriteFalloff(hairY,0.04,0.28);
+        const double wind=left*LeftWave+right*RightWave+crown*CrownWave;
+        const double eye=(
+            StorySpriteFalloff(uv.X,442.0/760.0,30.0/760.0)*StorySpriteFalloff(uv.Y,117.0/2069.0,20.0/2069.0)*(uv.Y-117.0/2069.0)+
+            StorySpriteFalloff(uv.X,498.0/760.0,26.0/760.0)*StorySpriteFalloff(uv.Y,142.0/2069.0,19.0/2069.0)*(uv.Y-142.0/2069.0));
+        return {
+            Bounds.x+Bounds.width*(uv.X+Sway*(1.0-uv.Y)+0.018*wind),
+            Bounds.y+Bounds.height*(uv.Y+Lift*(1.0-uv.Y)+0.006*wind-1.3*Blink*eye)
+        };
+    }
+};
+
+struct StorySpriteVertex
+{
+    FVector2D Position;
+    FVector2D UV;
+    FLinearColor Tint;
+};
+
+template<typename MakeVertex>
+void DrawStorySpriteGrid(UCanvas& canvas,UTexture2D& art,int32 columns,int32 rows,MakeVertex makeVertex)
+{
+    TArray<StorySpriteVertex,TInlineAllocator<1100>> vertices;
+    vertices.Reserve((columns+1)*(rows+1));
+    for(int32 row=0;row<=rows;++row){
+        for(int32 column=0;column<=columns;++column){
+            vertices.Add(makeVertex(double(column)/columns,double(row)/rows));
+        }
+    }
+    const auto triangle=[](const StorySpriteVertex& a,const StorySpriteVertex& b,const StorySpriteVertex& c){
+        FCanvasUVTri tri;
+        tri.V0_Pos=a.Position; tri.V0_UV=a.UV; tri.V0_Color=a.Tint;
+        tri.V1_Pos=b.Position; tri.V1_UV=b.UV; tri.V1_Color=b.Tint;
+        tri.V2_Pos=c.Position; tri.V2_UV=c.UV; tri.V2_Color=c.Tint;
+        return tri;
+    };
+    TArray<FCanvasUVTri> triangles;
+    triangles.Reserve(columns*rows*2);
+    for(int32 row=0;row<rows;++row){
+        for(int32 column=0;column<columns;++column){
+            const int32 index=row*(columns+1)+column;
+            const auto& a=vertices[index];
+            const auto& b=vertices[index+1];
+            const auto& c=vertices[index+columns+1];
+            const auto& d=vertices[index+columns+2];
+            if(a.Tint.A>0 || b.Tint.A>0 || c.Tint.A>0){triangles.Add(triangle(a,b,c));}
+            if(b.Tint.A>0 || c.Tint.A>0 || d.Tint.A>0){triangles.Add(triangle(b,d,c));}
+        }
+    }
+    if(triangles.IsEmpty()){return;}
+    FCanvasTriangleItem item(triangles,art.GetResource());
+    item.BlendMode=SE_BLEND_Translucent;
+    canvas.DrawItem(item);
+}
+
+auto StoryWingOffset(double time,double lineAge)
+{
+    const double breath=FMath::Sin(time*2.15);
+    const double reaction=FMath::Exp(-4.6*lineAge)*FMath::Sin(8.8*lineAge);
+    const double drift=FMath::Sin(time*2.35);
+    const double wingLeft=FMath::Sin(time*2.35-0.35);
+    const double wingRight=FMath::Sin(time*2.35+0.45);
+    const double fringe=FMath::Sin(time*3.5-0.8);
+    return [=](double u,double v){
+        // The ends lead the movement. Blend to zero near the shoulders and hands.
+        const double leftWing=(1.0-FMath::SmoothStep(0.12,0.40,u))*
+            (1.0-FMath::SmoothStep(0.58,0.70+0.09*(1.0-u),v));
+        const double rightWing=FMath::SmoothStep(0.69,0.93,u)*(1.0-FMath::SmoothStep(0.68,0.80,v));
+        const double fingers=StorySpriteFalloff(u,0.30,0.17)*StorySpriteFalloff(v,0.31,0.11);
+        const double left=leftWing*(1.0-0.82*fingers);
+        const double wings=left*wingLeft+rightWing*wingRight;
+        const double tufts=StorySpriteFalloff(u,0.51,0.17)*StorySpriteFalloff(v,0.086,0.12)*fringe;
+        const double tail=StorySpriteFalloff(u,0.25,0.19)*StorySpriteFalloff(v,0.68,0.17)*drift;
+        const double x=u+(0.005*breath+0.010*reaction)*(1.0-v)
+            +0.013*(rightWing*wingRight-left*wingLeft)+0.010*tail+0.006*tufts;
+        const double y=v+(0.005*breath-0.010*reaction)*(1.0-v)
+            +0.033*wings+0.014*tail+0.006*tufts;
+        return FVector2D(x-u,y-v);
+    };
+}
+
+void DrawNarratorFace(UCanvas& canvas,UTexture2D& face,const NarratorPose& pose,float alpha)
+{
+    if(!face.GetResource() || alpha<=0){return;}
+    // Register the supplied expression art to the original 760x2069 portrait
+    // by the pupils, nose and mouth. Feather only the expressive features.
+    DrawStorySpriteGrid(canvas,face,24,24,[&](double u,double v){
+        const FVector2D point(535+u*470,335+v*485);
+        const auto patch=[&](FVector2D center,FVector2D radius,double slope){
+            const double x=point.X-center.X;
+            const FVector2D d(x/radius.X,(point.Y-center.Y-slope*x)/radius.Y);
+            return 1.0-FMath::SmoothStep(0.46,1.0,d.Size());
+        };
+        const double eyes=FMath::Max(patch({684,446},{145,103},0.22),patch({892,530},{100,100},0.33));
+        const double mouth=patch({756,721},{151,90},0.26);
+        const double cheek=patch({598,626},{55,67},0.0);
+        const float mask=static_cast<float>(FMath::Max3(eyes,mouth,cheek));
+        const FVector2D bodyUV((272.0+0.252*point.X)/760.0,(-7.5+0.26*point.Y)/2069.0);
+        return StorySpriteVertex{pose.Project(bodyUV),{point.X/1263.0,point.Y/1246.0},{1,1,1,alpha*mask}};
+    });
+}
 }
 
 void AProbeArenaHUD::BackFromStoryQa(){
-    if(StoryQaSelection){StoryQaSelection.reset();}
+    if(BallStoryResetOpen){BallStoryResetOpen=false;}
+    else if(BallStoryIndex!=INDEX_NONE){BallStoryIndex=INDEX_NONE;}
+    else if(StoryQaSelection){StoryQaSelection.reset();}
     else if(StoryQaPilotOpen){StoryQaPilotOpen=false;}
     else if(StoryCatalogQaOpen){StoryCatalogQaOpen=false;}
     else if(StoryCoverPanelOpen){StoryCoverPanelOpen=false;}
@@ -57,7 +203,625 @@ UTexture2D* AProbeArenaHUD::LoadStoryAuthorCover(unsigned book){
     return StoryShelfCovers[index].Get();
 }
 
+void AProbeArenaHUD::LoadStoryPortraits(const FString& presentation)
+{
+    const FString filename=presentation/TEXT("data/presentation/retratos-historia.json");
+    FString content;
+    double version=0;
+    TSharedPtr<FJsonObject> catalog;
+    const TArray<TSharedPtr<FJsonValue>>* characters=nullptr;
+    const int64 bytes=IFileManager::Get().FileSize(*filename);
+    StoryPortraits.Reset();
+    if(bytes<=0 || bytes>262144 || !FFileHelper::LoadFileToString(content,*filename) ||
+        !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(content),catalog) || !catalog ||
+        !catalog->TryGetNumberField(TEXT("schemaVersion"),version) || version!=1 ||
+        !catalog->TryGetArrayField(TEXT("characters"),characters)){return;}
+    for(const auto& value:*characters){
+        const TSharedPtr<FJsonObject>* actor=nullptr;
+        FString id;
+        StoryPortrait profile;
+        if(!value->TryGetObject(actor) || !*actor || !(*actor)->TryGetStringField(TEXT("id"),id) ||
+            id.IsEmpty() || id.Len()>48 || StoryPortraits.Contains(id) ||
+            !(*actor)->TryGetStringField(TEXT("image"),profile.Image) || !IsStoryPortraitImage(profile.Image)){continue;}
+        (*actor)->TryGetStringField(TEXT("motion"),profile.Motion);
+        const TSharedPtr<FJsonObject>* fallback=nullptr;
+        if((*actor)->TryGetObjectField(TEXT("fallback"),fallback) && *fallback){
+            (*fallback)->TryGetStringField(TEXT("image"),profile.Fallback);
+            if(!IsStoryPortraitImage(profile.Fallback)){profile.Fallback.Reset();}
+        }
+        const TArray<TSharedPtr<FJsonValue>>* speakers=nullptr;
+        if((*actor)->TryGetArrayField(TEXT("speakers"),speakers)){
+            for(const auto& alias:*speakers){
+                FString speaker;
+                if(alias->TryGetString(speaker) && !speaker.IsEmpty()){profile.Speakers.Add(MoveTemp(speaker));}
+            }
+        }
+        const TSharedPtr<FJsonObject>* expressions=nullptr;
+        if((*actor)->TryGetObjectField(TEXT("expressions"),expressions) && *expressions){
+            for(const auto& pair:(*expressions)->Values){
+                const TSharedPtr<FJsonObject>* entry=nullptr;
+                FString image;
+                if(pair.Value->TryGetObject(entry) && *entry &&
+                    (*entry)->TryGetStringField(TEXT("image"),image) && IsStoryPortraitImage(image)){
+                    profile.Expressions.Add(FString(pair.Key),MoveTemp(image));
+                }
+            }
+        }
+        double face[4];
+        if(StoryPortraitNumbers(**actor,TEXT("faceRect"),face) && face[0]>=0 && face[1]>=0 &&
+            face[2]>0 && face[3]>0 && face[0]+face[2]<=1 && face[1]+face[3]<=1){
+            profile.FaceRect=FVector4(face[0],face[1],face[2],face[3]);
+        }
+        const TArray<TSharedPtr<FJsonValue>>* regions=nullptr;
+        if((*actor)->TryGetArrayField(TEXT("regions"),regions)){
+            for(const auto& item:*regions){
+                if(profile.Regions.Num()==12){break;}
+                const TSharedPtr<FJsonObject>* region=nullptr;
+                double center[2],radius[2],amplitude[2];
+                if(!item->TryGetObject(region) || !*region ||
+                    !StoryPortraitNumbers(**region,TEXT("center"),center) ||
+                    !StoryPortraitNumbers(**region,TEXT("radius"),radius) ||
+                    !StoryPortraitNumbers(**region,TEXT("amplitude"),amplitude)){continue;}
+                double frequency=1.0,phase=0.0;
+                (*region)->TryGetNumberField(TEXT("frequency"),frequency);
+                (*region)->TryGetNumberField(TEXT("phase"),phase);
+                profile.Regions.Add({
+                    {FMath::Clamp(center[0],0.0,1.0),FMath::Clamp(center[1],0.0,1.0)},
+                    {FMath::Clamp(radius[0],0.01,1.0),FMath::Clamp(radius[1],0.01,1.0)},
+                    {FMath::Clamp(amplitude[0],-0.12,0.12),FMath::Clamp(amplitude[1],-0.12,0.12)},
+                    FMath::Clamp(frequency,0.1,5.0),FMath::Clamp(phase,-6.29,6.29)
+                });
+            }
+        }
+        StoryPortraits.Add(MoveTemp(id),MoveTemp(profile));
+    }
+}
+
+void AProbeArenaHUD::LoadStoryPortraitArt(const FString& actor)
+{
+    const auto* portrait=StoryPortraits.Find(actor);
+    if(!portrait){return;}
+    const FString art=FPaths::ProjectContentDir()/TEXT("Presentation/assets/runtime/story/bola-perdida");
+    const auto load=[&](const FString& name,const FString& fallback){
+        if(BallStoryArt.Contains(name)){return;}
+        auto* texture=FImageUtils::ImportFileAsTexture2D(art/name);
+        if(!texture && !fallback.IsEmpty()){texture=FImageUtils::ImportFileAsTexture2D(art/fallback);}
+        BallStoryArt.Add(name,texture);
+    };
+    load(portrait->Image,portrait->Fallback);
+    for(const auto& entry:portrait->Expressions){load(entry.Value,FString());}
+}
+
+bool AProbeArenaHUD::OpenBallStoryScene(bool onField){
+    const FString presentation=FPaths::ProjectContentDir()/TEXT("Presentation");
+    const FString path=presentation/(onField?TEXT("data/presentation/bola-perdida-football.json"):TEXT("data/presentation/bola-perdida-opening.json"));
+    const int64 bytes=IFileManager::Get().FileSize(*path);
+    FString json;
+    TSharedPtr<FJsonObject> scene;
+    const TArray<TSharedPtr<FJsonValue>>* lines=nullptr;
+    double version=0;
+    FString id,title;
+    if(bytes<=0 || bytes>32768 || !FFileHelper::LoadFileToString(json,*path) ||
+        !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(json),scene) || !scene ||
+        !scene->TryGetNumberField(TEXT("schemaVersion"),version) || version!=1 ||
+        !scene->TryGetStringField(TEXT("id"),id) || id!=(onField?TEXT("bola-perdida-1-2"):TEXT("bola-perdida-1-1")) ||
+        !scene->TryGetStringField(TEXT("title"),title) || title.IsEmpty() || title.Len()>65 ||
+        !scene->TryGetArrayField(TEXT("lines"),lines) || lines->IsEmpty() || lines->Num()>24){
+        UE_LOG(LogTemp,Warning,TEXT("BALL_STORY_SCENE_UNAVAILABLE"));
+        return false;
+    }
+    TArray<BallStoryLine> parsed;
+    for(const auto& value:*lines){
+        const TSharedPtr<FJsonObject>* line=nullptr;
+        BallStoryLine data;
+        if(!value->TryGetObject(line) || !line || !*line ||
+            !(*line)->TryGetStringField(TEXT("speaker"),data.Speaker) || data.Speaker.IsEmpty() || data.Speaker.Len()>50 ||
+            !(*line)->TryGetStringField(TEXT("text"),data.Text) || data.Text.IsEmpty() || data.Text.Len()>220 ||
+            !(*line)->TryGetStringField(TEXT("expression"),data.Expression) || data.Expression.Len()>32){
+            UE_LOG(LogTemp,Warning,TEXT("BALL_STORY_SCENE_INVALID_LINE"));
+            return false;
+        }
+        if((*line)->HasField(TEXT("cue")) &&
+           (!(*line)->TryGetStringField(TEXT("cue"),data.Cue) || data.Cue!=TEXT("kick"))){
+            return false;
+        }
+        if((*line)->HasField(TEXT("actor")) &&
+            (!(*line)->TryGetStringField(TEXT("actor"),data.Actor) || data.Actor.Len()>48)){return false;}
+        parsed.Add(MoveTemp(data));
+    }
+    BallStoryLines=MoveTemp(parsed);
+    BallStoryTitle=MoveTemp(title);
+    const FString art=presentation/TEXT("assets/runtime/story/bola-perdida");
+    const TCHAR* openingArt[]={TEXT("ceu-retrato.png"),TEXT("ceu-paisagem.png")};
+    const TCHAR* fieldArt[]={TEXT("campo-retrato.jpg"),TEXT("campo-paisagem.jpg")};
+    for(const TCHAR* name:(onField?MakeArrayView(fieldArt):MakeArrayView(openingArt))){
+        if(!BallStoryArt.Contains(name)){BallStoryArt.Add(name,FImageUtils::ImportFileAsTexture2D(art/name));}
+    }
+    LoadStoryPortraits(presentation);
+    for(auto& line:BallStoryLines){
+        if(line.Actor.IsEmpty()){
+            for(const auto& entry:StoryPortraits){
+                if(entry.Value.Speakers.Contains(line.Speaker)){line.Actor=entry.Key;break;}
+            }
+        }
+        LoadStoryPortraitArt(line.Actor);
+    }
+    BallStoryOnField=onField;
+    BallStoryIndex=0;
+    BallStorySceneStartedAt=BallStoryLineStartedAt=BallStoryPortraitStartedAt=GetWorld()->GetRealTimeSeconds();
+    Pointer.cancel_until_release();
+    UE_LOG(LogTemp,Display,TEXT("BALL_STORY_SCENE_OPEN id=%s lines=%d"),*id,BallStoryLines.Num());
+    return true;
+}
+
+bool AProbeArenaHUD::DrawStoryPortrait(const rpg::presentation::Rect& safe,bool portrait,double panelY)
+{
+    const auto& line=BallStoryLines[BallStoryIndex];
+    const auto* profile=StoryPortraits.Find(line.Actor);
+    if(!profile || panelY-safe.y<=24){return false;}
+    const auto texture=[&](const FString& name){return BallStoryArt.FindRef(name).Get();};
+    auto* fullBody=texture(profile->Image);
+    if(!fullBody || !fullBody->GetResource()){return false;}
+    const bool sameActor=BallStoryIndex>0 && BallStoryLines[BallStoryIndex-1].Actor==line.Actor;
+    const double now=GetWorld()->GetRealTimeSeconds();
+    const double elapsed=FMath::Max(0.0,now-BallStorySceneStartedAt);
+    const double lineAge=FMath::Max(0.0,now-BallStoryLineStartedAt);
+    const double entranceAge=FMath::Max(0.0,now-BallStoryPortraitStartedAt);
+    const bool animate=!(Preferences.reduced_motion || HubReducedMotionForced);
+    if(profile->Motion==TEXT("narrador")){
+        // Reserve the same space on every line so the body does not jump when the text wraps.
+        const double foot=safe.y+safe.height-(portrait?232.0:204.0);
+        const double fit=FMath::Min((foot-safe.y-24)/fullBody->GetSizeY(),
+            safe.width*(portrait?0.68:0.40)/fullBody->GetSizeX());
+        if(fit>0){
+            const double w=fullBody->GetSizeX()*fit,h=fullBody->GetSizeY()*fit;
+            const float appearance=animate?FMath::SmoothStep(0.0f,0.46f,static_cast<float>(entranceAge)):1.0f;
+            const double breath=animate?FMath::Sin(elapsed*1.75):0.0;
+            const double gesture=animate?FMath::Exp(-5.2*lineAge)*FMath::Sin(9.0*lineAge):0.0;
+            const NarratorPose pose{
+                {safe.x+safe.width*0.5-w*0.5,foot-h+(1.0-appearance)*14.0,w,h},
+                0.006*breath+0.012*gesture,0.004*breath-0.010*gesture,
+                animate?FMath::Sin(elapsed*3.05):0.0,animate?FMath::Sin(elapsed*3.05+1.5):0.0,
+                animate?FMath::Sin(elapsed*2.7+0.7):0.0,
+                animate?StorySpriteFalloff(FMath::Fmod(elapsed+1.7,4.65),4.48,0.11):0.0
+            };
+            if(animate){
+                DrawStorySpriteGrid(*Canvas,*fullBody,24,40,[&](double u,double v){
+                    // Allocate the upper third of the mesh to the head and hair.
+                    const FVector2D uv(u,FMath::GetMappedRangeValueClamped(
+                        v<0.35?FVector2D(0,0.35):FVector2D(0.35,1),
+                        v<0.35?FVector2D(0,0.145):FVector2D(0.145,1),v));
+                    return StorySpriteVertex{pose.Project(uv),uv,{1,1,1,appearance}};
+                });
+            }else{
+                DrawTexture(fullBody,pose.Bounds.x,pose.Bounds.y,w,h,0,0,1,1,FLinearColor::White,BLEND_Translucent);
+            }
+            const auto faceFor=[&](int32 index)->UTexture2D*{
+                return texture(profile->Expressions.FindRef(BallStoryLines[index].Expression));
+            };
+            auto* current=faceFor(BallStoryIndex);
+            auto* previous=sameActor?faceFor(BallStoryIndex-1):current;
+            const float transition=animate && previous!=current?
+                FMath::SmoothStep(0.0f,0.22f,static_cast<float>(lineAge)):1.0f;
+            if(previous && transition<1){DrawNarratorFace(*Canvas,*previous,pose,appearance*(1.0f-transition));}
+            if(current){DrawNarratorFace(*Canvas,*current,pose,appearance*transition);}
+        }
+    }
+    else{
+        const double maxHeight=panelY-safe.y-24;
+        const double fit=FMath::Min(maxHeight/fullBody->GetSizeY(),safe.width*(portrait?0.68:0.40)/fullBody->GetSizeX());
+        const double w=fullBody->GetSizeX()*fit,h=fullBody->GetSizeY()*fit;
+        const rpg::presentation::Rect area{safe.x+safe.width*0.5-w*0.5,panelY-h,w,h};
+        const bool winged=profile->Motion==TEXT("asas");
+        const auto wingOffset=StoryWingOffset(elapsed,lineAge);
+        const float alpha=animate?FMath::SmoothStep(0.0f,0.34f,static_cast<float>(entranceAge)):1.0f;
+        const double breathe=animate?FMath::Sin(elapsed*1.85):0.0;
+        const double speak=animate?FMath::Exp(-5.2*lineAge)*FMath::Sin(8.5*lineAge):0.0;
+        TArray<double,TInlineAllocator<12>> phases;
+        for(const auto& region:profile->Regions){
+            phases.Add(animate?FMath::Sin(elapsed*region.Frequency*2*UE_PI+region.Phase):0.0);
+        }
+        const auto project=[&](FVector2D uv){
+            FVector2D offset=animate && winged?wingOffset(uv.X,uv.Y):
+                FVector2D((0.006*breathe+0.010*speak)*(1.0-uv.Y),
+                    (0.006*breathe-0.012*speak)*(1.0-uv.Y));
+            for(int32 i=0;animate && i<profile->Regions.Num();++i){
+                const auto& region=profile->Regions[i];
+                const double weight=StorySpriteFalloff(uv.X,region.Center.X,region.Radius.X)*
+                    StorySpriteFalloff(uv.Y,region.Center.Y,region.Radius.Y);
+                offset+=region.Amplitude*(weight*phases[i]);
+            }
+            return FVector2D(area.x+w*(uv.X+offset.X),area.y+h*(uv.Y+offset.Y)+(1.0-alpha)*12.0);
+        };
+        if(animate){
+            const int32 grid=profile->Regions.IsEmpty()?8:24;
+            DrawStorySpriteGrid(*Canvas,*fullBody,winged?28:grid,winged?36:grid,[&](double u,double v){
+                return StorySpriteVertex{project({u,v}),{u,v},{1,1,1,alpha}};
+            });
+        }else{
+            DrawTexture(fullBody,area.x,area.y,w,h,0,0,1,1,FLinearColor::White,BLEND_Translucent);
+        }
+        const auto faceFor=[&](const BallStoryLine& entry){
+            return texture(profile->Expressions.FindRef(entry.Expression));
+        };
+        const auto drawFace=[&](UTexture2D* face,float opacity){
+            if(!face || !face->GetResource() || opacity<=0 || profile->FaceRect.Z<=0){return;}
+            const FVector4 placement=profile->FaceRect;
+            DrawStorySpriteGrid(*Canvas,*face,12,12,[&](double u,double v){
+                const double edge=FMath::Min(FMath::Min(u,1.0-u),FMath::Min(v,1.0-v));
+                const float mask=static_cast<float>(FMath::SmoothStep(0.0,0.12,edge));
+                return StorySpriteVertex{project({placement.X+u*placement.Z,placement.Y+v*placement.W}),
+                    {u,v},{1,1,1,alpha*opacity*mask}};
+            });
+        };
+        auto* current=faceFor(line);
+        auto* previous=sameActor?faceFor(BallStoryLines[BallStoryIndex-1]):current;
+        const float transition=animate && previous!=current?
+            FMath::SmoothStep(0.0f,0.22f,static_cast<float>(lineAge)):1.0f;
+        if(transition<1){drawFace(previous,1.0f-transition);}
+        drawFace(current,transition);
+    }
+    return true;
+}
+
+void AProbeArenaHUD::DrawBallStoryScene(const rpg::presentation::Rect& safe){
+    const bool portrait=Canvas->SizeY>Canvas->SizeX || safe.width<600;
+    DrawRect(FLinearColor(0.059f,0.09f,0.165f),0,0,Canvas->SizeX,Canvas->SizeY);
+    const auto texture=[&](const TCHAR* name)->UTexture2D*{
+        const auto* entry=BallStoryArt.Find(name);
+        return entry?entry->Get():nullptr;
+    };
+    auto* sky=BallStoryOnField?texture(portrait?TEXT("campo-retrato.jpg"):TEXT("campo-paisagem.jpg")):
+        texture(portrait?TEXT("ceu-retrato.png"):TEXT("ceu-paisagem.png"));
+    if(sky){
+        const double scale=FMath::Max(double(Canvas->SizeX)/sky->GetSizeX(),double(Canvas->SizeY)/sky->GetSizeY());
+        const float u=Canvas->SizeX/(sky->GetSizeX()*scale);
+        const float v=Canvas->SizeY/(sky->GetSizeY()*scale);
+        DrawTexture(sky,0,0,Canvas->SizeX,Canvas->SizeY,(1-u)*0.5f,(1-v)*0.5f,u,v,FLinearColor::White,BLEND_Opaque);
+    }
+    const double margin=12;
+    const double panelWidth=FMath::Min(940.0,safe.width-2*margin);
+    const double panelX=safe.x+(safe.width-panelWidth)*0.5;
+    const auto& line=BallStoryLines[BallStoryIndex];
+    const float scale=FMath::Clamp(Preferences.text_percent/100.f,0.85f,1.20f);
+    const auto wrapped=wrap_text(TCHAR_TO_UTF8(*line.Text),panelWidth-28,[&](std::string_view part){
+        float width=0,height=0;
+        const std::string value(part);
+        GetTextSize(UTF8_TO_TCHAR(value.c_str()),width,height,HubBodyFont);
+        return width*scale;
+    });
+    float textWidth=0,textHeight=0;
+    GetTextSize(TEXT("Ág"),textWidth,textHeight,HubBodyFont);
+    const double lineHeight=FMath::Max(22.0,double(textHeight*scale)+2);
+    const double panelHeight=FMath::Max(portrait?212.0:184.0,132.0+lineHeight*wrapped.size());
+    const double panelY=FMath::Max(safe.y+margin,safe.y+safe.height-panelHeight);
+    DrawStoryPortrait(safe,portrait,panelY);
+    const auto button=[&](const TCHAR* text,const rpg::presentation::Rect& area){
+        const bool hover=InputWindowActive && contains(area,Input.x,Input.y);
+        DrawRect(hover?FLinearColor(0.12f,0.33f,0.40f):FLinearColor(0.05f,0.17f,0.24f),area.x,area.y,area.width,area.height);
+        DrawText(text,FColor::White,area.x+8,area.y+10,HubBodyFont,0.78f);
+        return pointer_clicked(Input,area);
+    };
+    DrawRect(FLinearColor(0.03f,0.08f,0.15f,0.94f),panelX,panelY,panelWidth,safe.y+safe.height-panelY-margin);
+    DrawRect(HubCyan,panelX,panelY,panelWidth,2);
+    DrawText(BallStoryTitle,FColor(255,210,124),panelX+14,panelY+11,HubBodyFont,0.76f);
+    DrawText(line.Speaker,FColor::Cyan,panelX+14,panelY+34,HubBodyFont,0.9f);
+    double y=panelY+61;
+    for(const auto& text:wrapped){DrawText(UTF8_TO_TCHAR(text.c_str()),FColor::White,panelX+14,y,HubBodyFont,scale);y+=lineHeight;}
+    const bool last=BallStoryIndex+1==BallStoryLines.Num();
+    const double controls=safe.y+safe.height-margin-52;
+    if(button(TEXT("‹ Mapa"),{panelX+12,controls,100,48})){BackFromStoryQa();return;}
+    if(last && !BallStoryOnField && !BallStoryStatus.IsEmpty()){
+        DrawText(BallStoryStatus,FColor(255,188,152),panelX+14,controls-31,HubBodyFont,scale);
+    }
+    const TCHAR* next=last?(BallStoryOnField?TEXT("Combater"):TEXT("Concluir etapa")):TEXT("Avançar");
+    if(button(next,{panelX+panelWidth-149,controls,137,48})){
+        if(last){
+            const int32 lastLine=BallStoryIndex;
+            BallStoryIndex=INDEX_NONE;
+            if(BallStoryOnField){
+                if(!StartStandardTutorial(true)){
+                    BallStoryStatus=TEXT("O encontro desta etapa não pôde ser carregado.");
+                    Pointer.cancel_until_release();
+                }
+            }else{
+                if(!CompleteBallStoryStage(1)){BallStoryIndex=lastLine;}
+                Pointer.cancel_until_release();
+            }
+            return;
+        }
+        ++BallStoryIndex;
+        BallStoryLineStartedAt=GetWorld()->GetRealTimeSeconds();
+        if(BallStoryLines[BallStoryIndex].Actor!=BallStoryLines[BallStoryIndex-1].Actor){
+            BallStoryPortraitStartedAt=BallStoryLineStartedAt;
+        }
+        if(BallStoryLines[BallStoryIndex].Cue==TEXT("kick")){
+            const float gain=CombatAudioGain(CombatEffectsVolume);
+            if(gain>0.f){
+                if(auto* kick=LoadObject<USoundWave>(nullptr,TEXT("/Game/Characters/Lobo/Jovem/S_BolaChute.S_BolaChute"))){
+                    UGameplayStatics::PlaySound2D(this,kick,gain*0.65f);
+                }
+            }
+        }
+        Pointer.cancel_until_release();
+    }
+}
+
+void AProbeArenaHUD::DrawBallStoryMap(const rpg::presentation::Rect& safe){
+    const bool portrait=Canvas->SizeY>Canvas->SizeX;
+    const FString name=portrait?TEXT("mapa-retrato.png"):TEXT("mapa-paisagem.png");
+    if(!BallStoryArt.Contains(name)){
+        const FString path=FPaths::ProjectContentDir()/TEXT("Presentation/assets/runtime/story/bola-perdida")/name;
+        BallStoryArt.Add(name,FImageUtils::ImportFileAsTexture2D(path));
+        LoadBallStoryProgress();
+        UE_LOG(LogTemp,Display,TEXT("BALL_STORY_MAP portrait=%d art=%d completed=%d"),portrait,BallStoryArt.FindRef(name)?1:0,BallStoryCompleted);
+    }
+    DrawRect(FLinearColor(0.025f,0.06f,0.12f),0,0,Canvas->SizeX,Canvas->SizeY);
+    double artWidth=Canvas->SizeX,artHeight=Canvas->SizeY;
+    if(auto* art=BallStoryArt.FindRef(name).Get()){
+        // Preserve the composition so every marker stays over the same part of the artwork.
+        const double scale=FMath::Min(artWidth/art->GetSizeX(),artHeight/art->GetSizeY());
+        artWidth=art->GetSizeX()*scale;
+        artHeight=art->GetSizeY()*scale;
+        DrawTexture(art,(Canvas->SizeX-artWidth)*0.5,(Canvas->SizeY-artHeight)*0.5,
+            artWidth,artHeight,0,0,1,1,FLinearColor::White,BLEND_Opaque);
+    }
+    if(safe.width<250 || safe.height<300){
+        DrawText(TEXT("Amplie a janela para ver o mapa. Esc volta."),FColor::White,safe.x,safe.y,HubBodyFont);
+        return;
+    }
+#if !UE_BUILD_SHIPPING
+    if(BallStoryResetOpen){
+        const TArray<FString> lines{
+            TEXT("As cenas voltam a 0/10 e a cena 01 fica disponível."),
+            TEXT("O selo e o equipamento ficam no inventário.")
+        };
+        const int32 action=DrawInfoPanel(TEXT("Zerar o caminho?"),lines,StoryShelfDetailPage,true,
+            TEXT("Confirmar reset"),TEXT("Cancelar"));
+        if(action!=0){
+            BallStoryResetOpen=false;
+            if(action==2){ResetBallStoryPath();}
+            Pointer.cancel_until_release();
+        }
+        return;
+    }
+#endif
+    const auto project=[&](FVector2D point){
+        return FVector2D((Canvas->SizeX-artWidth)*0.5+point.X*artWidth,
+            (Canvas->SizeY-artHeight)*0.5+point.Y*artHeight);
+    };
+    // These are scene markers for the current script. The first two retain their existing checkpoints.
+    struct SceneMarker { const TCHAR* Title; FVector2D Portrait; FVector2D Landscape; };
+    static const SceneMarker scenes[]={
+        {TEXT("Um estranho encontro"),{0.401,0.887},{0.26367,0.84896}},
+        {TEXT("O jogo de futebol"),{0.194,0.793},{0.14941,0.75000}},
+        {TEXT("A proibição"),{0.489,0.713},{0.27051,0.68056}},
+        {TEXT("O plano"),{0.790,0.595},{0.20508,0.61806}},
+        {TEXT("A descida à Terra"),{0.357,0.548},{0.40234,0.52951}},
+        {TEXT("Um encontro inesperado"),{0.122,0.464},{0.30371,0.44271}},
+        {TEXT("A bola encontrada"),{0.413,0.397},{0.49414,0.33854}},
+        {TEXT("De volta às nuvens"),{0.355,0.273},{0.67578,0.29688}},
+        {TEXT("Uma estranha notícia"),{0.696,0.171},{0.76270,0.20313}},
+        {TEXT("O retorno do narrador"),{0.859,0.316},{0.91602,0.42535}}
+    };
+    struct TrailBend { int32 DestinationScene; FVector2D Point; };
+    static const TrailBend portraitBends[]={
+        {2,{0.344,0.856}},
+        {2,{0.265,0.824}},
+        {3,{0.339,0.763}},
+        {4,{0.615,0.665}},
+        {4,{0.700,0.618}},
+        {5,{0.639,0.589}},
+        {5,{0.504,0.565}},
+        {6,{0.185,0.518}},
+        {6,{0.140,0.500}},
+        {7,{0.167,0.436}},
+        {7,{0.262,0.423}},
+        {8,{0.294,0.374}},
+        {8,{0.202,0.359}},
+        {8,{0.241,0.331}},
+        {8,{0.311,0.299}},
+        {9,{0.482,0.228}},
+        {9,{0.583,0.195}},
+        {10,{0.728,0.201}},
+        {10,{0.769,0.229}},
+        {10,{0.785,0.267}},
+        {10,{0.817,0.291}}
+    };
+    static const TrailBend landscapeBends[]={
+        {2,{0.24023,0.82986}},
+        {2,{0.21875,0.81424}},
+        {2,{0.18848,0.79514}},
+        {2,{0.16406,0.77431}},
+        {3,{0.18164,0.73264}},
+        {3,{0.21094,0.71528}},
+        {3,{0.23340,0.72049}},
+        {3,{0.25000,0.70833}},
+        {4,{0.25586,0.66319}},
+        {4,{0.23926,0.64583}},
+        {4,{0.21973,0.63194}},
+        {5,{0.23242,0.60069}},
+        {5,{0.26563,0.58507}},
+        {5,{0.29590,0.56597}},
+        {5,{0.33789,0.55382}},
+        {5,{0.37305,0.54167}},
+        {6,{0.38184,0.50868}},
+        {6,{0.34961,0.48785}},
+        {6,{0.32520,0.47569}},
+        {6,{0.31641,0.45833}},
+        {7,{0.33105,0.45139}},
+        {7,{0.37402,0.42535}},
+        {7,{0.42383,0.40104}},
+        {7,{0.46094,0.38368}},
+        {7,{0.47949,0.35590}},
+        {8,{0.52246,0.34375}},
+        {8,{0.55566,0.32813}},
+        {8,{0.60254,0.31771}},
+        {8,{0.64160,0.30556}},
+        {9,{0.69336,0.26389}},
+        {9,{0.71484,0.24132}},
+        {9,{0.73926,0.21875}},
+        {10,{0.79004,0.25347}},
+        {10,{0.82813,0.29861}},
+        {10,{0.87012,0.34896}},
+        {10,{0.90137,0.39236}}
+    };
+    const auto bends=portrait?MakeArrayView(portraitBends):MakeArrayView(landscapeBends);
+    constexpr int32 sceneCount=UE_ARRAY_COUNT(scenes);
+    constexpr int32 implementedCount=2;
+    constexpr double touchRadius=26;
+    FVector2D markers[sceneCount];
+    const auto localPhase=[&](int32 index){
+#if !UE_BUILD_SHIPPING
+        EnsureAuthoringSave();
+        return UProbeAuthoringSave::IsStoryNode(index+1) && AuthoringSave && AuthoringSave->Phases.Contains(index+1);
+#else
+        return false;
+#endif
+    };
+#if !UE_BUILD_SHIPPING
+    const rpg::presentation::Rect authoring{safe.x+safe.width-120,safe.y+safe.height-52,112,48};
+    const bool editHover=InputWindowActive && contains(authoring,Input.x,Input.y);
+    DrawRect(editHover?FLinearColor(0.12f,0.24f,0.34f,0.94f):FLinearColor(0.03f,0.08f,0.18f,0.76f),
+        authoring.x,authoring.y,authoring.width,authoring.height);
+    DrawText(TEXT("Editar fases"),FColor::White,authoring.x+7,authoring.y+13,HubBodyFont,0.72f);
+    if(pointer_clicked(Input,authoring)){OpenPhaseAuthoring(true);return;}
+#endif
+    int32 hovered=INDEX_NONE;
+    double closest=MAX_dbl;
+    for(int32 i=0;i<sceneCount;++i){
+        const auto anchor=project(portrait?scenes[i].Portrait:scenes[i].Landscape);
+        const double x=FMath::Clamp(anchor.X,safe.x+touchRadius,safe.x+safe.width-touchRadius);
+        const double y=FMath::Clamp(anchor.Y,safe.y+84.0,safe.y+safe.height-72);
+        markers[i]=FVector2D(x,y);
+    }
+    auto mapInput=Input;
+    bool mapInputActive=InputWindowActive;
+#if WITH_EDITOR
+    if(AuthoringSmokeTapNode>=1 && AuthoringSmokeTapNode<=sceneCount){
+        const auto marker=markers[AuthoringSmokeTapNode-1];
+        mapInput={};
+        mapInput.x=mapInput.origin_x=marker.X;
+        mapInput.y=mapInput.origin_y=marker.Y;
+        mapInput.tap=true;
+        mapInputActive=true;
+        AuthoringSmokeTapNode=INDEX_NONE;
+    }
+#endif
+    for(int32 i=0;i<sceneCount;++i){
+        const double x=markers[i].X,y=markers[i].Y;
+        if(mapInputActive && contains({x-touchRadius,y-touchRadius,2*touchRadius,2*touchRadius},mapInput.x,mapInput.y)){
+            const double distance=FVector2D::DistSquared(markers[i],FVector2D(mapInput.x,mapInput.y));
+            if(distance<closest){hovered=i;closest=distance;}
+        }
+    }
+    const FLinearColor navy(0.03f,0.08f,0.18f,0.76f);
+    const FLinearColor cyan(0.52f,0.91f,0.97f);
+    const FLinearColor muted(0.54f,0.67f,0.77f,0.88f);
+    const FLinearColor gold(1.f,0.82f,0.46f);
+    int32 bendIndex=0;
+    for(int32 i=1;i<sceneCount;++i){
+        auto current=markers[i-1];
+        const auto color=i<=BallStoryCompleted?cyan:muted;
+        const auto connect=[&](const FVector2D& next){
+            DrawLine(current.X,current.Y,next.X,next.Y,navy,3);
+            DrawLine(current.X,current.Y,next.X,next.Y,color,1.25f);
+            current=next;
+        };
+        while(bendIndex<bends.Num() && bends[bendIndex].DestinationScene==i+1){
+            const auto& bend=bends[bendIndex++];
+            connect(project(bend.Point));
+        }
+        connect(markers[i]);
+    }
+    const auto dot=[&](const FVector2D& center,double radius,const FLinearColor& color){
+        FCanvasNGonItem item(center,FVector2D(radius,radius),24,color);
+        item.BlendMode=SE_BLEND_Translucent;
+        Canvas->DrawItem(item);
+    };
+    for(int32 i=0;i<sceneCount;++i){
+        const auto point=markers[i];
+        const bool done=i<BallStoryCompleted;
+        const bool ready=(i<implementedCount && i<=BallStoryCompleted && BallStorySaveReadable) || localPhase(i);
+        const FLinearColor color=done?gold:ready?cyan:muted;
+        const double radius=i==hovered?9:ready?7:5;
+        dot(point,radius+1.5,navy);
+        dot(point,radius,color);
+        if(!done){dot(point,radius-1.75,navy);}
+        const FString number=FString::Printf(TEXT("%02d"),i+1);
+        float w=0,h=0;
+        GetTextSize(number,w,h,HubBodyFont,0.68f);
+        const double textX=point.X-w*0.5;
+        const double textY=point.Y-radius-h-3;
+        DrawText(number,FColor(13,24,42),textX+1,textY+1,HubBodyFont,0.68f);
+        DrawText(number,ready || done?FColor::White:FColor(212,227,241),textX,textY,HubBodyFont,0.68f);
+    }
+    if(hovered!=INDEX_NONE){
+        const auto point=markers[hovered];
+        const rpg::presentation::Rect hit{point.X-touchRadius,point.Y-touchRadius,2*touchRadius,2*touchRadius};
+        if(pointer_clicked(mapInput,hit)){
+            if(localPhase(hovered)){
+                if(StartAuthoredPhase(hovered+1,false)){return;}
+                BallStoryStatus=TEXT("Não foi possível abrir a fase local.");
+            }else if(!BallStorySaveReadable){
+                BallStoryStatus=TEXT("Progresso indisponível.");
+            }else if(hovered>=implementedCount){
+                BallStoryStatus=FString::Printf(TEXT("%02d · %s · Em preparação"),hovered+1,scenes[hovered].Title);
+            }else if(hovered>BallStoryCompleted){
+                BallStoryStatus=TEXT("Conclua a cena anterior para continuar.");
+            }else if(OpenBallStoryScene(hovered==1)){
+                BallStoryStatus.Reset();
+                return;
+            }else{
+                BallStoryStatus=TEXT("Não foi possível abrir a cena.");
+            }
+            Pointer.cancel_until_release();
+            return;
+        }
+    }
+    DrawRect(navy,safe.x,safe.y,safe.width,57);
+    const bool narrow=safe.width<310;
+    DrawText(TEXT("A Bola Perdida"),FColor::White,safe.x+13,safe.y+4,HubBodyFont,narrow?0.82f:1.06f);
+    DrawText(FString::Printf(TEXT("Volume 1 · %d/%d cenas"),BallStoryCompleted,sceneCount),
+        FColor(172,230,251),safe.x+13,safe.y+30,HubBodyFont,narrow?0.66f:0.77f);
+#if !UE_BUILD_SHIPPING
+    if(BallStoryCompleted>0 && BallStorySaveReadable){
+        const double width=narrow?106.0:126.0;
+        const rpg::presentation::Rect reset{safe.x+safe.width-width-7,safe.y+4,width,48};
+        const bool over=InputWindowActive && contains(reset,Input.x,Input.y);
+        DrawRect(over?FLinearColor(0.12f,0.24f,0.34f,0.94f):FLinearColor(0.045f,0.12f,0.21f,0.78f),
+            reset.x,reset.y,reset.width,reset.height);
+        DrawText(TEXT("Zerar caminho"),FColor::White,reset.x+10,reset.y+13,HubBodyFont,narrow?0.67f:0.78f);
+        if(pointer_clicked(Input,reset)){
+            BallStoryResetOpen=true;
+            StoryShelfDetailPage=0;
+            Pointer.cancel_until_release();
+            return;
+        }
+    }
+#endif
+    const rpg::presentation::Rect back{safe.x+8,safe.y+safe.height-52,112,48};
+    DrawRect(navy,back.x,back.y,back.width,back.height);
+    DrawText(TEXT("‹ Contos"),FColor::White,back.x+12,back.y+12,HubBodyFont,0.86f);
+    if(pointer_clicked(Input,back)){BackFromStoryQa();return;}
+    const FString hint=BallStoryStatus.IsEmpty() && hovered!=INDEX_NONE
+        ? FString::Printf(TEXT("%02d · %s"),hovered+1,scenes[hovered].Title)
+        : BallStoryStatus;
+    if(!hint.IsEmpty()){
+        double width=safe.width-back.width-28;
+#if !UE_BUILD_SHIPPING
+        width-=116;
+#endif
+        if(width<35){return;}
+        float w=0,h=0;GetTextSize(hint,w,h,HubBodyFont);
+        DrawRect(navy,back.x+back.width+6,back.y,width+8,48);
+        DrawText(hint,FColor::White,back.x+back.width+10,back.y+14,HubBodyFont,
+            FMath::Min(0.79f,float(width)/FMath::Max(w,1.f)));
+    }
+}
+
 void AProbeArenaHUD::DrawStoryShelf(const rpg::presentation::Rect& safe){
+    if(BallStoryIndex!=INDEX_NONE){DrawBallStoryScene(safe);return;}
     LoadStoryQaProgress();
     const auto& books=story_books();
     if(StoryCatalogQaOpen){
@@ -85,6 +849,7 @@ void AProbeArenaHUD::DrawStoryShelf(const rpg::presentation::Rect& safe){
     DrawRect(FLinearColor(0.017f,0.027f,0.043f),0,0,Canvas->SizeX,Canvas->SizeY);
     if(StoryShelfChapter){
         const auto& chapter=chapters[*StoryShelfChapter];
+        if(chapter.id=="a-bola-perdida"){DrawBallStoryMap(safe);return;}
         TArray<FString> details;
         if(chapter.dedicated){details.Add(TEXT("Conto dedicado"));}
         for(std::size_t i=0;i<chapter.part_titles.size();++i){
@@ -192,13 +957,7 @@ void AProbeArenaHUD::DrawStoryShelf(const rpg::presentation::Rect& safe){
         const int32 rows=(static_cast<int32>(books.size())+columns-1)/columns;
         const double cardWidth=(width-(columns-1)*8)/columns;
         const double cardHeight=FMath::Min(315.0,(footer-top-56-(rows-1)*8)/rows);
-        const double tutorialWidth=StoryQaFromTerminal?(width-8)*0.56:0;
-        if(StoryQaFromTerminal && button(TEXT("A Bola Perdida"),{x,footer-52,tutorialWidth,46})){
-            StartStandardTutorial();
-            return;
-        }
-        const double qaOffset=StoryQaFromTerminal?tutorialWidth+8:0;
-        if(button(TEXT("Fases do catálogo (QA)"),{x+qaOffset,footer-46,width-qaOffset,39})){
+        if(button(TEXT("Fases do catálogo (QA)"),{x,footer-46,width,39})){
             OpenStoryCatalogQa();Pointer.cancel_until_release();return;
         }
         for(std::size_t i=0;i<books.size();++i){
@@ -240,7 +999,9 @@ void AProbeArenaHUD::DrawStoryShelf(const rpg::presentation::Rect& safe){
             if(chapter.dedicated){title+=TEXT(" · Dedicado");}
             if(button(title,{x,top+(i-first)*step,width,39})){
                 StoryShelfChapter=static_cast<std::size_t>(i);StoryShelfDetailPage=0;
-                LoadStoryPhasePlan(chapter);Pointer.cancel_until_release();return;
+                if(chapter.id=="a-bola-perdida"){LoadBallStoryProgress();}
+                else{LoadStoryPhasePlan(chapter);}
+                Pointer.cancel_until_release();return;
             }
         }
         if(first>0 && button(TEXT("Anteriores"),{x+width*0.36,footer,width*0.28,42})){

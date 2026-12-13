@@ -8,12 +8,21 @@ TutorialCompletion decode_tutorial_completion(std::string_view text);
 TutorialCompletion load_tutorial_completion(storage::Files& files,const storage::Keys& keys);
 TutorialCompletion record_tutorial_completion(storage::Files& files,const storage::Keys& keys,bool classic);
 [[nodiscard]] WaveVisualDefinition standard_tutorial_definition(bool storm_seal_equipped=false);
+struct BallStoryEncounter {
+    int wolf_health=30, wolf_attack=15, wolf_speed=115;
+    int elemental_health=20, elemental_attack=4, elemental_speed=95;
+    int elemental_heal=10, heal_cooldown=4, guard_cooldown=4;
+};
+[[nodiscard]] WaveVisualDefinition ball_story_encounter_definition(const BallStoryEncounter&, bool storm_seal_equipped=false);
 class TutorialSession {
  WaveVisualSession session_;
+ bool ball_story_=false;
  bool intro_=true;std::size_t lesson_=0;std::vector<std::string> notes_;
  VisualResult observe(VisualResult result);
 public:
  explicit TutorialSession(bool storm_seal_equipped=false):session_(standard_tutorial_definition(storm_seal_equipped)){}
+ TutorialSession(const BallStoryEncounter& encounter,bool storm_seal_equipped)
+     :session_(ball_story_encounter_definition(encounter,storm_seal_equipped)),ball_story_(true){}
  VisualState state()const{return session_.state();}
  WaveHud hud()const{return session_.hud();}
  bool finished()const{return session_.finished();}

@@ -2,23 +2,41 @@
 
 #include <exception>
 
+FProbeAuthoredPhase AProbeBattleDraft::ExportPhase() const
+{
+    FProbeAuthoredPhase phase;
+    phase.Waves=Waves;
+    phase.ActionLimit=ActionLimit;
+    phase.RestoreTeam=RestoreTeamBetweenWaves;
+    return phase;
+}
+
 std::unique_ptr<rpg::presentation::WaveVisualSession> AProbeBattleDraft::BuildPreview() const
 {
-    if(Waves.IsEmpty() || ActionLimit<1 || ActionLimit>200){
-        UE_LOG(LogTemp,Warning,TEXT("Rascunho de Batalha: inclua uma onda e defina de 1 a 200 acoes."));
+    return ExportPhase().BuildPreview();
+}
+
+std::unique_ptr<rpg::presentation::WaveVisualSession> FProbeAuthoredPhase::BuildPreview() const
+{
+    if(Waves.IsEmpty() || Waves.Num()>5 || ActionLimit<1 || ActionLimit>200){
+        UE_LOG(LogTemp,Warning,TEXT("Rascunho de Batalha: use de 1 a 5 ondas e defina de 1 a 200 acoes."));
         return {};
     }
 
     const auto catalog=rpg::presentation::wave_lab_definition();
     auto definition=catalog;
-    definition.stage.id=TCHAR_TO_UTF8(*GetName());
+    definition.stage.id="fase-autoria-local";
     definition.stage.encounters.clear();
     definition.loadouts.clear();
-    definition.stage.carry=RestoreTeamBetweenWaves?rpg::CarryPolicy::RestoreTeam:rpg::CarryPolicy::PreserveHealth;
+    if(RestoreTeam){
+        definition.stage.carry=rpg::CarryPolicy::RestoreTeam;
+        definition.stage.runtime_carry=rpg::RuntimeCarry::Reset;
+    }
     definition.stage.global_budget->max_actions=ActionLimit;
     for(int32 index=0;index<Waves.Num();++index){
         const auto& wave=Waves[index];
-        if(wave.Health<1 || wave.Attack<1){
+        if(wave.Health<1 || wave.Attack<1 ||
+            (wave.Enemy!=EProbeDraftEnemy::Eco1 && wave.Enemy!=EProbeDraftEnemy::Eco2)){
             UE_LOG(LogTemp,Warning,TEXT("Rascunho de Batalha: PV e ataque invalidos na onda %d."),index+1);
             return {};
         }

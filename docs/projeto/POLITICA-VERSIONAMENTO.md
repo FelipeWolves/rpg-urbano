@@ -13,3 +13,9 @@ Contos de um Lobo na Cidade / Mundus Lupis Disco. Revisão de **10/12/2026**. O 
 As regras de elegibilidade, autenticação e vínculo de apoiadores seguem na frente de distribuição. Quando o acesso Patreon for usado, o ID da conta poderá vincular a marca permanente **BETA_SUPPORTER**, preservada se houver reset de balanceamento na transição para produção. Recompensas e critérios de resgate serão definidos no contrato daquele lançamento.
 
 A r13 é a compilação Android com aceite funcional no celular. O EXE empacotado segue na r12. Ela usa o commit-base identificado no manifesto com as alterações locais. [Evidências e artefatos](VALIDACAO-PRE-ALFA-R12-2026-12-10.md). Os identificadores históricos dos atalhos e pacotes de teste permanecem associados às respectivas compilações. O novo portão de Alfa depende do [aceite registrado da Rota Dourada](ROTA-DOURADA-BOLA-PERDIDA.md). Os percentuais por área continuam no [painel da demo](PROGRESSO-GERAL.md).
+
+## Nomes dos novos pacotes locais
+
+Os [scripts de geração de versões](../../scripts/builds/README.md) usam `principal.base.progresso-maturidade-resumo`. `1.0.89-producao-ajuste-de-batalha` representa o ciclo principal 1, a base estável 0 e 89% do trabalho até a base 1.1.0. A maturidade segue os portões acima. O percentual é informado no planejamento, e a troca de base registra uma decisão do projeto.
+
+O nome de distribuição local, o número interno do APK e a estimativa ponderada da demo têm registros próprios. O script salva metadados, notas, hashes e logs da geração para apoiar a atualização da documentação após cada entrega.

@@ -1,5 +1,6 @@
 #include "ProbeArena.h"
 #include "ProbeSceneArt.h"
+#include "Algo/AnyOf.h"
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -14,6 +15,7 @@
 #include "Engine/DirectionalLight.h"
 #include "Components/DirectionalLightComponent.h"
 #include "Components/SkyAtmosphereComponent.h"
+#include "Components/VolumetricCloudComponent.h"
 #include "Engine/World.h"
 #include "Engine/TargetPoint.h"
 #include "EngineUtils.h"
@@ -24,9 +26,27 @@
 #include "Misc/CommandLine.h"
 #include "Misc/DateTime.h"
 #include "Misc/Parse.h"
+#if PLATFORM_ANDROID
+#include "HAL/IConsoleManager.h"
+#endif
 
 namespace {
 const FVector PlazaOrigin(18000,0,0);
+constexpr float HubPortraitFov=57.f;
+
+double HubMoonPhase()
+{
+    // Mean synodic cycle from the new moon of 2000-01-06 18:14 UTC.
+    constexpr double synodicDays=29.530588853;
+    const double cycles=(FDateTime::UtcNow()-FDateTime(2000,1,6,18,14)).GetTotalDays()/synodicDays;
+    return cycles-FMath::FloorToDouble(cycles);
+}
+
+UMaterialInterface* LoadPlazaFinish(const TCHAR* name)
+{
+    const FString path=FString::Printf(TEXT("/Game/Hub/SceneArt/M_%s_Plaza.M_%s_Plaza"),name,name);
+    return LoadObject<UMaterialInterface>(nullptr,*path);
+}
 struct AmbientSignal {
     FVector position;
     FLinearColor color;
@@ -38,18 +58,20 @@ const AmbientSignal AmbientSignals[]={
     {{120,105,220},{0.22f,0.82f,0.66f,1.f},7.2},
     {{385,1010,392},{0.88f,0.52f,0.21f,1.f},9.0},
 };
+using rpg::presentation::HubArea;
 struct DestinationAnchor {
     std::string_view id;
     FVector point;
+    HubArea area;
 };
 const DestinationAnchor DestinationAnchors[]={
-    {"terminal",{820,-55,555}},
-    {"library",{955,-890,540}},
-    {"lab-exp",{600,-1130,330}},
-    {"plaza",{-425,-345,175}},
-    {"games",{165,105,225}},
-    {"arena-pvp",{690,825,280}},
-    {"pub",{-160,880,52}},
+    {"terminal",{820,-55,555},HubArea::Center},
+    {"library",{955,-890,540},HubArea::Left},
+    {"lab-exp",{600,-1130,330},HubArea::Left},
+    {"plaza",{-425,-345,175},HubArea::Center},
+    {"games",{165,105,225},HubArea::Center},
+    {"arena-pvp",{690,825,280},HubArea::Right},
+    {"pub",{-160,880,52},HubArea::Right},
 };
 }
 
@@ -238,11 +260,14 @@ bool BuildHubGeometry(UWorld& world,TFunctionRef<UMaterialInterface*(FLinearColo
             volume(cube,{midpoint.X,midpoint.Y,midpoint.Z*0.5},{0.42,0.42,midpoint.Z/100});
         }
     }
-    // Skyline blocks and planters provide depth references during the camera move.
-    current=pavement;
+    // Keep the distant facades cooler and less saturated than the plaza.
+    current=finish({0.105f,0.15f,0.21f},0.89f);
     for(int i=0;i<7;++i){
         const double height=5.0+(i%3)*1.4;
-        volume(cube,{1970.0+(i%2)*140,-1500.0+i*500,height*50},{2.8,3.1,height});
+        const double x=1970.0+(i%2)*140;
+        const double y=-1500.0+i*500;
+        volume(cube,{x,y,height*50},{2.8,3.1,height});
+        volume(cube,{x+24,y,height*100+35},{1.85,2.04,0.70});
     }
     current=foliage;
     for(double y:{-660.,580.}){
@@ -250,7 +275,9 @@ bool BuildHubGeometry(UWorld& world,TFunctionRef<UMaterialInterface*(FLinearColo
         volume(cylinder,{145,y,108},{0.21,0.21,1.5});
         volume(cylinder,{145,y,205},{1.3,1.3,0.85});
     }
+    current=finish({0.14f,0.18f,0.23f},0.87f);
     volume(cube,{1600,980,360},{4,5,7.2});
+    volume(cube,{1630,980,748},{2.8,3.9,0.56});
     for(int32 index=0;index<UE_ARRAY_COUNT(AmbientSignals);++index){
         const auto& signal=AmbientSignals[index];
         current=finish(signal.color,0.58f);
@@ -264,6 +291,7 @@ bool BuildHubGeometry(UWorld& world,TFunctionRef<UMaterialInterface*(FLinearColo
             component->SetMobility(EComponentMobility::Movable);
             component->SetIntensity(65000.f);
             component->SetAttenuationRadius(3800.f);
+            component->SetCastShadows(false);
         }
     }
     return true;
@@ -294,11 +322,14 @@ bool BuildEditableHub(UWorld& world)
     auto* camera=world.SpawnActor<ACameraActor>(PlazaOrigin+FVector(-760,0,530),FRotator(-12,0,0));
     if(!camera){return false;}
     camera->SetActorLabel(TEXT("Vista de referência do Hub"));
+    AddProbePlazaWeatherMarkers(world,PlazaOrigin);
     return true;
 }
 #endif
 namespace {
-void BuildHubExteriorDetails(UWorld& world,TFunctionRef<UMaterialInterface*(FLinearColor,float)> finish)
+void BuildHubExteriorDetails(UWorld& world,TFunctionRef<UMaterialInterface*(FLinearColor,float)> finish,
+    TObjectPtr<UMaterialInstanceDynamic>& fountainWater,TObjectPtr<UMaterialInstanceDynamic>& plazaStone,
+    FProbePlazaWeather& plazaWeather)
 {
     auto* cube=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cube.Cube"));
     auto* cylinder=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
@@ -311,19 +342,21 @@ void BuildHubExteriorDetails(UWorld& world,TFunctionRef<UMaterialInterface*(FLin
     details->AddInstanceComponent(root);
     root->RegisterComponent();
     details->SetActorLocation(PlazaOrigin);
-    const auto group=[&](UStaticMesh* mesh,FLinearColor color,float roughness){
+    plazaWeather.Initialize(*details,*cube,*cylinder,*sphere,finish);
+    const auto group=[&](UStaticMesh* mesh,FLinearColor color,float roughness,UMaterialInterface* material=nullptr){
         auto* parts=NewObject<UInstancedStaticMeshComponent>(details);
         details->AddInstanceComponent(parts);
         parts->SetupAttachment(root);
         parts->SetStaticMesh(mesh);
         parts->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-        if(auto* material=finish(color,roughness)){parts->SetMaterial(0,material);}
+        if(!material){material=finish(color,roughness);}
+        if(material){parts->SetMaterial(0,material);}
         parts->RegisterComponent();
         return parts;
     };
     auto* limestone=group(cube,{0.72f,0.58f,0.41f},0.82f);
-    auto* palePavers=group(cube,{0.42f,0.39f,0.35f},0.66f);
-    auto* darkPavers=group(cube,{0.34f,0.34f,0.33f},0.69f);
+    auto* palePavers=group(cube,{0.35f,0.36f,0.35f},0.79f);
+    auto* darkPavers=group(cube,{0.285f,0.31f,0.33f},0.85f);
     auto* iron=group(cube,{0.065f,0.085f,0.09f},0.45f);
     auto* brass=group(cube,{0.71f,0.41f,0.12f},0.36f);
     auto* lampGlass=group(cube,{1.f,0.70f,0.34f},0.24f);
@@ -331,32 +364,105 @@ void BuildHubExteriorDetails(UWorld& world,TFunctionRef<UMaterialInterface*(FLin
     auto* oak=group(cube,{0.30f,0.15f,0.073f},0.72f);
     auto* wine=group(cube,{0.36f,0.073f,0.13f},0.91f);
     auto* canvas=group(cube,{0.76f,0.58f,0.33f},0.88f);
-    auto* bark=group(cylinder,{0.22f,0.13f,0.07f},0.92f);
-    auto* leaves=group(sphere,{0.22f,0.36f,0.085f},0.88f);
     auto* brightLeaves=group(sphere,{0.40f,0.48f,0.11f},0.89f);
-    auto* blossoms=group(sphere,{0.57f,0.20f,0.39f},0.93f);
     auto* water=group(cylinder,{0.19f,0.53f,0.62f},0.15f);
     const auto put=[](UInstancedStaticMeshComponent* style,FVector point,FVector scale,FRotator rotation={}){
         style->AddInstance(FTransform(rotation,point,scale));
     };
+    // Fill the gaps behind the main skyline with a quieter, more distant silhouette.
+    auto* distantBuildings=group(cube,{0.17f,0.23f,0.30f},0.94f);
+    distantBuildings->SetCastShadow(false);
+    for(int32 index=0;index<23;++index){
+        const double height=270.0+54.0*((index*7)%5);
+        const double x=3360.0+180.0*(index%2);
+        const double y=-4950.0+450.0*index;
+        put(distantBuildings,{x,y,(height-1100.0)*0.5},{3.2,3.6+0.24*(index%3),(height+1100.0)/100.0});
+    }
     const auto onFacade=[&](UInstancedStaticMeshComponent* style,FVector origin,double yaw,FVector point,FVector scale){
         const FRotator rotation(0,yaw,0);
         put(style,origin+rotation.RotateVector(point),scale,rotation);
     };
 
-    // Paving joints are visible across the main terrace and around the fountain.
+    // Replace the central walk with the beveled stone kit, keeping the wider terrace in place.
+    auto* stone=LoadObject<UMaterialInterface>(nullptr,
+        TEXT("/Game/Hub/SceneArt/M_HubPedraPraca.M_HubPedraPraca"),nullptr,LOAD_NoWarn);
+    auto* slab=scene_art::Load(TEXT("HubLajePraca"));
+    const FBox slabBounds=slab?slab->GetBoundingBox():FBox(ForceInit);
+    UInstancedStaticMeshComponent* stonePavers=nullptr;
+    FVector slabScale=FVector::OneVector;
+    FVector slabTop=FVector::ZeroVector;
+    if(stone && slab && slabBounds.GetSize().GetMin()>UE_KINDA_SMALL_NUMBER){
+#if WITH_EDITOR
+        if(FApp::CanEverRender()){stone->EnsureIsComplete();}
+#endif
+        plazaStone=UMaterialInstanceDynamic::Create(stone,details);
+        stonePavers=group(slab,FLinearColor::White,0.85f,plazaStone.Get());
+        slabScale=FVector(106.8,101.4,3.6)/slabBounds.GetSize();
+        slabTop=FVector(slabBounds.GetCenter().X,slabBounds.GetCenter().Y,slabBounds.Max.Z)*slabScale;
+    }
+    int32 refinedTiles=0;
     for(int32 row=0;row<15;++row){
         for(int32 col=0;col<17;++col){
             const double x=-822+row*111.0;
             const double y=-1452+col*106.0+(row%2)*35.0;
             if((x<138 && y>570) || FVector2D(x+425,y+345).SizeSquared()<FMath::Square(153.0)){continue;}
-            put((row*17+col*11)%7<3?darkPavers:palePavers,{x,y,-0.5},{1.08,1.02,0.035});
+            const double walkCenter=FMath::GetMappedRangeValueClamped(FVector2D(-535,710),FVector2D(-345,-90),x);
+            if(stonePavers && row>0 && FMath::Abs(y-walkCenter)<245.0){
+                put(stonePavers,FVector(x,y,1.25)-slabTop,slabScale);
+                ++refinedTiles;
+            }else{
+                put((row*17+col*11)%7<3?darkPavers:palePavers,{x,y,-0.5},{1.08,1.02,0.035});
+            }
         }
     }
+    auto* animatedWater=LoadObject<UMaterialInterface>(nullptr,
+        TEXT("/Game/Hub/SceneArt/M_HubFountain_Water.M_HubFountain_Water"),nullptr,LOAD_NoWarn);
+    if(animatedWater){
+        fountainWater=UMaterialInstanceDynamic::Create(animatedWater,details);
+    }
+    auto* fountainFinish=fountainWater?static_cast<UMaterialInterface*>(fountainWater.Get()):LoadPlazaFinish(TEXT("HubFountain"));
     const bool hasFountain=scene_art::Place(*details,scene_art::Load(TEXT("HubFountain")),
-        {-425,-345,3},{320,320,250});
+        {-425,-345,3},{320,320,250},0.0,fountainFinish);
+    if(!hasFountain){fountainWater=nullptr;}
+    constexpr double treeLane=-480.0;
+    const bool hasRing=hasFountain && plazaStone && scene_art::Place(*details,
+        scene_art::Load(TEXT("HubAnelFontePraca")),{-425,-345,0},{388,388,4.2},0.0,plazaStone.Get());
+    const bool hasPlanter=plazaStone && scene_art::Place(*details,scene_art::Load(TEXT("HubCanteiroPraca")),
+        {145,treeLane,0},{132,132,62},0.0,plazaStone.Get(),1);
+    const bool hasGrate=stonePavers && scene_art::Place(*details,scene_art::Load(TEXT("HubGrelhaPraca")),
+        {510,-99,0},{36.5,59,2.0});
+    if(hasRing){
+        for(TActorIterator<AStaticMeshActor> part(&world);part;++part){
+            if(part->GetStaticMeshComponent()->GetStaticMesh()!=cube ||
+                !part->GetActorScale3D().Equals(FVector(0.69,0.69,0.08),0.002)){continue;}
+            const FVector location=part->GetActorLocation()-PlazaOrigin;
+            if(FMath::IsNearlyZero(location.Z,0.5) && location.X>=-575.5 && location.X<=-424.5 &&
+                location.Y>=-495.5 && location.Y<=-194.5){
+                part->SetActorHiddenInGame(true);
+            }
+        }
+    }
+    UE_LOG(LogTemp,Display,TEXT("LOBO_HUB_PLAZA_STONE paving=%d ring=%d planter=%d grate=%d"),
+        refinedTiles,hasRing,hasPlanter,hasGrate);
     const bool hasKiosk=scene_art::Place(*details,scene_art::Load(TEXT("HubKiosk")),
-        {210,105,3},{394,488,260});
+        {210,105,3},{394,488,260},0.0,LoadPlazaFinish(TEXT("HubKiosk")));
+    if(world.GetMapName().EndsWith(TEXT("EditableHub"))){
+        // Older editable maps contain the blockout at these generated positions.
+        // Keep hand-placed geometry and hide only matching placeholders during play.
+        const FVector fountainParts[]={{-425,-345,35},{-425,-345,94},{-425,-345,160},{-425,-345,68},{-425,-345,172}};
+        const FVector kioskParts[]={{205,105,100},{205,105,204},{205,105,181},{205,105,37}};
+        const auto at=[&](const AStaticMeshActor& actor,const FVector& point){
+            return actor.GetActorLocation().Equals(PlazaOrigin+point,0.5);
+        };
+        for(TActorIterator<AStaticMeshActor> part(&world);part;++part){
+            const UStaticMesh* mesh=part->GetStaticMeshComponent()->GetStaticMesh();
+            const bool primitive=mesh==cylinder;
+            const bool fountain=hasFountain && primitive && Algo::AnyOf(fountainParts,[&](const FVector& point){return at(**part,point);});
+            const bool kiosk=hasKiosk && ((primitive && Algo::AnyOf(kioskParts,[&](const FVector& point){return at(**part,point);})) ||
+                (mesh==cube && at(**part,{43,105,109})));
+            if(fountain || kiosk){part->SetActorHiddenInGame(true);}
+        }
+    }
     if(!hasFountain){
         put(water,{-425,-345,70},{2.38,2.38,0.027});
         put(water,{-425,-345,173},{1.39,1.39,0.023});
@@ -372,7 +478,7 @@ void BuildHubExteriorDetails(UWorld& world,TFunctionRef<UMaterialInterface*(FLin
     const FVector library(1120,-995,0);
     const FRotator libraryAngle(0,-35,0);
     const bool hasLibraryFacade=scene_art::Place(*details,scene_art::Load(TEXT("HubLibraryFacade")),
-        library+libraryAngle.RotateVector(FVector(-247,0,37)),{133,625,470},145);
+        library+libraryAngle.RotateVector(FVector(-247,0,37)),{133,625,470},145,LoadPlazaFinish(TEXT("HubLibraryFacade")));
     if(hasFountain && hasKiosk && hasLibraryFacade){
         UE_LOG(LogTemp,Display,TEXT("HUB_SCENE_ART_READY"));
     }
@@ -457,13 +563,69 @@ void BuildHubExteriorDetails(UWorld& world,TFunctionRef<UMaterialInterface*(FLin
         put(iron,{-432,y,-56},{0.065,0.73,0.051});
     }
 
-    for(const FVector tree:{FVector(-703,-965,0),FVector(455,-765,0),FVector(490,670,0),FVector(330,1262,0)}){
-        put(bark,tree+FVector(0,0,117),{0.32,0.32,2.35});
-        for(int32 crown=0;crown<7;++crown){
-            const double angle=crown*UE_TWO_PI/7.0;
-            const FVector offset(FMath::Cos(angle)*76,FMath::Sin(angle)*76,231+(crown%3)*28.0);
-            auto* canopy=tree.Y>400 && crown%2==0?blossoms:crown%3==0?brightLeaves:leaves;
-            put(canopy,tree+offset,{1.52,1.41,1.24});
+    struct TreePlacement {
+        FVector foot;
+        FVector size;
+        double yaw;
+    };
+    const TreePlacement trees[]={
+        {{145,treeLane,62},{295,305,356},28},
+        {{145,580,62},{289,304,338},-132},
+        {{-703,-965,0},{328,359,443},96},
+        {{455,-765,0},{318,286,381},-54},
+        {{490,670,0},{340,280,395},154},
+        {{330,1262,0},{298,323,373},-19}
+    };
+    auto* treeMesh=scene_art::Load(TEXT("HubPracaArvore"));
+    const FBox treeBounds=treeMesh?treeMesh->GetBoundingBox():FBox(ForceInit);
+    if(treeMesh && treeBounds.GetSize().GetMin()>UE_KINDA_SMALL_NUMBER){
+#if WITH_EDITOR
+        if(FApp::CanEverRender()){
+            for(const auto& slot:treeMesh->GetStaticMaterials()){
+                if(auto* material=slot.MaterialInterface.Get()){material->EnsureIsComplete();}
+            }
+        }
+#endif
+        auto* instances=NewObject<UInstancedStaticMeshComponent>(details);
+        details->AddInstanceComponent(instances);
+        instances->SetupAttachment(root);
+        instances->SetStaticMesh(treeMesh);
+        instances->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        const FVector pivot(treeBounds.GetCenter().X,treeBounds.GetCenter().Y,treeBounds.Min.Z);
+        for(const auto& tree:trees){
+            const FVector scale=tree.size/treeBounds.GetSize();
+            const FRotator rotation(0,tree.yaw,0);
+            put(instances,tree.foot-rotation.RotateVector(pivot*scale),scale,rotation);
+        }
+        instances->RegisterComponent();
+        plazaWeather.BindTrees(*instances);
+        // Older maps contain cylinders for the two trees that sit in planters.
+        for(TActorIterator<AStaticMeshActor> part(&world);part;++part){
+            if(part->GetStaticMeshComponent()->GetStaticMesh()!=cylinder){continue;}
+            const FVector position=part->GetActorLocation()-PlazaOrigin;
+            if(position.Equals(FVector(145,-660,32),0.5)){
+                if(hasPlanter){part->SetActorHiddenInGame(true);}
+                else{part->SetActorLocation(PlazaOrigin+FVector(145,treeLane,32));}
+            }
+            for(const double y:{-660.0,580.0}){
+                if(position.Equals(FVector(145,y,108),0.5) || position.Equals(FVector(145,y,205),0.5)){
+                    part->SetActorHiddenInGame(true);
+                    break;
+                }
+            }
+        }
+        UE_LOG(LogTemp,Display,TEXT("HUB_PLAZA_TREES_READY count=%d"),instances->GetInstanceCount());
+    }else{
+        auto* bark=group(cylinder,{0.22f,0.13f,0.07f},0.92f);
+        auto* leaves=group(sphere,{0.22f,0.36f,0.085f},0.88f);
+        for(const auto& tree:trees){plazaWeather.AddLeafSource(tree.foot);}
+        for(const auto& tree:MakeArrayView(trees).RightChop(2)){
+            put(bark,tree.foot+FVector(0,0,117),{0.32,0.32,2.35});
+            for(int32 crown=0;crown<7;++crown){
+                const double angle=crown*UE_TWO_PI/7.0;
+                const FVector offset(FMath::Cos(angle)*76,FMath::Sin(angle)*76,231+(crown%3)*28.0);
+                put(crown%3==0?brightLeaves:leaves,tree.foot+offset,{1.52,1.41,1.24});
+            }
         }
     }
     for(const FVector lamp:{FVector(-710,-555,0),FVector(50,-620,0),FVector(386,562,0),FVector(-420,886,-150)}){
@@ -482,11 +644,7 @@ bool AProbeArenaHUD::UpdateHub3D(bool focused)
         Hub3DConfigured=true;
         Hub3DCamera=GetWorld()->SpawnActor<ACameraActor>();
         if(!Hub3DCamera){return false;}
-    auto* camera=Hub3DCamera->GetCameraComponent();
-    camera->SetAspectRatio(9.f/16.f);
-    camera->SetConstraintAspectRatio(focused && Canvas->SizeX>Canvas->SizeY*9.0/16.0);
-    camera->SetFieldOfView(focused?46.f:55.f);
-        Hub3DCamera->GetCameraComponent()->SetFieldOfView(75);
+
         const auto finish=[&](FLinearColor color,float roughness){
             auto* parent=LoadObject<UMaterialInterface>(nullptr,TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
             FLinearColor defaultColor;
@@ -511,7 +669,7 @@ bool AProbeArenaHUD::UpdateHub3D(bool focused)
         if(!GetWorld()->GetMapName().EndsWith(TEXT("EditableHub"))){
             if(!BuildHubGeometry(*GetWorld(),finish)){return false;}
         }
-        BuildHubExteriorDetails(*GetWorld(),finish);
+        BuildHubExteriorDetails(*GetWorld(),finish,HubFountainWater,HubPlazaStone,HubPlazaWeather);
         APointLight* light=nullptr;
         double nearest=FMath::Square(3800.0);
         for(TActorIterator<APointLight> it(GetWorld());it;++it){
@@ -546,6 +704,7 @@ bool AProbeArenaHUD::UpdateHub3D(bool focused)
         }
         TActorIterator<ASkyAtmosphere> sky(GetWorld());
         if(!sky){GetWorld()->SpawnActor<ASkyAtmosphere>();}
+        CreateHubSky();
         if(HubSun){
             HubSunBaseRotation=HubSun->GetActorRotation();
             HubSunBaseColor=HubSun->FindComponentByClass<UDirectionalLightComponent>()->GetLightColor();
@@ -564,7 +723,7 @@ bool AProbeArenaHUD::UpdateHub3D(bool focused)
     auto* camera=Hub3DCamera->GetCameraComponent();
     camera->SetAspectRatio(9.f/16.f);
     camera->SetConstraintAspectRatio(focused && Canvas->SizeX>Canvas->SizeY*9.0/16.0);
-    camera->SetFieldOfView(focused?46.f:55.f);
+    camera->SetFieldOfView(focused?HubPortraitFov:55.f);
     if(PlayerOwner->GetViewTarget()!=Hub3DCamera){
         Hub3DOriginalCamera=PlayerOwner->GetViewTarget();
         PlayerOwner->SetViewTarget(Hub3DCamera);
@@ -659,8 +818,12 @@ bool AProbeArenaHUD::UpdateHub3D(bool focused)
     const double terminalSide=TerminalSector==HubArea::Left?-1.0:TerminalSector==HubArea::Right?1.0:0.0;
     TerminalCameraSide=HubReducedMotion?terminalSide:FMath::FInterpTo(
         TerminalCameraSide,terminalSide,static_cast<double>(GetWorld()->GetDeltaSeconds()),6.0);
-    const FVector eye=FMath::Lerp(FVector(focused?-930:-1360,Hub3DSide*470,545),FVector(390,-82+TerminalCameraSide*125,318),blend);
-    const FVector look=FMath::Lerp(FVector(785,Hub3DSide*850,focused?235:130),FVector(960,TerminalCameraSide*180,275),blend);
+    const double centerWeight=focused?1.0-FMath::Abs(Hub3DSide):0.0;
+    const FVector plazaEye(focused?-1060-250*centerWeight:-1520,Hub3DSide*470-150*centerWeight,
+        focused?298.0-22.0*centerWeight:305.0);
+    const FVector plazaLook(785,Hub3DSide*850-62*centerWeight,focused?368.0:380.0);
+    const FVector eye=FMath::Lerp(plazaEye,FVector(390,-82+TerminalCameraSide*125,318),blend);
+    const FVector look=FMath::Lerp(plazaLook,FVector(960,TerminalCameraSide*180,275),blend);
     Hub3DCamera->SetActorLocationAndRotation(PlazaOrigin+eye,(look-eye).Rotation());
     return true;
 }
@@ -668,6 +831,7 @@ bool AProbeArenaHUD::UpdateHub3D(bool focused)
 void AProbeArenaHUD::RestoreHub3DCamera()
 {
     HideTerminalWorldDock();
+    HubPlazaWeather.Hide();
     RestoreHubSun();
     if(Hub3DCamera && PlayerOwner->GetViewTarget()==Hub3DCamera && IsValid(Hub3DOriginalCamera)){
         PlayerOwner->SetViewTarget(Hub3DOriginalCamera);
@@ -676,8 +840,40 @@ void AProbeArenaHUD::RestoreHub3DCamera()
     }
 }
 
+void AProbeArenaHUD::CreateHubSky()
+{
+    auto* material=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Hub/SceneArt/M_HubSky.M_HubSky"));
+    auto* sphere=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+    if(!material || !sphere){return;}
+#if WITH_EDITOR
+    if(FApp::CanEverRender()){material->EnsureIsComplete();}
+#endif
+    auto* dome=GetWorld()->SpawnActor<AStaticMeshActor>(PlazaOrigin,FRotator::ZeroRotator);
+    if(!dome){return;}
+    auto* mesh=dome->GetStaticMeshComponent();
+    mesh->SetMobility(EComponentMobility::Movable);
+    mesh->SetStaticMesh(sphere);
+    mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    mesh->SetCastShadow(false);
+    dome->SetActorScale3D(FVector(1000.0));
+    dome->SetActorHiddenInGame(true);
+    HubSkyMaterial=mesh->CreateDynamicMaterialInstance(0,material);
+    if(!HubSkyMaterial){dome->Destroy();return;}
+    HubSkyDome=dome;
+    for(TActorIterator<AVolumetricCloud> cloud(GetWorld());cloud;++cloud){
+        if(!cloud->IsHidden()){HubOriginalClouds.Add(*cloud);}
+    }
+    UE_LOG(LogTemp,Display,TEXT("HUB_SKY_DOME_READY"));
+}
+
 void AProbeArenaHUD::RestoreHubSun()
 {
+    if(HubSkyDome && !HubSkyDome->IsHidden()){
+        HubSkyDome->SetActorHiddenInGame(true);
+        for(const auto& cloud:HubOriginalClouds){
+            if(auto* actor=cloud.Get()){actor->SetActorHiddenInGame(false);}
+        }
+    }
     if(!HubSunInUse || !HubSun){return;}
     HubSunInUse=false;
     HubSun->SetActorRotation(HubSunBaseRotation);
@@ -694,31 +890,69 @@ void AProbeArenaHUD::UpdateHub3DAtmosphere()
         FRotator sunAngle;
         float exposure;
         float saturation;
+        float fill;
     };
     static const Lighting periods[]={
-        {{1.f,0.68f,0.43f},0.61f,{-11,-110,0},-0.55f,1.02f},
-        {{1.f,1.f,1.f},1.f,{-48,-35,0},0.f,1.f},
-        {{1.f,0.47f,0.24f},0.48f,{-8,110,0},-0.80f,1.08f},
-        {{0.48f,0.65f,1.f},0.21f,{5,125,0},-0.75f,0.83f}
+        {{1.f,0.73f,0.51f},0.61f,{-16,-110,0},-0.45f,1.02f,0.63f},
+        {{1.f,0.93f,0.82f},0.91f,{-40,-42,0},-0.10f,1.f,0.78f},
+        {{1.f,0.56f,0.34f},0.48f,{-13,110,0},-0.60f,1.04f,0.58f},
+        {{0.53f,0.70f,1.f},0.24f,{3,125,0},-0.32f,0.90f,0.67f}
     };
     const int32 timePeriod=ResolveHubTimePeriod();
     const auto& period=periods[timePeriod-1];
 #if PLATFORM_ANDROID || PLATFORM_IOS
     // Mobile QA uses a different exposure response from the desktop renderer.
     static const float mobileSun[]={1.6f,2.3f,1.35f,0.55f};
-    static const float mobileFill[]={0.19f,0.21f,0.17f,0.085f};
+    static const float mobileFill[]={0.20f,0.21f,0.18f,0.15f};
 #endif
     const float weather=HubWeatherPreview==2?1.f:HubWeatherPreview==1?0.55f:0.f;
     const float blend=HubReducedMotion?1.f:FMath::Clamp(GetWorld()->GetDeltaSeconds()*4.f,0.f,1.f);
     HubRainAmount=FMath::Lerp(HubRainAmount,weather,blend);
+    if(HubPlazaStone){
+        const float wetnessSpeed=HubRainAmount>HubStoneWetness?1.6f:0.24f;
+        HubStoneWetness=HubReducedMotion?HubRainAmount:
+            FMath::FInterpTo(HubStoneWetness,HubRainAmount,GetWorld()->GetDeltaSeconds(),wetnessSpeed);
+        HubPlazaStone->SetScalarParameterValue(TEXT("Umidade"),HubStoneWetness);
+    }
+    if(!HubReducedMotion && Flow.screen()==rpg::presentation::UiScreen::Hub){
+        HubAmbientElapsed+=GetWorld()->GetDeltaSeconds();
+    }
+    if(HubFountainWater){
+        HubFountainWater->SetScalarParameterValue(TEXT("MotionSeconds"),HubAmbientElapsed);
+    }
+
+    if(Flow.screen()==rpg::presentation::UiScreen::Hub){
+        int32 quality=2;
+#if PLATFORM_ANDROID
+        static const auto* effects=IConsoleManager::Get().FindConsoleVariable(TEXT("sg.EffectsQuality"));
+        quality=effects?effects->GetInt():1;
+#endif
+        HubPlazaWeather.Update(GetWorld()->GetDeltaSeconds(),HubRainAmount,HubReducedMotion,quality);
+    }else{
+        HubPlazaWeather.Hide();
+    }
+
+    if(HubSkyDome && HubSkyMaterial){
+        if(HubSkyDome->IsHidden()){
+            HubSkyDome->SetActorHiddenInGame(false);
+            for(const auto& cloud:HubOriginalClouds){
+                if(auto* actor=cloud.Get()){actor->SetActorHiddenInGame(true);}
+            }
+        }
+        static const FVector2D skyProfiles[]={{0.52,0.62},{1.0,0.0},{0.38,0.86},{0.0,0.0}};
+        HubSkyLighting=FMath::Lerp(HubSkyLighting,skyProfiles[timePeriod-1],static_cast<double>(blend));
+        HubSkyMaterial->SetScalarParameterValue(TEXT("Daylight"),static_cast<float>(HubSkyLighting.X));
+        HubSkyMaterial->SetScalarParameterValue(TEXT("Warmth"),static_cast<float>(HubSkyLighting.Y));
+        HubSkyMaterial->SetScalarParameterValue(TEXT("Weather"),HubRainAmount);
+        const FVector2D cloudOffset=HubPlazaWeather.GetCloudOffset();
+        HubSkyMaterial->SetVectorParameterValue(TEXT("PlazaCloudOffset"),FLinearColor(cloudOffset.X,cloudOffset.Y,0,0));
+        HubSkyMaterial->SetScalarParameterValue(TEXT("MoonPhase"),static_cast<float>(HubMoonPhase()));
+    }
 
     if(HubSun){
         HubSunInUse=true;
         auto* sun=HubSun->FindComponentByClass<UDirectionalLightComponent>();
-        FRotator sunAngle=period.sunAngle;
-#if PLATFORM_ANDROID || PLATFORM_IOS
-        if(timePeriod==4){sunAngle=FRotator(-28,125,0);}
-#endif
+        const FRotator sunAngle=period.sunAngle;
         const auto currentAngle=HubSun->GetActorRotation();
         if(!currentAngle.Equals(sunAngle,0.08f)){
             const auto angle=FQuat::Slerp(currentAngle.Quaternion(),sunAngle.Quaternion(),blend);
@@ -728,7 +962,7 @@ void AProbeArenaHUD::UpdateHub3DAtmosphere()
         const float lux=mobileSun[timePeriod-1]*(1.f-weather*0.65f);
 #else
         const float daylight=FMath::Max(5.f,HubSunBaseIntensity);
-        const float lux=daylight*period.intensity*(1.f-weather*0.86f);
+        const float lux=daylight*period.intensity*(1.f-weather*0.65f);
 #endif
         if(!FMath::IsNearlyEqual(sun->Intensity,lux,0.01f)){
             sun->SetIntensity(FMath::Lerp(sun->Intensity,lux,blend));
@@ -745,7 +979,11 @@ void AProbeArenaHUD::UpdateHub3DAtmosphere()
     if(!atmosphere.bOverride_ColorSaturation){atmosphere.ColorSaturation=FVector4(1,1,1,1);}
     atmosphere.bOverride_AutoExposureBias=true;
     atmosphere.bOverride_ColorSaturation=true;
-    atmosphere.AutoExposureBias=FMath::Lerp(atmosphere.AutoExposureBias,period.exposure-weather*1.10f,blend);
+    atmosphere.bOverride_BloomIntensity=true;
+    atmosphere.BloomIntensity=0.22f;
+    atmosphere.bOverride_MotionBlurAmount=true;
+    atmosphere.MotionBlurAmount=0.f;
+    atmosphere.AutoExposureBias=FMath::Lerp(atmosphere.AutoExposureBias,period.exposure-weather*0.64f,blend);
     atmosphere.ColorSaturation.W=FMath::Lerp(atmosphere.ColorSaturation.W,
         double(period.saturation*(1.f-weather*0.33f)),double(blend));
 
@@ -753,9 +991,10 @@ void AProbeArenaHUD::UpdateHub3DAtmosphere()
 #if PLATFORM_ANDROID || PLATFORM_IOS
         const float target=HubAtmosphereBaseIntensity*mobileFill[timePeriod-1]*(1.f-weather*0.38f);
 #else
-        const float target=HubAtmosphereBaseIntensity*period.intensity*(1.f-weather*0.47f);
+        const float target=HubAtmosphereBaseIntensity*period.fill*(1.f-weather*0.47f);
 #endif
-        const auto color=HubAtmosphereBaseColor*FMath::Lerp(period.light,FLinearColor(0.56f,0.72f,1.f),weather*0.65f);
+        const FLinearColor plazaFill=timePeriod==4?FLinearColor(1.f,0.67f,0.39f):FLinearColor(0.78f,0.87f,1.f);
+        const auto color=HubAtmosphereBaseColor*FMath::Lerp(plazaFill,FLinearColor(0.56f,0.72f,1.f),weather*0.65f);
         if(!FMath::IsNearlyEqual(HubAtmosphereLight->Intensity,target,0.5f)){
             HubAtmosphereLight->SetIntensity(FMath::Lerp(HubAtmosphereLight->Intensity,target,blend));
         }
@@ -768,8 +1007,8 @@ void AProbeArenaHUD::DrawHub3DWeather(const rpg::presentation::Rect& scene)
 {
     if(scene.width<32 || scene.height<32){return;}
 
-    if(ResolveHubTimePeriod()==4){
-        // Keep celestial details in the sky above the buildings as the camera pans.
+    if(!HubSkyMaterial && ResolveHubTimePeriod()==4){
+        // Fallback celestial details for a project without the sky material.
         const float visibility=FMath::Clamp(1.f-HubRainAmount*1.65f,0.f,1.f);
         if(visibility>0.01f){
             const double skyHeight=scene.height*0.24;
@@ -782,10 +1021,7 @@ void AProbeArenaHUD::DrawHub3DWeather(const rpg::presentation::Rect& scene)
                 DrawRect(FLinearColor(0.78f,0.87f,1.f,visibility*(index%11==0?0.82f:0.42f)),
                     x,y,size,size);
             }
-            // Mean synodic cycle from the new moon of 2000-01-06 18:14 UTC.
-            constexpr double synodicDays=29.530588853;
-            const double cycles=(FDateTime::UtcNow()-FDateTime(2000,1,6,18,14)).GetTotalDays()/synodicDays;
-            const double phase=cycles-FMath::FloorToDouble(cycles);
+            const double phase=HubMoonPhase();
             const double terminator=FMath::Cos(phase*UE_TWO_PI);
             const double centerX=scene.x+scene.width*(0.74-Hub3DSide*0.14);
             const double centerY=scene.y+skyHeight*0.50;
@@ -803,20 +1039,10 @@ void AProbeArenaHUD::DrawHub3DWeather(const rpg::presentation::Rect& scene)
             }
         }
     }
-    if(HubRainAmount<0.01f){return;}
-    const float speed=0.72f+0.58f*HubRainAmount;
-    const double time=HubReducedMotion?0.0:GetWorld()->GetTimeSeconds()*speed;
-    const float length=FMath::Lerp(9.f,30.f,HubRainAmount);
-    const float drift=length*(0.24f+0.24f*HubRainAmount);
-    const int32 strokes=FMath::RoundToInt(146.f*HubRainAmount);
-    for(int32 i=0;i<strokes;++i){
-        const double x=scene.x+drift+FMath::Frac(i*0.61803398875)*(scene.width-drift);
-        const double y=scene.y+FMath::Frac(i*0.41421356237+time*(0.8+(i%5)*0.08))*(scene.height-length);
-        DrawLine(x,y,x-drift,y+length,FLinearColor(0.67f,0.77f,0.92f,0.38f*HubRainAmount),1.f);
-    }
+
 }
 
-const rpg::presentation::HubHotspot* AProbeArenaHUD::DrawHub3DScene(const rpg::presentation::Rect& scene)
+const rpg::presentation::HubHotspot* AProbeArenaHUD::DrawHub3DScene(const rpg::presentation::Rect& scene,bool focused)
 {
     using namespace rpg::presentation;
     if(Flow.screen()!=UiScreen::Hub || Hub3DApproach>0.01 || Hub3DLabelOpacity<=0.f){return nullptr;}
@@ -835,7 +1061,7 @@ const rpg::presentation::HubHotspot* AProbeArenaHUD::DrawHub3DScene(const rpg::p
         for(const auto& candidate:DestinationAnchors){
             if(candidate.id==link.id){anchor=&candidate;break;}
         }
-        if(!anchor){continue;}
+        if(!anchor || (focused && anchor->area!=HubArea)){continue;}
         FVector2D projected;
         const auto* placed=editableAnchors.Find(FName(UTF8_TO_TCHAR(link.id.c_str())));
         if(!PlayerOwner->ProjectWorldLocationToScreen(placed?*placed:PlazaOrigin+anchor->point,projected)){continue;}
@@ -845,10 +1071,20 @@ const rpg::presentation::HubHotspot* AProbeArenaHUD::DrawHub3DScene(const rpg::p
         const FString label=UTF8_TO_TCHAR(upper.c_str());
         float width=0,height=0;
         GetTextSize(label,width,height,HubLabelFont?HubLabelFont.Get():HubTitleFont.Get());
-        const auto target=minimum_target({point->x-width/2-12,point->y-24,width+24,48},scene);
+        constexpr double sideMargin=8.0;
+        if(scene.width<=48.0+2.0*sideMargin){continue;}
+        const Rect labelArea{scene.x+sideMargin,scene.y,scene.width-2.0*sideMargin,scene.height};
+        const float fittedScale=FMath::Min(1.f,static_cast<float>((labelArea.width-16.0)/FMath::Max(width,1.f)));
+        const float scale=(focused?0.76f:0.56f)*fittedScale;
+        const double labelWidth=width*scale;
+        // Give the Library sign clearance from the Terminal in the wide view.
+        const double labelCenterX=point->x-(!focused && anchor->area==HubArea::Left && link.id=="library"?26.0:0.0);
+        const double labelX=FMath::Clamp(labelCenterX-labelWidth/2.0,labelArea.x+8.0,labelArea.x+labelArea.width-labelWidth-8.0);
+        const double hitWidth=width*fittedScale+16.0;
+        const auto target=minimum_target({labelX+(labelWidth-hitWidth)/2.0,point->y-24.0,hitWidth,48.0},labelArea);
         if(!target){continue;}
         const bool hover=interactive && InputWindowActive && contains(*target,Input.x,Input.y);
-        DrawAnimatedHubLabel(link,index,label,point->x-width/2,point->y-height/2,1.f,width,height,hover,Hub3DLabelOpacity);
+        DrawAnimatedHubLabel(link,index,label,labelX,point->y-height*scale/2.0,scale,width,height,hover,Hub3DLabelOpacity);
         if(interactive && pointer_clicked(Input,*target)){return &link;}
     }
     return nullptr;

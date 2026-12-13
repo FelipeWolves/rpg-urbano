@@ -13,6 +13,7 @@
 #include "Engine/World.h"
 #include "Engine/Texture2D.h"
 #include "GameFramework/PlayerController.h"
+#include "Kismet/GameplayStatics.h"
 #include "HAL/FileManager.h"
 #include "ImageUtils.h"
 #include "InputCoreTypes.h"
@@ -22,19 +23,27 @@
 #include "Misc/ConfigCacheIni.h"
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
+#include "UnrealClient.h"
 #include "Misc/Guid.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 namespace {
 using namespace rpg::presentation;
 class UnrealSaveFiles final:public rpg::storage::Files {
- FString Root;bool Progress;
+ FString Root;bool Progress;FString LegacyRoot;
  FString Path(std::string_view key)const{return Root/UTF8_TO_TCHAR(std::string(key).c_str());}
 public:
- explicit UnrealSaveFiles(FString root,bool progress=false):Root(MoveTemp(root)),Progress(progress){}
+ explicit UnrealSaveFiles(FString root,bool progress=false,FString legacyRoot={}):
+     Root(MoveTemp(root)),Progress(progress),LegacyRoot(MoveTemp(legacyRoot)){}
  bool ensure_directory()override{return IFileManager::Get().MakeDirectory(*Root,true);}
  rpg::storage::ReadResult read(std::string_view key,std::size_t limit)override{
-  const auto path=Path(key);if(!IFileManager::Get().FileExists(*path)){return {};}
+  FString path=Path(key);
+  auto& files=IFileManager::Get();
+  if(!files.FileExists(*path)){
+      if(LegacyRoot.IsEmpty()){return {};}
+      path=LegacyRoot/UTF8_TO_TCHAR(std::string(key).c_str());
+      if(!files.FileExists(*path)){return {};}
+  }
   TUniquePtr<FArchive> file(IFileManager::Get().CreateFileReader(*path));const int64 size=file?file->TotalSize():-1;
   if(size<0||size>static_cast<int64>(limit)){return {rpg::storage::ReadState::Failed,{}};}
   if(!Progress){file.Reset();FString text;if(!FFileHelper::LoadFileToString(text,*path)){return {rpg::storage::ReadState::Failed,{}};}return {rpg::storage::ReadState::Ready,TCHAR_TO_UTF8(*text)};}
@@ -46,6 +55,15 @@ public:
  bool replace(std::string_view target,std::string_view temporary)override{return IFileManager::Get().Move(*Path(target),*Path(temporary),true,Progress,false,true);}
  void discard(std::string_view key)override{IFileManager::Get().Delete(*Path(key),false,false,true);}
 };
+UnrealSaveFiles StoryProgressFiles(const TCHAR* folder){
+    const FString legacy=FPaths::ProjectSavedDir()/folder;
+#if PLATFORM_ANDROID
+    // Scoped Android storage allows writes in the game's own files directory.
+    const FString appData=FPaths::ProjectPersistentDownloadDir();
+    if(!appData.IsEmpty()){return UnrealSaveFiles(appData/folder,true,legacy);}
+#endif
+    return UnrealSaveFiles(legacy,true);
+}
 rpg::storage::Keys StorageKeys(const FString& filename){
  const std::string name=TCHAR_TO_UTF8(*filename);const std::string id=TCHAR_TO_UTF8(*FGuid::NewGuid().ToString(EGuidFormats::Digits));
  return {name,name+".tmp-"+id,name+".bak",name+".invalid-"+id};
@@ -90,19 +108,118 @@ Device DeviceProfile(PresentationMode preference){
     return presentation_device(*mode,actual);
 }
 }
+UProbeAuthoringSave* UProbeAuthoringSave::Load()
+{
+    auto files=StoryProgressFiles(TEXT("Authoring"));
+    const auto keys=StorageKeys(TEXT("lobo-autoria-local-v1.sav"));
+    const auto data=rpg::storage::bounded_read(files,keys.primary,128*1024);
+    if(data.state==rpg::storage::ReadState::Missing){return NewObject<UProbeAuthoringSave>();}
+    if(data.state!=rpg::storage::ReadState::Ready){return nullptr;}
+    TArray<uint8> bytes;
+    bytes.Append(reinterpret_cast<const uint8*>(data.bytes.data()),static_cast<int32>(data.bytes.size()));
+    return Cast<UProbeAuthoringSave>(UGameplayStatics::LoadGameFromMemory(bytes));
+}
+
+bool UProbeAuthoringSave::Store()
+{
+    TArray<uint8> bytes;
+    if(!UGameplayStatics::SaveGameToMemory(this,bytes) || bytes.Num()>128*1024){return false;}
+    auto files=StoryProgressFiles(TEXT("Authoring"));
+    const auto keys=StorageKeys(TEXT("lobo-autoria-local-v1.sav"));
+    const std::string_view data(reinterpret_cast<const char*>(bytes.GetData()),bytes.Num());
+    if(!files.ensure_directory() || !files.write(keys.temporary,data) || !files.replace(keys.primary,keys.temporary)){
+        files.discard(keys.temporary);
+        return false;
+    }
+    return true;
+}
+
+namespace {
+constexpr std::string_view BallStoryCheckpointRecords[]={
+    "RPG_BALL_STORY 1\ncompleted 0\n",
+    "RPG_BALL_STORY 1\ncompleted 1\n",
+    "RPG_BALL_STORY 1\ncompleted 2\n"
+};
+
+int32 ReadBallStoryCheckpoint(UnrealSaveFiles& files,const rpg::storage::Keys& keys){
+    const auto record=rpg::storage::bounded_read(files,keys.primary,64);
+    if(record.state==rpg::storage::ReadState::Missing){return 0;}
+    if(record.state==rpg::storage::ReadState::Ready){
+        for(int32 i=0;i<UE_ARRAY_COUNT(BallStoryCheckpointRecords);++i){
+            if(record.bytes==BallStoryCheckpointRecords[i]){return i;}
+        }
+    }
+    return INDEX_NONE;
+}
+
+bool WriteBallStoryCheckpoint(UnrealSaveFiles& files,const rpg::storage::Keys& keys,int32 checkpoint){
+    if(!files.ensure_directory()){
+        UE_LOG(LogTemp,Warning,TEXT("BALL_STORY_SAVE_FAILED stage=%d operation=directory"),checkpoint);
+        return false;
+    }
+    if(!files.write(keys.temporary,BallStoryCheckpointRecords[checkpoint])){
+        UE_LOG(LogTemp,Warning,TEXT("BALL_STORY_SAVE_FAILED stage=%d operation=write"),checkpoint);
+    }else if(files.replace(keys.primary,keys.temporary)){
+        return true;
+    }else{
+        UE_LOG(LogTemp,Warning,TEXT("BALL_STORY_SAVE_FAILED stage=%d operation=replace"),checkpoint);
+    }
+    files.discard(keys.temporary);
+    return false;
+}
+}
+void AProbeArenaHUD::LoadBallStoryProgress(){
+    auto files=StoryProgressFiles(TEXT("Story"));
+    const auto checkpoint=ReadBallStoryCheckpoint(files,StorageKeys(TEXT("a-bola-perdida-v1.txt")));
+    BallStorySaveReadable=checkpoint!=INDEX_NONE;
+    BallStoryCompleted=FMath::Max(0,checkpoint);
+    BallStoryStatus=BallStorySaveReadable?TEXT(""):TEXT("Progresso indisponível. O arquivo foi preservado.");
+}
+bool AProbeArenaHUD::CompleteBallStoryStage(int32 stage){
+    auto files=StoryProgressFiles(TEXT("Story"));
+    const auto keys=StorageKeys(TEXT("a-bola-perdida-v1.txt"));
+    const auto checkpoint=ReadBallStoryCheckpoint(files,keys);
+    if(checkpoint==INDEX_NONE || stage<1 || stage>2 || stage>checkpoint+1){
+        BallStoryStatus=TEXT("Não foi possível salvar esta etapa.");
+        return false;
+    }
+    if(stage>checkpoint && !WriteBallStoryCheckpoint(files,keys,stage)){
+        BallStoryStatus=TEXT("Não foi possível salvar esta etapa. Você pode repeti-la.");
+        return false;
+    }
+    BallStoryCompleted=FMath::Max(checkpoint,stage);
+    BallStoryStatus=TEXT("Progresso salvo.");
+    UE_LOG(LogTemp,Display,TEXT("BALL_STORY_CHECKPOINT completed=%d"),BallStoryCompleted);
+    return true;
+}
+bool AProbeArenaHUD::ResetBallStoryPath(){
+    auto files=StoryProgressFiles(TEXT("Story"));
+    const auto keys=StorageKeys(TEXT("a-bola-perdida-v1.txt"));
+    const int32 checkpoint=ReadBallStoryCheckpoint(files,keys);
+    if(checkpoint==INDEX_NONE || (checkpoint>0 && !WriteBallStoryCheckpoint(files,keys,0))){
+        BallStoryStatus=TEXT("Não foi possível zerar o caminho.");
+        return false;
+    }
+    BallStoryCompleted=0;
+    BallStoryStatus=TEXT("Caminho zerado. A cena 01 está disponível.");
+    UE_LOG(LogTemp,Display,TEXT("BALL_STORY_RESET completed=0"));
+    return true;
+}
+
 void AProbeArenaHUD::LoadTutorialProgress(){
- try{UnrealSaveFiles files(FPaths::ProjectSavedDir()/TEXT("Tutorials"),true);TutorialCompleted=rpg::presentation::load_tutorial_completion(files,StorageKeys(TEXT("bola-perdida-v1.txt")));TutorialSaveStatus=TEXT("Conclusoes locais carregadas.");}
+ try{auto files=StoryProgressFiles(TEXT("Tutorials"));TutorialCompleted=rpg::presentation::load_tutorial_completion(files,StorageKeys(TEXT("bola-perdida-v1.txt")));TutorialSaveStatus=TEXT("Conclusoes locais carregadas.");}
  catch(const std::exception& e){TutorialSaveStatus=Text(e.what());}
  const auto keys=StorageKeys(TEXT("equipment-v1.txt"));
- UnrealSaveFiles files(FPaths::ProjectSavedDir()/TEXT("Tutorials"),true);
+ auto files=StoryProgressFiles(TEXT("Tutorials"));
  const auto record=rpg::storage::bounded_read(files,keys.primary,128);
  StormSealEquipped=record.state==rpg::storage::ReadState::Ready && record.bytes=="SLOT_SEAL=QA_STORM_SEAL\n";
  StormSealSaveReadable=record.state==rpg::storage::ReadState::Missing || StormSealEquipped ||
      (record.state==rpg::storage::ReadState::Ready && record.bytes=="SLOT_SEAL=\n");
 }
 void AProbeArenaHUD::RecordTutorialCompletion(bool classic){
- try{UnrealSaveFiles files(FPaths::ProjectSavedDir()/TEXT("Tutorials"),true);TutorialCompleted=rpg::presentation::record_tutorial_completion(files,StorageKeys(TEXT("bola-perdida-v1.txt")),classic);TutorialSaveStatus=TEXT("Conclusao salva em Saved/Tutorials/bola-perdida-v1.txt; sem moedas.");}
+ try{auto files=StoryProgressFiles(TEXT("Tutorials"));TutorialCompleted=rpg::presentation::record_tutorial_completion(files,StorageKeys(TEXT("bola-perdida-v1.txt")),classic);TutorialSaveStatus=TEXT("Conclusao salva em Saved/Tutorials/bola-perdida-v1.txt; sem moedas.");}
  catch(const std::exception& e){TutorialSaveStatus=Text(e.what());}
+ if(!classic && BallStoryBattleActive){CompleteBallStoryStage(2);}
 }
 void AProbeArenaHUD::LoadHubCatalog(){
     HubTexture=nullptr;HubLogo=nullptr;HubTitleFont=nullptr;HubBodyFont=nullptr;HubLinks.clear();
@@ -237,6 +354,14 @@ void AProbeArenaHUD::SavePresentationPreferences()
 }
 int32 AProbeArenaHUD::ResolveHubTimePeriod() const
 {
+#if WITH_EDITOR
+    static const int32 capturePeriod=[]{
+        int32 period=0;
+        FParse::Value(FCommandLine::Get(),TEXT("HubCapturePeriod="),period);
+        return period>=1 && period<=4?period:0;
+    }();
+    if(capturePeriod){return capturePeriod;}
+#endif
     if(HubTimePreview!=0){return HubTimePreview;}
     const int32 hour=FDateTime::Now().GetHour();
     if(hour<5 || hour>=19){return 4;}
@@ -514,6 +639,7 @@ void AProbeArenaHUD::EnterPveLab(rpg::presentation::PveLabKind kind){
 
 void AProbeArenaHUD::ReturnToHub(){
     if(Flow.screen()!=UiScreen::Hub && !Flow.return_hub()){return;}HasActionFeedback=false;Gesture.cancel();PopupLines.Empty();SelectedSlot=0;SelectedTarget.Empty();
+    if(AuthoringBattle!=EAuthoringBattle::None){ReturnFromAuthoredBattle();return;}
     if(PubQaBattle){
         const auto result=PubQaBattle->observation();
         const bool victory=result.finished && result.objective_met;
@@ -539,6 +665,12 @@ void AProbeArenaHUD::ReturnToHub(){
     RitualFormationBattle.reset();
     DraftTitle.Reset();
     if(PveActive || WavesActive || SequenceActive || SharedActive || TutorialActive){Flow.acknowledge_new_attempt();PveActive=false;WavesActive=false;SequenceActive=false;SharedActive=false;TutorialActive=false;RefreshArenaActors();}
+    if(BallStoryBattleActive){
+        BallStoryBattleActive=false;
+        Flow.open_location();
+        Pointer.cancel_until_release();
+        return;
+    }
     if(BossGalleryBattle){
         BossGalleryBattle=false;
         if(Flow.open_location()){OpenBossGallery();}
@@ -695,6 +827,21 @@ bool AProbeArenaHUD::ShowHubNavigation(const Rect& first,const Rect& last,bool p
 void AProbeArenaHUD::DrawHub(){
     EnforceMobilePortrait();
     if(Canvas->SizeX<1 || Canvas->SizeY<1){return;}
+#if WITH_EDITOR
+    static const bool captureAreaApplied=[this]{
+        FString area;
+        if(FParse::Value(FCommandLine::Get(),TEXT("HubCaptureArea="),area)){
+            HubArea=area.Equals(TEXT("Left"),ESearchCase::IgnoreCase)?HubArea::Left:
+                area.Equals(TEXT("Right"),ESearchCase::IgnoreCase)?HubArea::Right:HubArea::Center;
+            HubView=HubView::Focused;
+        }
+        int32 weather=0;
+        if(FParse::Value(FCommandLine::Get(),TEXT("HubCaptureWeather="),weather)){
+            HubWeatherPreview=FMath::Clamp(weather,0,2);
+        }
+        return true;
+    }();
+#endif
     const bool focused3D=HubView==HubView::Focused || (HubView==HubView::Auto &&
         (DeviceProfile(Preferences.mode)==Device::Mobile || Canvas->SizeX/float(Canvas->SizeY)<HubAspectThreshold));
     const bool libraryScene=AtlasQaOpen && Flow.screen()==UiScreen::Location && Library3DEnabled &&
@@ -707,6 +854,58 @@ void AProbeArenaHUD::DrawHub(){
     const auto framePlan=plan_hub_frame({static_cast<uint32>(Canvas->SizeX),static_cast<uint32>(Canvas->SizeY)},0,HubInsets);
     if(!framePlan){DrawText(TEXT("Amplie a janela ou reduza as margens simuladas."),FColor::White,8,20);return;}
     const auto& layout=*framePlan;
+    Rect controls=layout.safe;
+    if(preview3D && focused3D){
+        const double width=FMath::Min(static_cast<double>(Canvas->SizeX),Canvas->SizeY*9.0/16.0);
+        const double left=(Canvas->SizeX-width)*0.5;
+        controls.x=FMath::Max(controls.x,left);
+        controls.width=FMath::Min(layout.safe.x+layout.safe.width,left+width)-controls.x;
+    }
+    const double actionPadding=FMath::Clamp(controls.width*0.04,4.0,12.0);
+    const double actionWidth=FMath::Min(160.0,(controls.width-3.0*actionPadding)*0.5);
+    const double firstAction=controls.x+actionPadding;
+    const double secondAction=firstAction+actionWidth+actionPadding;
+#if WITH_EDITOR
+    static FString portraitCapture;
+    static const bool capturePortrait=FParse::Value(FCommandLine::Get(),TEXT("StoryPortraitCapture="),portraitCapture);
+    if(capturePortrait){
+        static int32 frames=0;
+        if(frames==0){
+            int32 line=1;
+            FParse::Value(FCommandLine::Get(),TEXT("StoryPortraitLine="),line);
+            if(!OpenBallStoryScene(FParse::Param(FCommandLine::Get(),TEXT("StoryPortraitField")))){
+                FPlatformMisc::RequestExitWithStatus(false,1);
+                return;
+            }
+            BallStoryIndex=FMath::Clamp(line-1,0,BallStoryLines.Num()-1);
+            FString actor;
+            if(FParse::Value(FCommandLine::Get(),TEXT("StoryPortraitActor="),actor) && StoryPortraits.Contains(actor)){
+                BallStoryLines[BallStoryIndex].Actor=actor;
+                LoadStoryPortraitArt(actor);
+            }
+        }
+        DrawBallStoryScene(layout.safe);
+        switch(++frames){
+        case 38:
+            FScreenshotRequest::RequestScreenshot(portraitCapture,false,false);
+            break;
+        case 77:
+            if(FString later;FParse::Value(FCommandLine::Get(),TEXT("StoryPortraitLater="),later)){
+                FScreenshotRequest::RequestScreenshot(later,false,false);
+            }
+            break;
+        }
+        return;
+    }
+    if(FParse::Param(FCommandLine::Get(),TEXT("StoryMapCapture"))){
+        DrawBallStoryMap(layout.safe);
+        static int32 mapFrames=0;
+        if(++mapFrames==12){
+            FScreenshotRequest::RequestScreenshot(FPaths::ProjectSavedDir()/TEXT("A-Bola-Perdida-Mapa.png"),false,false);
+        }
+        return;
+    }
+#endif
     const float mx=static_cast<float>(Input.x),my=static_cast<float>(Input.y);
     const bool clicked=Input.tap;
     const auto button=[&](const Rect& rect,const FString& label){
@@ -740,6 +939,14 @@ void AProbeArenaHUD::DrawHub(){
         HideTerminalWorldDock();
         if(StoryQaPilotOpen){DrawStoryQa(layout.safe);}
         else{DrawStoryShelf(layout.safe);}
+#if WITH_EDITOR
+        static FString returnCapture;
+        static const bool captureReturn=FParse::Value(FCommandLine::Get(),TEXT("BallStoryReturnCapture="),returnCapture);
+        static int32 returnFrames=0;
+        if(captureReturn && BallStoryCompleted==2 && StoryShelfChapter && ++returnFrames==15){
+            FScreenshotRequest::RequestScreenshot(returnCapture,false,false);
+        }
+#endif
         return;
     }
     if(Flow.screen()==UiScreen::Hub && FParse::Param(FCommandLine::Get(),TEXT("StoryQA"))){
@@ -898,14 +1105,14 @@ void AProbeArenaHUD::DrawHub(){
     DrawText(HubTitle,HubCyan.ToFColorSRGB(),static_cast<float>(layout.header.x+68),static_cast<float>(layout.header.y+4),HubTitleFont);
     DrawText(TEXT("CODINOME: ")+HubCodename,FColor::White,static_cast<float>(layout.header.x+68),static_cast<float>(layout.header.y+28),HubBodyFont,0.75f);
     if(Flow.screen()==UiScreen::Options){DrawPreferences();return;}
-    if(Flow.screen()==UiScreen::Hub && button({layout.safe.x+12,layout.header.y+112,160,48},Hub3DEnabled?TEXT("Voltar ao panorama"):TEXT("Ver hub 3D"))){
+    if(Flow.screen()==UiScreen::Hub && button({firstAction,layout.header.y+112,actionWidth,48},Hub3DEnabled?TEXT("Voltar ao panorama"):TEXT("Ver hub 3D"))){
         Hub3DEnabled=!Hub3DEnabled;
         if(!Hub3DEnabled){RestoreHub3DCamera();}
         Pointer.cancel_until_release();
         return;
     }
-    if(Flow.screen()==UiScreen::Hub && button({layout.safe.x+184,layout.header.y+60,160,48},TEXT("Rever abertura"))){Message=TEXT("Preparando abertura local...");StartIntro();return;}
-    if(Flow.screen()==UiScreen::Hub && button({layout.safe.x+12,layout.header.y+60,160,48},TEXT("Equipe / Save"))){
+    if(Flow.screen()==UiScreen::Hub && button({secondAction,layout.header.y+60,actionWidth,48},TEXT("Rever abertura"))){Message=TEXT("Preparando abertura local...");StartIntro();return;}
+    if(Flow.screen()==UiScreen::Hub && button({firstAction,layout.header.y+60,actionWidth,48},TEXT("Equipe / Save"))){
         if(Flow.new_attempt_required()){Session.reset();Flow.acknowledge_new_attempt();}
         TeamFormationsOpen=false;TeamMenuPage=0;HubPanelPage=0;DraftTeam=Session.team().selected;TeamStatus=TEXT("Seleção atual. Aplicar inicia nova tentativa; salvar usa a equipe já aplicada.");Flow.open_team();return;
     }
@@ -1058,8 +1265,13 @@ void AProbeArenaHUD::DrawHub(){
         TerminalCameraSide=TerminalSector==HubArea::Left?-1.0:TerminalSector==HubArea::Right?1.0:0.0;
         HubPanelPage=0;TerminalNav.show_first_lab_page();TerminalFirstTicket=0;TerminalNav.close_labs();Flow.open_location();
     };
+#if !UE_BUILD_SHIPPING
+    if(Flow.screen()==UiScreen::Hub && button({firstAction,layout.header.y+164,actionWidth,48},TEXT("Editar jogo"))){
+        AuthoringStatus.Reset();AuthoringPanel=EAuthoringPanel::Menu;HideHubNavigation();Pointer.cancel_until_release();return;
+    }
+#endif
     if(!TutorialCompleted.standard && Flow.screen()==UiScreen::Hub && layout.safe.width>=350 &&
-        button({layout.safe.x+184,layout.header.y+112,160,48},TEXT("Começar história"))){
+        button({secondAction,layout.header.y+112,actionWidth,48},TEXT("Começar história"))){
         for(const auto& link:HubLinks){
             if(link.route==HubRoute::Terminal){openDestination(link);Pointer.cancel_until_release();return;}
         }
@@ -1079,7 +1291,7 @@ void AProbeArenaHUD::DrawHub(){
             visibleScene.height=bottom-visibleScene.y;
         }
         DrawHub3DWeather(visibleScene);
-        if(const auto* destination=DrawHub3DScene(visibleScene)){openDestination(*destination);return;}
+        if(const auto* destination=DrawHub3DScene(visibleScene,focused3D)){openDestination(*destination);return;}
     }
     if(!preview3D && PanoramaLabelOpacity>0.f) for(std::size_t index=0;index<HubLinks.size();++index){
         const auto& link=HubLinks[index];
@@ -1120,10 +1332,106 @@ void AProbeArenaHUD::DrawHub(){
     }
     if(navClick(4,TEXT("Opções"))){Flow.open_options();HideHubNavigation();}
     HubNavigationAction=INDEX_NONE;
+#if WITH_EDITOR
+    static FString capturePath;
+    static const bool capture=FParse::Value(FCommandLine::Get(),TEXT("HubCapture="),capturePath);
+    static FString laterCapturePath;
+    static const bool laterCapture=FParse::Value(FCommandLine::Get(),TEXT("HubCaptureLater="),laterCapturePath);
+    static int32 captureFrames=0;
+    if(capture && preview3D && Flow.screen()==UiScreen::Hub){
+        ++captureFrames;
+        if(captureFrames==90){FScreenshotRequest::RequestScreenshot(capturePath,true,false);}
+        if(laterCapture && captureFrames==240){FScreenshotRequest::RequestScreenshot(laterCapturePath,true,false);}
+    }
+#endif
 }
 
 
 
+
+bool AProbeArenaHUD::SaveStormSealEquipment(bool equip){
+    if(!TutorialCompleted.standard || !StormSealSaveReadable){return false;}
+    const auto keys=StorageKeys(TEXT("equipment-v1.txt"));
+    auto files=StoryProgressFiles(TEXT("Tutorials"));
+    const std::string_view record=equip?"SLOT_SEAL=QA_STORM_SEAL\n":"SLOT_SEAL=\n";
+    if(!files.ensure_directory() || !files.write(keys.temporary,record) || !files.replace(keys.primary,keys.temporary)){
+        files.discard(keys.temporary);
+        TutorialInventoryStatus=TEXT("Não foi possível salvar a alteração.");
+        return false;
+    }
+    StormSealEquipped=equip;
+    TutorialInventoryStatus=equip?TEXT("Equipamento salvo."):TEXT("Selo devolvido ao inventário.");
+    UE_LOG(LogTemp,Display,TEXT("TUTORIAL_SEAL_EQUIPPED %d"),equip?1:0);
+    return true;
+}
+
+#if WITH_EDITOR
+void AProbeArenaHUD::RunBallStorySmoke(bool reopen){
+    const auto done=[](bool passed){
+        UE_LOG(LogTemp,Display,TEXT("BALL_STORY_SMOKE passed=%d"),passed?1:0);
+        FString capture;
+        if(!passed || !FParse::Value(FCommandLine::Get(),TEXT("BallStoryReturnCapture="),capture)){
+            FPlatformMisc::RequestExitWithStatus(false,passed?0:1);
+        }
+    };
+    LoadBallStoryProgress();
+    if(FParse::Param(FCommandLine::Get(),TEXT("BallStoryResetSmoke"))){
+        if(BallStoryCompleted!=2 || !TutorialCompleted.standard || !StormSealEquipped || !ResetBallStoryPath()){
+            done(false);return;
+        }
+        LoadBallStoryProgress();
+        done(BallStorySaveReadable && BallStoryCompleted==0 && TutorialCompleted.standard && StormSealEquipped);
+        return;
+    }
+    if(FParse::Param(FCommandLine::Get(),TEXT("BallStoryResetReopen"))){
+        const bool restored=BallStorySaveReadable && BallStoryCompleted==0 && TutorialCompleted.standard && StormSealEquipped;
+        UE_LOG(LogTemp,Display,TEXT("BALL_STORY_RESET_REOPEN completed=%d seal=%d"),BallStoryCompleted,StormSealEquipped);
+        done(restored);
+        return;
+    }
+    if(reopen){
+        if(BallStoryCompleted!=2 || !TutorialCompleted.standard || !StormSealEquipped ||
+           !StartStandardTutorial(true)){done(false);return;}
+        const auto view=Tutorial->state();
+        const auto ally=std::ranges::find_if(view.combat.battle.fighters,[](const rpg::Fighter& fighter){
+            return fighter.definition.id=="CHAR_FELIPE_JOVEM";
+        });
+        const bool bonus=ally!=view.combat.battle.fighters.end() && ally->definition.max_health==31;
+        UE_LOG(LogTemp,Display,TEXT("BALL_STORY_REOPEN stage=%d seal=%d bonus=%d"),BallStoryCompleted,StormSealEquipped,bonus);
+        done(bonus);
+        return;
+    }
+    if(BallStoryCompleted!=0 || TutorialCompleted.standard || !Flow.open_location() ||
+       !OpenBallStoryScene() || !CompleteBallStoryStage(1) || !OpenBallStoryScene(true)){
+        done(false);return;
+    }
+    BallStoryIndex=INDEX_NONE;
+    StoryQaOpen=true;
+    StoryShelfBook=1;
+    StoryShelfChapter=0;
+    for(int32 attempt=0;attempt<2;++attempt){
+        if(!StartStandardTutorial(true)){done(false);return;}
+        Tutorial->acknowledge();
+        for(int32 step=0;step<20 && !ActiveFinished();++step){
+            const auto view=ActiveState();
+            const auto result=view.automatic?StepActiveBattle():SubmitActiveSlot(view.revision,1,"ELEMENTAL_VENTO");
+            if(!result.accepted()){done(false);return;}
+            ShowActionFeedback(result);
+        }
+        if(!Tutorial->hud().objective_met || BallStoryCompleted!=2 || !TutorialCompleted.standard ||
+           !Flow.finish() || !SaveStormSealEquipment(true)){done(false);return;}
+        ReturnToHub();
+        LoadBallStoryProgress();
+        const bool onMap=Flow.screen()==rpg::presentation::UiScreen::Location &&
+            StoryQaOpen && StoryShelfBook==1 && StoryShelfChapter &&
+            story_chapters(1)[*StoryShelfChapter].id=="a-bola-perdida" && !BallStoryBattleActive;
+        if(!onMap || !BallStorySaveReadable || BallStoryCompleted!=2 ||
+           BallStoryHitAt<0 || BallStoryGuardAt<0 || BallStoryHealAt<0){done(false);return;}
+        UE_LOG(LogTemp,Display,TEXT("BALL_STORY_MAP_RETURN saved=%d hit=1 guard=1 heal=1"),BallStoryCompleted);
+    }
+    done(true);
+}
+#endif
 
 void AProbeArenaHUD::DrawTutorialInventory(bool fromTutorial){
     const bool owned=TutorialCompleted.standard;
@@ -1146,18 +1454,7 @@ void AProbeArenaHUD::DrawTutorialInventory(bool fromTutorial){
         TutorialInventoryOpen=false;
         Pointer.cancel_until_release();
     }else if(action==2){
-        const auto keys=StorageKeys(TEXT("equipment-v1.txt"));
-        UnrealSaveFiles files(FPaths::ProjectSavedDir()/TEXT("Tutorials"),true);
-        const bool equip=!StormSealEquipped;
-        const std::string_view record=equip?"SLOT_SEAL=QA_STORM_SEAL\n":"SLOT_SEAL=\n";
-        if(files.ensure_directory() && files.write(keys.temporary,record) && files.replace(keys.primary,keys.temporary)){
-            StormSealEquipped=equip;
-            TutorialInventoryStatus=equip?TEXT("Equipamento salvo."):TEXT("Selo devolvido ao inventário.");
-            UE_LOG(LogTemp,Display,TEXT("TUTORIAL_SEAL_EQUIPPED %d"),equip?1:0);
-        }else{
-            files.discard(keys.temporary);
-            TutorialInventoryStatus=TEXT("Não foi possível salvar a alteração.");
-        }
+        SaveStormSealEquipment(!StormSealEquipped);
         Pointer.cancel_until_release();
     }
 }

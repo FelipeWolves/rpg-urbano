@@ -7,7 +7,9 @@
   "Plugins": [
     { "Name": "ContentBrowserAssetDataSource", "Enabled": true, "TargetAllowList": ["Editor"] },
     { "Name": "PropertyAccessEditor", "Enabled": true, "TargetAllowList": ["Editor"] },
+    { "Name": "AnimationData", "Enabled": true, "TargetAllowList": ["Editor"] },
     { "Name": "WmfMedia", "Enabled": true, "PlatformAllowList": ["Win64"] },
+    { "Name": "AndroidDeviceProfileSelector", "Enabled": true, "PlatformAllowList": ["Android"] },
     { "Name": "AndroidMedia", "Enabled": true, "PlatformAllowList": ["Android"] },
     { "Name": "AndroidPermission", "Enabled": true, "PlatformAllowList": ["Android"] }
   ],

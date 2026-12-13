@@ -1,5 +1,9 @@
 # Fila técnica do LOBO por blocos
 
+**11/12 · Candidata r15.** Chuva global e escoamento nas três alas concluídos no pacote. Em validação: os pontos de drenagem, o vento e o desempenho no Pixel 7 virtual e no S23 Ultra. Consulte o [registro da r15](VALIDACAO-ALFA-R15-2026-12-11.md).
+
+**11/12 · Candidata r14.** Chuva local, vento, copas e folhas integrados à praça. EXE e APK foram gerados na mesma revisão. Próximo aceite de AMB e HUB: conferir os perfis de GPU e a fluidez no Pixel 7 virtual e no S23 Ultra. Consulte o [registro da r14](VALIDACAO-ALFA-R14-2026-12-11.md).
+
 **Prioridade após a r13.** A [Rota Dourada de A Bola Perdida](ROTA-DOURADA-BOLA-PERDIDA.md) fechou o recorte 1-1/1-2 no celular, com persistência, recompensa única, selo equipado e bônus após reabrir. O próximo aceite é criar, salvar, reabrir e testar uma fase na Unreal. A legibilidade em tela pequena segue adiada.
 
 **10/12/2026 · v0.28-pre-alpha.** [Estimativa ponderada da demo: 55,72%](PROGRESSO-GERAL.md). Os contratos e IDs existentes seguem abaixo. A [direção da primeira sessão](DIRECAO-PRIMEIRA-SESSAO.md) governa a ordem de execução. Aceites históricos correspondem aos cortes indicados.
@@ -87,6 +91,7 @@ A montagem provisória pode começar com os recursos atuais. Malhas, rigs, clipe
 ## AUT-13
 
 - **Entregue.** Fila de eventos consumida pela HUD com ator, tipo de ação, fases e destaque dos alvos atingidos. A HUD mostra o nome de um alvo ou a quantidade quando houver vários.
+- **Corrida do elenco.** Clipes do Gib v02, Michel e Igor ligados à prévia de batalha. Clipe do Felipe disponível no Editor. Conferir a passada e o giro na arena e preparar a transição do Felipe para a Garra.
 - **Pode avançar.** Refinar sinais provisórios adicionais conforme a leitura da HUD em jogo.
 - **Validação.** Ações em área, efeitos, cancelamento, som opcional, outras proporções e Movimento Reduzido.
 - **Depende de material.** Rig, animações, VFX e áudio autorais para acabamento. [Eventos visuais](AUT-13-EVENTOS-VISUAIS.md).

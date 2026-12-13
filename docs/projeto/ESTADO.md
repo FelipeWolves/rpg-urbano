@@ -1,3 +1,7 @@
+> **11/12/2026 · candidata à Alfa r15.** Panorama e três focos compartilham a chuva e o escoamento do Hub. APK e EXE atualizados. Consulte o [registro da r15](VALIDACAO-ALFA-R15-2026-12-11.md) para evidências e aceites.
+
+> **11/12/2026 · candidata à Alfa r14.** EXE e APK produzidos a partir da mesma revisão com chuva, vento e folhagem do Hub. Consulte o [registro da r14](VALIDACAO-ALFA-R14-2026-12-11.md) para evidências e próximos aceites.
+
 > **30/11/2026 — progresso da Pré-Alfa.** A demo integrada foi reestimada em **42,90%** após a integração do Lobo 3D na batalha e o aceite da galeria do Atlas. Os pacotes Windows e Android ainda são da rodada anterior.
 
 > **28/11/2026 — revisão da Pré-Alfa.** A demo integrada foi reestimada em **34,60%**. O Terminal compartilhado, a História, a Biblioteca, as capas e o Quadro Negro estão integrados no recorte de QA. Retestes de jogo e conteúdo definitivo seguem em aberto.

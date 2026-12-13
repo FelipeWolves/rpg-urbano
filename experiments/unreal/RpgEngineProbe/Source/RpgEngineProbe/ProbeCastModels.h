@@ -7,6 +7,9 @@ struct FAtlasCharacter {
     const TCHAR* Mesh;
     const TCHAR* Animation;
 };
+inline constexpr FAtlasCharacter BallStoryWolf{TEXT("Jovem Lobo"),TEXT("Lobo"),TEXT("CHAR_FELIPE_JOVEM"),
+    TEXT("/Game/Characters/Lobo/Jovem/SK_LoboJovem.SK_LoboJovem"),TEXT("")};
+inline constexpr const TCHAR* BallStoryWolfRun=TEXT("/Game/Characters/Lobo/Jovem/AN_LoboJovem_Run.AN_LoboJovem_Run");
 inline constexpr FAtlasCharacter AtlasCharacters[]={
     {TEXT("Felipe / Lobo"),TEXT("Felipe"),TEXT("FELIPE"),
      TEXT("/Game/Characters/Lobo/Base/SK_Lobo_Base.SK_Lobo_Base"),TEXT("/Game/Characters/Lobo/Base/AN_Lobo_Base.AN_Lobo_Base")},

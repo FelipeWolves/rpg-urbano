@@ -155,6 +155,7 @@ struct Definition {
     std::string summoner_id;
     numeric::BasisPoints ap_reduction_resistance=0;
     std::uint32_t classic_max_sp=100;
+    std::uint32_t half_health_guard_cooldown=0;
     bool operator==(const Definition&) const = default;
 };
 
@@ -197,6 +198,8 @@ struct Fighter {
     int atb_ready_speed=0;
     std::uint32_t classic_sp=0;
     std::uint32_t classic_limit=0;
+    std::uint64_t passive_guard_expires=0;
+    std::uint64_t passive_guard_ready=0;
     bool operator==(const Fighter&) const = default;
 };
 

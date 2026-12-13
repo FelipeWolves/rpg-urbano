@@ -27,7 +27,7 @@ public class RpgEngineProbe : ModuleRules
         }
         PrivateDependencyModuleNames.AddRange(new string[] { "Json", "Slate", "SlateCore", "MediaAssets", "AudioMixer", "UMG", "WebBrowser" });
         if (target.bBuildEditor)
-            PrivateDependencyModuleNames.AddRange(new string[] { "UnrealEd", "UMGEditor", "Kismet" });
+            PrivateDependencyModuleNames.AddRange(new string[] { "UnrealEd", "UMGEditor", "Kismet", "PropertyEditor", "ToolMenus" });
         PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore" });
     }
 }

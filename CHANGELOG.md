@@ -1,5 +1,23 @@
 # Histórico
 
+## 2026-12-12 — Autoria dentro do jogo
+
+- O Hub e o mapa do conto dão acesso ao editor de fases. Os nós 03–10 aceitam publicação local e teste em batalha.
+- A vitrine de Kouryshuu ganhou edição de câmera, giro e efeitos com prévia.
+- Gravação, batalha e reabertura verificadas em duas execuções da prévia Windows. [Guia](docs/projeto/EDITOR-FASES-UNREAL.md).
+
+## 2026-12-11 — candidata interna à Alfa r15
+
+- Precipitação e escoamento nas três alas do Hub 3D, com captação nas coberturas, trilhos, degraus e piso.
+- As folhas passam a usar a posição das árvores como ponto de origem.
+- [Pacotes, verificações e roteiro de teste](docs/projeto/VALIDACAO-ALFA-R15-2026-12-11.md).
+
+## 2026-12-11 — candidata interna à Alfa r14
+
+- Praça do Hub com chuva em 3D, marquise, acúmulo e drenagem no piso e ondulações.
+- Vento comum para nuvens, copas e folhas. Perfil Android por GPU e modo Movimento Reduzido integrados ao recorte.
+- Windows e Android empacotados da mesma revisão. [Validação e critérios de aceite](docs/projeto/VALIDACAO-ALFA-R14-2026-12-11.md).
+
 ## 2026-12-10 — r13 e aceite da Rota Dourada
 
 - Corrigida a gravação de História no Android. O jogador confirmou o percurso 1-1/1-2, a retomada do progresso, o selo equipado, os 31 PV e a recompensa única.

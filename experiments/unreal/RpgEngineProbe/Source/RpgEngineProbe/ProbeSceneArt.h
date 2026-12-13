@@ -13,7 +13,7 @@ inline UStaticMesh* Load(const TCHAR* name)
     return LoadObject<UStaticMesh>(nullptr,*path,nullptr,LOAD_NoWarn);
 }
 
-inline bool Place(AActor& actor,UStaticMesh* mesh,FVector foot,FVector size,double yaw=0.0)
+inline bool Place(AActor& actor,UStaticMesh* mesh,FVector foot,FVector size,double yaw=0.0, UMaterialInterface* finish=nullptr, int32 finishSlot=0)
 {
     if(!mesh || !actor.GetRootComponent()){return false;}
     const FBox bounds=mesh->GetBoundingBox();
@@ -23,8 +23,10 @@ inline bool Place(AActor& actor,UStaticMesh* mesh,FVector foot,FVector size,doub
 #if WITH_EDITOR
     // These meshes are loaded on entry. Resolve editor preview shaders before the first draw.
     if(FApp::CanEverRender()){
-        for(const FStaticMaterial& slot:mesh->GetStaticMaterials()){
-            if(auto* material=slot.MaterialInterface.Get()){material->EnsureIsComplete();}
+        const auto& slots=mesh->GetStaticMaterials();
+        for(int32 index=0;index<slots.Num();++index){
+            auto* material=index==finishSlot && finish?finish:slots[index].MaterialInterface.Get();
+            if(material){material->EnsureIsComplete();}
         }
     }
 #endif
@@ -35,6 +37,7 @@ inline bool Place(AActor& actor,UStaticMesh* mesh,FVector foot,FVector size,doub
     actor.AddInstanceComponent(part);
     part->SetupAttachment(actor.GetRootComponent());
     part->SetStaticMesh(mesh);
+    if(finish){part->SetMaterial(finishSlot,finish);}
     part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     part->SetRelativeTransform(FTransform(rotation,foot-rotation.RotateVector(pivot*scale),scale));
     part->RegisterComponent();

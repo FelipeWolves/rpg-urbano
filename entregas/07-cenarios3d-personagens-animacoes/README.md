@@ -19,6 +19,8 @@ Nas fases de coleta de itens ou equipamentos, prever uma apresentação opcional
 
 ## Refinamento do Hub 3D, Biblioteca e Pub
 
+A [diretriz vigente de acabamento do Hub 3D](2026-12-11_diretriz-acabamento-hub-3d.md), de 11/12/2026, parte da praça em retrato com os modelos atuais. O Portão A cobre composição, materiais, iluminação e toque. O Portão B cobre movimento, desempenho e navegação.
+
 - **Hub 3D** — Fonte com escultura de lobo na Praça, quiosque de cúpula em Games e fachada com colunas e portas de madeira na Biblioteca.
 - **Biblioteca** — Estantes de carvalho, arcos de pedra e mesas com livros, pergaminhos e esfera armilar. A claraboia recebe as variações de luz e chuva já existentes.
 - **Pub** — Quadro negro de moldura rústica, balcão com garrafas e o conjunto de microfone e violão no palco à direita. O palco e a cortina são reaproveitados.

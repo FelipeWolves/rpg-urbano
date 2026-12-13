@@ -119,6 +119,10 @@ Mundus Lupis Disco / codinome LOBO; Cormorant Garamond + Lora, sem Cinzel. Dois 
 
 Filhote, Igor/Dálmata e Michel/Tigre Branco na pasta [recebidos](recebidos/). São três PNGs quadrados de 1254 × 1254 para as próximas integrações na HUD e no acervo. Conferir os IDs dos personagens ao vincular.
 
+## Referência para a praça do Hub 3D
+
+A arte panorâmica da tela inicial do LOBO é a referência para composição, arquitetura e atmosfera. A [diretriz de acabamento do Hub 3D](../07-cenarios3d-personagens-animacoes/2026-12-11_diretriz-acabamento-hub-3d.md) relaciona a arte aos recursos da Unreal e aos testes por etapa.
+
 ## Panorama do Pub
 
 A arte recebida em 29/11/2026 é usada na entrada do Pub pelos dois Hubs. Na visão focada, cada recorte exibe seu próprio acesso. O Quadro Negro abre as caçadas e o histórico. Bar e Performance ficam disponíveis para prévia da navegação.

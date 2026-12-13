@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "bola-perdida-1-2",
+  "wolfHealth": 30,
+  "wolfAttack": 15,
+  "wolfSpeed": 115,
+  "elementalHealth": 20,
+  "elementalAttack": 4,
+  "elementalSpeed": 95,
+  "elementalHeal": 10,
+  "healCooldown": 4,
+  "guardCooldown": 4
+}

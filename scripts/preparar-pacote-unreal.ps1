@@ -13,9 +13,9 @@ $run=Join-Path $packageRoot ([Guid]::NewGuid().ToString('N').Substring(0,8))
 $stage=Join-Path $run 'RpgEngineProbe'
 $boundary=[IO.Path]::GetFullPath($packageRoot)+[IO.Path]::DirectorySeparatorChar
 if(![IO.Path]::GetFullPath($stage).StartsWith($boundary,[StringComparison]::OrdinalIgnoreCase)){throw 'Invalid package staging boundary'}
-$files=@('RpgEngineProbe.uproject','Source/RpgEngineProbeEditor.Target.cs','Source/RpgEngineProbe.Target.cs','Source/RpgEngineProbe/RpgEngineProbe.Build.cs','Source/RpgEngineProbe/RpgEngineProbe.cpp','Source/RpgEngineProbe/ProbeArena.h','Source/RpgEngineProbe/ProbeArena.cpp','Source/RpgEngineProbe/ProbeHub.cpp','Source/RpgEngineProbe/ProbeAtlas.cpp','Source/RpgEngineProbe/ProbeStoryShelf.cpp','Source/RpgEngineProbe/ProbePub.cpp','Source/RpgEngineProbe/ProbeGames.cpp','Source/RpgEngineProbe/ProbeStoryVideo.cpp','Source/RpgEngineProbe/ProbeEquipment.cpp','Source/RpgEngineProbe/ProbeTerminal.cpp','Source/RpgEngineProbe/ProbeHub3D.cpp','Source/RpgEngineProbe/ProbeSceneArt.h','Source/RpgEngineProbe/ProbeCastModels.h','Source/RpgEngineProbe/ProbeTutorial.cpp','Source/RpgEngineProbe/ProbeMedia.cpp','Source/RpgEngineProbe/ProbeMarker.cpp','Source/RpgEngineProbe/CoreProbe.h','Source/RpgEngineProbe/CoreProbe.cpp','Source/RpgEngineProbe/RpgCoreProbeCommandlet.h','Source/RpgEngineProbe/RpgCoreProbeCommandlet.cpp','Config/DefaultEngine.ini','Config/Android/AndroidEngine.ini','Config/Android/AndroidDeviceProfiles.ini','Config/Android/AndroidGame.ini','Config/Android/AndroidInput.ini','Config/DefaultInput.ini','Config/DefaultEditorSettings.ini','Config/DefaultEditorPerProjectUserSettings.ini','Config/DefaultGame.ini','Content/PrototypeHub.umap')
+$files=@('RpgEngineProbe.uproject','Source/RpgEngineProbeEditor.Target.cs','Source/RpgEngineProbe.Target.cs','Source/RpgEngineProbe/RpgEngineProbe.Build.cs','Source/RpgEngineProbe/RpgEngineProbe.cpp','Source/RpgEngineProbe/ProbeAuthoring.cpp','Source/RpgEngineProbe/ProbeGameAuthoring.cpp','Source/RpgEngineProbe/BossGalleryWidget.h','Source/RpgEngineProbe/ProbeBattleDraft.h','Source/RpgEngineProbe/ProbeBattleDraft.cpp','Source/RpgEngineProbe/ProbeArena.h','Source/RpgEngineProbe/ProbeArena.cpp','Source/RpgEngineProbe/ProbeHub.cpp','Source/RpgEngineProbe/ProbeAtlas.cpp','Source/RpgEngineProbe/ProbeStoryShelf.cpp','Source/RpgEngineProbe/ProbePub.cpp','Source/RpgEngineProbe/ProbeGames.cpp','Source/RpgEngineProbe/ProbeStoryVideo.cpp','Source/RpgEngineProbe/ProbeEquipment.cpp','Source/RpgEngineProbe/ProbeTerminal.cpp','Source/RpgEngineProbe/ProbeHub3D.cpp','Source/RpgEngineProbe/ProbePlazaWeather.h','Source/RpgEngineProbe/ProbePlazaWeather.cpp','Source/RpgEngineProbe/ProbeSceneArt.h','Source/RpgEngineProbe/ProbeCastModels.h','Source/RpgEngineProbe/ProbeTutorial.cpp','Source/RpgEngineProbe/ProbeMedia.cpp','Source/RpgEngineProbe/ProbeMarker.cpp','Source/RpgEngineProbe/CoreProbe.h','Source/RpgEngineProbe/CoreProbe.cpp','Source/RpgEngineProbe/RpgCoreProbeCommandlet.h','Source/RpgEngineProbe/RpgCoreProbeCommandlet.cpp','Config/DefaultEngine.ini','Config/Android/AndroidEngine.ini','Config/Android/AndroidDeviceProfiles.ini','Config/Android/AndroidGame.ini','Config/Android/AndroidInput.ini','Config/DefaultInput.ini','Config/DefaultEditorSettings.ini','Config/DefaultEditorPerProjectUserSettings.ini','Config/DefaultGame.ini','Content/PrototypeHub.umap')
 $manifest=@()
-foreach($assetContent in @('Content/Characters/Lobo/Refino06','Content/Characters/Lobo/Base','Content/Characters/Elenco/Gib','Content/Characters/Elenco/Igor','Content/Characters/Elenco/Michel','Content/Hub/TerminalKit','Content/Characters/Kouryshuu')){
+foreach($assetContent in @('Content/Characters/Lobo/Refino06','Content/Characters/Lobo/Base','Content/Characters/Lobo/Jovem','Content/Characters/Elenco/Gib','Content/Characters/Elenco/GibV02','Content/Characters/Elenco/Igor','Content/Characters/Elenco/Michel','Content/Hub/TerminalKit','Content/Characters/Kouryshuu')){
     $assetSource=Join-Path (Join-Path $root 'experiments/unreal/RpgEngineProbe') $assetContent
     $files+=@(Get-ChildItem -LiteralPath $assetSource -Filter '*.uasset' -File | ForEach-Object { "$assetContent/$($_.Name)" })
 }
@@ -80,6 +80,31 @@ foreach($file in @('bg_home_dawn_clear.png','bg_home_day_rain.png','bg_home_day_
         $manifest+=@{Original=$source;StagedRelative="Content/Presentation/assets/runtime/hub/$file"}
     }
 }
+foreach($scene in @('bola-perdida-opening.json','bola-perdida-football.json','bola-perdida-wind.json')){
+    $relative="data/presentation/$scene"
+    $manifest+=@{Original=$relative;StagedRelative="Content/Presentation/$relative"}
+}
+$openingSource='entregas/07-cenarios3d-personagens-animacoes/recebidos/Livro 1/A bola Perdida'
+$openingArt=@{
+    'ceu-inicial.png'='ceu-retrato.png'
+    'Cena inicial-desk.png'='ceu-paisagem.png'
+    'Mapa A Bola Perdida.png'='mapa-retrato.png'
+    'Mapa A Bola Perdida-desk.png'='mapa-paisagem.png'
+}
+$fieldSource='entregas/07-cenarios3d-personagens-animacoes/recebidos/bg-a-bola-perdda'
+foreach($entry in @(@{Input='mobile';Output='retrato'},@{Input='desktop';Output='paisagem'})){
+    $asset="$fieldSource/campo-a-bola-perdida-campo-1-3-$($entry.Input).jpg"
+    if(Test-Path -LiteralPath (Join-Path $root $asset)){
+        $manifest+=@{Original=$asset;StagedRelative="Content/Presentation/assets/runtime/story/bola-perdida/campo-$($entry.Output).jpg"}
+    }
+}
+foreach($name in $openingArt.Keys){
+    $asset="$openingSource/$name"
+    if(Test-Path -LiteralPath (Join-Path $root $asset)){
+        $manifest+=@{Original=$asset;StagedRelative="Content/Presentation/assets/runtime/story/bola-perdida/$($openingArt[$name])"}
+    }
+}
+$manifest+=@(& (Join-Path $PSScriptRoot 'sincronizar-retratos-historia.ps1') -SomenteManifesto)
 $terminalArt='assets/runtime/hub/terminal-multimodal-2d.png'
 foreach($texture in @('title-face.png','title-halo.png','subtitle-face.png','subtitle-halo.png')){
     $relative="assets/runtime/hub/terminal-neon/$texture"

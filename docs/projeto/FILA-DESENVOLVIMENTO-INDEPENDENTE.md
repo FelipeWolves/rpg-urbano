@@ -3,7 +3,7 @@
 **10/12/2026.** A [fila técnica por blocos](2026-11-29_fila-tecnica-por-blocos_v01.md) é a referência para implementação e aceites. A [direção da primeira sessão](DIRECAO-PRIMEIRA-SESSAO.md) registra o que as referências mudaram no projeto.
 
 1. **ART / VIS / AUT-13** — avançar por partes no acabamento do Felipe. Jaqueta, nariz e olho já receberam um corte no Atlas. Próximos recortes são revisão do olhar em close, materiais restantes, repouso e A1.
-   - **Corrida do Jovem Lobo.** Adaptar o clipe de 1,25 s no lugar aos bípedes já integrados. Começar pelo Gib/Filhote v02 e depois verificar Felipe, Michel e Igor/Dálmata. Conferir contato dos pés com o chão, passada e orientação no esqueleto de cada um.
+   - **Corrida do Jovem Lobo · 11/12/2026.** Quatro clipes individuais de 1,25 s na Unreal, com passada alternada e raiz sem deslocamento horizontal conferidas no esqueleto. Gib/Filhote v02, Michel e Igor/Dálmata usam a corrida na ida e na volta da A1 na prévia do elenco. O teste automatizado da prévia Windows registrou impacto aceito e retorno à posição inicial para os três. O Editor usa o plugin nativo Animation Data para abrir os clipes e o repouso do Gib v02. Felipe mantém a Garra na A1 e tem a corrida disponível no Editor. Falta conferir o contato da sola e a fluidez visual na arena e preparar a transição do Felipe da corrida para a Garra.
 2. **HUB / VIS / EXP** — adiar a legibilidade em tela pequena para a rodada de acabamento. A entrada pela História até a 1-2 foi aprovada no celular.
 3. **SIS / CIC / LAB-QA · Aceito na r13** — vitória, selo único, equipamento, reabertura e bônus de 31 PV validados no celular.
 4. **LAB-PVE / ART / AUD** — prototipar o rig de combate do Kouryshuu. Trabalhar movimentos de preparo, ataque, reação e retorno.
@@ -63,6 +63,8 @@ Quatro módulos integrados ao Hub 3D e compilados para a prévia local. Próximo
 - A câmera lateral já desliza entre as áreas. A edição do mapa e o acabamento do percurso dependem da avaliação do usuário. A apresentação de combate pode avançar em paralelo.
 
 ### Evolução visual e interativa do Hub 3D — a fazer
+
+**11/12/2026 · HUB / VIS / ART / AMB.** Primeiro lote integrado à prévia Windows. A praça central ganhou novo enquadramento em retrato, materiais e luz de dia e à noite. O aceite visual em aparelho segue pendente. O Portão B inclui câmera mais baixa com aberturas para o céu, vento compartilhado por folhas e partículas e fluidez aceitável no Pixel 7 virtual, com acabamento conferido no S23 Ultra. A [diretriz de acabamento](../../entregas/07-cenarios3d-personagens-animacoes/2026-12-11_diretriz-acabamento-hub-3d.md) define a sequência e os aceites para leitura, movimento e desempenho no S23 Ultra.
 
 - **Cena e câmera.** Partir do molde atual, com a disposição espacial e as cores sólidas já existentes. Animar discretamente luzes, sinais, elementos distantes ou atmosfera. Refinar as transições já implementadas entre alas. Manter o panorama em telas largas e o foco com deslize em telas estreitas, respeitando a orientação vigente. Com Movimento Reduzido, trocar de enquadramento imediatamente e evitar balanço e animações ambientais que prejudiquem a leitura.
 - **Protagonista — adiado.** Quando retomado, adicionar presença e animação básica em reação à ala ativa ou ao foco em um destino. Prever uma representação leve para o modo de baixo desempenho.

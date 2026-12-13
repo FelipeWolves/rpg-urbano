@@ -28,6 +28,10 @@ O cálculo soma as notas multiplicadas pelos pesos e divide o resultado por 100.
 
 ## Onde testar
 
+- **Candidata r15.** APK e EXE com chuva global, escoamento entre níveis e vento nas seis árvores. A abertura Windows passou. A verificação física permanece na fila. Consulte o [registro da r15](VALIDACAO-ALFA-R15-2026-12-11.md).
+
+- A candidata interna **0.5.0-alpha r14** tem EXE e APK completos. O Hub recebeu chuva em 3D, vento e folhas. A confirmação física continua na fila. Consulte o [registro da r14](VALIDACAO-ALFA-R14-2026-12-11.md).
+
 - O Android usa a r13 com a correção de save. O EXE empacotado continua na r12. [Aceite da r13](ROTA-DOURADA-BOLA-PERDIDA.md) · [Arquivos da r12](VALIDACAO-PRE-ALFA-R12-2026-12-10.md)
 - Os atalhos históricos `version_pre_alfa_0.0.0.48.06-previa-windows.cmd` e `version_pre_alfa_0.0.0.48.06-previa-windows-retrato.cmd` abrem a prévia do projeto editável. As ferramentas de autoria estão em **Tools → LOBO**. [Guia da Unreal](EDITOR-FASES-UNREAL.md)
 

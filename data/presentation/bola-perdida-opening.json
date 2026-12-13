@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "bola-perdida-1-1",
+  "title": "Um estranho encontro",
+  "lines": [
+    {
+      "speaker": "Homem misterioso",
+      "expression": "corpo-inteiro",
+      "text": "Detesto sapato, me deixa muito humano... Pelo menos na minha opinião.",
+      "actor": "narrador"
+    },
+    {
+      "speaker": "Homem misterioso",
+      "expression": "sorrindo",
+      "text": "Sim, posso e não posso ser quem você acha que sou.",
+      "actor": "narrador"
+    },
+    {
+      "speaker": "Homem misterioso",
+      "expression": "neutra",
+      "text": "Sabe... Vim aqui para lhes contar uma história. Uma história até engraçada do meu ponto de vista...",
+      "actor": "narrador"
+    },
+    {
+      "speaker": "Homem misterioso",
+      "expression": "sem-graca",
+      "text": "Mas do de vocês... Vocês brigaram muito comigo por causa disso...",
+      "actor": "narrador"
+    },
+    {
+      "speaker": "Homem misterioso",
+      "expression": "neutra",
+      "text": "Deixe-me contar, ou mostrar, o que aconteceu naqueles dias...",
+      "actor": "narrador"
+    },
+    {
+      "speaker": "Homem misterioso",
+      "expression": "neutra",
+      "text": "Quando eu era mais novo, e a Terra, também.",
+      "actor": "narrador"
+    }
+  ]
+}

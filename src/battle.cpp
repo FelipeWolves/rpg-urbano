@@ -392,6 +392,7 @@ void Battle::close_action(const ActionContext& context, const std::vector<std::s
     for (const auto index : guarded) {
         auto& target = fighters_[index];
         target.guarding = false;
+        target.passive_guard_expires=0;
         if(rules_.timing==TimingProfile::ClassicATB){target.classic_limit=std::min(10000u,target.classic_limit+1200u);}
         events.push_back(Event{EventType::GuardConsumed, target.definition.id, {}, 0, round_, {}});
     }
@@ -475,6 +476,15 @@ void Battle::apply_damage(std::optional<std::size_t> emitter, std::size_t target
     }
     events.push_back(Event{type,emitter?fighters_[*emitter].definition.id:context.actor,target.definition.id,applied,round_,{}});
     if(report){report->absorbed=absorbed_total;report->health_damage=applied;report->overkill=target.health==0?std::max<numeric::Quantity>(0,power-health_before):0;events.back().hit=report;}
+    const auto guardCooldown=target.definition.half_health_guard_cooldown;
+    const auto halfHealth=target.definition.max_health/2;
+    if(guardCooldown && !target.guarding && target.health>0 && health_before>halfHealth &&
+       target.health<=halfHealth && target.natural_turns>=target.passive_guard_ready && !native_suppressed(target)){
+        target.guarding=true;
+        target.passive_guard_ready=target.natural_turns+guardCooldown;
+        target.passive_guard_expires=target.natural_turns+1;
+        events.push_back(Event{EventType::GuardSet,target.definition.id,{},0,round_,{}});
+    }
     if (prevented) {
         --prevention->charges;
         if (prevention->charges==0) {target.statuses.erase(prevention);}
@@ -847,6 +857,7 @@ ActionResult Battle::apply(const Action& action) {
     std::vector<PendingRevive> revives;
     if (action.type == ActionType::Guard) {
         fighters_[active_].guarding = true;
+        fighters_[active_].passive_guard_expires=0;
         if(classic){
             auto& unit=fighters_[active_];
             const auto maximum=unit.definition.classic_max_sp;
@@ -1057,8 +1068,10 @@ void Battle::advance(std::vector<Event>& events) {
     ++turn_id_;
     if (turn_kind_ == TurnKind::Natural) { originating_natural_turn_ = turn_id_; }
     auto& next = fighters_[active_];
-    if (next.guarding) {
+    if (next.guarding && (next.passive_guard_expires==0 ||
+        (turn_kind_==TurnKind::Natural && next.natural_turns>=next.passive_guard_expires))) {
         next.guarding = false;
+        next.passive_guard_expires=0;
         events.push_back(Event{EventType::GuardExpired, next.definition.id, {}, 0, round_, {}});
     }
     events.push_back(Event{EventType::TurnStarted, next.definition.id, {}, 0, round_, {}});

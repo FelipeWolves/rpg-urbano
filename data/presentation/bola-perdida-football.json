@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "bola-perdida-1-2",
+  "title": "O jogo de futebol",
+  "lines": [
+    {
+      "speaker": "Narrador",
+      "expression": "",
+      "text": "Sim... Mesmo tanto tempo atrás, eu já adorava esse esporte. E sim! Eu uso a palavra “adorava” para mostrar que sempre gostei de algo, desde criança.",
+      "actor": "narrador"
+    },
+    {
+      "speaker": "O jogo",
+      "cue": "kick",
+      "expression": "",
+      "text": "O garoto chuta a bola com força. O Lobo salta e consegue defendê-la, mas não consegue segurá-la. A bola ultrapassa os limites da nuvem."
+    },
+    {
+      "speaker": "Jovem Lobo",
+      "expression": "",
+      "text": "Xi... E agora?!",
+      "actor": "jovem-lobo"
+    },
+    {
+      "speaker": "Garoto",
+      "expression": "",
+      "text": "Ah... Agora a gente vai buscar!",
+      "actor": "garoto"
+    }
+  ]
+}

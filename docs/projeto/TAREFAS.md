@@ -1,5 +1,11 @@
 # Quadro vigente — 10/12/2026
 
+**12/12 · FUN / ENG / VIS.** Editor de fases e vitrine editável acessíveis pelo Hub na prévia. Publicação local para os nós 03–10 e reabertura aprovadas em automação Windows. Próximas etapas: aceite manual de navegação e autoria e extensão do catálogo. [Guia](EDITOR-FASES-UNREAL.md).
+
+**11/12 · HUB / VIS / ART / AMB.** R15 com chuva e drenagem nas quatro vistas do Hub. A verificação dos pontos de escoamento no Android e a avaliação de fluidez continuam abertas. Consulte o [registro da r15](VALIDACAO-ALFA-R15-2026-12-11.md).
+
+**11/12 · HUB / VIS / ART / AMB.** Piloto de chuva em 3D e vento entregue na r14. A próxima verificação do Hub é funcionamento, GPU e fluidez no virtual e no físico. Consulte o [registro da r14](VALIDACAO-ALFA-R14-2026-12-11.md).
+
 A [fila técnica por blocos](2026-11-29_fila-tecnica-por-blocos_v01.md) é a referência atual. A ordem e o estado de cada bloco estão na fila técnica. Consulte cada bloco para ver tarefas disponíveis, aceites e dependências. Abaixo ficam os registros anteriores.
 
 **Diretrizes de 04/12 · SIS / ENG / CIC / VIS.** O documento mestre do Clássico e da tela unificada entrou na fila. O primeiro recorte implementável é ATB determinístico com Wait/Active e regressão da base VIS-01.

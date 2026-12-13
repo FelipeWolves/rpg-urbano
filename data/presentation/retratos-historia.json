@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "characters": [
+    {
+      "id": "narrador",
+      "speakers": [
+        "Homem misterioso",
+        "Narrador"
+      ],
+      "image": "narrador.png",
+      "source": "narrador-a-bola-perdida.png",
+      "motion": "narrador",
+      "expressions": {
+        "neutra": {
+          "image": "narrador-neutro.png",
+          "source": "narrador-a-bola-perdida-face-neutra.png"
+        },
+        "sorrindo": {
+          "image": "narrador-sorrindo.png",
+          "source": "narrador-a-bola-perdida-sorrindo.png"
+        },
+        "sem-graca": {
+          "image": "narrador-sem-graca.png",
+          "source": "narrador-a-bola-perdida-sem-graca.png"
+        }
+      }
+    },
+    {
+      "id": "jovem-lobo",
+      "speakers": [
+        "Jovem Lobo"
+      ],
+      "image": "jovem-lobo-recorte.png",
+      "motion": "asas",
+      "fallback": {
+        "image": "jovem-lobo.png"
+      }
+    },
+    {
+      "id": "garoto",
+      "speakers": [
+        "Garoto"
+      ],
+      "image": "garoto.png",
+      "source": "menino1.png"
+    }
+  ]
+}

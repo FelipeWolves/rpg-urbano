@@ -1,0 +1,16 @@
+{
+  "Principal": 0,
+  "Base": 5,
+  "Progresso": 56,
+  "Maturidade": "alfa-candidata",
+  "Resumo": "Editor de fases e retratos 2D",
+  "Unreal": "D:/Unreal Engine/UE_5.8",
+  "Android": {
+    "Sdk": "D:/AndroidSDK",
+    "Ndk": "27.2.12479018",
+    "Java": "D:/AndroidJava/jdk-17.0.21.1+2",
+    "BuildTools": "36.0.0",
+    "ApkDeReferencia": "C:/LOBO/versoes/APK-anterior.apk"
+  },
+  "PowerShell": ""
+}

@@ -10,6 +10,8 @@
 #include <array>
 #include "rpg/startup_presentation.hpp"
 #include "rpg/hub_style.hpp"
+#include "ProbePlazaWeather.h"
+#include "ProbeBattleDraft.h"
 #include "ProbeArena.generated.h"
 UCLASS()
 class RPGENGINEPROBE_API AProbeArenaHUD : public AHUD
@@ -27,8 +29,10 @@ private:
     bool TutorialActive=false,SearchActive=false;
     rpg::presentation::TutorialCompletion TutorialCompleted;FString TutorialSaveStatus;
     void LoadTutorialProgress();
-    void StartStandardTutorial();
+    bool StartStandardTutorial(bool ballStory=false);
     void DrawTutorialInventory(bool fromTutorial);
+    bool SaveStormSealEquipment(bool equip);
+    void RunBallStorySmoke(bool reopen);
     bool TutorialInventoryOpen=false;
     bool StormSealEquipped=false;
     bool StormSealSaveReadable=true;
@@ -168,6 +172,44 @@ private:
     FReply OnStoryVideoCloseClicked();
     TSharedPtr<class SWidget> StoryVideoOverlay;
     void DrawStoryShelf(const rpg::presentation::Rect& safe);
+    bool OpenBallStoryScene(bool onField=false);
+    void DrawBallStoryScene(const rpg::presentation::Rect& safe);
+    void DrawBallStoryMap(const rpg::presentation::Rect& safe);
+    void LoadBallStoryProgress();
+    bool CompleteBallStoryStage(int32 stage);
+    bool ResetBallStoryPath();
+    bool BallStoryResetOpen=false;
+    int32 BallStoryCompleted=0;
+    bool BallStorySaveReadable=true, BallStoryBattleActive=false;
+    FString BallStoryStatus;
+    struct StoryPortraitRegion
+    {
+        FVector2D Center, Radius, Amplitude;
+        double Frequency=1.0, Phase=0.0;
+    };
+    struct StoryPortrait
+    {
+        FString Image, Fallback, Motion;
+        TArray<FString> Speakers;
+        TMap<FString,FString> Expressions;
+        TArray<StoryPortraitRegion> Regions;
+        FVector4 FaceRect=FVector4(0,0,0,0);
+    };
+    void LoadStoryPortraits(const FString& presentation);
+    void LoadStoryPortraitArt(const FString& actor);
+    bool DrawStoryPortrait(const rpg::presentation::Rect& safe,bool portrait,double panelY);
+    TMap<FString,StoryPortrait> StoryPortraits;
+    struct BallStoryLine { FString Speaker, Text, Expression, Cue, Actor; };
+    TArray<BallStoryLine> BallStoryLines;
+    FString BallStoryTitle;
+    int32 BallStoryIndex=INDEX_NONE;
+    double BallStorySceneStartedAt=0.0;
+    double BallStoryLineStartedAt=0.0;
+    double BallStoryPortraitStartedAt=0.0;
+    bool BallStoryOnField=false;
+    UPROPERTY(Transient) TMap<FString,TObjectPtr<UTexture2D>> BallStoryArt;
+    UPROPERTY(Transient) TObjectPtr<UTexture2D> BallStoryElementalArt;
+    double BallStoryHitAt=-1, BallStoryGuardAt=-1, BallStoryHealAt=-1;
     void BackFromStoryQa();
     struct StoryCatalogQaPhase { FString id,title; rpg::presentation::PveLabKind encounter; };
     TArray<StoryCatalogQaPhase> StoryCatalogQaPhases;
@@ -237,13 +279,15 @@ private:
             !PubQaBattle && !StoryQaBattle && !RitualFormationBattle;
     }
     FString BattleFighterName(const std::string& id) const {
+        if(BallStoryBattleActive && id=="CHAR_FELIPE_JOVEM"){return TEXT("Jovem Lobo");}
+        if(id=="ELEMENTAL_VENTO"){return TEXT("Elemental do Vento");}
         return IsKouryshuuScore() && id=="ECO-1"?FString(TEXT("Kouryshuu")):FString(UTF8_TO_TCHAR(id.c_str()));
     }
     rpg::presentation::PveVisualSession* ActivePve(){return PubQaBattle?PubQaBattle.get():StoryQaBattle?StoryQaBattle.get():RitualFormationBattle?RitualFormationBattle.get():PveLabs[static_cast<std::size_t>(SelectedPveLab)].get();}
     const rpg::presentation::PveVisualSession* ActivePve()const{return PubQaBattle?PubQaBattle.get():StoryQaBattle?StoryQaBattle.get():RitualFormationBattle?RitualFormationBattle.get():PveLabs[static_cast<std::size_t>(SelectedPveLab)].get();}
     rpg::presentation::VisualState ActiveState()const{return TutorialActive?Tutorial->state():SharedActive?ActiveShared()->state():SequenceActive?ActiveSequence()->state():WavesActive?Waves->state():PveActive?ActivePve()->state():Session.state();}
     bool ActiveFinished()const{return TutorialActive?Tutorial->finished():SharedActive?ActiveShared()->finished():SequenceActive?ActiveSequence()->finished():WavesActive?Waves->finished():PveActive?ActivePve()->finished():Session.state().combat.battle.phase==rpg::Phase::Finished;}
-    void ResetActiveBattle(){if(TutorialActive){Tutorial=std::make_unique<rpg::presentation::TutorialSession>(TutorialCompleted.standard && StormSealEquipped);}else if(SharedActive){ActiveShared()->reset();}else if(SequenceActive){ActiveSequence()->reset();}else if(WavesActive){Waves->reset();}else if(PveActive){ActivePve()->reset();}else{Session.reset();}HasActionFeedback=false;}
+    void ResetActiveBattle(){if(TutorialActive){if(BallStoryBattleActive){Tutorial->reset();}else{Tutorial=std::make_unique<rpg::presentation::TutorialSession>(TutorialCompleted.standard && StormSealEquipped);}}else if(SharedActive){ActiveShared()->reset();}else if(SequenceActive){ActiveSequence()->reset();}else if(WavesActive){Waves->reset();}else if(PveActive){ActivePve()->reset();}else{Session.reset();}HasActionFeedback=false;}
     rpg::presentation::VisualResult SubmitActiveSlot(uint64 revision,uint32 slot,std::string target){return TutorialActive?Tutorial->submit(revision,slot,std::move(target)):SharedActive?ActiveShared()->submit(revision,slot,std::move(target)):SequenceActive?ActiveSequence()->submit(revision,slot,std::move(target)):WavesActive?Waves->submit(revision,slot,std::move(target)):PveActive?ActivePve()->submit(revision,slot,std::move(target)):Session.submit(revision,slot,std::move(target));}
     rpg::presentation::VisualResult SubmitActiveAction(uint64 revision,const rpg::Action& action){return TutorialActive?Tutorial->submit_action(revision,action):SharedActive?ActiveShared()->submit_action(revision,action):SequenceActive?ActiveSequence()->submit_action(revision,action):WavesActive?Waves->submit_action(revision,action):PveActive?ActivePve()->submit_action(revision,action):Session.submit_action(revision,action);}
     rpg::presentation::VisualResult StepActiveBattle(){return TutorialActive?Tutorial->step_automatic():SharedActive?ActiveShared()->step_automatic():SequenceActive?ActiveSequence()->step_automatic():WavesActive?Waves->step_automatic():PveActive?ActivePve()->step_automatic():Session.step_automatic();}
@@ -360,6 +404,37 @@ private:
     UPROPERTY(Transient) TObjectPtr<class ASceneCapture2D> BossGalleryCamera;
     UPROPERTY(Transient) TObjectPtr<class AStaticMeshActor> BossGalleryDragon;
     UPROPERTY(Transient) TObjectPtr<class UTextureRenderTarget2D> BossGalleryRender;
+    enum class EAuthoringPanel { None, Menu, Phase, Dragon };
+    EAuthoringPanel AuthoringPanel=EAuthoringPanel::None;
+    UPROPERTY(Transient) TObjectPtr<UProbeAuthoringSave> AuthoringSave;
+    bool AuthoringLoaded=false;
+    FProbeAuthoredPhase AuthoringDraft;
+    FProbeBossVisual DragonDraft;
+    int32 AuthoringNode=3;
+    int32 AuthoringWave=0;
+    int32 AuthoringDragonPage=0;
+    int32 AuthoringPhasePage=0;
+    bool AuthoringFromStory=false,DragonFromGallery=false;
+    enum class EAuthoringBattle { None, Editor, Story };
+    EAuthoringBattle AuthoringBattle=EAuthoringBattle::None;
+    FString AuthoringStatus;
+    void EnsureAuthoringSave();
+    void OpenPhaseAuthoring(bool fromStory);
+    UFUNCTION() void OpenDragonAuthoring();
+#if WITH_EDITOR
+    bool RunGameAuthoringSmoke(bool reopen);
+    int32 AuthoringSmokeTapNode=INDEX_NONE;
+#endif
+    void CloseAuthoring();
+    void DrawGameAuthoring();
+    void SelectAuthoringNode(int32 node);
+    bool PublishAuthoredPhase();
+    bool SaveDragonVisual();
+    bool OpenAuthoredStoryMap();
+    bool StartAuthoredPhase(int32 node,bool draft);
+    void ReturnFromAuthoredBattle();
+    FProbeBossVisual EffectiveBossVisual(const class UBossGalleryWidget& widget) const;
+    void ResetBossGalleryPreview();
     void OpenBossGallery();
     UFUNCTION() void CloseBossGallery();
     UFUNCTION() void SelectGalleryKouryshuu();
@@ -388,6 +463,9 @@ private:
     UPROPERTY(Transient) TArray<TObjectPtr<UTexture2D>> TerminalSignTextures;
     struct FLoboAttack {
         TWeakObjectPtr<class UMeshComponent> Visual;
+        TWeakObjectPtr<class UAnimSequence> Run;
+        TWeakObjectPtr<class UAnimationAsset> Idle;
+        float IdlePlayRate=1.f;
         FTransform Home;
         FQuat Facing=FQuat::Identity;
         FVector Approach;
@@ -399,7 +477,7 @@ private:
         std::string Target;
         uint64 Revision=0;
         double Started=-1;
-        bool Applied=false, Automatic=false, Procedural=false;
+        bool Applied=false, Automatic=false, Procedural=false, YoungWolf=false;
         bool IsActive() const { return Started>=0; }
     };
     FLoboAttack LoboAttack;
@@ -420,7 +498,7 @@ private:
     double PanoramaDragLastX=0, PanoramaDragLastTime=0, PanoramaDragVelocity=0;
     void DrawAnimatedHubLabel(const rpg::presentation::HubHotspot& link,std::size_t index,const FString& labelText,float tx,float ty,float ts,float tw,float th,bool hover,float opacity=1.f);
     bool UpdateHub3D(bool focused);
-    const rpg::presentation::HubHotspot* DrawHub3DScene(const rpg::presentation::Rect& scene);
+    const rpg::presentation::HubHotspot* DrawHub3DScene(const rpg::presentation::Rect& scene,bool focused);
     void RestoreHub3DCamera();
     UPROPERTY(Transient) TObjectPtr<class ACameraActor> Hub3DCamera;
     UPROPERTY(Transient) TObjectPtr<AActor> Hub3DOriginalCamera;
@@ -433,6 +511,16 @@ private:
     FLinearColor HubSunBaseColor=FLinearColor::White;
     float HubSunBaseIntensity=0.f;
     bool HubSunInUse=false;
+    UPROPERTY(Transient) TObjectPtr<class AStaticMeshActor> HubSkyDome;
+    UPROPERTY(Transient) TObjectPtr<class UMaterialInstanceDynamic> HubSkyMaterial;
+    TArray<TWeakObjectPtr<class AVolumetricCloud>> HubOriginalClouds;
+    FVector2D HubSkyLighting{1.0,0.0};
+    UPROPERTY(Transient) TObjectPtr<class UMaterialInstanceDynamic> HubFountainWater;
+    UPROPERTY(Transient) TObjectPtr<class UMaterialInstanceDynamic> HubPlazaStone;
+    float HubStoneWetness=0.f;
+    float HubAmbientElapsed=0.f;
+    FProbePlazaWeather HubPlazaWeather;
+    void CreateHubSky();
     void RestoreHubSun();
     float HubRainAmount=0.f;
     void UpdateHub3DAtmosphere();

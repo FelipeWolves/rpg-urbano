@@ -85,3 +85,6 @@ Thumbs.db
 
 # Local package manifest with machine-specific paths.
 /docs/relatorios/atuais/ENG-01-PACOTE-PREPARACAO.json
+
+# Local build settings with SDK and APK paths.
+/scripts/builds/versao.json

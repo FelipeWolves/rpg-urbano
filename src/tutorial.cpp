@@ -27,10 +27,38 @@ WaveVisualDefinition standard_tutorial_definition(bool storm_seal_equipped){
  }
  return {StageDefinition{"tutorial-bola-perdida",2,{ally},std::move(waves),CarryPolicy::PreserveHealth,ActionBudget{200,LimitOutcome::Draw},RuntimeCarry::WaveV2},std::move(sets)};
 }
+WaveVisualDefinition ball_story_encounter_definition(const BallStoryEncounter& config,bool storm_seal_equipped){
+    Definition wolf{"CHAR_FELIPE_JOVEM",Team::A,config.wolf_health,config.wolf_attack,config.wolf_speed};
+    if(storm_seal_equipped){wolf.max_health+=wolf.max_health/20;}
+    Definition wind{"ELEMENTAL_VENTO",Team::B,config.elemental_health,config.elemental_attack,config.elemental_speed};
+    wind.half_health_guard_cooldown=static_cast<std::uint32_t>(config.guard_cooldown);
+
+    BattleRules rules;
+    rules.timing=TimingProfile::ActionBar;
+    rules.skills={{"LOBO_JOVEM-A1",wolf.id,0,TargetRule::Enemy,{{EffectKind::Damage}}},
+        {"ELEMENTAL_VENTO-A1",wind.id,0,TargetRule::Enemy,{{EffectKind::Damage}}},
+        {"ELEMENTAL_VENTO-A3",wind.id,config.heal_cooldown,TargetRule::Self,{{EffectKind::Heal,config.elemental_heal}}}};
+    rules.skills[0].basic=true;
+    rules.skills[1].basic=true;
+    CharacterLoadout player{wolf.id,{{1,"Ataque básico","LOBO_JOVEM-A1","Ataque físico do Jovem Lobo."}}};
+    CharacterLoadout enemy{wind.id,{{1,"Ataque","ELEMENTAL_VENTO-A1",{}},
+        {3,"Recuperação","ELEMENTAL_VENTO-A3","Recupera vida."}}};
+    enemy.automatic_priority={3};
+    return {StageDefinition{"bola-perdida-1-2",2,{wolf},{{"elemental-do-vento",{wind},rules}},
+        CarryPolicy::PreserveHealth,ActionBudget{200,LimitOutcome::Draw},RuntimeCarry::WaveV2},{{player,enemy}}};
+}
 std::vector<std::string> TutorialSession::lesson()const{
+ if(ball_story_ && intro_){
+     return {"Elemental do Vento · Nv. 1 · Ar","Toque no Elemental do Vento e depois em Ataque básico.",
+         "Ao perder metade da vida, ele entra em defesa. Ele também pode recuperar 10 pontos de vida."};
+ }
  if(intro_){return {"A BOLA PERDIDA — TUTORIAL PADRAO","A bola caiu das nuvens. O jovem Lobo desce para procurá-la, mas a tempestade bloqueia o caminho.","Toque na manifestação da tempestade e use Garra do Asfalto (A1). O Sangramento já está ativo para este primeiro golpe.","Dissipe a tempestade para seguir a busca."};}return notes_;
 }
 VisualResult TutorialSession::observe(VisualResult result){if(!result.accepted()){return result;}
+ if(ball_story_){
+     if(session_.finished()){notes_={session_.hud().objective_met?"O Elemental do Vento cedeu.":"O Elemental do Vento ainda bloqueia a passagem."};}
+     return result;
+ }
  const auto s=session_.state();const auto wave=session_.wave_index();
  bool passive=false,special=false,slow=false;for(const auto& e:result.action.events){passive|=e.type==EventType::PassiveTriggered;special|=e.type==EventType::SkillUsed&&result.action.action_context&&result.action.action_context->skill=="FELIPE-A3";slow|=e.status_kind==EffectKind::SpeedDown;}
  if(lesson_==0){notes_={"A1 e efeitos","O Sangramento inicial atende a condicao de debuff da A1. Um novo Sangramento ainda depende dos testes normais de acerto/resistencia.","A3 — Eclipse na Floresta de Pedra: tres hits em area, dissipa ate dois buffs comuns e entra em recarga4."};lesson_=1;}
@@ -42,7 +70,7 @@ VisualResult TutorialSession::observe(VisualResult result){if(!result.accepted()
  return result;
 }
 VisualResult TutorialSession::submit(std::uint64_t revision,std::uint32_t slot,std::string target){if(awaiting_lesson()){return {VisualError::NotPlayerTurn,{}};}if(!allowed_slot(slot)){return {VisualError::CoreRejected,ActionResult{ActionError::SkillConditionNotMet}};}return observe(session_.submit(revision,slot,std::move(target)));}
-VisualResult TutorialSession::submit_action(std::uint64_t revision,const Action& action){if(awaiting_lesson()){return {VisualError::NotPlayerTurn,{}};}if(lesson_==0 && (action.type!=ActionType::Skill || action.skill!="FELIPE-A1")){return {VisualError::CoreRejected,ActionResult{ActionError::SkillConditionNotMet}};}return observe(session_.submit_action(revision,action));}
+VisualResult TutorialSession::submit_action(std::uint64_t revision,const Action& action){if(awaiting_lesson()){return {VisualError::NotPlayerTurn,{}};}if(lesson_==0 && (action.type!=ActionType::Skill || action.skill!=(ball_story_?"LOBO_JOVEM-A1":"FELIPE-A1"))){return {VisualError::CoreRejected,ActionResult{ActionError::SkillConditionNotMet}};}return observe(session_.submit_action(revision,action));}
 VisualResult TutorialSession::step_automatic(){if(awaiting_lesson()){return {VisualError::NotPlayerTurn,{}};}return observe(session_.step_automatic());}
 ClassicSearchSession::ClassicSearchSession(SearchSettings settings):settings_(settings){if(settings.search_gain<1||settings.search_gain>100||settings.concentration_bonus<1||settings.concentration_bonus>100||settings.storm_gain<1||settings.storm_gain>100||settings.storm_reduction<0||settings.storm_reduction>100||settings.action_limit<1||settings.action_limit>10000){throw std::invalid_argument("Invalid search settings");}}
 bool ClassicSearchSession::act(std::uint64_t revision,SearchAction action){if(revision!=state_.revision||state_.dialogue||state_.outcome!=SearchOutcome::Running){return false;}if(action!=SearchAction::Reconnaissance&&action!=SearchAction::Concentrate&&action!=SearchAction::Advance){return false;}

@@ -15,7 +15,9 @@ Na prévia de desenvolvimento, use **Editar jogo** no Hub. O menu tem **Editar f
 
 A vitrine mostra a prévia 3D enquanto você ajusta distância, altura do foco, campo de visão, ângulo inicial e giro automático. A aba **Efeitos** controla o holograma, o brilho, a velocidade da varredura e a opacidade. **Salvar ajustes** grava a configuração local. **Salvar e abrir vitrine** também abre a tela normal do chefe com os ajustes aplicados.
 
-As fases publicadas e a aparência local da vitrine compartilham um slot de autoria independente, `lobo-autoria-local-v1`, na pasta de autoria do perfil em uso. Cada instalação tem seu próprio perfil. Material, malha e animações autorais seguem sendo editados pela Unreal.
+As fases publicadas e a aparência local da vitrine compartilham um slot de autoria independente, `lobo-autoria-local-v1`, na pasta de autoria do perfil em uso. No estado atual, cada instalação tem seu próprio perfil. Material, malha e animações autorais seguem sendo editados pela Unreal.
+
+**Diretriz de publicação da vitrine.** A fila prevê publicar do editor uma configuração oficial por chefe, com enquadramento, giro e efeitos. Uma alteração publicada pelo autor deve prevalecer em todas as telas que exibem a vitrine, em todos os aparelhos e nos ambientes futuros de produção. Os rascunhos locais continuam disponíveis para testar ajustes antes de publicar. [Contrato de vitrine](VITRINE_CHEFES.md#publicação-da-configuração-oficial)
 
 ## Editor de Fases na Unreal
 

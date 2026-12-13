@@ -171,3 +171,5 @@ O usuário informou que os pontos do roteiro do Android virtual estão aprovados
 ### Revisão do Panorama e noites de teste
 
 No Android, a opção Panorama do Hub pede orientação horizontal. Focar área ou abrir um destino pede retrato. O menu Opções mantém a orientação do Hub enquanto está aberto. Em Opções, o botão Horário do Hub passa por noite clara, noite com chuva e noite com tempestade antes de voltar ao relógio local. No Hub 3D, os três estados têm precipitação distinta. No Hub 2D, chuva e tempestade à noite compartilham a ilustração disponível. O engasgo entre alas continua na fila de AMB.
+
+**Aceite da r18 no Pixel 7 virtual.** O usuário testou e aprovou o Panorama e as opções de horário do Hub. A fluidez entre alas segue na fila de AMB.

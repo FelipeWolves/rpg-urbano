@@ -1,5 +1,21 @@
 # Pendências por rota e necessidade
 
+
+## Retorno da r18 no Galaxy S23 Ultra
+
+**Aceites.** Atualização e abertura, Panorama e navegação, horários, chuva e escoamento, A1 do Felipe adulto e deslize de livros em Compêndios. No recorte de A Bola Perdida, o jogador confirmou os movimentos 2D dos personagens, o save, o equipamento e a bola. As animações 2D passaram no teste funcional e seguem na fila de acabamento visual.
+
+| Bloco | Pendência relatada | Critério de reteste |
+| --- | --- | --- |
+| HUB / VIS / AMB | Vento quase imperceptível no S23 Ultra. O gesto lateral normal ou rápido, principalmente perto das bordas, ainda produz engasgo e flashes brancos. Gesto lento e botões funcionaram durante o teste. | Ver folhas e outros sinais de vento em tela pequena. Repetir deslizes normais e rápidos nas duas direções, partindo dos focos e chegando às bordas, até as transições ficarem livres de flashes. Comparar com botões e gesto lento. |
+| HUB / VIS / AMB · Nuvens | A passagem das nuvens engasga no Galaxy S23 Ultra, parece mais regular no Pixel 7 virtual e está fluida no Windows. | Comparar o movimento no mesmo horário e enquadramento, com a câmera parada e durante o deslize. Verificar se o problema acompanha o movimento das nuvens ou os picos de tempo de quadro. |
+| LAB-PVE / FUN · Vitrine | Kouryshuu voltou ao enquadramento de corpo inteiro nos três ambientes. O ajuste havia sido salvo no Windows, possivelmente na r15. Continua pendente reproduzir a reabertura no mesmo perfil. | Verificar a persistência do rascunho local. Implementar publicação de uma configuração oficial de vitrine por chefe. Publicar uma alteração reconhecível e conferir que ela prevalece nas telas que exibem a vitrine, em Windows, Android e futuras versões de produção. |
+| LAB-PVE / VIS / AMB | Varredura luminosa vertical fluida no Windows, muito lenta no virtual e mais rápida, porém irregular, no S23 Ultra. | Comparar velocidade e regularidade do holograma nas três plataformas. |
+| LAB-PVE / AUD | O jogador ouve a trilha da batalha. Os impactos ficaram inaudíveis no teste e baixar o volume de fundo teve efeito menor que o esperado. | Conferir se os impactos disparam e ficam audíveis. Alterar o volume da música e comparar a resposta com a trilha e com os efeitos durante o encontro. |
+| VIS / ART · Atlas | Arrastar para a direita ou esquerda gira no sentido contrário ao esperado. Um toque faz Jackky e Gib v02 desaparecerem. | Corrigir o eixo horizontal e confirmar que toque e animação mantêm a malha visível dos dois, em especial no retrato do Android. |
+| VIS / ENG · Clássico | Adicionar **Combate Clássico** como entrada jogável em **Lab-Exp**, acessível pelo Hub. A r18 seleciona o perfil no lançamento. | Entrar em Lab-Exp pelo Hub, iniciar a batalha pelo novo botão e conferir ATB, comandos e retorno ao Lab-Exp. Repetir em retrato no S23 Ultra. |
+
+
 **Prioridade após a r13.** A [Rota Dourada](ROTA-DOURADA-BOLA-PERDIDA.md#percurso-e-evidências) fechou o recorte funcional no celular. O próximo aceite é o ciclo de criação de uma fase no Editor da Unreal. A legibilidade segue adiada.
 
 **Rota Dourada · aceite da r13.** O jogador confirmou progresso das duas fases, recompensa e selo equipado ao navegar e após fechar e reabrir o aplicativo. O bônus de **31 PV máximos** na nova tentativa e o **selo único** após repetir a vitória também foram confirmados. Persistência e recompensa da fatia 1-1/1-2 validadas no celular. Som audível e adequado e desempenho percebido aprovados no percurso testado. **Legibilidade em tela pequena** fica na fila de acabamento, adiada a pedido do jogador. [Registro da Rota Dourada](ROTA-DOURADA-BOLA-PERDIDA.md)

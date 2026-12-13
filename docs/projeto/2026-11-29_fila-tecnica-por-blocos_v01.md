@@ -1,6 +1,8 @@
 # Fila técnica do LOBO por blocos
 
-**13/12 · HUB / VIS / AMB · Próxima candidata.** O Panorama Android volta a pedir paisagem e o foco, retrato. Em Opções, o seletor Horário do Hub agora oferece noite clara, noite com chuva e noite com tempestade numa sequência direta. A versão também inclui a A1 do Felipe já aprovada na prévia Windows. O engasgo entre alas continua em investigação. A rotação e as três noites aguardam conferência no APK desta candidata.
+**13/12 · r18 no Galaxy S23 Ultra.** Abertura, save, equipamento, bola, navegação, clima/escoamento, A1 e deslize dos livros confirmados. Pendências por rota: vento e passagem das nuvens no S23 Ultra, flashes no gesto rápido, vitrine e áudio do Kouryshuu, giro e visibilidade no Atlas. A próxima integração do Clássico é a entrada jogável pelo Lab-Exp. A vitrine oficial deve ser publicável para todos os aparelhos e para produção. Consulte o [retorno do S23 Ultra](PENDENCIAS.md#retorno-da-r18-no-galaxy-s23-ultra).
+
+**13/12 · HUB / VIS / AMB · Próxima candidata.** O Panorama Android volta a pedir paisagem e o foco, retrato. Em Opções, o seletor Horário do Hub agora oferece noite clara, noite com chuva e noite com tempestade numa sequência direta. A versão também inclui a A1 do Felipe já aprovada na prévia Windows. No Pixel 7 virtual, o usuário aprovou a rotação do Panorama e as opções de horário da r18 e relatou ter testado a A1. O engasgo entre alas continua em investigação.
 
 **13/12 · HUB / VIS / AMB · Android virtual r17.** Roteiro aceito no Pixel 7 virtual. Revisar rotação do Panorama 3D para paisagem e retorno ao retrato ao focar, incluir noite clara, chuva e tempestade nos testes e investigar o engasgo breve entre alas. [Detalhes do aceite e reteste](../../entregas/07-cenarios3d-personagens-animacoes/2026-12-11_diretriz-acabamento-hub-3d.md#aceite-no-pixel-7-virtual--android-código-17).
 

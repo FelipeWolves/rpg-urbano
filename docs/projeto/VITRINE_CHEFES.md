@@ -4,6 +4,12 @@ Abra **Terminal → Ônibus → Ver chefes** na prévia do jogo. O Kouryshuu usa
 
 **Atalho de autoria.** Em **Tools → LOBO → Personagens e Chefes**, selecione **Kouryshuu** para editar holograma, giro e câmera. **Salvar ajustes** e **Prévia 3D** usam os valores da vitrine. O teste abriu a aba e carregou `WBP_BossGallery`. O ajuste seguido de reabertura pela interface está pendente. [Guia das abas](EDITOR-FASES-UNREAL.md)
 
+## Publicação da configuração oficial
+
+A configuração de cada chefe deve poder ser ajustada uma vez na autoria e publicada como a configuração oficial. Depois de publicada, ela deve prevalecer em todas as telas que exibem a vitrine e em Windows, Android e futuras versões de produção. Incluir enquadramento, giro e efeitos. Cada layout adapta o quadro à proporção da tela preservando a composição escolhida pelo autor.
+
+O aceite deve publicar uma mudança após a primeira instalação, abrir a vitrine em mais de uma rota e conferir a mesma revisão em aparelhos com dados locais existentes. A forma de distribuir revisões para instalações de produção será definida na implementação. O salvamento local da r18 continua documentado no [guia de autoria](EDITOR-FASES-UNREAL.md#ajustar-kouryshuu).
+
 ## Composição e câmera
 
 1. No **Content Drawer**, abra `Content/UI/WBP_BossGallery`. Na aba **Designer**, ajuste a posição e o tamanho de `BossPreview`, do título e dos seletores. O widget usa uma **Safe Zone** como raiz.

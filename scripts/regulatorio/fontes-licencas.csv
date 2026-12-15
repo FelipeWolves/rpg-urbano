@@ -1,0 +1,33 @@
+Id;Fonte;Observacao
+CEF3;Licenses/CEF3_Chromium_License.txt;Conjunto de avisos do Chromium. Conferir a seleção de codecs e licenças
+WebSockets;Licenses/libwebsockets_notice.txt;Aviso parcial. Divergência entre TPS e cabeçalho Win64
+FreeType;Licenses/Freetype2.14.1_License.TXT;Verificar alternativa aplicável e aviso no jogo
+OggVorbis;Licenses/OggVorbis1.2.0_License.txt;Referência do TPS. Conferir versões de ligação
+Opus;Licenses/Opus_License.txt;Revisar também Speex
+libpng;Licenses/libPNG_v1.6.44_License.txt;Conferir por arquitetura
+HarfBuzz;Licenses/HarfBuzz_2-4-0_License.txt;Conferir por arquitetura
+ICU;Licenses/ICU_64-1_License.txt;Verificar dados adicionais
+curl;Licenses/libcurl_v8.15.0.license;Verificar versão da ligação
+OpenSSL;Licenses/OpenSSL_License.txt;Conferir termos históricos do 1.1.1t
+nghttp2;Licenses/nghttp2_v1.64.0.license;Candidato da instalação
+BLAKE3;Licenses/Blake3_License.txt;Conferir opção de licença
+zlib;Licenses/Zlib_License.txt;Conferir por plataforma
+oneTBB;Licenses/oneTBB_LICENSE.txt;Inclui alocador
+ITT;Licenses/ITTAPI_License.txt;Verificar variante VTune
+Detours;Licenses/Detours_LICENSE.txt;Verificar versão
+LibTiff;Licenses/LibTiff_License.txt;Verificar versão
+OpenEXR;Licenses/OpenEXR_License.txt;Revisar OpenJPH em separado
+Imath;Licenses/Imath_LICENSE.txt;Verificar versão
+libjpeg-turbo;Licenses/libjpeg-turbo_License.txt;Verificar componentes
+MikkTSpace;Licenses/MikkTSpace_License.txt;Conferir versão
+DirectShow;Licenses/WindowsSDKDirectShow_License.txt;Revisar termos Windows SDK
+DXC;Licenses/DirectXShaderCompiler_License.txt;Conferir redistribuição do compilador
+DXC-avisos;Licenses/DirectXShaderCompiler_ThirdPartyNotices.txt;Avisos complementares
+Agility;Licenses/AgilitySDK_v1.618.5.license;Conferir DLLs D3D12
+Aftermath;Licenses/Aftermath_NVAPI_License.txt;Conferir SDK NVIDIA exato
+Vulkan;Licenses/Vulkan_License.txt;Conferir camadas e SDK
+Vulkan-Validation;Licenses/Vulkan Validation Layers_v1.3.250.1.LICENSE;Versão a validar
+GoogleGameSDK;Licenses/GoogleGameSDK_License.txt;Conferir swappy
+vkquality;Licenses/vkquality_v1.2.2.license;Conferir versão
+GPUCounters;Licenses/hwcpipe_license.txt;Conferir renomeação hwcpipe
+heapprofd;heapprofd/heapprofd_license.txt;Conferir implementação

@@ -160,6 +160,10 @@ private:
     UPROPERTY(Transient) TObjectPtr<class UTextureRenderTarget2D> AtlasGalleryRender;
     bool AtlasGalleryOpen=false,AtlasGalleryMaximum=false,AtlasGalleryDragging=false;
     int32 AtlasGalleryCharacter=0;
+    int32 AtlasGalleryVariant=0;
+    bool AtlasGalleryAlternateGesture=false;
+    double AtlasGalleryGestureUntil=0;
+    FVector AtlasGalleryHorizontalPivot=FVector::ZeroVector;
     float AtlasGalleryYaw=0,AtlasGalleryDragYaw=0;
     double AtlasGalleryNextCapture=0,AtlasGalleryAnimationEnd=0;
     FString StoryQaStatus;
@@ -380,6 +384,9 @@ private:
     void SavePresentationPreferences();
     void ApplyPresentationPreferences();
     void DrawPreferences();
+    // -3 closed, -2 about, -1 credits, nonnegative notice index.
+    int32 AboutSection=-3;
+    void OpenAbout(int32 section=-2,int32 page=0);
     void DrawTeamSetup();
     bool TeamFormationsOpen=false;
     std::vector<std::string> DraftTeam;

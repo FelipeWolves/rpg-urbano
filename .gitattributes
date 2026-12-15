@@ -31,3 +31,6 @@
 # Packaged builds for internal testing.
 releases/**/*.apk filter=lfs diff=lfs merge=lfs -text
 releases/**/*.zip filter=lfs diff=lfs merge=lfs -text
+
+# Large editable character source.
+entregas/07-cenarios3d-personagens-animacoes/Personagens/Jackky/**/jackky-modelo-hd.fbx filter=lfs diff=lfs merge=lfs -text

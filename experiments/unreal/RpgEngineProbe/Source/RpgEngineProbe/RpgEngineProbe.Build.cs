@@ -26,6 +26,10 @@ public class RpgEngineProbe : ModuleRules
             PublicIncludePaths.Add(Path.Combine(ModuleDirectory, "Public", "NativeCore"));
         }
         PrivateDependencyModuleNames.AddRange(new string[] { "Json", "Slate", "SlateCore", "MediaAssets", "AudioMixer", "UMG", "WebBrowser" });
+        // Stage only the notices for this target and shared runtime components.
+        RuntimeDependencies.Add("$(ProjectDir)/Content/Notices/Common/*.txt", StagedFileType.UFS);
+        if (target.Platform == UnrealTargetPlatform.Win64 || target.Platform == UnrealTargetPlatform.Android)
+            RuntimeDependencies.Add("$(ProjectDir)/Content/Notices/" + target.Platform + "/*.txt", StagedFileType.UFS);
         if (target.bBuildEditor)
             PrivateDependencyModuleNames.AddRange(new string[] { "UnrealEd", "UMGEditor", "Kismet", "PropertyEditor", "ToolMenus" });
         PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore" });

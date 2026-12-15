@@ -410,6 +410,7 @@ void AProbeArenaHUD::DrawAtlasQa(const Rect& safe){
             label(AtlasCharacters[i].Name,{x+i*columnWidth+4,y+size+28,columnWidth-8,18},FColor::Cyan);
             if(rpg::presentation::pointer_clicked(Input,portraitBounds)){
                 AtlasGalleryCharacter=i;
+                AtlasGalleryVariant=0;
                 AtlasGalleryOpen=true;
                 Pointer.cancel_until_release();
                 return;
@@ -424,6 +425,7 @@ void AProbeArenaHUD::DrawAtlasQa(const Rect& safe){
         for(int32 i=0;i<count;++i){
             if(button(AtlasCharacters[i].ShortName,{x+i*(tile+gap),y,tile,36})){
                 AtlasGalleryCharacter=i;
+                AtlasGalleryVariant=0;
                 AtlasGalleryOpen=true;
                 Pointer.cancel_until_release();
                 return;
@@ -463,7 +465,8 @@ void AProbeArenaHUD::CloseAtlasGallery()
     AtlasGalleryRender=nullptr;
     AtlasGalleryOpen=AtlasGalleryMaximum=AtlasGalleryDragging=false;
     AtlasGalleryYaw=AtlasGalleryDragYaw=0;
-    AtlasGalleryNextCapture=AtlasGalleryAnimationEnd=0;
+    AtlasGalleryNextCapture=AtlasGalleryAnimationEnd=AtlasGalleryGestureUntil=0;
+    AtlasGalleryAlternateGesture=false;
 }
 
 void AProbeArenaHUD::DrawAtlasGallery(const Rect& safe)
@@ -486,12 +489,20 @@ void AProbeArenaHUD::DrawAtlasGallery(const Rect& safe)
     };
     const Rect back{safe.x+margin,safe.y+8,100,48};
     if(button(TEXT("‹ Atlas"),back)){BackFromAtlasQa();return;}
-    const auto& character=AtlasCharacters[FMath::Clamp(AtlasGalleryCharacter,0,characterCount-1)];
+    const int32 family=FMath::Clamp(AtlasGalleryCharacter,0,characterCount-1);
+    TArray<const FAtlasCharacter*,TInlineAllocator<4>> variants{&AtlasCharacters[family]};
+    for(const auto& entry:AtlasVariants){
+        if(entry.Family==family){variants.Add(&entry.Appearance);}
+    }
+    variants.Sort([](const FAtlasCharacter& a,const FAtlasCharacter& b){return a.GalleryOrder<b.GalleryOrder;});
+    AtlasGalleryVariant=FMath::Clamp(AtlasGalleryVariant,0,variants.Num()-1);
+    const auto& character=*variants[AtlasGalleryVariant];
+    const bool adultFelipe=&character==&AtlasCharacters[0];
     label(character.Name,{safe.x+124,safe.y+21,safe.width-136,38},FColor::White,1.15f);
     if(safe.width<236 || safe.height<340){return;}
 
     const bool compact=safe.width<700 || safe.height>safe.width;
-    const double contentTop=safe.y+64;
+    const double contentTop=safe.y+(variants.Num()>1?114:64);
     const double trayY=safe.y+safe.height-78;
     const double contentWidth=safe.width-margin*2;
     const double stageWidth=compact?contentWidth:contentWidth*0.61;
@@ -503,6 +514,20 @@ void AProbeArenaHUD::DrawAtlasGallery(const Rect& safe)
     const double panelWidth=safe.x+safe.width-margin-panelX;
 
     const double gap=6;
+    if(variants.Num()>1){
+        const double width=(contentWidth-(variants.Num()-1)*gap)/variants.Num();
+        for(int32 index=0;index<variants.Num();++index){
+            const TCHAR* name=variants[index]->VariantLabel;
+            if(button(name,{safe.x+margin+index*(width+gap),safe.y+61,width,48},index==AtlasGalleryVariant) &&
+                index!=AtlasGalleryVariant){
+                CloseAtlasGallery();
+                AtlasGalleryVariant=index;
+                AtlasGalleryOpen=true;
+                Pointer.cancel_until_release();
+                return;
+            }
+        }
+    }
     const double tileWidth=(contentWidth-(characterCount-1)*gap)/characterCount;
     for(int32 index=0;index<characterCount;++index){
         const auto& option=AtlasCharacters[index];
@@ -522,18 +547,29 @@ void AProbeArenaHUD::DrawAtlasGallery(const Rect& safe)
         if(!selected && pointer_clicked(Input,tile)){
             CloseAtlasGallery();
             AtlasGalleryCharacter=index;
+            AtlasGalleryVariant=0;
             AtlasGalleryOpen=true;
             Pointer.cancel_until_release();
             return;
         }
     }
 
+    if(*character.StaticPreview){
+        if(auto* preview=LoadObject<UTexture2D>(nullptr,character.StaticPreview)){
+            DrawTexture(preview,modelRect.x,modelRect.y,size,size,0,0,1,1,FLinearColor::White,BLEND_Opaque);
+        }
+        return;
+    }
     if(!AtlasGalleryCamera){
         auto* model=LoadObject<USkeletalMesh>(nullptr,character.Mesh);
         if(model){
             const FVector origin(56000,0,1200);
             const auto bounds=model->GetBounds();
-            AtlasGalleryWolf=GetWorld()->SpawnActor<ASkeletalMeshActor>(origin,FRotator::ZeroRotator);
+            AtlasGalleryYaw=character.GalleryYaw;
+            AtlasGalleryHorizontalPivot=FVector(bounds.Origin.X,bounds.Origin.Y,0);
+            const FRotator facing(0,AtlasGalleryYaw,0);
+            AtlasGalleryWolf=GetWorld()->SpawnActor<ASkeletalMeshActor>(
+                origin-facing.RotateVector(AtlasGalleryHorizontalPivot),facing);
             const FVector center=origin+FVector(0,0,bounds.Origin.Z);
             // Fit height and the widest point of a full rotation, including the mesh's depth.
             const FVector extent=bounds.BoxExtent;
@@ -545,7 +581,7 @@ void AProbeArenaHUD::DrawAtlasGallery(const Rect& safe)
             if(!AtlasGalleryWolf || !AtlasGalleryCamera){BackFromAtlasQa();return;}
             auto* visual=AtlasGalleryWolf->GetSkeletalMeshComponent();
             visual->SetSkeletalMeshAsset(model);
-            if(AtlasGalleryCharacter==0 && !FParse::Param(FCommandLine::Get(),TEXT("AtlasJacketOriginal"))){
+            if(adultFelipe && !FParse::Param(FCommandLine::Get(),TEXT("AtlasJacketOriginal"))){
                 if(auto* jacket=LoadObject<UMaterialInterface>(nullptr,
                     TEXT("/Game/Characters/Lobo/Base/M_Lobo_Atlas_Jaqueta.M_Lobo_Atlas_Jaqueta"))){
                     visual->SetMaterial(0,jacket);
@@ -553,6 +589,8 @@ void AProbeArenaHUD::DrawAtlasGallery(const Rect& safe)
                 }
             }
             visual->VisibilityBasedAnimTickOption=EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+            visual->bComponentUseFixedSkelBounds=true;
+            visual->SetBoundsScale(1.35f);
             visual->SetCollisionEnabled(ECollisionEnabled::NoCollision);
             AtlasGalleryRender=NewObject<UTextureRenderTarget2D>(this);
             AtlasGalleryRender->InitCustomFormat(512,512,PF_B8G8R8A8,false);
@@ -597,12 +635,19 @@ void AProbeArenaHUD::DrawAtlasGallery(const Rect& safe)
             }
             AtlasGalleryAnimationEnd=GetWorld()->GetTimeSeconds()+3.0;
             capture->CaptureScene();
-            UE_LOG(LogTemp,Display,TEXT("ATLAS_GALLERY_READY %s"),character.ShortName);
+            UE_LOG(LogTemp,Display,TEXT("ATLAS_GALLERY_READY %s mesh=%s yaw=%.0f ordem=%d"),character.ShortName,*model->GetName(),AtlasGalleryYaw,character.GalleryOrder+1);
         }
     }
     if(AtlasGalleryRender && AtlasGalleryWolf){
         const double now=GetWorld()->GetTimeSeconds();
         bool capture=false;
+        auto* visual=AtlasGalleryWolf->GetSkeletalMeshComponent();
+        if(AtlasGalleryGestureUntil>0 && now>=AtlasGalleryGestureUntil){
+            visual->SetAnimation(nullptr);
+            visual->RefreshBoneTransforms();
+            AtlasGalleryGestureUntil=0;
+            capture=true;
+        }
         if(Input.cancelled){AtlasGalleryDragging=false;}
         if(Input.pressed && contains(modelRect,Input.x,Input.y)){
             AtlasGalleryDragging=true;
@@ -611,18 +656,24 @@ void AProbeArenaHUD::DrawAtlasGallery(const Rect& safe)
         if(AtlasGalleryDragging && (Input.down || Input.released)){
             const double dx=Input.x-Input.origin_x;
             if(FMath::Abs(dx)>5){
-                AtlasGalleryYaw=FMath::UnwindDegrees(AtlasGalleryDragYaw+float(dx*0.95));
-                AtlasGalleryWolf->SetActorRotation(FRotator(0,AtlasGalleryYaw,0));
+                AtlasGalleryYaw=FMath::UnwindDegrees(AtlasGalleryDragYaw-float(dx*0.95));
+                const FRotator previous=AtlasGalleryWolf->GetActorRotation();
+                const FRotator next(0,AtlasGalleryYaw,0);
+                const FVector pivot=AtlasGalleryWolf->GetActorLocation()+previous.RotateVector(AtlasGalleryHorizontalPivot);
+                AtlasGalleryWolf->SetActorLocationAndRotation(pivot-next.RotateVector(AtlasGalleryHorizontalPivot),next);
                 capture=true;
             }
             if(Input.released){
                 AtlasGalleryDragging=false;
                 if(Input.tap && contains(modelRect,Input.x,Input.y) && !HubReducedMotion){
-                    auto* anim=LoadObject<UAnimSequence>(nullptr,character.Animation);
-                    if(anim){
-                        auto* visual=AtlasGalleryWolf->GetSkeletalMeshComponent();
+                    const TCHAR* clip=AtlasGalleryAlternateGesture && *character.AlternateGesture?
+                        character.AlternateGesture:character.GalleryAnimation?character.GalleryAnimation:character.Animation;
+                    if(auto* anim=*clip?LoadObject<UAnimSequence>(nullptr,clip):nullptr;
+                        anim && anim->GetSkeleton()==visual->GetSkeletalMeshAsset()->GetSkeleton()){
                         visual->PlayAnimation(anim,false);
-                        AtlasGalleryAnimationEnd=now+anim->GetPlayLength()+0.1;
+                        AtlasGalleryGestureUntil=now+anim->GetPlayLength();
+                        AtlasGalleryAnimationEnd=AtlasGalleryGestureUntil+0.1;
+                        AtlasGalleryAlternateGesture=!AtlasGalleryAlternateGesture;
                     }
                 }
             }
@@ -637,12 +688,13 @@ void AProbeArenaHUD::DrawAtlasGallery(const Rect& safe)
             AtlasGalleryNextCapture=now+1.0/30.0;
         }
         DrawTexture(AtlasGalleryRender,modelRect.x,modelRect.y,size,size,0,0,1,1,FLinearColor::White,BLEND_Opaque);
-        label(HubReducedMotion?TEXT("Arraste para girar"):TEXT("Arraste para girar · toque para animar"),
+        const TCHAR* clip=character.GalleryAnimation?character.GalleryAnimation:character.Animation;
+        label(HubReducedMotion || !*clip?TEXT("Arraste para girar"):TEXT("Arraste para girar · toque para animar"),
             {modelRect.x+6,modelRect.y+size+2,modelRect.width-12,18},FColor(171,200,215),0.68f);
     }else{
         DrawText(TEXT("Modelo 3D indisponível"),FColor::White,modelRect.x,modelRect.y+10,HubBodyFont,0.8f);
     }
-    if(AtlasGalleryCharacter!=0){
+    if(!adultFelipe){
         DrawText(TEXT("Ficha em preparação"),FColor::Cyan,panelX,panelY,HubBodyFont,0.82f);
         return;
     }

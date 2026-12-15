@@ -1,5 +1,17 @@
 # Quadro vigente — 10/12/2026
 
+**15/12 · [REG-IA-02D](../regulatorio/LICENCAS.md#reg-ia-02d).** Central e testes isolados concluídos. Próximo bloco após aceite técnico — REG-IA-03, rastreabilidade das gerações.
+
+**15/12 · [REG-IA-02C](../regulatorio/LICENCAS.md#reg-ia-02c).** Tela offline implementada no código.
+
+**15/12 · [REG-IA-02B](../regulatorio/LICENCAS.md#reg-ia-02b).** Triagem Android concluída.
+
+**15/12 · [REG-IA-02A](../regulatorio/LICENCAS.md#reg-ia-02a).** Verificação local executada. Manter a consulta técnica do CEF em aberto.
+
+**15/12 · REG-IA-02C / VIS · Tela integrada no código, validação pendente.** Conferir **Opções → Sobre → Licenças e créditos** no Windows e Android. Acesso sem login e sem conexão. Mostrar versão, créditos autorais e avisos aplicáveis ao pacote e à plataforma, com leitura rolável, retorno à tela anterior, áreas seguras e alvos de toque de pelo menos 48 × 48 dp. Conferir o conteúdo com o [inventário revisado](../regulatorio/LICENCAS.md#reg-ia-02c). Não expor caminhos locais, dados de conta, recibos ou comprovantes internos.
+
+**15/12 · [REG-IA-02](../regulatorio/LICENCAS.md).** Triagem executada. Revisar 02A–02D antes do REG-IA-03. Manter revisão comercial aberta.
+
 **12/12 · FUN / ENG / VIS.** Editor de fases e vitrine editável acessíveis pelo Hub na prévia. Publicação local para os nós 03–10 e reabertura aprovadas em automação Windows. Próximas etapas: aceite manual de navegação e autoria e extensão do catálogo. [Guia](EDITOR-FASES-UNREAL.md).
 
 **11/12 · HUB / VIS / ART / AMB.** R15 com chuva e drenagem nas quatro vistas do Hub. A verificação dos pontos de escoamento no Android e a avaliação de fluidez continuam abertas. Consulte o [registro da r15](VALIDACAO-ALFA-R15-2026-12-11.md).

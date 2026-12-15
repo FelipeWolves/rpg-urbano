@@ -1,0 +1,16 @@
+﻿REG-IA-02 | 0.5.56-alfa-candidata-panorama-horizontal-e-noites-do-hub | 5.8.4 CL58902052 | Development | Android 18
+Metadados do snapshot verificados: 4. Hash do APK confere.
+Módulos diretos: 16. Plugins declarados ativos: 7.
+Plugins | Editor, Win64: 13
+Plugins | Game, Android: 3
+Plugins | Game, Win64: 1
+Ligação | Android, Biblioteca: 32
+Ligação | Android, Busca: 18
+Ligação | Android, Modulo: 193
+Ligação | Win64, Biblioteca: 88
+Ligação | Win64, Modulo: 199
+Windows: 27 DLLs.
+Android: 7 SOs, 53 componentes com versão (APK e manifesto), 53 com licença em POM local.
+Triagem local atual: 105 arquivos, 0 ocorrências para revisão.
+Evidências candidatas: 32 de 32.
+Revisão comercial pendente. Arquivos de ligação não provam uso de cada símbolo. Avisos e licenças precisam de conferência.

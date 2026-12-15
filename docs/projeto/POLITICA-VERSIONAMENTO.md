@@ -1,3 +1,10 @@
+## Governança de IA, Direitos Autorais e Publicação em Plataformas
+
+1. **Intervenção substancial e registro de autoria:** Todo ativo produzido com auxílio de ferramentas de IA (como malhas base do Tripo AI ou conceitos 2D) deve passar por transformação humana significativa no Blender, editores 2D ou na Unreal Engine antes de integrar a build. Os arquivos-fonte editáveis (`.blend`, texturas retrabalhadas e manifestos) devem ser preservados em `entregas/` para comprovação de autoria.
+2. **Proteção contra propriedade intelectual de terceiros:** *Prompts* de geração de arte, áudio ou modelos 3D não devem mencionar nomes de jogos, estúdios, personagens ou franquias comerciais de terceiros.
+3. **Licenciamento de código e dependências:** O projeto aceita apenas bibliotecas, *plugins* e trechos de código com licença explícita compatível com distribuição comercial fechada (`MIT`, `Apache-2.0`, `BSD` ou licença oficial da Unreal Engine), com registro do respectivo `LICENSE.txt`. Código sob licenças virais/copyleft (`GPL`, `AGPL`) é estritamente proibido.
+4. **Licença comercial das ferramentas e declaração nas lojas:** Antes de qualquer distribuição comercial, monetização (incluindo benefícios vinculados a apoiadores) ou publicação em lojas (`Google Play`, `Apple App Store`, `Steam`), confirmar que os planos das ferramentas de IA utilizadas cobrem uso comercial e preencher as declarações obrigatórias de uso de IA generativa exigidas por cada plataforma.
+
 # Política oficial de versionamento, acesso e saves
 
 **13/12/2026.** O [Estado oficial do LOBO](ESTADO.md) identifica a candidata à Alfa. A passagem à Alfa exige a validação física final da r18 pelo usuário no Samsung Galaxy S23 Ultra. O percentual da demo não promove a versão automaticamente.

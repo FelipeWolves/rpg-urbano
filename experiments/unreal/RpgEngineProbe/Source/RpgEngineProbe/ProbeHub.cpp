@@ -9,6 +9,7 @@
 #include "Components/Button.h"
 #include "Components/WidgetSwitcher.h"
 #include "Engine/Canvas.h"
+#include "Engine/UserInterfaceSettings.h"
 #include "Engine/Font.h"
 #include "Engine/World.h"
 #include "Engine/Texture2D.h"
@@ -414,7 +415,8 @@ void AProbeArenaHUD::DrawPreferences()
         DrawText(value,color,static_cast<float>(tx),static_cast<float>(ty),HubBodyFont,scale);
     };
     text(TEXT("PREFERÊNCIAS LOCAIS"),x+16,y+8,FColor::Cyan);text(PreferencesStatus,x+16,y+28,FColor::White);
-    const double rowStep=FMath::Min(52.0,(height-116)/7.0);
+    const double touch=48.0*FMath::Max(1.f,GetDefault<UUserInterfaceSettings>()->GetDPIScaleBasedOnSize(FIntPoint(Canvas->SizeX,Canvas->SizeY)));
+    const double rowStep=FMath::Min(52.0,(height-68-touch)/7.0);
     const auto button=[&](int row,const FString& value,bool enabled=true){
         Rect rect{x+16,y+52+row*rowStep,width-32,rowStep-4};
         DrawRect(enabled?FLinearColor(0.08f,0.20f,0.32f):FLinearColor(0.12f,0.12f,0.12f),static_cast<float>(rect.x),static_cast<float>(rect.y),static_cast<float>(rect.width),static_cast<float>(rect.height));
@@ -451,9 +453,13 @@ void AProbeArenaHUD::DrawPreferences()
         GConfig->Flush(false,GGameUserSettingsIni);
         return;
     }
-    const Rect close{x+16,y+height-56,width-32,48};
-    DrawRect(FLinearColor(0.08f,0.20f,0.32f),static_cast<float>(close.x),static_cast<float>(close.y),static_cast<float>(close.width),48);
-    text(TEXT("Voltar"),close.x+8,close.y+10,FColor::White);
+    const Rect close{x+16,y+height-touch-8,(width-40)/2,touch};
+    const Rect about{close.x+close.width+8,close.y,close.width,touch};
+    DrawRect(FLinearColor(0.06f,0.24f,0.35f),about.x,about.y,about.width,about.height);
+    text(TEXT("Sobre"),about.x+8,about.y+(touch-22)/2,FColor::Cyan);
+    if(pointer_clicked(Input,about)){OpenAbout();return;}
+    DrawRect(FLinearColor(0.08f,0.20f,0.32f),static_cast<float>(close.x),static_cast<float>(close.y),static_cast<float>(close.width),static_cast<float>(close.height));
+    text(TEXT("Voltar"),close.x+8,close.y+(touch-22)/2,FColor::White);
     if(pointer_clicked(Input,close) || PlayerOwner->WasInputKeyJustPressed(EKeys::Escape)){Flow.back(false,false);}
 }
 void AProbeArenaHUD::GrantStoryQaLiteraryItem(){

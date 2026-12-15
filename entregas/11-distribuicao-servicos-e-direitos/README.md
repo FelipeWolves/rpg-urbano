@@ -1,5 +1,7 @@
 ## Quadro vigente — 29/11/2026
 
+**15/12 · [Governança de ativos](../../docs/regulatorio/GOVERNANCA-IA.md).** Usar o [modelo de autoria](MODELO-ATIVO.md) e o [inventário local](../../scripts/regulatorio/Auditar-Ativos.cmd). Manter comprovantes sensíveis fora do repositório.
+
 - **Blocos** — AMB / ENG.
 - **Desenvolvimento independente** — Manter a preparação dos pacotes internos e o registro de autoria. Os pacotes recentes e as prévias têm recortes distintos.
 - **Validação pendente** — Novos EXE e APK ficam para a retomada do empacotamento. Aceite Android físico permanece separado.

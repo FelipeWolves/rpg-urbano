@@ -88,3 +88,9 @@ Thumbs.db
 
 # Local build settings with SDK and APK paths.
 /scripts/builds/versao.json
+
+# Preserve local-only sources after the character folder reorganization.
+/entregas/07-cenarios3d-personagens-animacoes/Personagens/Igor/Igor - Mestiço_02/
+/entregas/07-cenarios3d-personagens-animacoes/Personagens/Felipe Lobo/Referencias Lobo V1/*.png
+/entregas/07-cenarios3d-personagens-animacoes/Personagens/Felipe Lobo/Referencias Lobo V1/*.jpg
+/entregas/11-distribuicao-servicos-e-direitos/privado/

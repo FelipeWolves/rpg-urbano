@@ -1,5 +1,20 @@
 # Pendências por rota e necessidade
 
+- [x] **REG-IA-02D** — [Comparar inventários e licenças](../regulatorio/LICENCAS.md#reg-ia-02d) com a r18 e testar o comparador.
+
+- [x] **REG-IA-02C / VIS** — Integrar a tela offline no código e selecionar os primeiros avisos por plataforma.
+
+- [x] **REG-IA-02B / Android** — Conferir hash, versão, permissões, inicializadores e referências nos DEX locais da r18.
+
+- [ ] **REG-IA-02A / Windows** — Obter a configuração efetiva do FFmpeg no CEF Win64 +v2 antes da distribuição e reconferir WebSockets no pacote final. [Resultado da r18](../regulatorio/LICENCAS.md#reg-ia-02a).
+
+- [ ] **REG-IA-02B / AMB** — O usuário confirmou que o APK de teste instala e funciona sem login. Verificar separadamente eventual comunicação automática de SDKs na inicialização, durante o uso comum e ao abrir uma prévia externa. Revisar o backup do save e a necessidade de compras e SDKs. [Evidências da r18](../regulatorio/LICENCAS.md#reg-ia-02b).
+- [ ] **REG-IA-02C / VIS** — Confirmar créditos nominais e atribuições por plataforma e validar [Opções → Sobre → Licenças e créditos](TAREFAS.md) offline nos pacotes Windows e Android.
+
+**15/12 · [REG-IA-02](../regulatorio/LICENCAS.md).** Confirmar os SDKs Android e as licenças e atribuições efetivas por alvo antes da distribuição.
+
+**15/12 · [REG-IA](../regulatorio/GOVERNANCA-IA.md).** Confirmar preservação dos quatro editáveis adicionais e reconciliar 16 caminhos antigos. Pendentes direitos do logo, trilha spookloopable, documentação das transformações humanas e termos comerciais de geração.
+
 ## Em aberto · 13/12/2026
 
 [Estado oficial do LOBO](ESTADO.md) · Candidata à Alfa

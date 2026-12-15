@@ -1,5 +1,15 @@
 # Estado oficial do LOBO
 
+**15/12 · [REG-IA-02D](../regulatorio/LICENCAS.md#reg-ia-02d).** Comparação disponível na [central](../../scripts/README.md). Duas sinalizações no código dos avisos 02C. Sem nova build ou alteração de progresso.
+
+**15/12 · [REG-IA-02C](../regulatorio/LICENCAS.md#reg-ia-02c).** Tela de créditos offline integrada no código. Mantidos versão, progresso e aceites da r18.
+
+**15/12 · [REG-IA-02B](../regulatorio/LICENCAS.md#reg-ia-02b).** APK r18 conferido estaticamente. Uso sem login confirmado pelo jogador. Comunicação automática e backup seguem em análise.
+
+**15/12 · [REG-IA-02A](../regulatorio/LICENCAS.md#reg-ia-02a).** Conferidos EXE, símbolos e origem local do CEF na r18 Windows. A configuração de FFmpeg permanece pendente para distribuição.
+
+**15/12 · [REG-IA-02](../regulatorio/LICENCAS.md).** Inventário REG-IA-01 aceito. Triagem da r18 executada. Licenças transitivas e avisos de distribuição permanecem em revisão. Versão e progresso preservados.
+
 **13/12/2026 · Candidata à Alfa**
 
 - **Versão vigente** — `0.5.56-alfa-candidata-panorama-horizontal-e-noites-do-hub` · **r18** · Android **versionCode 18**. EXE e APK gerados. O manifesto local fica em `build/versoes/LOBO-0.5.56-alfa-candidata-panorama-horizontal-e-noites-do-hub/build.json`.

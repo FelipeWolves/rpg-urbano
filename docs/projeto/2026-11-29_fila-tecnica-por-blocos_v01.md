@@ -1,5 +1,18 @@
 # Fila técnica do LOBO por blocos
 
+
+
+
+**15/12 · [REG-IA-02C](../regulatorio/LICENCAS.md#reg-ia-02c).** 14 documentos locais referenciados. Validar empacotamento na próxima candidata.
+
+**15/12 · [REG-IA-02B](../regulatorio/LICENCAS.md#reg-ia-02b).** Inspeção Android concluída. Avaliar IAP, serviços de jogos e backup antes da distribuição.
+
+**15/12 · [REG-IA-02A](../regulatorio/LICENCAS.md#reg-ia-02a).** Investigação Windows registrada. A decisão comercial sobre o CEF aguarda comprovação.
+
+**15/12 · REG-IA-02 · Ordem de execução.** Antes do REG-IA-03, revisar libwebsockets e CEF/FFmpeg (02A), SDKs e permissões Android (02B), consolidar avisos e entregar a [tela de licenças e créditos](TAREFAS.md) (02C), depois automatizar a detecção de mudanças nas dependências (02D). O uso do APK de teste segue sem login obrigatório.
+
+**15/12 · [REG-IA · Governança](../regulatorio/LICENCAS.md).** REG-IA-01 aceito. REG-IA-02 com levantamento executado e revisão comercial pendente. A próxima etapa de inventário é REG-IA-03. REG permanece reservado ao combate.
+
 [Estado oficial do LOBO](ESTADO.md) · [Pendências e aceites](PENDENCIAS.md). A r18 aguarda a decisão física final. Os pedidos de reteste das rodadas anteriores são históricos quando já houver aceite posterior.
 
 **13/12 · ART / VIS / AUT-13 · Reteste do Atlas.** Aceite restrito à vista frontal inicial de todo o elenco. Investigar o tecido esticado na corrida do Gib v02, os blocos de textura no Igor Mestiço v02 e no Jovem Lobo e as interpenetrações entre mãos e roupa do Jackky Smart. Ampliar a automação para detectar esses defeitos em capturas e na malha deformada. Após as correções, retirar do Atlas os dois pilotos do Lobo, com textura e sem textura. Consulte os [critérios de investigação e validação](PENDENCIAS.md#reteste-do-atlas--aceite-e-investigação-em-13122026).

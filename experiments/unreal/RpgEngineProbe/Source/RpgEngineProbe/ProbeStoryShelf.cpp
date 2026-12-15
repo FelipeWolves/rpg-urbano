@@ -1370,6 +1370,7 @@ void AProbeArenaHUD::CloseLocalTextOverlay(bool restoreFocus){
     if(auto* world=GetWorld()){
         if(auto* viewport=world->GetGameViewport()){viewport->RemoveViewportWidgetContent(LocalTextOverlay.ToSharedRef());}
     }
+    AboutSection=-3;
     LocalTextOverlay.Reset();
     if(restoreFocus){
         Pointer.cancel_until_release();

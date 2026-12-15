@@ -1,3 +1,13 @@
+> **15/12 · [REG-IA-02D](../regulatorio/LICENCAS.md#reg-ia-02d).** Central de verificações disponível. Sem mudança no combate.
+
+> **15/12 · [REG-IA-02C](../regulatorio/LICENCAS.md#reg-ia-02c).** Créditos offline integrados ao Hub. Sem alteração no combate.
+
+> **15/12 · [REG-IA-02B](../regulatorio/LICENCAS.md#reg-ia-02b).** Conferência estática do Android concluída. Sem mudança no combate ou no APK.
+
+> **15/12 · [REG-IA-02A](../regulatorio/LICENCAS.md#reg-ia-02a).** Triagem Windows executada. Sem mudança no combate.
+
+> **15/12 · [REG-IA-02](../regulatorio/LICENCAS.md).** Dependências da r18 inventariadas. O bloco REG de combate permanece independente.
+
 > **27/11/2026 — Integração com o Terminal.** O futuro TerminalCore deve acionar as sessões existentes. O parecer mantém os resultados e aceites dos blocos de combate e laboratórios. [Auditoria e próximas etapas](../projeto/2026-11-27_parecer-arquitetura-lobo_v01.md).
 
 > **22/11 — LAB-PVE-06:** chefe compartilhado/três frentes integrados em código; ataques locais e global explícito. Cortes01–06 entregues, aceites02–06 abertos. Não confundir com toda PAR/servidor/3chefes independentes. Próximo recomendado QA/feedback; global~28% mantido.

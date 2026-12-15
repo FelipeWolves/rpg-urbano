@@ -359,6 +359,7 @@ void AProbeArenaHUD::BeginPlay()
     if(!InspectionMode && FParse::Param(FCommandLine::Get(),TEXT("AtlasGalleryQA")) && Flow.open_location()){
         AtlasQaOpen=true;LibraryAtlasOpen=true;AtlasGalleryOpen=true;
         FParse::Value(FCommandLine::Get(),TEXT("AtlasGalleryCharacter="),AtlasGalleryCharacter);
+        FParse::Value(FCommandLine::Get(),TEXT("AtlasGalleryVariant="),AtlasGalleryVariant);
     }
     if(!InspectionMode){
         AProbeBattleDraft* selected=nullptr;
@@ -1001,6 +1002,9 @@ UTexture2D* AProbeArenaHUD::BattleArtTexture(FName file)
 
 UTexture2D* AProbeArenaHUD::BattlePortrait(const FString& actor)
 {
+    if(actor.Equals(TEXT("CHAR_JACKKY"))){
+        return LoadObject<UTexture2D>(nullptr,TEXT("/Game/UI/T_Atlas_Jackky.T_Atlas_Jackky"));
+    }
     if(actor.Equals(TEXT("CHAR_MICHEL")) || actor.Equals(TEXT("MICHEL"))){
         return BattleArtTexture(TEXT("portrait-michel-tigre-branco-01.png"));
     }
@@ -1148,7 +1152,10 @@ void AProbeArenaHUD::DrawHUD()
     HideTargetMarker();ReadPointer();
     if(Flow.in_hub() || IntroActive || SearchActive){HideBattleBackdrop();}
     if(LocalTextOverlay){
-        if(PlayerOwner->WasInputKeyJustPressed(EKeys::Escape)){CloseLocalTextOverlay();}
+        if(PlayerOwner->WasInputKeyJustPressed(EKeys::Escape) || PlayerOwner->WasInputKeyJustPressed(EKeys::Android_Back)){
+            if(AboutSection>=-1){OpenAbout(AboutSection>=0?-1:-2);}
+            else{CloseLocalTextOverlay();}
+        }
         return;
     }
     if(StoryVideoOverlay){

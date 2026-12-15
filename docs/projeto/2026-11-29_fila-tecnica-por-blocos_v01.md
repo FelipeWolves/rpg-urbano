@@ -1,6 +1,8 @@
 # Fila técnica do LOBO por blocos
 > **15/12 · [REG-IA-09T](../regulatorio/ORIGENS-ATLAS.md).** 17 vínculos técnicos conferidos e sete bases Blender preparadas. Ensaio interno registrado. Exigir acabamento humano documentado e revisão dos direitos de cada versão antes da distribuição.
 
+> **15/12 · [REG-IA-10](../regulatorio/DISTRIBUICAO.md).** Revisão por loja concluída. Distribuição bloqueada. Antes de enviar a terceiros, excluir experimentais, verificar direitos e registrar aprovação do pacote e do canal.
+
 > **15/12 · [REG-IA-09](../regulatorio/ENTRADAS.md).** Controle de ensaio por versão integrado ao gerador interno. Manter registro de entrada e resultado. Conferir manualmente cada pacote e seus direitos antes de qualquer distribuição.
 
 > **15/12 · [REG-IA-08](../regulatorio/VISUAL.md).** Central Visual disponível. Listagens da r18 verificadas separadamente. REG-IA-09 permanece planejada.

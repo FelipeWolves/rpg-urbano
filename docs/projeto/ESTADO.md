@@ -1,4 +1,6 @@
 # Estado oficial do LOBO
+> **15/12 · [REG-IA-10](../regulatorio/DISTRIBUICAO.md).** Revisão por loja concluída. Distribuição bloqueada. Antes de enviar a terceiros, excluir experimentais, verificar direitos e registrar aprovação do pacote e do canal.
+
 > **15/12 · [REG-IA-09](../regulatorio/ENTRADAS.md).** 299 entradas conferidas. Zero impedimentos para testes da equipe e 17 versões experimentais aguardando resultado. A r18 está preservada. Distribuição externa bloqueada.
 
 > **15/12 · [REG-IA-08](../regulatorio/VISUAL.md).** 30 arquivos visuais conferidos na r18 em ambas as plataformas. Autorização das artes em revisão.

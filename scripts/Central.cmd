@@ -12,9 +12,11 @@ echo 8. Conferir autoria 3D
 echo 9. Conferir audio, videos e creditos
 echo V. Conferir artes, fontes e avisos
 echo E. Conferir entradas antes de compilar
+echo D. Conferir distribuicao
 echo 0. Sair
-choice /c 123456789VE0 /n /m "Escolha uma opcao: "
-if errorlevel 12 exit /b 0
+choice /c 123456789VED0 /n /m "Escolha uma opcao: "
+if errorlevel 13 exit /b 0
+if errorlevel 12 goto distribuicao
 if errorlevel 11 goto entradas
 if errorlevel 10 goto visual
 if errorlevel 9 goto midia
@@ -27,6 +29,9 @@ if errorlevel 3 goto referencia
 if errorlevel 2 goto avisos
 if not errorlevel 1 exit /b 1
 pwsh -NoProfile -File "%~dp0Central.ps1" Catalogo
+goto fim
+:distribuicao
+pwsh -NoProfile -File "%~dp0Central.ps1" Distribuicao
 goto fim
 :entradas
 pwsh -NoProfile -File "%~dp0Central.ps1" Entradas

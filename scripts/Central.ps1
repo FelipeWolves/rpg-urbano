@@ -1,7 +1,7 @@
 #requires -Version 7.3
 [CmdletBinding()]
 param(
-    [ValidateSet('Ajuda','Catalogo','Caminhos','Prevencao','Autoria','Midia','Visual','Entradas','Backup','Geracoes','Avisos','Comparar','Auditar')][string]$Acao='Ajuda',
+    [ValidateSet('Ajuda','Catalogo','Caminhos','Prevencao','Autoria','Midia','Visual','Entradas','Distribuicao','Backup','Geracoes','Avisos','Comparar','Auditar')][string]$Acao='Ajuda',
     [ValidatePattern('^[\p{L}\d._ -]+$')][string]$Filtro,
     [ValidatePattern('^REG-IA-02-\d{8}-\d{6}-\d{3}$')][string]$Inventario,
     [ValidatePattern('^[0-9][a-z0-9._-]+$')][string]$Versao,
@@ -11,13 +11,14 @@ param(
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
 if(($Rascunho -and $Acao -ne 'Prevencao') -or ($Filtro -and $Acao -ne 'Catalogo') -or ($Inventario -and $Acao -ne 'Comparar') -or
-    ($Versao -and $Acao -notin 'Auditar','Visual') -or ($Gravar -and $Acao -notin 'Comparar','Geracoes','Backup','Prevencao','Autoria','Midia','Visual','Entradas')){throw 'Parâmetros incompatíveis. Consulte a ajuda.'}
+    ($Versao -and $Acao -notin 'Auditar','Visual','Distribuicao') -or ($Gravar -and $Acao -notin 'Comparar','Geracoes','Backup','Prevencao','Autoria','Midia','Visual','Entradas','Distribuicao')){throw 'Parâmetros incompatíveis. Consulte a ajuda.'}
 switch($Acao){
     'Ajuda' {
         'LOBO | PowerShell 7.3+ | scripts/README.md'
         'Catalogo [-Filtro palavra]  Lista arquivos sem executá-los.'
         'Caminhos                    Confere caminhos do Git e das entregas locais.'
         'Prevencao [-Rascunho nome.txt] [-Gravar]  Triagem de prompts e código.'
+        'Distribuicao [-Versao nome] [-Gravar]  Confere restrições para envio externo.'
         'Entradas [-Gravar]          Mostra pendências de ativos antes de compilar.'
         'Visual [-Versao nome] [-Gravar]  Compara artes, fontes e avisos com a versão local.'
         'Midia [-Gravar]             Confere áudio, vídeos e créditos ou grava relatório local.'
@@ -55,6 +56,12 @@ switch($Acao){
         $options=@{Gravar=$Gravar}
         if($Rascunho){$options.Rascunho=$Rascunho}
         & "$PSScriptRoot/regulatorio/Conferir-Prevencao.ps1" @options
+        exit $LASTEXITCODE
+    }
+    'Distribuicao' {
+        $options=@{Gravar=$Gravar}
+        if($Versao){$options.Versao=$Versao}
+        & "$PSScriptRoot/regulatorio/Conferir-Distribuicao.ps1" @options
         exit $LASTEXITCODE
     }
     'Entradas' {

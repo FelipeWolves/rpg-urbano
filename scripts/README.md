@@ -40,6 +40,10 @@ Opção 5 ou `pwsh -NoProfile -File scripts/Central.ps1 Geracoes` para consulta 
 - `pwsh -NoProfile -File scripts/regulatorio/Conferir-Origens-Atlas.ps1` confere as 17 referências de [REG-IA-09T](../docs/regulatorio/ORIGENS-ATLAS.md). Com `-Gravar`, salva vinculos.csv em build/regulatorio. Retornos 0 para vínculos técnicos conferidos, 2 para divergência e 1 para erro. Não autoriza o pacote.
 - `blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python scripts/regulatorio/preparar-editaveis-atlas.py` requer as fontes locais e o Blender 5.3. Cria as sete bases ausentes na pasta 07 e testa a reabertura dos arquivos novos. Pula arquivos já existentes. Retorno 0 em sucesso e 1 em erro de script. A conversão é automatizada e não concede autoria.
 
+## Distribuição e lojas
+
+Opção D ou `pwsh -NoProfile -File scripts/Central.ps1 Distribuicao`. A [REG-IA-10](../docs/regulatorio/DISTRIBUICAO.md) confere a prévia atual ou, com `-Versao nome`, o snapshot da pasta LOBO-nome. Compara por caminho e SHA-256 com o cadastro privado de testes. Sem cadastro ou sem correspondências, exigir reconciliação manual. Leitura local por padrão. Com `-Gravar`, cria distribuicao.json em build/regulatorio/REG-IA-10-*. Retorna 2 para revisão obrigatória e 1 para falha. Não abre o pacote final, não autoriza envio e não publica.
+
 ## Entrada de ativos
 
 Opção E ou `pwsh -NoProfile -File scripts/Central.ps1 Entradas`. A [REG-IA-09](../docs/regulatorio/ENTRADAS.md) compara o conteúdo previsto com a referência r18 e registros privados. Leitura por padrão. Com `-Gravar`, salva relatório e lista de pendências em build/regulatorio. Retornos 0 para entrada interna sem impedimento, 2 para revisão e 1 para erro. O número de experimentais aguardando resultado é independente dos impedimentos. Encerrar os ensaios na tabela privada conforme a REG-IA-09. Sem permissão de distribuição. O teste `pwsh -NoProfile -File scripts/regulatorio/Testar-Entradas.ps1` usa e remove uma pasta temporária fictícia. Retorna 0 em sucesso e 1 em falha.

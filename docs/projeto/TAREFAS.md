@@ -1,6 +1,8 @@
 # Quadro vigente — 10/12/2026
 > **15/12 · [REG-IA-09T](../regulatorio/ORIGENS-ATLAS.md).** 17 vínculos técnicos conferidos e sete bases Blender preparadas. Ensaio interno registrado. Exigir acabamento humano documentado e revisão dos direitos de cada versão antes da distribuição.
 
+> **15/12 · [REG-IA-10](../regulatorio/DISTRIBUICAO.md).** Revisão por loja concluída. Distribuição bloqueada. Antes de enviar a terceiros, excluir experimentais, verificar direitos e registrar aprovação do pacote e do canal.
+
 > **15/12 · [REG-IA-09](../regulatorio/ENTRADAS.md).** Registrar os resultados e decisões individuais de Jackky (8), Gib V2 (4), Igor Mestiço (4) e Jovem Lobo (1) depois do ensaio. Não distribuir os experimentais.
 
 > **15/12 · [REG-IA-08](../regulatorio/VISUAL.md).** Vincular comprovantes aos dois logos e 24 fundos. Conferir avisos e créditos offline na próxima compilação.

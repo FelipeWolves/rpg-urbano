@@ -1,7 +1,9 @@
 # Pendências por rota e necessidade
 > **15/12 · [REG-IA-09T](../regulatorio/ORIGENS-ATLAS.md).** 17 vínculos técnicos conferidos e sete bases Blender preparadas. Ensaio interno registrado. Exigir acabamento humano documentado e revisão dos direitos de cada versão antes da distribuição.
 
-> **15/12 · [REG-IA-09](../regulatorio/ENTRADAS.md).** 17 resultados de teste e decisões pendentes. Sem bloqueio de entrada interna nesta rodada. Excluir experimentais de pacotes externos e registrar conferência do inventário final. REG-IA-10 pendente.
+> **15/12 · [REG-IA-10](../regulatorio/DISTRIBUICAO.md).** Revisão por loja concluída. Distribuição bloqueada. Antes de enviar a terceiros, excluir experimentais, verificar direitos e registrar aprovação do pacote e do canal.
+
+> **15/12 · [REG-IA-09](../regulatorio/ENTRADAS.md).** 17 resultados de teste e decisões pendentes. Sem bloqueio de entrada interna nesta rodada. Excluir experimentais de pacotes externos e registrar conferência do inventário final. Aprovação externa por pacote e canal pendente.
 
 > **15/12 · [REG-IA-08](../regulatorio/VISUAL.md).** Confirmar direitos dos logos e fundos. Conferir na próxima versão 12 avisos Windows e 10 Android, duas OFL e tela offline em ambos.
 

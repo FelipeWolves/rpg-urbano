@@ -1,3 +1,5 @@
+> **15/12 · [REG-IA-10](../regulatorio/DISTRIBUICAO.md).** Revisão por loja concluída. Distribuição bloqueada. Antes de enviar a terceiros, excluir experimentais, verificar direitos e registrar aprovação do pacote e do canal.
+
 > **15/12 · [REG-IA-09](../regulatorio/ENTRADAS.md).** REG · 17 experimentais elegíveis para ensaio interno. Sem alteração de combate ou aceite visual.
 
 > **15/12 · [REG-IA-08](../regulatorio/VISUAL.md).** VIS · r18 inclui as duas fontes com OFL. Tela de avisos posterior à r18.

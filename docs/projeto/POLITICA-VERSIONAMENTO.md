@@ -47,6 +47,6 @@ O aceite funcional da [Rota Dourada](ROTA-DOURADA-BOLA-PERDIDA.md) na r13 foi co
 
 Os [scripts de geração de versões](../../scripts/builds/README.md) usam `principal.base.progresso-maturidade-resumo`. `1.0.89-producao-ajuste-de-batalha` representa o ciclo principal 1, a base estável 0 e 89% do trabalho até a base 1.1.0. A maturidade segue os portões acima. O percentual é informado no planejamento, e a troca de base registra uma decisão do projeto.
 
-A [REG-IA-09](../regulatorio/ENTRADAS.md) controla entradas no gerador interno. A liberação para lojas e terceiros continua pendente de análise específica.
+A [REG-IA-09](../regulatorio/ENTRADAS.md) controla entradas no gerador interno. A [REG-IA-10](../regulatorio/DISTRIBUICAO.md) exige conferência e aprovação por pacote, público, território e canal antes de qualquer envio externo, inclusive gratuito. A revisão das regras foi concluída. A distribuição continua bloqueada.
 
 O nome de distribuição local, o número interno do APK e a estimativa ponderada da demo têm registros próprios. O script salva metadados, notas, hashes e logs da geração para apoiar a atualização da documentação após cada entrega.

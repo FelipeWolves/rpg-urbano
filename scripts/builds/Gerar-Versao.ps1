@@ -115,6 +115,9 @@ if($android){
     }
 }
 Write-Host "Versão: $version | Alvo: $Plataforma | Saída: $published"
+if(Test-Path -LiteralPath "$root/.git"){
+    & "$root/scripts/git/Conferir-Caminhos.ps1"
+}
 if($Simular){return}
 
 New-Item -Path $releaseRoot -ItemType Directory -Force | Out-Null

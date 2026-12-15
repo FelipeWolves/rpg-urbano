@@ -1,7 +1,7 @@
 #requires -Version 7.3
 [CmdletBinding()]
 param(
-    [ValidateSet('Ajuda','Catalogo','Avisos','Comparar','Auditar')][string]$Acao='Ajuda',
+    [ValidateSet('Ajuda','Catalogo','Caminhos','Avisos','Comparar','Auditar')][string]$Acao='Ajuda',
     [ValidatePattern('^[\p{L}\d._ -]+$')][string]$Filtro,
     [ValidatePattern('^REG-IA-02-\d{8}-\d{6}-\d{3}$')][string]$Inventario,
     [ValidatePattern('^[0-9][a-z0-9._-]+$')][string]$Versao,
@@ -15,6 +15,7 @@ switch($Acao){
     'Ajuda' {
         'LOBO | PowerShell 7.3+ | scripts/README.md'
         'Catalogo [-Filtro palavra]  Lista arquivos sem executá-los.'
+        'Caminhos                    Confere caminhos do Git e das entregas locais.'
         'Avisos                      Verifica referências locais da interface.'
         'Comparar -Inventario ID [-Gravar]  Compara inventário existente com r18.'
         'Auditar -Versao V           Gera inventário e relatório local em build/regulatorio.'
@@ -38,6 +39,9 @@ switch($Acao){
             }
             "$group | $path"
         }
+    }
+    'Caminhos' {
+        & "$PSScriptRoot/git/Conferir-Caminhos.ps1" -EntregasLocais
     }
     'Avisos' {
         $project="$root/experiments/unreal/RpgEngineProbe"

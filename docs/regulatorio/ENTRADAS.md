@@ -1,0 +1,55 @@
+# REG-IA-09 · Entrada de ativos e destino das versões
+
+**15/12/2026 · Controle integrado ao [gerador](../../scripts/builds/README.md).** [Governança](GOVERNANCA-IA.md) · [Política](../projeto/POLITICA-VERSIONAMENTO.md) · [Central](../../scripts/README.md)
+
+## Situação atual
+
+[Conferência do Atlas](ORIGENS-ATLAS.md) · 12 importações e cinco referências internas conferidas. Bases de edição disponíveis. O autor confirmou inspeção sem edição manual salva. A revisão posterior registrou o ensaio interno das 17 versões. A revisão criativa permanece aberta para distribuição.
+
+A simulação conferiu 299 arquivos em Content e 14 avisos. O controle REG-IA-09-20261215-165158-626 encontrou zero impedimentos de entrada e 17 versões em teste interno aguardando resultado. A nova rodada não reaproveita aceites funcionais anteriores. A r18 já gerada continua disponível para testes. A verificação não altera a estimativa de progresso nem concede aceite de publicação.
+
+| Grupo | Entradas | Conferir |
+|---|---:|---|
+| Jackky | 8 | Malha, esqueleto, material, textura, duas animações e dois retratos do Atlas. Separar as origens Smart e HD. |
+| Gib V2 | 4 | Corrida, material, malha e textura. |
+| Igor Mestiço | 4 | Material, esqueleto, malha e textura. |
+| Jovem Lobo | 1 | Animação de corrida. |
+
+O aceite da orientação frontal no Atlas continua restrito à orientação. Não comprova titularidade, intervenção manual ou qualidade das texturas e movimentos.
+
+## Verificar sem compilar
+
+1. Abra a opção **E** de Central.cmd ou rode `pwsh -NoProfile -File scripts/Central.ps1 Entradas`. A leitura considera também os retratos e dados sincronizados pelo gerador. Saída 0 indica ausência de pendência incremental para teste interno, 2 indica revisão e 1 indica falha.
+2. Acrescente `-Gravar` para obter controle.json e, quando houver pendências, entradas.csv em uma nova pasta local de build/regulatorio. Cada linha identifica exatamente um caminho e SHA-256.
+3. O gerador com `-Simular` mostra a situação sem compilar. Com `-Preparar`, cria uma cópia de trabalho e o relatório REG-IA-09.json mesmo com entradas pendentes. Esses modos não reservam versionCode. Para automação com retorno de pendência, use a Central.
+
+## Personagens em teste interno
+
+A [política](../projeto/POLITICA-VERSIONAMENTO.md) permite testar antes do acabamento somente com origem e uso verificados. Os mesmos requisitos valem no editor. O gerador verifica o snapshot. A abertura direta do editor exige conferência manual prévia.
+
+1. Copiar o [cabeçalho](../../entregas/11-distribuicao-servicos-e-direitos/modelo-testes-personagens.csv) para `entregas/11-distribuicao-servicos-e-direitos/privado/testes-personagens.csv` apenas se a tabela ainda não existir. Usar UTF-8, separador vírgula e uma linha por caminho e SHA-256. A tabela local atual já contém as 17 linhas. Não anexar dados pessoais ao Git.
+2. Registrar ID, Arquivo, SHA256, Origem, Ferramenta, Responsavel, Objetivo e Data (AAAA-MM-DD). Fonte aponta para o original preservado em entregas/ e FonteSHA256 identifica seus bytes. Prova aponta para o parecer local em privado/evidencias/ e ProvaSHA256 protege a evidência. Usar caminhos relativos à raiz com barras normais. Documentar termos aplicáveis e autorização das entradas, incluindo imagens de terceiros. Perfil público por si só não comprova autorização.
+3. Somente após verificar, preencher Permissao com Verificada, Uso com Somente teste interno e Estado com EmTeste. Resultado e DataResultado ficam em branco até o encerramento. A Central E mostra quantas versões ativas estão no conjunto previsto. A versão muda se o hash mudar. Uma prova ou fonte alterada exige revisão. O controle abrange personagens em Content/Characters e retratos T_Atlas_ em Content/UI. Não usar para cenários, sons ou outros fins.
+4. Depois do teste, descrever Resultado, informar DataResultado e substituir EmTeste por Descartar, ReferenciaInterna ou Acabamento. Nenhuma decisão autoriza distribuir. O gerador recusa o arquivo encerrado se continuar no pacote. Retirar o experimental do conjunto de build e preservar o registro. Para novo ciclo na mesma versão, arquivar a ficha encerrada no histórico privado antes de abrir a nova. Não sobrescrever evidências.
+5. Antes de entregar a convidados, apoiadores ou outras pessoas externas, conferir o [pacote final](../../entregas/11-distribuicao-servicos-e-direitos/CONFERENCIA-PACOTE.md) por plataforma. O gerador interno nunca libera distribuição. Nenhuma versão experimental pode permanecer na lista final.
+
+A revisão de 15/12/2026 considerou as declarações do responsável sobre o uso das referências, as [condições do Tripo](https://www.tripo3d.ai/terms) e os [termos da OpenAI](https://openai.com/pt-BR/policies/terms-of-use/). O escopo da conferência foi o ensaio interno. A verificação das autorizações para distribuir, das versões contratuais na criação, dos planos comerciais, dos prompts e das atribuições segue separada. O registro privado descreve a natureza das evidências. O script confere dados, datas e hashes. A avaliação do conteúdo dos documentos é humana.
+
+## Registrar uma análise humana fora da exceção
+
+Mantenha o registro em `entregas/11-distribuicao-servicos-e-direitos/privado/entradas.csv`, em UTF-8 separado por vírgulas. Use o cabeçalho gerado pela Central. Incorpore as linhas revisadas preservando versões anteriores. Evite duplicar o mesmo par Arquivo e SHA256. As fichas e provas ficam fora do Git e precisam de cópia privada própria.
+
+- Preserve Arquivo e SHA256. Informe Origem, IA (Sim ou Nao), Revisor interno e Data em AAAA-MM-DD.
+- Registre o parecer, a permissão para teste e a relação com os derivados conforme o [modelo](../../entregas/11-distribuicao-servicos-e-direitos/MODELO-ATIVO.md). Prova aponta para um arquivo em `entregas/11-distribuicao-servicos-e-direitos/privado/evidencias/`. ProvaSHA256 identifica o conteúdo. Use caminhos relativos à raiz com barras normais. Para consultar o hash, use `Get-FileHash -LiteralPath 'caminho'`.
+- Para IA, informe a Intervencao humana realizada, Editavel em entregas/ e EditavelSHA256. Marque Substancial como Sim somente após revisão das alterações. Consulte a [REG-IA-06](AUTORIA.md). Um mesmo parecer pode cobrir vários derivados se identificar cada um.
+- Registre Decisao como TesteInterno somente após a revisão. Revisar, ausência de prova, hash alterado ou falta do editável obrigatório impedem a entrada. O script verifica estrutura e integridade. A veracidade e a suficiência das evidências continuam sob responsabilidade humana.
+
+## Alcance e limites
+
+O controle é incremental. A [referência r18](../../scripts/regulatorio/referencia-r18/entradas.csv) contém 270 pares de caminho e hash do snapshot original. Arquivos idênticos sem ficha aparecem como legado. Essa comparação não prova autoria e mantém abertas as pendências anteriores. Uma ficha experimental tem precedência sobre a revisão comum. Caminhos já registrados para teste deixam de usar a exceção de legado, inclusive após troca do hash. Avisos têm conferência própria com ProbeCredits.cpp. Os dados de apresentação e demais arquivos em Content entram no controle quando novos ou alterados.
+
+A verificação acontece antes da cópia e novamente sobre o snapshot antes da reserva do número Android e da chamada à Unreal. A geração conserva as verificações de integridade posteriores. O relatório da versão, build.json e as notas registram a restrição de uso.
+
+Os atalhos locais geram somente Development interno. Destino ausente significa Interno por compatibilidade. Outro valor, beta-aberto ou producao bloqueia o gerador. Uma versão de beta-fechado aqui é somente para ensaio interno. Não existe liberação para lojas, convidados externos, monetização ou apoiadores neste fluxo. Mesmo com todas as fichas preenchidas, a distribuição continua bloqueada. A REG-IA-10 permanece pendente.
+
+O controle alcança os atalhos e Gerar-Versao.ps1. Uma cópia manual, um envio por fora ou uma compilação direta na Unreal ficam fora do alcance desses scripts. Código, dependências, termos comerciais e conteúdo dos pacotes continuam nas verificações específicas. Não substituir uma auditoria por um retorno 0 da Central.

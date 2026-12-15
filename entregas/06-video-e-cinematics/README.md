@@ -1,4 +1,8 @@
-## Quadro vigente — 29/11/2026
+## Quadro vigente — 15/12/2026
+
+Sonhando ativo nas duas orientações. Confirmar direitos das pistas e revisar as duas intros antigas ainda presentes em Content. [REG-IA-07](../../docs/regulatorio/MIDIA.md)
+
+## Histórico — 29/11/2026
 
 - **Blocos** — AUT-10 / AUT-11 / EXP.
 - **Desenvolvimento independente** — O controle de volume da abertura local entrou na prévia. Preparar legendas conforme houver texto e marcações. O catálogo de prévias do YouTube já está ligado à História.

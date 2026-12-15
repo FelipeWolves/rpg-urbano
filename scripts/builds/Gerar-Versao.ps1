@@ -1,4 +1,4 @@
-#requires -Version 7.0
+#requires -Version 7.3
 [CmdletBinding()]
 param(
     [ValidateSet('Windows','Android','Ambos')][string]$Plataforma='Ambos',
@@ -90,6 +90,8 @@ $slug=([regex]::Replace($slug,'[^a-z0-9]+','-')).Trim('-')
 if(!$slug){throw 'Use letras ou números no resumo.'}
 if($slug.Length -gt 48){$slug=$slug.Substring(0,48).TrimEnd('-')}
 $version="$($cfg.Principal).$($cfg.Base).$($cfg.Progresso)-$($cfg.Maturidade)-$slug"
+. "$root/scripts/regulatorio/Controle-Entradas.ps1"
+Assert-LoboDestino $cfg
 $label="LOBO-$version"
 $folderName=switch($Plataforma){'Windows'{"$label-windows"}'Android'{"$label-android"}default{$label}}
 $buildRoot=Join-Path $root 'build'
@@ -118,7 +120,13 @@ Write-Host "Versão: $version | Alvo: $Plataforma | Saída: $published"
 if(Test-Path -LiteralPath "$root/.git"){
     & "$root/scripts/git/Conferir-Caminhos.ps1"
 }
-if($Simular){return}
+& "$root/scripts/Central.ps1" Avisos
+if(!$Preparar){
+    $check=Get-LoboPrevia $root
+    Write-Host "REG-IA-09 | Somente teste interno | $($check.Experimentais.Count) experimentais | $($check.Pendentes) entradas para revisar antes de compilar. Distribuição bloqueada."
+    if($Simular){return}
+    if($check.Pendentes){throw 'REG-IA-09: revise as entradas com a Central Entradas -Gravar antes de compilar.'}
+}
 
 New-Item -Path $releaseRoot -ItemType Directory -Force | Out-Null
 try{
@@ -184,11 +192,15 @@ try{
     $project=Join-Path $targetProject 'RpgEngineProbe.uproject'
     $inputFiles=@(Get-ChildItem -LiteralPath $snapshot -File -Recurse | Sort-Object FullName |
         ForEach-Object{[ordered]@{Path=[IO.Path]::GetRelativePath($snapshot,$_.FullName);SHA256=(File-Hash $_.FullName)}})
-    $run=[ordered]@{Version=$version;Target=$Plataforma;Configuration='Development';Summary=$resumo;
+    $check=Get-LoboEntradas $root $inputFiles
+    Write-Json (Join-Path $delivery 'REG-IA-09.json') $check
+    $run=[ordered]@{Destino='Interno';Uso='Somente teste interno';Experimentais=$check.Experimentais.Count;DistribuicaoPermitida=$false;PendenciasREG09=$check.Pendentes;Version=$version;Target=$Plataforma;Configuration='Development';Summary=$resumo;
         BuildStarted=(Get-Date -Format o);Engine=$engineId;SourceCommit=$commit;
         IncludesUncommittedChanges=($changes.Count -gt 0);AndroidVersionCode=$androidCode;State='preparado'}
     Write-Json (Join-Path $delivery 'snapshot.json') ([ordered]@{Revision=$run;Root=$snapshot;Files=$inputFiles})
     Write-Json (Join-Path $delivery 'build.json') $run
+    Write-Host "REG-IA-09 | $($check.Pendentes) entradas pendentes | distribuição bloqueada"
+    if($check.Pendentes -and !$Preparar){throw 'REG-IA-09: revise as entradas antes da compilação. Consulte REG-IA-09.json e a Central Entradas -Gravar.'}
     if($Preparar){Write-Host "Snapshot conferido. Preparação concluída em $delivery";return}
 
     # Reserve the version before UAT. A failed or interrupted attempt may leave a gap.
@@ -240,6 +252,12 @@ try{
         if($entry.Path.Replace('\','/') -match '/Build/Android/'){continue}
         if((File-Hash (Join-Path $snapshot $entry.Path)) -ne $entry.SHA256){throw "Entrada alterada após o snapshot: $($entry.Path)"}
     }
+    $after=@(Get-ChildItem -LiteralPath "$targetProject/Content" -Recurse -File -Force)
+    if($after.Count -ne $check.Total){throw 'Conteúdo do snapshot mudou durante o empacotamento.'}
+    $finalCheck=Get-LoboEntradas $root $inputFiles
+    if($finalCheck.Pendentes -or (ConvertTo-Json -InputObject $finalCheck.Experimentais -Compress) -cne (ConvertTo-Json -InputObject $check.Experimentais -Compress)){
+        throw 'REG-IA-09: revisão dos testes mudou durante o empacotamento.'
+    }
     $run.Artifacts=@($artifacts | ForEach-Object {
         [ordered]@{Path=[IO.Path]::GetRelativePath($delivery,$_);SHA256=(File-Hash $_)}
     })
@@ -249,7 +267,7 @@ try{
     $run.BuildFinished=Get-Date -Format o
     Write-Json (Join-Path $delivery 'build.json') $run
     @("# $label",'',$resumo,'','## Compilação','',
-      "- Alvo $Plataforma, configuração Development.","- Unreal $engineId.","- Commit-base $commit.",
+      "- Somente teste interno. Distribuição bloqueada (REG-IA-09).","- Experimentais aguardando resultado $($check.Experimentais.Count). Ver REG-IA-09.json.","- Alvo $Plataforma, configuração Development.","- Unreal $engineId.","- Commit-base $commit.",
       "- Alterações locais incluídas: $($run.IncludesUncommittedChanges).",
       "- Código interno Android: $(if($android){$androidCode}else{'sem APK nesta entrega'}).",
       '', '## Arquivos','',($run.Artifacts | ForEach-Object { "- "+$_.Path }),

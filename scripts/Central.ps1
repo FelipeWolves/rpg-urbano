@@ -1,21 +1,29 @@
 #requires -Version 7.3
 [CmdletBinding()]
 param(
-    [ValidateSet('Ajuda','Catalogo','Caminhos','Avisos','Comparar','Auditar')][string]$Acao='Ajuda',
+    [ValidateSet('Ajuda','Catalogo','Caminhos','Prevencao','Autoria','Midia','Visual','Entradas','Backup','Geracoes','Avisos','Comparar','Auditar')][string]$Acao='Ajuda',
     [ValidatePattern('^[\p{L}\d._ -]+$')][string]$Filtro,
     [ValidatePattern('^REG-IA-02-\d{8}-\d{6}-\d{3}$')][string]$Inventario,
     [ValidatePattern('^[0-9][a-z0-9._-]+$')][string]$Versao,
+    [ValidatePattern('^[a-zA-Z0-9][a-zA-Z0-9_-]{0,59}\.txt$')][string]$Rascunho,
     [switch]$Gravar
 )
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
-if(($Filtro -and $Acao -ne 'Catalogo') -or ($Inventario -and $Acao -ne 'Comparar') -or
-    ($Versao -and $Acao -ne 'Auditar') -or ($Gravar -and $Acao -ne 'Comparar')){throw 'Parâmetros incompatíveis. Consulte a ajuda.'}
+if(($Rascunho -and $Acao -ne 'Prevencao') -or ($Filtro -and $Acao -ne 'Catalogo') -or ($Inventario -and $Acao -ne 'Comparar') -or
+    ($Versao -and $Acao -notin 'Auditar','Visual') -or ($Gravar -and $Acao -notin 'Comparar','Geracoes','Backup','Prevencao','Autoria','Midia','Visual','Entradas')){throw 'Parâmetros incompatíveis. Consulte a ajuda.'}
 switch($Acao){
     'Ajuda' {
         'LOBO | PowerShell 7.3+ | scripts/README.md'
         'Catalogo [-Filtro palavra]  Lista arquivos sem executá-los.'
         'Caminhos                    Confere caminhos do Git e das entregas locais.'
+        'Prevencao [-Rascunho nome.txt] [-Gravar]  Triagem de prompts e código.'
+        'Entradas [-Gravar]          Mostra pendências de ativos antes de compilar.'
+        'Visual [-Versao nome] [-Gravar]  Compara artes, fontes e avisos com a versão local.'
+        'Midia [-Gravar]             Confere áudio, vídeos e créditos ou grava relatório local.'
+        'Autoria [-Gravar]           Confere intervenções por versão 3D ou cria fichas privadas.'
+        'Backup [-Gravar]            Confere a última cópia ou cria e verifica outra.'
+        'Geracoes [-Gravar]          Confere tarefas e fichas locais de autoria.'
         'Avisos                      Verifica referências locais da interface.'
         'Comparar -Inventario ID [-Gravar]  Compara inventário existente com r18.'
         'Auditar -Versao V           Gera inventário e relatório local em build/regulatorio.'
@@ -42,6 +50,56 @@ switch($Acao){
     }
     'Caminhos' {
         & "$PSScriptRoot/git/Conferir-Caminhos.ps1" -EntregasLocais
+    }
+    'Prevencao' {
+        $options=@{Gravar=$Gravar}
+        if($Rascunho){$options.Rascunho=$Rascunho}
+        & "$PSScriptRoot/regulatorio/Conferir-Prevencao.ps1" @options
+        exit $LASTEXITCODE
+    }
+    'Entradas' {
+        & "$PSScriptRoot/Central.ps1" Avisos
+        . "$PSScriptRoot/regulatorio/Controle-Entradas.ps1"
+        $check=Get-LoboPrevia $root
+        if($Gravar){
+            $out='build/regulatorio/REG-IA-09-'+(Get-Date -Format yyyyMMdd-HHmmss-fff)
+            foreach($dir in 'build','build/regulatorio',$out){
+                if((Test-Path "$root/$dir") -and ((Get-Item "$root/$dir" -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'Diretório redirecionado'}
+            }
+            git -C $root check-ignore -q -- "$out/entradas.csv"
+            if($LASTEXITCODE){throw 'Falta exclusão Git'}
+            [void][IO.Directory]::CreateDirectory("$root/$out")
+            $check|ConvertTo-Json -Depth 5|Out-File "$root/$out/controle.json" -NoClobber
+            if($check.Pendentes){$check.Entradas|Export-Csv "$root/$out/entradas.csv" -NoClobber}
+            $out
+        }
+        "$($check.Total) entradas | $($check.Pendentes) pendentes | $($check.Experimentais.Count) experimentais aguardando resultado | Somente teste interno | distribuição bloqueada"
+        if($check.Pendentes){$check.Entradas|Group-Object Motivo|ForEach-Object {"$($_.Count) · $($_.Name)"}}
+        if($check.Pendentes){exit 2}
+        exit 0
+    }
+    'Visual' {
+        & "$PSScriptRoot/Central.ps1" Avisos
+        $options=@{Gravar=$Gravar}
+        if($Versao){$options.Versao=$Versao}
+        & "$PSScriptRoot/regulatorio/Conferir-Visual.ps1" @options
+        exit $LASTEXITCODE
+    }
+    'Midia' {
+        & "$PSScriptRoot/regulatorio/Conferir-Midia.ps1" -Gravar:$Gravar
+        exit $LASTEXITCODE
+    }
+    'Autoria' {
+        & "$PSScriptRoot/regulatorio/Conferir-Autoria.ps1" -Gravar:$Gravar
+        exit $LASTEXITCODE
+    }
+    'Backup' {
+        & "$PSScriptRoot/regulatorio/Conferir-Backup.ps1" -Criar:$Gravar
+        exit 0
+    }
+    'Geracoes' {
+        & "$PSScriptRoot/regulatorio/Conferir-Geracoes.ps1" -Gravar:$Gravar
+        exit $LASTEXITCODE
     }
     'Avisos' {
         $project="$root/experiments/unreal/RpgEngineProbe"

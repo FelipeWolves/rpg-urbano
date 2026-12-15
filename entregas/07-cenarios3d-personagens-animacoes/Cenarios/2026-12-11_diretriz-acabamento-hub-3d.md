@@ -6,7 +6,7 @@
 
 A r18 confirmou o Panorama e as opções noturnas. O engasgo entre alas continua aberto. Os pedidos de reteste por rodada abaixo registram o histórico de cada versão.
 
-**Próximo ciclo · 13/12/2026.** Seguir a [evolução visual em cinco frentes](2026-12-13_evolucao-visual-hub-3d.md) para a sequência de trabalho, evidências e publicação da prévia.
+**Próximo ciclo · 15/12/2026.** Seguir a [evolução visual em seis frentes](2026-12-13_evolucao-visual-hub-3d.md) para as etapas visuais e as câmeras por plataforma. No Windows, planejar exploração com Felipe. No Android, priorizar a aproximação por toque e reservar a abertura isométrica e o mirante para depois.
 
 ## Resultado esperado
 

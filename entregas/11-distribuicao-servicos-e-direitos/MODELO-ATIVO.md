@@ -5,11 +5,19 @@ Copie este modelo para um registro por ativo e versão. Identifique a evidência
 | Campo | Registro |
 |---|---|
 | Identificador e versão | |
+| Uso e destinatários autorizados | |
+| ID e resultado do ensaio, decisão e data quando experimental | |
+| Registro da aprovação para distribuição vinculada ao hash final | |
 | Arquivo e SHA-256 | |
+| Chave AUT da ficha privada e geração GEN, quando aplicável | |
+| Versão anterior e referência à comparação antes/depois | |
+| Operações automáticas e exportações | |
+| Revisor, data e conclusão sobre a intervenção manual | |
 | Data, origem e responsável | |
 | Ferramenta, plano, termos na data e ID da tarefa | |
 | Fontes de entrada e permissões | |
-| Prompt revisado ou motivo de inaplicabilidade | |
+| Revisão do prompt ou das imagens de entrada | |
+| REG-IA-04 · Hash, relatório, data, responsável e decisão | |
 | Operações automatizadas | |
 | Decisões criativas e alterações manuais verificáveis | |
 | Editável preservado e backup | |

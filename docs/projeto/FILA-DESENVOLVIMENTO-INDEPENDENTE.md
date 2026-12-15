@@ -1,6 +1,6 @@
 # Fila de desenvolvimento independente
 
-[Estado oficial do LOBO](ESTADO.md) · [Pendências e aceites](PENDENCIAS.md). Priorizar as [cinco frentes do Hub](../../entregas/07-cenarios3d-personagens-animacoes/Cenarios/2026-12-13_evolucao-visual-hub-3d.md) com o mapa editável, Felipe 3D e o kit urbano existentes. A A1 do Felipe foi aprovada na r18.
+[Estado oficial do LOBO](ESTADO.md) · [Pendências e aceites](PENDENCIAS.md). Priorizar as [seis frentes do Hub](../../entregas/07-cenarios3d-personagens-animacoes/Cenarios/2026-12-13_evolucao-visual-hub-3d.md) com o mapa editável, Felipe 3D e o kit urbano existentes. A A1 do Felipe foi aprovada na r18.
 
 **10/12/2026.** A [fila técnica por blocos](2026-11-29_fila-tecnica-por-blocos_v01.md) é a referência para implementação e aceites. A [direção da primeira sessão](DIRECAO-PRIMEIRA-SESSAO.md) registra o que as referências mudaram no projeto.
 
@@ -134,7 +134,7 @@ APK de desenvolvimento validado no Pixel 7 virtual. Próximo teste Android em ap
 
 # Fila de desenvolvimento independente
 
-[Estado oficial do LOBO](ESTADO.md) · [Pendências e aceites](PENDENCIAS.md). Priorizar as [cinco frentes do Hub](../../entregas/07-cenarios3d-personagens-animacoes/Cenarios/2026-12-13_evolucao-visual-hub-3d.md) com o mapa editável, Felipe 3D e o kit urbano existentes. A A1 do Felipe foi aprovada na r18. das entregas
+[Estado oficial do LOBO](ESTADO.md) · [Pendências e aceites](PENDENCIAS.md). Priorizar as [seis frentes do Hub](../../entregas/07-cenarios3d-personagens-animacoes/Cenarios/2026-12-13_evolucao-visual-hub-3d.md) com o mapa editável, Felipe 3D e o kit urbano existentes. A A1 do Felipe foi aprovada na r18. das entregas
 
 22/11/2026. Planejamento vigente, sem executar os itens nesta revisão. Não espera arte, áudio ou pesquisa adicionais para os cortes abaixo. Cada entrega segue código → teste pertinente → compile se aplicável → documentação/commit → aceite visual posterior. Sem processo autônomo em segundo plano.
 

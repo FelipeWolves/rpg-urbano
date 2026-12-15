@@ -1,9 +1,31 @@
 ## Governança de IA, Direitos Autorais e Publicação em Plataformas
 
-1. **Intervenção substancial e registro de autoria:** Todo ativo produzido com auxílio de ferramentas de IA (como malhas base do Tripo AI ou conceitos 2D) deve passar por transformação humana significativa no Blender, editores 2D ou na Unreal Engine antes de integrar a build. Os arquivos-fonte editáveis (`.blend`, texturas retrabalhadas e manifestos) devem ser preservados em `entregas/` para comprovação de autoria.
+1. **Autoria e fontes.** Preservar as fontes disponíveis em `entregas/`. Exigir transformação humana substancial documentada dos ativos assistidos por IA antes da inclusão na build, ressalvado o ensaio interno controlado de personagens descrito abaixo. Para distribuição, exigir a aprovação da versão exata.
 2. **Proteção contra propriedade intelectual de terceiros:** *Prompts* de geração de arte, áudio ou modelos 3D não devem mencionar nomes de jogos, estúdios, personagens ou franquias comerciais de terceiros.
 3. **Licenciamento de código e dependências:** O projeto aceita apenas bibliotecas, *plugins* e trechos de código com licença explícita compatível com distribuição comercial fechada (`MIT`, `Apache-2.0`, `BSD` ou licença oficial da Unreal Engine), com registro do respectivo `LICENSE.txt`. Código sob licenças virais/copyleft (`GPL`, `AGPL`) é estritamente proibido.
 4. **Licença comercial das ferramentas e declaração nas lojas:** Antes de qualquer distribuição comercial, monetização (incluindo benefícios vinculados a apoiadores) ou publicação em lojas (`Google Play`, `Apple App Store`, `Steam`), confirmar que os planos das ferramentas de IA utilizadas cobrem uso comercial e preencher as declarações obrigatórias de uso de IA generativa exigidas por cada plataforma.
+
+## REG-IA | Testes internos de personagens e aprovação para distribuição
+
+O LOBO adota as diretrizes do PDF *IA - Game* para registrar a contribuição criativa humana, preservar fontes editáveis, evitar referências indevidas a propriedades de terceiros e conferir os termos das ferramentas. Aplicam-se as seguintes etapas.
+
+### 1. Teste interno controlado
+
+A equipe pode avaliar um personagem assistido por IA no editor ou em compilação interna isolada antes de concluir a intervenção humana substancial. O teste se limita a malha, textura, rig, animação ou integração. Antes de iniciar, registrar ID, versão exata (caminho e SHA-256), origem, ferramenta, evidência dos termos que permitem aquele uso, responsável e objetivo. Marcar a versão como **Somente teste interno** e preservar as fontes disponíveis. Na falta de origem ou permissão verificável, retirar o ativo do ensaio e usar um modelo provisório de origem conhecida e uso permitido. A mesma conferência vale para o provisório.
+
+### 2. Decisão após o teste
+
+Registrar data, resultado observado e uma decisão por versão. As opções são **descartar**, **manter como referência interna** ou **encaminhar para acabamento**. Encerrar o ensaio e retirar a versão experimental do pacote ao finalizar. Uma inspeção, execução de animação ou aprovação funcional não constitui intervenção criativa e não autoriza distribuição. O fluxo pode terminar nesta etapa.
+
+### 3. Liberação para distribuição
+
+Qualquer destinatário externo à equipe, inclusive convidado, apoiador ou participante de um beta, caracteriza distribuição. Exigir registro da intervenção humana substancial nos ativos assistidos por IA, fontes editáveis preservadas, origem e direitos verificados, atribuições e declarações aplicáveis. Para uso comercial, verificar também os termos e o plano da ferramenta aplicáveis à criação e ao uso pretendido. Vincular a aprovação à versão exata. **Excluir do pacote qualquer ativo marcado Somente teste interno**, inclusive em referências indiretas e arquivos residuais.
+
+### Critério de aceite
+
+Cada versão experimental deve ter entrada antes do uso e resultado ao encerrar. Enquanto estiver em teste, o resultado fica pendente. Cada ativo distribuído deve corresponder a uma aprovação específica. Conferir a lista real de ativos do pacote por plataforma antes de distribuir. Enquanto essa conciliação não estiver automatizada, registrar a conferência no [termo de verificação do pacote](../../entregas/11-distribuicao-servicos-e-direitos/CONFERENCIA-PACOTE.md). Bloquear a entrega se faltar evidência, existir diferença de versão ou restar um experimental. Uma nova compilação exige nova conferência.
+
+A [REG-IA-09](../regulatorio/ENTRADAS.md) descreve os registros privados, a conferência incremental e os limites da automação. A exceção é exclusiva dos testes internos de personagens. Permanecem as regras gerais para os demais recursos.
 
 # Política oficial de versionamento, acesso e saves
 
@@ -24,5 +46,7 @@ O aceite funcional da [Rota Dourada](ROTA-DOURADA-BOLA-PERDIDA.md) na r13 foi co
 ## Nomes dos novos pacotes locais
 
 Os [scripts de geração de versões](../../scripts/builds/README.md) usam `principal.base.progresso-maturidade-resumo`. `1.0.89-producao-ajuste-de-batalha` representa o ciclo principal 1, a base estável 0 e 89% do trabalho até a base 1.1.0. A maturidade segue os portões acima. O percentual é informado no planejamento, e a troca de base registra uma decisão do projeto.
+
+A [REG-IA-09](../regulatorio/ENTRADAS.md) controla entradas no gerador interno. A liberação para lojas e terceiros continua pendente de análise específica.
 
 O nome de distribuição local, o número interno do APK e a estimativa ponderada da demo têm registros próprios. O script salva metadados, notas, hashes e logs da geração para apoiar a atualização da documentação após cada entrega.

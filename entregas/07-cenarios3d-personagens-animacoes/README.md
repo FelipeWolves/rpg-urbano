@@ -1,4 +1,6 @@
 # Cenários 3D, personagens e animações
+> **15/12 · [REG-IA-09T](../../docs/regulatorio/ORIGENS-ATLAS.md).** 17 vínculos técnicos conferidos e sete bases Blender preparadas. Ensaio interno registrado. Exigir acabamento humano documentado e revisão dos direitos de cada versão antes da distribuição.
+
 
 [Estado oficial do LOBO](../../docs/projeto/ESTADO.md) · [Pendências e aceites](../../docs/projeto/PENDENCIAS.md)
 

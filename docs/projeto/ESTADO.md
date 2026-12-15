@@ -1,4 +1,18 @@
 # Estado oficial do LOBO
+> **15/12 · [REG-IA-09](../regulatorio/ENTRADAS.md).** 299 entradas conferidas. Zero impedimentos para testes da equipe e 17 versões experimentais aguardando resultado. A r18 está preservada. Distribuição externa bloqueada.
+
+> **15/12 · [REG-IA-08](../regulatorio/VISUAL.md).** 30 arquivos visuais conferidos na r18 em ambas as plataformas. Autorização das artes em revisão.
+
+> **15/12 · [REG-IA-07](../regulatorio/MIDIA.md).** 26 arquivos de mídia conferidos. Chute CC0 identificado. Direitos de trilhas e componentes audiovisuais em aberto.
+
+> **15/12 · [REG-IA-06](../regulatorio/AUTORIA.md).** Controle de autoria 3D disponível. As 72 versões da pasta 07 aguardam análise das intervenções humanas.
+
+
+**15/12 · [REG-IA-04](../regulatorio/PREVENCAO.md).** Triagem de 14 tarefas e 106 arquivos de código. Duas pendências de revisão. Sem mudança de maturidade ou progresso.
+
+**15/12 · [REG-IA-05](../regulatorio/RECUPERACAO.md).** Recuperação local verificada. 16 fontes reconciliadas no Git e quatro adicionais recuperadas. Sem alteração de maturidade ou progresso.
+
+**15/12 · [REG-IA-03](../regulatorio/GERACOES.md).** 14 tarefas locais e 55 saídas conferidas. Faltam as 14 comprovações documentais. Maturidade e progresso mantidos.
 
 **15/12 · [REG-IA-02D](../regulatorio/LICENCAS.md#reg-ia-02d).** Comparação disponível na [central](../../scripts/README.md). Duas sinalizações no código dos avisos 02C. Sem nova build ou alteração de progresso.
 

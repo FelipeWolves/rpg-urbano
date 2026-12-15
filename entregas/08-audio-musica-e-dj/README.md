@@ -1,4 +1,8 @@
-## Quadro vigente — 29/11/2026
+## Quadro vigente — 15/12/2026
+
+Fonte OGG do dragão recuperada para teste. Entregar autor, origem e termos. Chute CC0 conferido. Dez WAV da pasta 07 aguardam identificação. [REG-IA-07](../../docs/regulatorio/MIDIA.md)
+
+## Histórico — 29/11/2026
 
 - **Blocos** — AUD / AUT-11 / AUT-13 / EXP.
 - **Desenvolvimento independente** — Preparar controle de volume da abertura e usar os eventos de combate existentes para sinalização provisória.

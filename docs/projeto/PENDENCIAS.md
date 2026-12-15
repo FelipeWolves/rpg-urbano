@@ -1,4 +1,25 @@
 # Pendências por rota e necessidade
+> **15/12 · [REG-IA-09T](../regulatorio/ORIGENS-ATLAS.md).** 17 vínculos técnicos conferidos e sete bases Blender preparadas. Ensaio interno registrado. Exigir acabamento humano documentado e revisão dos direitos de cada versão antes da distribuição.
+
+> **15/12 · [REG-IA-09](../regulatorio/ENTRADAS.md).** 17 resultados de teste e decisões pendentes. Sem bloqueio de entrada interna nesta rodada. Excluir experimentais de pacotes externos e registrar conferência do inventário final. REG-IA-10 pendente.
+
+> **15/12 · [REG-IA-08](../regulatorio/VISUAL.md).** Confirmar direitos dos logos e fundos. Conferir na próxima versão 12 avisos Windows e 10 Android, duas OFL e tela offline em ambos.
+
+> **15/12 · [REG-IA-07](../regulatorio/MIDIA.md).** Confirmar autor e termos de spookloopable, componentes de Sonhando, vídeos legados, dez WAV e prévia externa.
+
+> **15/12 · [REG-IA-06](../regulatorio/AUTORIA.md).** Revisar 72 fichas 3D, comprovar intervenções manuais e ampliar cobertura aos demais formatos. Preservar evidências privadas.
+
+
+- [x] **REG-IA-04** — [Triagem local de textos, entradas e sinais de origem no código](../regulatorio/PREVENCAO.md).
+- [ ] **REG-IA-04 / ART** — Conferir origem e permissões das três vistas da geração GEN-053F6B09A746A8CE.
+- [ ] **REG-IA-04 / ENG** — Verificar disponibilidade e estado do filtro de código público no Codex, com evidência privada ou registro da limitação.
+
+- [x] **REG-IA-05** — [Reconciliar 16 fontes e restaurar 20 editáveis](../regulatorio/RECUPERACAO.md) e 14 fichas em área isolada.
+- [ ] **REG-IA-05** — Avaliar seis referências antigas do Blender e definir um segundo destino privado autorizado para recuperação independente.
+- [ ] **REG-IA-03** — Confirmar plano, termos, origem e referências de evidência nas 14 fichas. Ver [guia](../regulatorio/GERACOES.md).
+- [ ] **REG-IA-02D** — Reavaliar as duas entradas de empacotamento dos avisos na próxima candidata.
+
+- [x] **REG-IA-03** — Conferir 14 tarefas e 55 saídas locais e gerar as fichas privadas.
 
 - [x] **REG-IA-02D** — [Comparar inventários e licenças](../regulatorio/LICENCAS.md#reg-ia-02d) com a r18 e testar o comparador.
 
@@ -13,7 +34,7 @@
 
 **15/12 · [REG-IA-02](../regulatorio/LICENCAS.md).** Confirmar os SDKs Android e as licenças e atribuições efetivas por alvo antes da distribuição.
 
-**15/12 · [REG-IA](../regulatorio/GOVERNANCA-IA.md).** Confirmar preservação dos quatro editáveis adicionais e reconciliar 16 caminhos antigos. Pendentes direitos do logo, trilha spookloopable, documentação das transformações humanas e termos comerciais de geração.
+**15/12 · [REG-IA](../regulatorio/GOVERNANCA-IA.md).** Recuperação local e 16 caminhos conferidos no REG-IA-05. Pendentes direitos do logo, trilha spookloopable, documentação das transformações humanas e termos comerciais de geração.
 
 ## Em aberto · 13/12/2026
 
@@ -26,9 +47,13 @@
 - [ ] **VIS / ENG** — Disponibilizar a entrada jogável do Combate Clássico pelo Lab-Exp.
 
 
-## Hub 3D · [Evolução visual em cinco frentes](../../entregas/07-cenarios3d-personagens-animacoes/Cenarios/2026-12-13_evolucao-visual-hub-3d.md)
+## Hub 3D · [Evolução visual em seis frentes](../../entregas/07-cenarios3d-personagens-animacoes/Cenarios/2026-12-13_evolucao-visual-hub-3d.md)
 
-Na fila de HUB / VIS / ART / AMB, começar pela profundidade da cidade. Seguir com materiais, iluminação e clima, movimento e marcadores. Registrar retrato e horizontal a cada etapa. Os relatos do S23 Ultra sobre nuvens, vento e flashes continuam abertos nas frentes 3 e 4.
+- [ ] **HUB / ART / VIS** — Executar as seis frentes em ordem. Registrar retrato e horizontal para arquitetura, profundidade, materiais, iluminação, vida urbana e interface.
+- [ ] **HUB-MOB-01** — Aproximação suave por toque nos marcos. Preservar abertura em retrato e Panorama manual em paisagem no Android.
+- [ ] **HUB-PC-01 a 03** — Entrada sobre o ombro de Felipe com WASD e mouse, troca manual para primeira pessoa e panorama elevado, seleção de destinos, minimapa rotativo e marcadores.
+- [ ] **HUB-MOB-02 e 03 · Futuro** — Avaliar panorama isométrico inicial das três alas e primeira pessoa no mirante com celular na mão. Fora do aceite deste ciclo.
+- [ ] **HUB / AMB** — Reavaliar nuvens na frente 4 e vento, engasgos e flashes nas transições na frente 5. Manter o aceite físico separado.
 
 ## Personagens — revisão das fontes em 13/12/2026
 

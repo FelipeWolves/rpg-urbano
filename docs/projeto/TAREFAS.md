@@ -1,6 +1,24 @@
 # Quadro vigente — 10/12/2026
+> **15/12 · [REG-IA-09T](../regulatorio/ORIGENS-ATLAS.md).** 17 vínculos técnicos conferidos e sete bases Blender preparadas. Ensaio interno registrado. Exigir acabamento humano documentado e revisão dos direitos de cada versão antes da distribuição.
 
-**15/12 · [REG-IA-02D](../regulatorio/LICENCAS.md#reg-ia-02d).** Central e testes isolados concluídos. Próximo bloco após aceite técnico — REG-IA-03, rastreabilidade das gerações.
+> **15/12 · [REG-IA-09](../regulatorio/ENTRADAS.md).** Registrar os resultados e decisões individuais de Jackky (8), Gib V2 (4), Igor Mestiço (4) e Jovem Lobo (1) depois do ensaio. Não distribuir os experimentais.
+
+> **15/12 · [REG-IA-08](../regulatorio/VISUAL.md).** Vincular comprovantes aos dois logos e 24 fundos. Conferir avisos e créditos offline na próxima compilação.
+
+> **15/12 · [REG-IA-07](../regulatorio/MIDIA.md).** Obter comprovação de spookloopable e das pistas de Sonhando. Rever vídeos antigos e a prévia externa.
+
+> **15/12 · [REG-IA-06](../regulatorio/AUTORIA.md).** Revisar primeiro o relato de ajuste da cauda de Kouryshuu e vincular cada exportação ao editável correspondente.
+
+
+**15/12 · [REG-IA-04](../regulatorio/PREVENCAO.md).** Opção 7 da Central. Revisar três vistas do Lobo e confirmar o filtro de código público. Após aceite técnico, seguir com REG-IA-06.
+
+**15/12 · [REG-IA-05](../regulatorio/RECUPERACAO.md).** Central, opção 6.
+
+**15/12 · [REG-IA-03](../regulatorio/GERACOES.md).** Conferência na Central, opção 5.
+
+**15/12 · HUB / VIS / ART / AMB · Planejado.** [Seis etapas visuais e câmeras por plataforma](../../entregas/07-cenarios3d-personagens-animacoes/Cenarios/2026-12-13_evolucao-visual-hub-3d.md). Iniciar pela identidade das três alas e conferir os planos da cidade. Android com aproximação por toque e Windows com exploração sobre o ombro. Abertura isométrica móvel e mirante ficam para uma etapa futura.
+
+**15/12 · [REG-IA-02D](../regulatorio/LICENCAS.md#reg-ia-02d).** Central e testes isolados concluídos.
 
 **15/12 · [REG-IA-02C](../regulatorio/LICENCAS.md#reg-ia-02c).** Tela offline implementada no código.
 
@@ -10,7 +28,7 @@
 
 **15/12 · REG-IA-02C / VIS · Tela integrada no código, validação pendente.** Conferir **Opções → Sobre → Licenças e créditos** no Windows e Android. Acesso sem login e sem conexão. Mostrar versão, créditos autorais e avisos aplicáveis ao pacote e à plataforma, com leitura rolável, retorno à tela anterior, áreas seguras e alvos de toque de pelo menos 48 × 48 dp. Conferir o conteúdo com o [inventário revisado](../regulatorio/LICENCAS.md#reg-ia-02c). Não expor caminhos locais, dados de conta, recibos ou comprovantes internos.
 
-**15/12 · [REG-IA-02](../regulatorio/LICENCAS.md).** Triagem executada. Revisar 02A–02D antes do REG-IA-03. Manter revisão comercial aberta.
+**15/12 · [REG-IA-02](../regulatorio/LICENCAS.md).** Triagem executada. Triagem 02A–02D executada. Manter revisão comercial aberta.
 
 **12/12 · FUN / ENG / VIS.** Editor de fases e vitrine editável acessíveis pelo Hub na prévia. Publicação local para os nós 03–10 e reabertura aprovadas em automação Windows. Próximas etapas: aceite manual de navegação e autoria e extensão do catálogo. [Guia](EDITOR-FASES-UNREAL.md).
 

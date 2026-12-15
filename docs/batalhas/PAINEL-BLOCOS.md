@@ -1,3 +1,17 @@
+> **15/12 · [REG-IA-09](../regulatorio/ENTRADAS.md).** REG · 17 experimentais elegíveis para ensaio interno. Sem alteração de combate ou aceite visual.
+
+> **15/12 · [REG-IA-08](../regulatorio/VISUAL.md).** VIS · r18 inclui as duas fontes com OFL. Tela de avisos posterior à r18.
+
+> **15/12 · [REG-IA-07](../regulatorio/MIDIA.md).** AUD · importações do chute e da trilha conferidas. Mixagem e direitos têm validações separadas.
+
+> **15/12 · [REG-IA-06](../regulatorio/AUTORIA.md).** Central com verificação por versão 3D. Aceite de autoria permanece aberto.
+
+> **15/12 · [REG-IA-04](../regulatorio/PREVENCAO.md).** Triagem preventiva integrada à Central. Sem alteração do combate.
+
+> **15/12 · [REG-IA-05](../regulatorio/RECUPERACAO.md).** Ensaio local concluído. Sem alteração no combate.
+
+> **15/12 · [REG-IA-03](../regulatorio/GERACOES.md).** Rastreabilidade inicial das gerações registrada. Sem alteração de combate.
+
 > **15/12 · [REG-IA-02D](../regulatorio/LICENCAS.md#reg-ia-02d).** Central de verificações disponível. Sem mudança no combate.
 
 > **15/12 · [REG-IA-02C](../regulatorio/LICENCAS.md#reg-ia-02c).** Créditos offline integrados ao Hub. Sem alteração no combate.

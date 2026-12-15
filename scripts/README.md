@@ -31,6 +31,39 @@ pwsh -NoProfile -File scripts/Central.ps1 Auditar -Versao 0.5.56-alfa-candidata-
 - [unreal/](unreal/) inclui rotinas que acionam o editor. Os scripts de preparação, testes nativos e verificações por área permanecem no nível principal desta pasta para preservar chamadas existentes. Mesmo um plano de teste antigo pode gravar documentos.
 - Os atalhos de execução na raiz continuam nos caminhos conhecidos. Não duplicar implementações. Para novas rotinas, usar uma subpasta por domínio em `scripts/`, descrever entradas, efeitos e saída resumida, e só adicionar à central comandos fixos revisados.
 
+## Gerações e autoria
+
+Opção 5 ou `pwsh -NoProfile -File scripts/Central.ps1 Geracoes` para consulta local. Com `-Gravar`, cria fichas faltantes na pasta privada ignorada e um relatório local datado. Retorno 2 indica divergências ou documentação pendente. Consulte [REG-IA-03](../docs/regulatorio/GERACOES.md) antes de alterar uma referência.
+
+## Origens do Atlas
+
+- `pwsh -NoProfile -File scripts/regulatorio/Conferir-Origens-Atlas.ps1` confere as 17 referências de [REG-IA-09T](../docs/regulatorio/ORIGENS-ATLAS.md). Com `-Gravar`, salva vinculos.csv em build/regulatorio. Retornos 0 para vínculos técnicos conferidos, 2 para divergência e 1 para erro. Não autoriza o pacote.
+- `blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python scripts/regulatorio/preparar-editaveis-atlas.py` requer as fontes locais e o Blender 5.3. Cria as sete bases ausentes na pasta 07 e testa a reabertura dos arquivos novos. Pula arquivos já existentes. Retorno 0 em sucesso e 1 em erro de script. A conversão é automatizada e não concede autoria.
+
+## Entrada de ativos
+
+Opção E ou `pwsh -NoProfile -File scripts/Central.ps1 Entradas`. A [REG-IA-09](../docs/regulatorio/ENTRADAS.md) compara o conteúdo previsto com a referência r18 e registros privados. Leitura por padrão. Com `-Gravar`, salva relatório e lista de pendências em build/regulatorio. Retornos 0 para entrada interna sem impedimento, 2 para revisão e 1 para erro. O número de experimentais aguardando resultado é independente dos impedimentos. Encerrar os ensaios na tabela privada conforme a REG-IA-09. Sem permissão de distribuição. O teste `pwsh -NoProfile -File scripts/regulatorio/Testar-Entradas.ps1` usa e remove uma pasta temporária fictícia. Retorna 0 em sucesso e 1 em falha.
+
+## Identidade visual e tipografia
+
+Opção V ou `pwsh -NoProfile -File scripts/Central.ps1 Visual`. Compara o recorte [REG-IA-08](../docs/regulatorio/VISUAL.md) com a r18. Aceita `-Versao nome` para outra pasta LOBO compatível e `-Gravar` para gerar visual.csv e versao.txt em build/regulatorio. Requer APK com OBB integrado, Windows, snapshot e manifesto locais. Somente leitura por padrão. Retorno 2 sinaliza revisão humana e inspeção separada dos PAKs, inclusive com hashes iguais. Retorno 1 indica falha ou inconsistência impeditiva.
+
+## Áudio, vídeos e créditos
+
+Opção 9 ou `pwsh -NoProfile -File scripts/Central.ps1 Midia` para comparar arquivos e créditos locais com a referência [REG-IA-07](../docs/regulatorio/MIDIA.md). Use `-Gravar` para salvar o inventário e divergências em build/regulatorio. Sem rede ou alteração da referência. Retorna 2 enquanto a prévia externa ou direitos estiverem em revisão, inclusive quando a parte técnica confere. Falha de execução retorna 1.
+
+## Autoria por versão 3D
+
+Opção 8 ou `pwsh -NoProfile -File scripts/Central.ps1 Autoria` para conferir a pasta 07 em leitura. Com `-Gravar`, cria apenas as fichas privadas ausentes e um relatório local com caminho, SHA-256, geração, último commit e estado. Retornos 0 para fichas documentadas, 2 para revisão e 1 para falha. Consulte [REG-IA-06](../docs/regulatorio/AUTORIA.md). O teste `pwsh -NoProfile -File scripts/regulatorio/Testar-Autoria.ps1` cria e remove um repositório temporário com dados fictícios. Retorna 0 em sucesso e 1 em falha.
+
+## Backup de fontes e fichas
+
+Opção 6 ou `pwsh -NoProfile -File scripts/Central.ps1 Backup` para verificar a última cópia privada. Com `-Gravar`, cria e verifica um ZIP local da pasta 07 e das fichas privadas de geração e autoria. Não enviar a terceiros. Para restaurar com isolamento, consultar [REG-IA-05](../docs/regulatorio/RECUPERACAO.md).
+
+## Prevenção de referências indevidas
+
+Opção 7 ou `pwsh -NoProfile -File scripts/Central.ps1 Prevencao` para triagem geral. Antes de gerar, examine o TXT privado com `-Rascunho nome.txt`. Acrescente `-Gravar` para guardar o relatório local sem o texto. [Procedimento e limites do REG-IA-04](../docs/regulatorio/PREVENCAO.md).
+
 ## Procedimento econômico
 
 Consulte o resumo correspondente à tarefa e à revisão. Reutilize-o somente se as entradas continuarem válidas. Abra os registros divergentes ou o primeiro erro antes de ler arquivos extensos. Não envie evidências privadas, credenciais, dados de usuários ou logs brutos. A central não recebe comandos livres e não chama builds, editor, deploy, rede ou publicação. Use uma cópia confiável do projeto e confira mudanças nos scripts antes de executá-los. A central não isola código de terceiros.

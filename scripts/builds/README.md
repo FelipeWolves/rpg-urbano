@@ -13,6 +13,12 @@ Edite o resumo da próxima entrega em `versao.json` e abra o atalho corresponden
 
 Os arquivos ficam em `build/versoes`. O EXE pode ser aberto pelo atalho com o nome da versão dentro da entrega. Mantenha a pasta Windows inteira ao mover o jogo. O APK com o nome da versão fica na raiz da entrega. A geração acontece em uma cópia do projeto e preserva as entregas anteriores.
 
+## Controle de entrada antes da compilação
+
+Use PowerShell 7.3 ou superior. A opção E da Central mostra os ativos novos ou alterados que exigem revisão. Consulte [REG-IA-09](../../docs/regulatorio/ENTRADAS.md) para preencher o registro privado. A simulação e a preparação continuam disponíveis com pendências. O empacotamento é interrompido antes de reservar o número Android caso haja bloqueio de entrada. Uma falha na conferência inicial não cria pasta de trabalho.
+
+Personagens experimentais com entrada válida podem integrar o teste isolado antes do acabamento. O relatório REG-IA-09.json lista os IDs, caminhos e hashes autorizados somente para o ensaio. Registrar os resultados no controle privado. [Política e critérios](../../docs/projeto/POLITICA-VERSIONAMENTO.md). Todos os atalhos geram exclusivamente Development para teste interno. O campo Destino aceita Interno e assume esse valor em configurações anteriores. Beta aberto e produção permanecem bloqueados neste gerador. O exemplo de produção abaixo ilustra apenas a nomenclatura.
+
 ## Nome da versão
 
 `principal.base.progresso-maturidade-resumo`

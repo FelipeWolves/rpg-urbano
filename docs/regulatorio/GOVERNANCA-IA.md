@@ -10,16 +10,16 @@ A sigla REG-IA distingue a governança do bloco REG de regras de combate. Cada e
 |---|---|---|
 | REG-IA-01 | Inventariar arquivos, comparar editáveis com o último commit e apontar lacunas de preservação. | Aceito em 15/12/2026 |
 | REG-IA-02 | Registrar dependências diretas e transitivas do C++ e plugins, versão, origem, licença, avisos e LICENSE.txt. Identificar separadamente os componentes oficiais da Unreal. | [Comparador disponível](LICENCAS.md#reg-ia-02d), revisão comercial aberta |
-| REG-IA-03 | Vincular cada geração à tarefa, data, fonte, termos aplicáveis, plano e evidência privada. | Próxima após aceite da triagem |
-| REG-IA-04 | Verificar prompts antes de gerar, registrar revisão de referências de terceiros e confirmar filtros de código público nas ferramentas. | Pendente |
-| REG-IA-05 | Reconciliar caminhos e comprovar restauração das fontes a partir de backup autorizado. | Pendente |
-| REG-IA-06 | Registrar e revisar a intervenção criativa humana por versão do ativo. Separar automação de decisões e alterações manuais. | Pendente |
-| REG-IA-07 | Verificar música, efeitos, voz, vídeos e atribuições. Priorizar spookloopable e as aberturas Sonhando. | Pendente |
-| REG-IA-08 | Verificar autorização de uso do logo e origem dos fundos. Conferir fontes e avisos no pacote. | Pendente |
-| REG-IA-09 | Integrar à geração de pacotes o controle de entrada dos ativos e o bloqueio de distribuição sem evidência. | Pendente |
+| REG-IA-03 | Vincular cada geração à tarefa, data, fonte, termos aplicáveis, plano e evidência privada. | [14 tarefas conferidas](GERACOES.md), comprovação pendente |
+| REG-IA-04 | Verificar prompts antes de gerar, registrar revisão de referências de terceiros e confirmar filtros de código público nas ferramentas. | [Triagem executada](PREVENCAO.md), duas revisões abertas |
+| REG-IA-05 | Reconciliar caminhos e comprovar restauração das fontes a partir de backup autorizado. | [Ensaio local concluído](RECUPERACAO.md), segunda unidade pendente |
+| REG-IA-06 | Registrar e revisar a intervenção criativa humana por versão do ativo. Separar automação de decisões e alterações manuais. | [Controle 3D disponível](AUTORIA.md). 72 fichas aguardam revisão humana. Demais formatos em aberto. |
+| REG-IA-07 | Verificar música, efeitos, voz, vídeos e atribuições. Priorizar spookloopable e as aberturas Sonhando. | [Triagem local](MIDIA.md) concluída. Chute conferido. Direitos das demais mídias em revisão. |
+| REG-IA-08 | Verificar autorização de uso do logo e origem dos fundos. Conferir fontes e avisos no pacote. | [r18 conferida](VISUAL.md). Autorizações abertas e avisos atuais a validar no próximo pacote. |
+| REG-IA-09 | Integrar à geração de pacotes o controle de entrada dos ativos e o bloqueio de distribuição sem evidência. | [Controle incremental integrado](ENTRADAS.md). 17 versões em teste interno controlado, com resultados pendentes. Distribuição bloqueada. |
 | REG-IA-10 | Revisar direitos, monetização, benefícios a apoiadores e declarações aplicáveis a cada loja antes da distribuição. | Pendente |
 
-Até a integração automática, aplicar a política manualmente. Antes de incluir conteúdo assistido por IA na build, exigir intervenção humana substancial registrada e preservar as fontes. Antes de qualquer uso comercial, verificar os direitos e termos específicos. Não gerar recursos citando terceiros nos prompts. Usar apenas código próprio ou dependências auditadas permitidas pela política.
+O gerador verifica entradas incrementais. Manter a revisão humana da política e do legado. Preservar as fontes e exigir intervenção humana substancial registrada antes da inclusão, com a exceção controlada de personagens prevista na [política](../projeto/POLITICA-VERSIONAMENTO.md). Antes de distribuição, conferir o [inventário final](../../entregas/11-distribuicao-servicos-e-direitos/CONFERENCIA-PACOTE.md). Antes de qualquer uso comercial, verificar os direitos e termos específicos. Não gerar recursos citando terceiros nos prompts. Usar apenas código próprio ou dependências auditadas permitidas pela política.
 
 ## Executar o inventário
 

@@ -1,7 +1,18 @@
 # Fila técnica do LOBO por blocos
+> **15/12 · [REG-IA-09T](../regulatorio/ORIGENS-ATLAS.md).** 17 vínculos técnicos conferidos e sete bases Blender preparadas. Ensaio interno registrado. Exigir acabamento humano documentado e revisão dos direitos de cada versão antes da distribuição.
+
+> **15/12 · [REG-IA-09](../regulatorio/ENTRADAS.md).** Controle de ensaio por versão integrado ao gerador interno. Manter registro de entrada e resultado. Conferir manualmente cada pacote e seus direitos antes de qualquer distribuição.
+
+> **15/12 · [REG-IA-08](../regulatorio/VISUAL.md).** Central Visual disponível. Listagens da r18 verificadas separadamente. REG-IA-09 permanece planejada.
+
+> **15/12 · [REG-IA-07](../regulatorio/MIDIA.md).** Central Midia disponível. Próxima frente prevista REG-IA-08, logo, fundos, fontes e avisos.
+
+> **15/12 · [REG-IA-06](../regulatorio/AUTORIA.md).** Controle de 20 BLEND, 38 FBX e 14 GLB implementado. Revisão humana pendente. Próxima frente planejada REG-IA-07, áudio e vídeo.
 
 
+**15/12 · [REG-IA-04](../regulatorio/PREVENCAO.md).** Triagem e testes isolados disponíveis. Manter revisão de entradas e controles da ferramenta. REG-IA-06 após aceite.
 
+**15/12 · [REG-IA-05](../regulatorio/RECUPERACAO.md).** Recuperação local conferida. Manter a revisão de origem das 14 fichas do REG-IA-03 e as diferenças da próxima candidata no REG-IA-02D.
 
 **15/12 · [REG-IA-02C](../regulatorio/LICENCAS.md#reg-ia-02c).** 14 documentos locais referenciados. Validar empacotamento na próxima candidata.
 
@@ -11,7 +22,7 @@
 
 **15/12 · REG-IA-02 · Ordem de execução.** Antes do REG-IA-03, revisar libwebsockets e CEF/FFmpeg (02A), SDKs e permissões Android (02B), consolidar avisos e entregar a [tela de licenças e créditos](TAREFAS.md) (02C), depois automatizar a detecção de mudanças nas dependências (02D). O uso do APK de teste segue sem login obrigatório.
 
-**15/12 · [REG-IA · Governança](../regulatorio/LICENCAS.md).** REG-IA-01 aceito. REG-IA-02 com levantamento executado e revisão comercial pendente. A próxima etapa de inventário é REG-IA-03. REG permanece reservado ao combate.
+**15/12 · [REG-IA · Governança](../regulatorio/LICENCAS.md).** REG-IA-01 aceito. REG-IA-02 com levantamento executado e revisão comercial pendente. REG permanece reservado ao combate.
 
 [Estado oficial do LOBO](ESTADO.md) · [Pendências e aceites](PENDENCIAS.md). A r18 aguarda a decisão física final. Os pedidos de reteste das rodadas anteriores são históricos quando já houver aceite posterior.
 
@@ -40,7 +51,7 @@
 | Bloco | Integrado na prévia Windows | Próxima implementação | Validação ou dependência |
 |---|---|---|---|
 | AUT-10 / AUT-11 / AUD | Sonhando em duas orientações. Chegada ao hub na r12 no EXE e no Android virtual | Revisar transições, volumes e emendas | Som, pulo e retorno no S23 Ultra. |
-| HUB / VIS | Hub 3D de entrada em retrato, grade retirada dos dois hubs e Terminal 2D nas duas rotas | [Cinco frentes](../../entregas/07-cenarios3d-personagens-animacoes/Cenarios/2026-12-13_evolucao-visual-hub-3d.md) em ordem, com evidências em retrato e horizontal. Manter o Terminal ilustrado. | Uma rodada final de EXE e APK via script. Apenas instalar no virtual. Aceite físico pelo usuário no S23 Ultra. Terminal 3D adiado. |
+| HUB / VIS | Hub 3D de entrada em retrato, grade retirada dos dois hubs e Terminal 2D nas duas rotas | [Seis frentes](../../entregas/07-cenarios3d-personagens-animacoes/Cenarios/2026-12-13_evolucao-visual-hub-3d.md) em ordem, com evidências em retrato e horizontal. HUB-MOB-01 para aproximação por toque. HUB-PC-01 a 03 para locomoção, vistas e minimapa. HUB-MOB-02 e 03 futuros. Manter o Terminal ilustrado. | Uma rodada final de EXE e APK via script. Apenas instalar no virtual. Aceite físico pelo usuário no S23 Ultra. Terminal 3D adiado. |
 | EXP / CIC | 1-1 e 1-2 concluídas no celular pela rota de História | Desenvolver as próximas cenas do Volume 1 | Cenas 03–10 e recompensas autorais. |
 | SIS / ESC / CIC / AUT-09 | Persistência, selo equipado, 31 PV e item único aprovados na r13 | Evoluir apresentação do inventário e da progressão em recorte próprio | Economia definitiva e recompensas dos próximos encontros. |
 | VIS / AUT-13 / ART | Alvo e habilidade em duas interações no padrão. Atlas responsivo com troca de personagem. | Acabamento do Felipe por partes e uma A1 completa com pose, contato e retorno | A1 direta em retrato e paisagem verificada. Validar corpo inteiro e close, movimentos e orientação do elenco. |

@@ -1,10 +1,12 @@
+> **15/12 · [REG-IA-08](../../docs/regulatorio/VISUAL.md).** Registrar a origem da silhueta do Hub e do logo de interface separadamente. Anexar referências privadas de autoria e autorização por versão dos fundos.
+
 # Hub e identidade visual
 
 [Estado oficial do LOBO](../../docs/projeto/ESTADO.md) · [Pendências e aceites](../../docs/projeto/PENDENCIAS.md)
 
 No Android, o Hub abre em retrato. Panorama pede paisagem, inclusive em Opções. Focar uma área ou entrar num destino restaura o retrato. O iOS permanece em retrato.
 
-O [inventário 3D](../07-cenarios3d-personagens-animacoes/README.md) registra os elementos integrados. Manter o Terminal 2D e a paleta autoral nas [cinco frentes visuais](../07-cenarios3d-personagens-animacoes/Cenarios/2026-12-13_evolucao-visual-hub-3d.md).
+O [inventário 3D](../07-cenarios3d-personagens-animacoes/README.md) registra os elementos integrados. Manter o Terminal 2D e a paleta autoral nas [seis frentes visuais](../07-cenarios3d-personagens-animacoes/Cenarios/2026-12-13_evolucao-visual-hub-3d.md).
 
 ## Quadro de trabalho
 

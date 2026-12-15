@@ -1,4 +1,8 @@
-## Quadro vigente — 29/11/2026
+## Quadro vigente — 15/12/2026
+
+**REG-IA-09.** Para ensaios de personagens, usar o [modelo de entrada e resultado](modelo-testes-personagens.csv) e o [procedimento privado](../../docs/regulatorio/ENTRADAS.md). Para distribuição, preencher uma [conferência do pacote](CONFERENCIA-PACOTE.md) por plataforma e versão. Não incluir experimentais.
+
+**REG-IA-03.** Consulte o [cadastro de gerações](geracoes-referencia.csv) e o [guia de preenchimento privado](../../docs/regulatorio/GERACOES.md). Somente identificadores internos de evidência nas fichas. Não versionar comprovantes.
 
 **15/12 · [Governança de ativos](../../docs/regulatorio/GOVERNANCA-IA.md).** Usar o [modelo de autoria](MODELO-ATIVO.md) e o [inventário local](../../scripts/regulatorio/Auditar-Ativos.cmd). Manter comprovantes sensíveis fora do repositório.
 

@@ -654,6 +654,20 @@ void AProbeArenaHUD::EnterPveLab(rpg::presentation::PveLabKind kind){
 
 void AProbeArenaHUD::ReturnToHub(){
     if(Flow.screen()!=UiScreen::Hub && !Flow.return_hub()){return;}HasActionFeedback=false;Gesture.cancel();PopupLines.Empty();SelectedSlot=0;SelectedTarget.Empty();
+    if(ClassicLab){
+        Session=std::move(ClassicLab->Previous);
+        Flow=ClassicLab->PreviousFlow;
+        ReferenceProfile=ClassicLab->Profile;
+        SessionIsFelipe=ClassicLab->Felipe;
+        CastBattleQAActive=ClassicLab->CastQA;
+        ClassicLab.reset();
+        ClassicDiagonalCamera.Reset();
+        HubPanelRoute=HubRoute::SpecialEvent;
+        AtbCarry=0;AtbFrameTime=-1;BattleMenuPage=0;
+        RefreshArenaActors();
+        Pointer.cancel_until_release();
+        return;
+    }
     if(AuthoringBattle!=EAuthoringBattle::None){ReturnFromAuthoredBattle();return;}
     if(PubQaBattle){
         const auto result=PubQaBattle->observation();
@@ -1131,10 +1145,37 @@ void AProbeArenaHUD::DrawHub(){
         if(Flow.new_attempt_required()){Session.reset();Flow.acknowledge_new_attempt();}
         TeamFormationsOpen=false;TeamMenuPage=0;HubPanelPage=0;DraftTeam=Session.team().selected;TeamStatus=TEXT("Seleção atual. Aplicar inicia nova tentativa; salvar usa a equipe já aplicada.");Flow.open_team();return;
     }
+    if(Flow.screen()==UiScreen::Location && HubPanelRoute==HubRoute::SpecialEvent && !LabSearchInfo){
+        const double width=FMath::Min(420.0,layout.safe.width-16);
+        const double x=layout.safe.x+(layout.safe.width-width)*0.5;
+        const double y=layout.safe.y+FMath::Max(0.0,(layout.safe.height-204.0)*0.5);
+        DrawRect(FLinearColor(.02f,.045f,.08f,.95f),x-6,y,width+12,204);
+        DrawText(TEXT("LAB-EXP"),FColor::Cyan,x+8,y+6,HubTitleFont);
+        if(button({x,y+40,width,48},TEXT("Combate Clássico"))){
+            const auto previous=Flow;
+            if(!ClassicLab && Flow.enter_arena(false)){
+                ClassicLab.emplace(FBeforeClassicLab{std::move(Session),previous,ReferenceProfile,SessionIsFelipe,CastBattleQAActive});
+                ReferenceProfile=rpg::CombatProfile::Classic;
+                Session=rpg::presentation::VisualSession(rpg::classic_reference_setup(),ReferenceProfile);
+                SessionIsFelipe=false;CastBattleQAActive=false;
+                AtbCarry=0;AtbFrameTime=-1;ClassicDiagonalCamera.Reset();
+                Gesture.cancel();SelectedSlot=0;SelectedTarget.Empty();BattleMenuPage=0;
+                NextAutomatic=GetWorld()->GetTimeSeconds()+0.5;
+                Message=TEXT("Combate Clássico · Treino sem recompensas");
+                RefreshArenaActors();
+                Pointer.cancel_until_release();
+            }
+        }else if(button({x,y+94,width,48},TEXT("A Bola Perdida · Busca clássica"))){
+            LabSearchInfo=true;HubPanelPage=0;Pointer.cancel_until_release();
+        }else if(button({x,y+148,width,48},TEXT("Voltar ao Hub")) || PlayerOwner->WasInputKeyJustPressed(EKeys::Escape)){
+            Flow.back(false,false);Pointer.cancel_until_release();
+        }
+        return;
+    }
     if(Flow.screen()==UiScreen::Location && HubPanelRoute==HubRoute::SpecialEvent){
         TArray<FString> text={TEXT("A BOLA PERDIDA — EVENTO CLASSICO"),TEXT("Nas nuvens, um garoto chuta e o jovem Lobo espalma a bola para a Terra. Com as maes proibindo a descida, as criancas organizam uma busca secreta."),TEXT("Recupere a bola antes que a tempestade atinja100%. Tres acoes proprias de busca; nao altera o combate padrao."),TEXT("Parametros provisorios do laboratorio: busca+25; concentracao+25na proxima busca; tempestade+15poracao; avancar reduz20antes do avanco. Dialogo em50%. Sem economia ou save de combate; conclusao local em arquivo proprio.")};
-        const auto result=DrawInfoPanel(TEXT("LAB - EXP | EVENTOS ESPECIAIS"),text,HubPanelPage,true,TEXT("Iniciar busca classica"),TEXT("Voltar ao hub"));
-        if(result==1){Flow.back(false,false);}else if(result==2){Search.reset();SearchActive=true;HubPanelPage=0;Pointer.cancel_until_release();}return;
+        const auto result=DrawInfoPanel(TEXT("LAB - EXP | EVENTOS ESPECIAIS"),text,HubPanelPage,true,TEXT("Iniciar busca clássica"),TEXT("Voltar ao Lab-Exp"));
+        if(result==1){LabSearchInfo=false;}else if(result==2){LabSearchInfo=false;Search.reset();SearchActive=true;HubPanelPage=0;Pointer.cancel_until_release();}return;
     }
     if(preview3D && Flow.screen()==UiScreen::Location && HubPanelRoute==HubRoute::Terminal && Hub3DApproach<0.99){return;}
     if(Flow.screen()==UiScreen::Location){

@@ -18,7 +18,7 @@ inline constexpr FAtlasCharacter BallStoryWolf{TEXT("Jovem Lobo"),TEXT("Lobo"),T
 inline constexpr const TCHAR* BallStoryWolfRun=TEXT("/Game/Characters/Lobo/Jovem/AN_LoboJovem_Run.AN_LoboJovem_Run");
 inline constexpr FAtlasCharacter AtlasCharacters[]={
     {TEXT("Felipe / Lobo"),TEXT("Felipe"),TEXT("FELIPE"),
-     TEXT("/Game/Characters/Lobo/Base/SK_Lobo_Base.SK_Lobo_Base"),TEXT("/Game/Characters/Lobo/Base/AN_Lobo_Base.AN_Lobo_Base"),nullptr,TEXT(""),TEXT(""),TEXT("Adulto"),2},
+     TEXT("/Game/Characters/Lobo/Base/SK_Lobo_Base.SK_Lobo_Base"),TEXT("/Game/Characters/Lobo/Base/AN_Lobo_Base.AN_Lobo_Base"),nullptr,TEXT(""),TEXT(""),TEXT("Adulto"),0},
     {TEXT("Gib / Filhote"),TEXT("Gib"),TEXT("CHAR_FILHOTE"),
      TEXT("/Game/Characters/Elenco/GibV02/SK_GibV02.SK_GibV02"),TEXT("/Game/Characters/Elenco/GibV02/GibV02Pose_MM_Idle.GibV02Pose_MM_Idle"),
      TEXT("/Game/Characters/Elenco/GibV02/AN_GibV02_Run.AN_GibV02_Run"),TEXT(""),TEXT(""),TEXT("V2"),1,180.f},
@@ -37,11 +37,7 @@ struct FAtlasVariant {
     FAtlasCharacter Appearance;
 };
 inline constexpr FAtlasVariant AtlasVariants[]={
-    {0,{TEXT("Jovem Lobo"),TEXT("Jovem"),TEXT(""),BallStoryWolf.Mesh,BallStoryWolfRun,nullptr,TEXT(""),TEXT(""),TEXT("Jovem"),3,180.f}},
-    {0,{TEXT("Felipe / Lobo · Piloto"),TEXT("Piloto"),TEXT(""),
-        TEXT("/Game/Characters/Lobo/Piloto/SK_Lobo_Piloto.SK_Lobo_Piloto"),TEXT("/Game/Characters/Lobo/Piloto/AN_Lobo_Teste.AN_Lobo_Teste"),nullptr,TEXT(""),TEXT(""),TEXT("Piloto")}},
-    {0,{TEXT("Felipe / Lobo · Alado"),TEXT("Alado"),TEXT(""),
-        TEXT("/Game/Characters/Lobo/Refino06/SK_Lobo_Refino06.SK_Lobo_Refino06"),TEXT("/Game/Characters/Lobo/Refino06/AN_Lobo_Refino06.AN_Lobo_Refino06"),nullptr,TEXT(""),TEXT(""),TEXT("Alado"),1}},
+    {0,{TEXT("Jovem Lobo"),TEXT("Jovem"),TEXT(""),BallStoryWolf.Mesh,BallStoryWolfRun,nullptr,TEXT(""),TEXT(""),TEXT("Jovem"),1,180.f}},
     {1,{TEXT("Gib / Filhote · Original"),TEXT("Original"),TEXT(""),
         TEXT("/Game/Characters/Elenco/Gib/SK_Gib.SK_Gib"),TEXT("/Game/Characters/Elenco/Gib/AN_Gib.AN_Gib"),nullptr,TEXT(""),TEXT(""),TEXT("Original")}},
     {2,{TEXT("Igor · Mestiço v02"),TEXT("Mestiço v02"),TEXT(""),

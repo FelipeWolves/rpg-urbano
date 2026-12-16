@@ -13,11 +13,11 @@ Na prévia de desenvolvimento, use **Editar jogo** no Hub. O menu tem **Editar f
 
 ### Ajustar Kouryshuu
 
-A vitrine mostra a prévia 3D enquanto você ajusta distância, altura do foco, campo de visão, ângulo inicial e giro automático. A aba **Efeitos** controla o holograma, o brilho, a velocidade da varredura e a opacidade. **Salvar ajustes** grava a configuração local. **Salvar e abrir vitrine** também abre a tela normal do chefe com os ajustes aplicados.
+A vitrine mostra a prévia 3D enquanto você ajusta distância, altura do foco, campo de visão, ângulo inicial e giro automático. A aba **Efeitos** controla o holograma, o brilho, a velocidade da varredura e a opacidade. **Salvar rascunho** guarda a aparência no perfil de teste. Na prévia do Editor, **Publicar no projeto** grava o padrão de Kouryshuu para as próximas versões. Em Development instalado, **Abrir oficial** retorna à configuração que veio no pacote.
 
 As fases publicadas e a aparência local da vitrine compartilham um slot de autoria independente, `lobo-autoria-local-v1`, na pasta de autoria do perfil em uso. No estado atual, cada instalação tem seu próprio perfil. Material, malha e animações autorais seguem sendo editados pela Unreal.
 
-**Diretriz de publicação da vitrine.** A fila prevê publicar do editor uma configuração oficial por chefe, com enquadramento, giro e efeitos. Uma alteração publicada pelo autor deve prevalecer em todas as telas que exibem a vitrine, em todos os aparelhos e nos ambientes futuros de produção. Os rascunhos locais continuam disponíveis para testar ajustes antes de publicar. [Contrato de vitrine](VITRINE_CHEFES.md#publicação-da-configuração-oficial)
+**Diretriz de publicação da vitrine.** O Editor publica o enquadramento, giro e efeitos de Kouryshuu na configuração do projeto. Uma alteração publicada pelo autor deve prevalecer em todas as telas que exibem a vitrine, em todos os aparelhos e nos ambientes futuros de produção. Os rascunhos locais continuam disponíveis para testar ajustes antes de publicar. [Contrato de vitrine](VITRINE_CHEFES.md#publicação-da-configuração-oficial)
 
 ## Editor de Fases na Unreal
 
@@ -34,7 +34,7 @@ O catálogo piloto tem dois Ecos. Seleção de equipe, múltiplos inimigos por o
 
 Em **Tools → LOBO → Personagens e Chefes**, escolha um personagem ou Kouryshuu. Para personagens, a aba edita malha esquelética e materiais e oferece acesso às animações disponíveis.
 
-Para Kouryshuu, a aba edita as opções padrão de `WBP_BossGallery`. Ajuste holograma, rotação, ângulo, distância, altura e campo de visão e use **Salvar ajustes** e **Prévia 3D**. Para editar cores, linhas e parâmetros completos do holograma, use [o material da vitrine](VITRINE_CHEFES.md).
+Para Kouryshuu, a aba edita uma cópia dos parâmetros da vitrine. Ajuste holograma, rotação, ângulo, distância, altura e campo de visão e use **Salvar ajustes** e **Prévia 3D**. Para editar cores, linhas e parâmetros completos do holograma, use [o material da vitrine](VITRINE_CHEFES.md).
 
 ## Verificação do ciclo de autoria
 

@@ -471,8 +471,8 @@ void FProbePlazaWeather::Update(float DeltaSeconds, float Rain, bool bReducedMot
     const double Gust = 0.67 + 0.23 * FMath::Sin(Time * 0.74) + 0.10 * FMath::Sin(Time * 1.87);
     const FVector2D Direction = FVector2D(1.0, 0.42 + Rain * 0.18 + 0.18 * FMath::Sin(Time * 0.064)).GetSafeNormal();
     Wind = Direction * (36.0 + Rain * 214.0) * Gust;
-    if (!bReducedMotion) { CloudOffset += Wind * (Step / 40.0); }
-    ApplyTreeWind(bReducedMotion ? FVector2D::ZeroVector : Wind * 0.047);
+    if (!bReducedMotion) { CloudOffset += Wind * (FMath::Min(Step, 1.f / 24.f) / 40.0); }
+    ApplyTreeWind(bReducedMotion ? FVector2D::ZeroVector : Wind * (0.079 + 0.015 * FMath::Sin(Time * 2.35)));
 
     if (bReducedMotion)
     {
@@ -500,7 +500,7 @@ void FProbePlazaWeather::Update(float DeltaSeconds, float Rain, bool bReducedMot
     GeometryElapsed += Step;
     const bool bChanged = !FMath::IsNearlyEqual(LastRain, Rain, 0.003f) || LastQuality != Quality || LastReducedMotion != bReducedMotion;
     if (!bChanged && (bReducedMotion || GeometryElapsed < RenderInterval)) { return; }
-    GeometryElapsed = 0.f;
+    GeometryElapsed = FMath::Fmod(GeometryElapsed, RenderInterval);
     LastRain = Rain;
     LastQuality = Quality;
     LastReducedMotion = bReducedMotion;
@@ -695,11 +695,11 @@ void FProbePlazaWeather::UpdateLeaves(int32 Quality, bool bReducedMotion)
         {
             const FVector Source = LeafSources[Index % LeafSources.Num()];
             const double Phase = WrapUnit(Time * (0.13 + Scatter(Index, 0.21934) * 0.09) + Scatter(Index, 0.618034));
-            const FVector2D Drift = Wind.GetSafeNormal() * (Phase * (62.0 + Wind.Size() * 1.12));
+            const FVector2D Drift = Wind.GetSafeNormal() * (Phase * (92.0 + Wind.Size() * 1.35));
             const double Flutter = FMath::Sin(Phase * 33.0 + Index);
             const FVector Point(Source.X + Drift.X, Source.Y + Drift.Y + Flutter * 13.0,
                 Source.Z + FMath::Lerp(215.0, 12.0, Phase) + Flutter * 11.0);
-            const double Size = 0.075 * FMath::Clamp((1.0 - Phase) * 9.0, 0.06, 1.0);
+            const double Size = 0.108 * FMath::Clamp((1.0 - Phase) * 9.0, 0.06, 1.0);
             LeafTransforms.Add(FTransform(FRotator(Flutter * 49.0, Phase * 540.0, Flutter * 41.0),
                 Point, FVector(Size, Size * 0.53, 0.014)));
         }

@@ -581,6 +581,7 @@ void AProbeArenaHUD::DrawAtlasGallery(const Rect& safe)
             if(!AtlasGalleryWolf || !AtlasGalleryCamera){BackFromAtlasQa();return;}
             auto* visual=AtlasGalleryWolf->GetSkeletalMeshComponent();
             visual->SetSkeletalMeshAsset(model);
+            if(model->GetName()==TEXT("SK_JackkySmart")){visual->SetForcedLOD(1);}
             if(adultFelipe && !FParse::Param(FCommandLine::Get(),TEXT("AtlasJacketOriginal"))){
                 if(auto* jacket=LoadObject<UMaterialInterface>(nullptr,
                     TEXT("/Game/Characters/Lobo/Base/M_Lobo_Atlas_Jaqueta.M_Lobo_Atlas_Jaqueta"))){

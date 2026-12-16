@@ -1,11 +1,13 @@
 #include "ProbeArena.h"
 #include "BossGalleryWidget.h"
+#include "ProbeGalleryConfig.h"
 #include "Engine/Canvas.h"
 #include "Engine/TextureRenderTarget2D.h"
 #include "Engine/World.h"
 #include "InputCoreTypes.h"
 #if WITH_EDITOR
 #include "Misc/CommandLine.h"
+#include "Sound/SoundWave.h"
 #include "Misc/Parse.h"
 #include "Components/SceneCaptureComponent2D.h"
 #include "Engine/SceneCapture2D.h"
@@ -48,10 +50,13 @@ void AProbeArenaHUD::OpenDragonAuthoring()
     OpenBossGallery();
     if(!BossGalleryWidget){AuthoringStatus=TEXT("A vitrine do Kouryshuu está indisponível.");return;}
     DragonDraft=EffectiveBossVisual(*CastChecked<UBossGalleryWidget>(BossGalleryWidget));
+    if(AuthoringSave && AuthoringSave->HasBossVisual){DragonDraft=AuthoringSave->BossVisual;}
     AuthoringFromStory=false;
     AuthoringPanel=EAuthoringPanel::Dragon;
     AuthoringDragonPage=0;
-    AuthoringStatus.Reset();
+    AuthoringStatus=TEXT("Rascunho local · A vitrine usa o padrão do projeto.");
+    ResetBossGalleryPreview();
+    SelectGalleryKouryshuu();
     BossGalleryWidget->SetVisibility(ESlateVisibility::Collapsed);
     Pointer.cancel_until_release();
 }
@@ -102,10 +107,8 @@ bool AProbeArenaHUD::SaveDragonVisual()
 FProbeBossVisual AProbeArenaHUD::EffectiveBossVisual(const UBossGalleryWidget& widget) const
 {
     if(AuthoringPanel==EAuthoringPanel::Dragon){return DragonDraft;}
-#if !UE_BUILD_SHIPPING
-    if(AuthoringSave && AuthoringSave->HasBossVisual){return AuthoringSave->BossVisual;}
-#endif
     FProbeBossVisual visual;
+    if(LoboGallery::ReadOfficial(visual)){return visual;}
     visual.Hologram=widget.bUseHologram;
     visual.Rotate=widget.bAutoRotate;
     visual.Speed=widget.RotationSpeed;
@@ -268,15 +271,24 @@ void AProbeArenaHUD::DrawGameAuthoring()
         }
         if(changed){ResetBossGalleryPreview();SelectGalleryKouryshuu();return;}
         if(!AuthoringStatus.IsEmpty()){text(AuthoringStatus,x,bottom-73,width,0.74f);}
-        if(button(x,bottom-48,half,TEXT("Salvar ajustes"))){SaveDragonVisual();return;}
-        if(button(x+half+8,bottom-48,half,TEXT("Salvar e abrir vitrine"))){
+        if(button(x,bottom-48,half,TEXT("Salvar rascunho"))){SaveDragonVisual();return;}
+#if WITH_EDITOR
+        if(button(x+half+8,bottom-48,half,TEXT("Publicar no projeto"))){
             if(!SaveDragonVisual()){return;}
+            AuthoringStatus=LoboGallery::Publish(DragonDraft)?TEXT("Padrão salvo para as próximas versões."):TEXT("Falha ao publicar. Rascunho preservado.");
+            return;
+        }
+#else
+        if(button(x+half+8,bottom-48,half,TEXT("Abrir oficial"))){
             if(Flow.screen()==UiScreen::Hub && !Flow.open_location()){return;}
             AuthoringPanel=EAuthoringPanel::None;
             if(Flow.screen()==UiScreen::Location){HubPanelRoute=HubRoute::Terminal;}
+            ResetBossGalleryPreview();
+            SelectGalleryKouryshuu();
             BossGalleryWidget->SetVisibility(ESlateVisibility::Visible);
             Pointer.cancel_until_release();
         }
+#endif
         return;
     }
 
@@ -332,6 +344,36 @@ void AProbeArenaHUD::DrawGameAuthoring()
 #if WITH_EDITOR
 bool AProbeArenaHUD::RunGameAuthoringSmoke(bool reopen)
 {
+    if(FParse::Param(FCommandLine::Get(),TEXT("PriorityOneSmoke"))){
+        const auto frame=plan_hub_frame({static_cast<uint32>(Canvas->SizeX),static_cast<uint32>(Canvas->SizeY)},0,HubInsets);
+        FProbeBossVisual official;
+        if(!frame || !LoboGallery::ReadOfficial(official) || !Flow.open_location()){return false;}
+        const auto before=Session.state();
+        const auto profile=ReferenceProfile;
+        HubPanelRoute=HubRoute::SpecialEvent;
+        for(int32 attempt=0;attempt<2;++attempt){
+            Input={};
+            Input.tap=true;
+            Input.origin_x=Input.x=frame->safe.x+frame->safe.width*.5;
+            Input.origin_y=Input.y=frame->safe.y+FMath::Max(0.0,(frame->safe.height-204.0)*.5)+64;
+            DrawHub();
+            Input={};
+            if(!ClassicLab || Flow.screen()!=UiScreen::Arena || Session.state().combat.profile!=rpg::CombatProfile::Classic){return false;}
+            Session.tick_classic_atb(30,false,false);
+            if(attempt==0){
+                if(!Flow.pause() || !Flow.request_abandon() || !Flow.confirm_abandon()){return false;}
+            }else if(!Flow.finish()){return false;}
+            ReturnToHub();
+            if(ClassicLab || ReferenceProfile!=profile || Flow.screen()!=UiScreen::Location ||
+               Session.state().revision!=before.revision || Session.state().combat.profile!=before.combat.profile){return false;}
+        }
+        UE_LOG(LogTemp,Display,TEXT("P1_LAB_OK w=%d h=%d"),Canvas->SizeX,Canvas->SizeY);
+        HubPanelRoute=HubRoute::Terminal;
+        OpenBossGallery();
+        if(!BossGalleryCamera || !FMath::IsNearlyEqual(BossGalleryCamera->GetCaptureComponent2D()->FOVAngle,official.Fov)){return false;}
+        UE_LOG(LogTemp,Display,TEXT("P1_GALLERY_OK fov=%.1f"),official.Fov);
+        return LoadObject<USoundWave>(nullptr,TEXT("/Game/Characters/Lobo/Jovem/S_BolaChute.S_BolaChute"))!=nullptr;
+    }
     const auto WinAuthoringSmokeBattle=[&]{
         for(int32 i=0;i<36 && !Waves->finished();++i){
             const auto view=Waves->state();

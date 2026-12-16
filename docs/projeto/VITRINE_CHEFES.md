@@ -8,13 +8,13 @@ Abra **Terminal → Ônibus → Ver chefes** na prévia do jogo. O Kouryshuu usa
 
 A configuração de cada chefe deve poder ser ajustada uma vez na autoria e publicada como a configuração oficial. Depois de publicada, ela deve prevalecer em todas as telas que exibem a vitrine e em Windows, Android e futuras versões de produção. Incluir enquadramento, giro e efeitos. Cada layout adapta o quadro à proporção da tela preservando a composição escolhida pelo autor.
 
-O aceite deve publicar uma mudança após a primeira instalação, abrir a vitrine em mais de uma rota e conferir a mesma revisão em aparelhos com dados locais existentes. A forma de distribuir revisões para instalações de produção será definida na implementação. O salvamento local da r18 continua documentado no [guia de autoria](EDITOR-FASES-UNREAL.md#ajustar-kouryshuu).
+O aceite deve publicar uma mudança após a primeira instalação, abrir a vitrine em mais de uma rota e conferir a mesma revisão em aparelhos com dados locais existentes. Na revisão P1, o Editor grava a chave Kouryshuu na seção Lobo.BossGallery de DefaultGame.ini. Cada pacote recebe o valor ao ser gerado. Instalações existentes recebem alterações com a atualização do aplicativo. Não há sincronização remota. Rascunhos locais são usados só durante a edição. O salvamento local da r18 continua documentado no [guia de autoria](EDITOR-FASES-UNREAL.md#ajustar-kouryshuu).
 
 ## Composição e câmera
 
 1. No **Content Drawer**, abra `Content/UI/WBP_BossGallery`. Na aba **Designer**, ajuste a posição e o tamanho de `BossPreview`, do título e dos seletores. O widget usa uma **Safe Zone** como raiz.
-2. Em **Class Defaults → Vitrine → Enquadramento**, use **Distância da câmera**, **Altura do foco** e **Campo de visão**. Para um close, diminua a distância e eleve o foco até o rosto e o peito.
-3. Em **Vitrine → Rotação**, ajuste o giro e o ângulo inicial. Use **Play** para conferir o modelo em movimento no quadro. Compile e salve o widget após editar.
+2. Em **Tools → LOBO → Personagens e Chefes → Kouryshuu → Vitrine → Enquadramento**, use **Distância da câmera**, **Altura do foco** e **Campo de visão**. Para um close, diminua a distância e eleve o foco até o rosto e o peito.
+3. Em **Vitrine → Rotação**, ajuste o giro e o ângulo inicial. Use **Play** para conferir o modelo em movimento no quadro. Use **Salvar ajustes** na aba para publicar o padrão. O widget fornece valores de reserva se faltar configuração válida.
 
 ## Material da projeção
 

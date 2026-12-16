@@ -273,6 +273,7 @@ private:
     int32 CombatMasterVolume=100,CombatMusicVolume=100,CombatEffectsVolume=100;
     float CombatAudioGain(int32 channel) const;
     void LoadCombatAudioPreferences();
+    float CombatMusicGain() const;
     void SaveCombatAudioPreferences();
     void DrawCombatAudioOptions();
     void PlayCombatImpactSound();
@@ -297,6 +298,14 @@ private:
     rpg::presentation::VisualResult StepActiveBattle(){return TutorialActive?Tutorial->step_automatic():SharedActive?ActiveShared()->step_automatic():SequenceActive?ActiveSequence()->step_automatic():WavesActive?Waves->step_automatic():PveActive?ActivePve()->step_automatic():Session.step_automatic();}
     std::optional<rpg::presentation::VisualSession> AlternateLabSession;
     rpg::CombatProfile ReferenceProfile=rpg::CombatProfile::Team;
+    struct FBeforeClassicLab {
+        rpg::presentation::VisualSession Previous;
+        rpg::presentation::ScreenFlow PreviousFlow;
+        rpg::CombatProfile Profile;
+        bool Felipe, CastQA;
+    };
+    std::optional<FBeforeClassicLab> ClassicLab;
+    bool LabSearchInfo=false;
     bool SessionIsFelipe=false,PilotTutorial=false,CastBattleQAActive=false;
     void SelectLabScenario(bool felipe);
     UPROPERTY() TObjectPtr<class UStaticMesh> TargetMarkerMesh=nullptr;
@@ -546,6 +555,7 @@ private:
     void DrawHub3DWeather(const rpg::presentation::Rect& scene);
     double Hub3DApproach=0;
     double Hub3DSide=0, Hub3DSideFrom=0, Hub3DSideTarget=0, Hub3DSlideStart=0;
+    bool HubAreaSavePending=false;
     double Hub3DDragOrigin=0, Hub3DDragLastX=0, Hub3DDragLastTime=0, Hub3DDragVelocity=0;
     bool Hub3DTrackingDrag=false, Hub3DDragging=false;
     float Hub3DLabelOpacity=1.f;

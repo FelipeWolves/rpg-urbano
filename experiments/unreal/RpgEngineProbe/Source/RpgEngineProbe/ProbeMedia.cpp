@@ -157,14 +157,17 @@ FString CombatAudioPath(){
 #endif
     return FPaths::ProjectSavedDir()/TEXT("Presentation/combat-audio-v1.ini");
 }
-constexpr float KouryshuuBaseVolume=0.45f;
-constexpr float KouryshuuDuckVolume=0.58f;
+constexpr float KouryshuuBaseVolume=0.24f;
+constexpr float KouryshuuDuckVolume=0.36f;
 }
 
 float AProbeArenaHUD::CombatAudioGain(int32 channel) const {
     return CombatAudioMuted?0.f:CombatMasterVolume*channel/10000.f;
 }
 
+float AProbeArenaHUD::CombatMusicGain() const{
+    return CombatAudioGain(CombatMusicVolume)*(CombatMusicVolume/100.f);
+}
 void AProbeArenaHUD::LoadCombatAudioPreferences(){
     const FString path=CombatAudioPath();
     if(IFileManager::Get().FileExists(*path)){
@@ -187,7 +190,7 @@ void AProbeArenaHUD::LoadCombatAudioPreferences(){
 }
 
 void AProbeArenaHUD::SaveCombatAudioPreferences(){
-    if(KouryshuuMusic){KouryshuuMusic->SetVolumeMultiplier(KouryshuuBaseVolume*CombatAudioGain(CombatMusicVolume)*KouryshuuDuckingGain);}
+    if(KouryshuuMusic){KouryshuuMusic->SetVolumeMultiplier(KouryshuuBaseVolume*CombatMusicGain()*KouryshuuDuckingGain);}
     const FString path=CombatAudioPath();
     const FString temporary=path+TEXT(".tmp");
     const FString contents=FString::Printf(TEXT("[%s]\nMaster=%d\nMusic=%d\nEffects=%d\nMuted=%s\n"),
@@ -202,16 +205,20 @@ void AProbeArenaHUD::SaveCombatAudioPreferences(){
         UE_LOG(LogTemp,Warning,TEXT("COMBAT_AUDIO_SAVE_FAILED move"));
         return;
     }
-    UE_LOG(LogTemp,Display,TEXT("COMBAT_AUDIO_SAVED music_gain=%.3f effects_gain=%.3f"),CombatAudioGain(CombatMusicVolume),CombatAudioGain(CombatEffectsVolume));
+    UE_LOG(LogTemp,Display,TEXT("COMBAT_AUDIO_SAVED music_gain=%.3f effects_gain=%.3f"),CombatMusicGain(),CombatAudioGain(CombatEffectsVolume));
 }
 
 void AProbeArenaHUD::PlayCombatImpactSound(){
     const float gain=CombatAudioGain(CombatEffectsVolume);
     if(gain<=0.f){return;}
-    if(auto* ping=LoadObject<USoundBase>(nullptr,TEXT("/Engine/EngineSounds/1kSineTonePing.1kSineTonePing"))){
-        UGameplayStatics::PlaySound2D(this,ping,0.08f*gain);
-        if(KouryshuuMusic && CombatAudioGain(CombatMusicVolume)>0.f){
-            KouryshuuDuckingUntil=GetWorld()->GetTimeSeconds()+0.22;
+    // Reuse the local CC0 transient instead of relying on an uncooked engine test tone.
+    if(auto* impact=LoadObject<USoundBase>(nullptr,TEXT("/Game/Characters/Lobo/Jovem/S_BolaChute.S_BolaChute"))){
+        UGameplayStatics::PlaySound2D(this,impact,0.92f*gain,0.82f);
+        UE_LOG(LogTemp,Verbose,TEXT("COMBAT_IMPACT gain=%.2f"),gain);
+        if(KouryshuuMusic && CombatMusicGain()>0.f){
+            KouryshuuDuckingUntil=GetWorld()->GetTimeSeconds()+0.34;
+            KouryshuuDuckingGain=KouryshuuDuckVolume;
+            KouryshuuMusic->SetVolumeMultiplier(KouryshuuBaseVolume*CombatMusicGain()*KouryshuuDuckingGain);
             UE_LOG(LogTemp,VeryVerbose,TEXT("KOURYSHUU_MUSIC_DUCK"));
         }
     }
@@ -270,7 +277,7 @@ void AProbeArenaHUD::UpdateKouryshuuMusic(){
         if(track){
             track->bLooping=true;
             track->VirtualizationMode=EVirtualizationMode::PlayWhenSilent;
-            KouryshuuMusic=UGameplayStatics::CreateSound2D(this,track,KouryshuuBaseVolume*CombatAudioGain(CombatMusicVolume),1.f,0.f,nullptr,false,false);
+            KouryshuuMusic=UGameplayStatics::CreateSound2D(this,track,KouryshuuBaseVolume*CombatMusicGain(),1.f,0.f,nullptr,false,false);
         }
         if(KouryshuuMusic){
             KouryshuuMusic->FadeIn(0.70f,1.f,0.f,EAudioFaderCurve::SCurve);
@@ -286,7 +293,7 @@ void AProbeArenaHUD::UpdateKouryshuuMusic(){
             const float next=FMath::FInterpConstantTo(KouryshuuDuckingGain,target,step,ducking?8.f:1.6f);
             if(next!=KouryshuuDuckingGain){
                 KouryshuuDuckingGain=next;
-                KouryshuuMusic->SetVolumeMultiplier(KouryshuuBaseVolume*CombatAudioGain(CombatMusicVolume)*next);
+                KouryshuuMusic->SetVolumeMultiplier(KouryshuuBaseVolume*CombatMusicGain()*next);
             }
         }
     }
@@ -295,7 +302,7 @@ void AProbeArenaHUD::StopKouryshuuMusic(bool fade){
     if(KouryshuuMusic){
         auto* music=KouryshuuMusic.Get();
         KouryshuuMusic=nullptr;
-        const bool audible=CombatAudioGain(CombatMusicVolume)>0.f &&
+        const bool audible=CombatMusicGain()>0.f &&
             music->GetPlayState()!=EAudioComponentPlayState::Paused && music->IsPlaying();
         if(fade && audible){
             music->bAutoDestroy=true;

@@ -533,7 +533,12 @@ void AProbeArenaHUD::SelectGalleryKouryshuu(){
     if(!BossGalleryCamera){return;}
     BossGalleryRender=NewObject<UTextureRenderTarget2D>(this);
     BossGalleryRender->ClearColor=FLinearColor(0.012f,0.018f,0.036f);
-    BossGalleryRender->InitCustomFormat(640,640,PF_B8G8R8A8,false);
+    int32 captureSize=640;
+#if PLATFORM_ANDROID
+    const auto* effects=IConsoleManager::Get().FindConsoleVariable(TEXT("sg.EffectsQuality"));
+    captureSize=effects && effects->GetInt()>=2?512:384;
+#endif
+    BossGalleryRender->InitCustomFormat(captureSize,captureSize,PF_B8G8R8A8,false);
     auto* capture=BossGalleryCamera->GetCaptureComponent2D();
     capture->TextureTarget=BossGalleryRender;
     capture->CaptureSource=SCS_FinalColorLDR;
@@ -1241,11 +1246,14 @@ void AProbeArenaHUD::DrawHUD()
         const auto settings=EffectiveBossVisual(*CastChecked<UBossGalleryWidget>(BossGalleryWidget));
         const double now=GetWorld()->GetTimeSeconds();
         const double captureElapsed=now-BossGalleryCaptureTime;
-        if(captureElapsed>=1.0/24.0 && IsValid(BossGalleryDragon) && IsValid(BossGalleryCamera)){
-            BossGalleryCaptureTime=now;
+        const double interval=BossGalleryRender && BossGalleryRender->SizeX<=384?1.0/30.0:1.0/60.0;
+        if(captureElapsed+0.0001>=interval && IsValid(BossGalleryDragon) && IsValid(BossGalleryCamera)){
+            // Keep the fractional frame so a small timing drift cannot halve the cadence.
+            const double step=FMath::FloorToDouble((captureElapsed+0.0001)/interval)*interval;
+            BossGalleryCaptureTime+=step;
             if(!HubReducedMotion){
                 const bool rotate=settings.Rotate && settings.Speed>0.f;
-                if(rotate){BossGalleryDragon->AddActorLocalRotation(FRotator(0,FMath::Clamp(settings.Speed,0.f,90.f)*captureElapsed,0));}
+                if(rotate){BossGalleryDragon->AddActorLocalRotation(FRotator(0,FMath::Clamp(settings.Speed,0.f,90.f)*FMath::Min(step,0.1),0));}
                 if(rotate || settings.Hologram){BossGalleryCamera->GetCaptureComponent2D()->CaptureSceneDeferred();}
             }
         }
@@ -1957,7 +1965,7 @@ void AProbeArenaHUD::DrawHUD()
         Pointer.cancel_until_release();
         return;
     }
-    if(HubEnabled && PopupLines.IsEmpty() && button(classicRules?Canvas->SizeX-150.f:20.f,classicRules?12.f:bottom-42,130,classicRules && bUseVerticalStackedClassicView?48.f:30.f,running?TEXT("Pausar / Voltar"):PubQaBattle?TEXT("Voltar ao Pub"):StoryQaBattle?TEXT("Voltar à trilha"):BallStoryBattleActive?TEXT("Voltar ao mapa"):TerminalNav.labs_open()?TEXT("Voltar ao Terminal"):TEXT("Voltar ao hub"),true)){if(running){HandleBack();}else{Flow.finish();ReturnToHub();}return;}
+    if(HubEnabled && PopupLines.IsEmpty() && button(classicRules?Canvas->SizeX-150.f:20.f,classicRules?12.f:bottom-42,130,classicRules && bUseVerticalStackedClassicView?48.f:30.f,running?TEXT("Pausar / Voltar"):PubQaBattle?TEXT("Voltar ao Pub"):StoryQaBattle?TEXT("Voltar à trilha"):BallStoryBattleActive?TEXT("Voltar ao mapa"):ClassicLab?TEXT("Voltar ao Lab-Exp"):TerminalNav.labs_open()?TEXT("Voltar ao Terminal"):TEXT("Voltar ao hub"),true)){if(running){HandleBack();}else{Flow.finish();ReturnToHub();}return;}
     if(IsKouryshuuScore() && running && PopupLines.IsEmpty() &&
        (PlayerOwner->WasInputKeyJustPressed(EKeys::F8) || button(Canvas->SizeX-100.f,48.f,80.f,48.f,TEXT("Áudio"),true))){
         CombatAudioOptions=true;
@@ -2140,7 +2148,7 @@ void AProbeArenaHUD::HandleBack()
     const auto effect=Flow.back(!PopupLines.IsEmpty(),SelectedSlot!=0 || !SelectedTarget.IsEmpty());
     if(effect==rpg::presentation::BackEffect::CloseDetails){PopupLines.Empty();}
     if(effect==rpg::presentation::BackEffect::CancelSelection){SelectedSlot=0;SelectedTarget.Empty();Message=TEXT("Seleção cancelada.");}
-    if(Flow.screen()==rpg::presentation::UiScreen::Hub && (TerminalNav.labs_open() || PveActive || WavesActive || SequenceActive || SharedActive || TutorialActive)){ReturnToHub();}
+    if(Flow.screen()==rpg::presentation::UiScreen::Hub && (ClassicLab || TerminalNav.labs_open() || PveActive || WavesActive || SequenceActive || SharedActive || TutorialActive)){ReturnToHub();}
     Gesture.cancel();Pointer.cancel_until_release();NextAutomatic=GetWorld()->GetTimeSeconds()+0.5;
 }
 void AProbeArenaHUD::DrawBattleMenu()

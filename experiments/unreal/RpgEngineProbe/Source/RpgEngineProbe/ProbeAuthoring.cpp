@@ -1,6 +1,7 @@
 #if WITH_EDITOR
 
 #include "BossGalleryWidget.h"
+#include "ProbeGalleryConfig.h"
 #include "ProbeBattleDraft.h"
 #include "ProbeCastModels.h"
 #include "Animation/AnimSequence.h"
@@ -324,7 +325,18 @@ private:
         if(Index==BossIndex){
             auto* gallery=LoadClass<UBossGalleryWidget>(nullptr,TEXT("/Game/UI/WBP_BossGallery.WBP_BossGallery_C"));
             Asset=gallery?gallery->ClassGeneratedBy.Get():nullptr;
-            Details->SetObject(gallery?gallery->GetDefaultObject():nullptr);
+            if(gallery){LoboGallery::ReadOfficial(ProjectVisual);}
+            BossDefaults.Reset(gallery?DuplicateObject<UBossGalleryWidget>(gallery->GetDefaultObject<UBossGalleryWidget>(),GetTransientPackage()):nullptr);
+            if(auto* widget=BossDefaults.Get()){
+                widget->bUseHologram=ProjectVisual.Hologram;
+                widget->bAutoRotate=ProjectVisual.Rotate;
+                widget->RotationSpeed=ProjectVisual.Speed;
+                widget->InitialYaw=ProjectVisual.Yaw;
+                widget->DistanceScale=ProjectVisual.Distance;
+                widget->FocusHeight=ProjectVisual.Height;
+                widget->FieldOfView=ProjectVisual.Fov;
+                Details->SetObject(widget);
+            }
             Status=LOCTEXT("BossHelp","Ajuste holograma, giro e enquadramento. Salve para conferir na vitrine do jogo.");
         }else{
             Asset=LoadObject<USkeletalMesh>(nullptr,MeshPath());
@@ -336,8 +348,24 @@ private:
         if(!Asset.IsValid()){Status=LOCTEXT("MissingVisual","O recurso visual selecionado está indisponível.");}
     }
 
+    TStrongObjectPtr<UBossGalleryWidget> BossDefaults;
+    FProbeBossVisual ProjectVisual;
     FReply SaveVisual()
     {
+        if(Index==BossIndex){
+            auto* widget=BossDefaults.Get();
+            if(!widget){return FReply::Handled();}
+            LoboGallery::ReadOfficial(ProjectVisual);
+            ProjectVisual.Hologram=widget->bUseHologram;
+            ProjectVisual.Rotate=widget->bAutoRotate;
+            ProjectVisual.Speed=widget->RotationSpeed;
+            ProjectVisual.Yaw=widget->InitialYaw;
+            ProjectVisual.Distance=widget->DistanceScale;
+            ProjectVisual.Height=widget->FocusHeight;
+            ProjectVisual.Fov=widget->FieldOfView;
+            Status=LoboGallery::Publish(ProjectVisual)?LOCTEXT("PublishedBoss","Vitrine publicada para as próximas versões."):LOCTEXT("PublishFailed","Falha ao publicar a vitrine.");
+            return FReply::Handled();
+        }
         if(Asset.IsValid()){
             Asset->MarkPackageDirty();
             const bool saved=GEditor->GetEditorSubsystem<UEditorAssetSubsystem>()->SaveLoadedAsset(Asset.Get(),false);

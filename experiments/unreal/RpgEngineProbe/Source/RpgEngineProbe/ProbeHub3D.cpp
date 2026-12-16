@@ -955,7 +955,9 @@ bool AProbeArenaHUD::UpdateHub3D(bool focused)
                 Hub3DDragLastTime=now;
             }
             if(Hub3DDragging){
-                Hub3DSide=FMath::Clamp(Hub3DDragOrigin-dx/width,-1.0,1.0);
+                const double desired=FMath::Clamp(Hub3DDragOrigin-dx/width,-1.0,1.0);
+                const double limit=3.8*FMath::Min(0.04,double(GetWorld()->GetDeltaSeconds()));
+                Hub3DSide+=FMath::Clamp(desired-Hub3DSide,-limit,limit);
             }
         }
         if(Input.released || Input.cancelled || !Input.down){
@@ -967,7 +969,7 @@ bool AProbeArenaHUD::UpdateHub3D(bool focused)
                     const double next=FMath::Clamp(selectedSide()+(dx<0?1.0:-1.0),-1.0,1.0);
                     HubArea=next<0?HubArea::Left:next>0?HubArea::Right:HubArea::Center;
                     HubView=HubView::Focused;
-                    SavePresentationPreferences();
+                    HubAreaSavePending=true;
                 }
                 Hub3DSideFrom=Hub3DSide;
                 Hub3DSideTarget=selectedSide();
@@ -992,12 +994,16 @@ bool AProbeArenaHUD::UpdateHub3D(bool focused)
         Hub3DSide=FMath::Lerp(Hub3DSideFrom,Hub3DSideTarget,progress);
     }
     const bool sliding=Hub3DDragging || !FMath::IsNearlyEqual(Hub3DSide,sideTarget,0.001);
+    if(HubAreaSavePending && !sliding && !Hub3DTrackingDrag){
+        HubAreaSavePending=false;
+        SavePresentationPreferences();
+    }
     Hub3DLabelOpacity=HubReducedMotion?1.f:FMath::FInterpConstantTo(
         Hub3DLabelOpacity,sliding?0.f:1.f,GetWorld()->GetDeltaSeconds(),8.f);
     const double terminalSide=TerminalSector==HubArea::Left?-1.0:TerminalSector==HubArea::Right?1.0:0.0;
     TerminalCameraSide=HubReducedMotion?terminalSide:FMath::FInterpTo(
         TerminalCameraSide,terminalSide,static_cast<double>(GetWorld()->GetDeltaSeconds()),6.0);
-    const double centerWeight=focused?1.0-FMath::Abs(Hub3DSide):0.0;
+    const double centerWeight=focused?1.0-FMath::SmoothStep(0.0,1.0,FMath::Abs(Hub3DSide)):0.0;
     const FVector plazaEye(focused?-1060-250*centerWeight:portraitPanorama?-1780:-1520,Hub3DSide*470-150*centerWeight,
         focused?298.0-22.0*centerWeight:305.0);
     const FVector plazaLook(785,Hub3DSide*850-62*centerWeight,focused?368.0:380.0);

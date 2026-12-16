@@ -2,6 +2,13 @@
 
 Para uma conferência local, abra **[Central.cmd](Central.cmd)** no Windows. O menu oferece catálogo, verificação de avisos e controle histórico da r18. Nenhuma dessas opções escreve relatórios. A terceira exige o inventário local original e serve apenas para conferir a referência. Use PowerShell 7.3 ou superior.
 
+## Prioridade 1
+
+PowerShell 7.3+ na raiz. Executar uma rotina de cada vez e com o módulo do Editor atualizado. Nenhuma gera pacote ou envia arquivos.
+
+- `pwsh -NoProfile -File scripts/unreal/Conferir-Atlas-P1.ps1` chama a verificação do Atlas, confere materiais e UVs, exporta as poses do Editor e calcula os contatos no Blender em segundo plano. Parâmetros opcionais `-Engine` (pasta da Unreal) e `-Blender` (executável). Relatório em `build/qa-p1/malha.json`. Com `-Capturas`, inclui quadros de cor e iluminação. Com `-Capturas -Referencia pasta`, compara com oito PNGs independentes de 512 × 512 aprovados pelo responsável. Sinaliza mais de 1% das amostras com diferença RGB somada acima de 60. Não normalizar desvios usando a própria saída como referência. Retornos 0 para verificações solicitadas sem alertas, 2 para revisão ou ausência de referência visual e 1 para falha.
+- `pwsh -NoProfile -File scripts/unreal/Testar-Lab-P1.ps1` usa a prévia do Editor com perfis temporários separados. Confere entrada no Clássico, avanço do relógio, abandono, retorno simulado do resultado, leitura do enquadramento e presença do áudio em retrato e paisagem. Aceita `-Engine`. Logs locais em `build/qa-p1/teste-*`. Retornos 0 para sucesso e 1 para erro. Não avalia o som nos alto-falantes.
+
 ## Uso por pessoas, Dot e outros agentes
 
 Na raiz do repositório, comece com a ajuda ou filtre pelo assunto. Os comandos funcionam sem usar a tela do jogo.

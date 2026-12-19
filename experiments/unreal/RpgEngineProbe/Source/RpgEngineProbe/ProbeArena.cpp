@@ -113,13 +113,13 @@ struct FClassicSlot
 };
 
 // The side camera looks along +Y, so world -X is screen right.
-// Use a centered, shallow diagonal, with less scale for larger parties.
-FClassicSlot ClassicSlot(bool ally,int32 index,int32 count,bool portrait,bool boss,const FAtlasCharacter* model)
+// Positions are in arena space. The camera supplies the diagonal on screen.
+FClassicSlot ClassicSlot(bool ally,int32 index,int32 count,bool boss,const FAtlasCharacter* model)
 {
     const double side=ally?-1.0:1.0;
     const double t=index-0.5*(count-1);
     const double scale=count<=3?1.0:3.15/count;
-    double height=(portrait?166.0:162.0)*scale;
+    double height=164.0*scale;
     double width=0.0;
     if(model){
         if(const auto* mesh=LoadObject<USkeletalMesh>(nullptr,model->Mesh)){
@@ -129,15 +129,11 @@ FClassicSlot ClassicSlot(bool ally,int32 index,int32 count,bool portrait,bool bo
         }
     }
     if(boss){height=245.0*scale;}
-    const double step=(portrait?166.0:157.0)*scale*(1.0+0.06*FMath::Max(0.0,width-0.8));
-    const double halfGap=portrait?246.0:255.0;
-    const double x=halfGap-t*step*(portrait?0.52:0.57);
-    // Leave room for the fifth status row in landscape and the stacked panel in portrait.
-    const double landscapeY=count>=5?120.0:10.0;
-    const double centerY=portrait?(ally?(count>=4?56.0:-46.0):191.0):landscapeY;
-    const FVector feet(side*x,centerY+t*step,0.0);
-    const FVector opposite(-side*halfGap,portrait?(ally?191.0:-46.0):landscapeY,0.0);
-    return {feet,(opposite-feet).Rotation(),height};
+    const double step=185.0*scale;
+    // Same front/rear convention as the training panel. A solo fighter stays centered.
+    const double rank=ally && count>1?((index%2)*20.0-20.0*(count/2)/count):0.0;
+    const FVector feet(side*(245.0+rank),t*step,0.0);
+    return {feet,FRotator(0,ally?0.0:180.0,0),height};
 }
 
 constexpr double BattleModelYawOffset=90.0;
@@ -344,6 +340,50 @@ void AProbeArenaHUD::CycleClassicAngle()
     ClassicAngle=static_cast<EClassicAngle>((index+1)%static_cast<int32>(EClassicAngle::Count));
 }
 
+#if WITH_EDITOR
+void AProbeArenaHUD::MeasureClassicProjection(const TCHAR* shot)
+{
+    // Project a plumb line independent of pose, and a conservative torso proxy.
+    TArray<FBox2D> silhouettes;
+    double maxTilt=0, overlap=0;
+    int32 clipped=0;
+    for(TActorIterator<AStaticMeshActor> it(GetWorld());it;++it){
+        if(!it->ActorHasTag(TEXT("RpgPrototypeActor"))){continue;}
+        const auto* height=ClassicTestHeights.Find(it->Tags[0]);
+        if(!height){continue;}
+        FVector feet=AnchorLocation(**it,FeetSocket);
+        if(const auto* rest=ClassicRestOffsets.Find(it->Tags[0])){
+            if(const auto* bodyMesh=it->FindComponentByClass<USkeletalMeshComponent>()){
+                feet+=it->GetActorTransform().TransformVector(bodyMesh->GetRelativeLocation()-*rest);
+            }
+        }
+        FVector2D a,b;
+        if(!PlayerOwner->ProjectWorldLocationToScreen(feet,a) ||
+           !PlayerOwner->ProjectWorldLocationToScreen(feet+FVector(0,0,*height),b)){++clipped;continue;}
+        const double h=a.Y-b.Y;
+        maxTilt=FMath::Max(maxTilt,FMath::RadiansToDegrees(FMath::Atan2(FMath::Abs(a.X-b.X),h)));
+        const double x=(a.X+b.X)*0.5, radius=h*(it->ActorHasTag(KouryshuuVisualTag)?0.42:0.18);
+        const FBox2D body(FVector2D(x-radius,b.Y),FVector2D(x+radius,a.Y));
+        const double teamTop=Canvas->SizeY-101.0-29.0*ClassicPartySize;
+        const double desktopBottom=body.Min.X<Canvas->SizeX*0.28?Canvas->SizeY-255.0:teamTop;
+        const double bottom=bUseVerticalStackedClassicView?(ClassicPartySize>=4?0.39:0.435):desktopBottom/Canvas->SizeY;
+        if(BattleBackdrop && BattleBackdrop->IsVisible()){
+            const FVector normal=PlayerOwner->PlayerCameraManager->GetCameraRotation().Vector();
+            const double clearance=FVector::DotProduct(BattleBackdrop->GetComponentLocation()-feet,normal);
+            if(clearance<*height){++clipped;}
+        }
+        if(h<=0 || body.Min.X<0 || body.Max.X>Canvas->SizeX || b.Y<58 || a.Y>Canvas->SizeY*bottom){++clipped;}
+        for(const auto& other:silhouettes){
+            const double w=FMath::Max(0.0,FMath::Min(body.Max.X,other.Max.X)-FMath::Max(body.Min.X,other.Min.X));
+            const double y=FMath::Max(0.0,FMath::Min(body.Max.Y,other.Max.Y)-FMath::Max(body.Min.Y,other.Min.Y));
+            overlap=FMath::Max(overlap,w*y/FMath::Max(1.0,FMath::Min(body.GetArea(),other.GetArea())));
+        }
+        silhouettes.Add(body);
+    }
+    UE_LOG(LogTemp,Display,TEXT("LAB_PROJECTION shot=%s count=%d tilt=%.2f overlap=%.3f clipped=%d"),shot,silhouettes.Num(),maxTilt,overlap,clipped);
+}
+#endif
+
 void AProbeArenaHUD::UpdateClassicCamera(bool enabled,double now)
 {
     auto* camera=Cast<ACameraActor>(PlayerOwner->GetViewTarget());
@@ -351,6 +391,7 @@ void AProbeArenaHUD::UpdateClassicCamera(bool enabled,double now)
         if(auto* previous=ClassicArenaCamera.Get()){
             previous->SetActorTransform(ClassicCameraOriginal);
             previous->GetCameraComponent()->SetConstraintAspectRatio(ClassicCameraOriginalAspect);
+            previous->GetCameraComponent()->SetFieldOfView(ClassicOriginalFov);
         }
         ClassicArenaCamera.Reset();
         return;
@@ -359,23 +400,31 @@ void AProbeArenaHUD::UpdateClassicCamera(bool enabled,double now)
 
     const bool stacked=bUseVerticalStackedClassicView;
     const auto angle=ClassicAngle.Get(EClassicAngle::Lateral);
-    float orbit=0.f, pitch=stacked?-52.5f:-38.f;
+    // Longer lens, lower elevation. Aim below the actors to reserve space for commands.
+    constexpr float lens=23.f;
+    double orbit=-30.0, elevation=stacked?28.0:22.0;
     switch(angle){
-        case EClassicAngle::Noroeste: orbit=stacked?-12.f:-19.f; pitch=stacked?-53.f:-39.f; break;
-        case EClassicAngle::Frente: orbit=stacked?-73.f:-90.f; pitch=stacked?-53.f:-43.f; break;
-        case EClassicAngle::Nordeste: orbit=stacked?-106.f:-119.f; pitch=stacked?-52.f:-39.f; break;
+        case EClassicAngle::Noroeste: orbit=-39.0; elevation=stacked?29.0:24.0; break;
+        case EClassicAngle::Frente: orbit=-90.0; elevation=stacked?30.0:25.0; break;
+        case EClassicAngle::Nordeste: orbit=-127.0; elevation=stacked?28.0:23.0; break;
         default: break;
     }
     const bool across=angle==EClassicAngle::Frente || angle==EClassicAngle::Nordeste;
-    const FVector base=stacked?FVector(0,-1250,1060):FVector(0,-850,560);
-    const FVector pivot(0,stacked && across?100.0:0.0,0);
-    const double narrow=stacked && Canvas && Canvas->SizeX>0?FMath::Max(1.0,Canvas->SizeY*9.0/(16.0*Canvas->SizeX)):1.0;
-    const double distanceScale=narrow*(angle==EClassicAngle::Frente?(stacked?1.31:1.16):
-                                      angle==EClassicAngle::Nordeste?(stacked?1.13:1.06):1.0);
-    const FTransform target(FRotator(pitch,90.f+orbit,0.f),pivot+distanceScale*base.RotateAngleAxis(orbit,FVector::UpVector));
+    const bool full=ClassicPartySize>=4;
+    const double aspect=Canvas && Canvas->SizeY>0?double(Canvas->SizeX)/Canvas->SizeY:16.0/9.0;
+    const double narrow=stacked?FMath::Max(1.0,0.5625/aspect):FMath::Max(1.0,aspect*9.0/16.0);
+    const double framing=ClassicHasBoss?1.14:ClassicPartySize==1?0.88:full?1.06:1.0;
+    const double distance=(stacked?6600.0:3750.0)*framing*narrow*(across?1.08:1.0);
+    const double center=stacked?(full?0.234:0.256):(full?0.318:0.335);
+    const double tilt=FMath::RadiansToDegrees(FMath::Atan((1.0-2.0*center)*FMath::Tan(FMath::DegreesToRadians(lens*0.5))/FMath::Max(aspect,16.0/9.0)));
+    const FVector pivot(0,0,ClassicHasBoss?105.0:full?62.0:82.0);
+    const FRotator viewAxis(-elevation,90.0+orbit,0);
+    const FTransform target(FRotator(-elevation-tilt,viewAxis.Yaw,0),pivot-distance*viewAxis.Vector());
     if(ClassicArenaCamera.Get()!=camera){
         ClassicArenaCamera=camera;
         ClassicCameraOriginal=camera->GetActorTransform();
+        ClassicOriginalFov=camera->GetCameraComponent()->FieldOfView;
+        camera->GetCameraComponent()->SetFieldOfView(lens);
         ClassicCameraOriginalAspect=camera->GetCameraComponent()->bConstrainAspectRatio;
         camera->GetCameraComponent()->SetConstraintAspectRatio(false);
         ClassicCameraTarget=target;
@@ -703,6 +752,11 @@ void AProbeArenaHUD::RefreshArenaActors()
     ClassicRestOffsets.Reset();
     const int32 numAllies=static_cast<int32>(std::ranges::count(roster,rpg::Team::A,&rpg::Definition::team));
     const int32 numEnemies=static_cast<int32>(roster.size())-numAllies;
+    ClassicPartySize=FMath::Max(numAllies,numEnemies);
+    ClassicHasBoss=std::ranges::any_of(roster,[](const auto& unit){return unit.is_boss;});
+#if WITH_EDITOR
+    ClassicTestHeights.Reset();
+#endif
     int32 allySlot=0,enemySlot=0;
     for(const auto& placement:placements){
         const bool ally=placement.side==rpg::Team::A;
@@ -719,10 +773,13 @@ void AProbeArenaHUD::RefreshArenaActors()
         double classicHeight=0;
         if(classicView && mesh){
             const auto point=ClassicSlot(ally,(ally?allySlot:enemySlot)-1,ally?numAllies:numEnemies,
-                                         bUseVerticalStackedClassicView,large,training);
+                                         large,training);
             position=point.Feet+FVector(0,0,mesh->GetBounds().BoxExtent.Z);
             facing=point.Facing;
             classicHeight=point.Height;
+#if WITH_EDITOR
+            ClassicTestHeights.Add(FName(*Label(placement.fighter_id)),point.Height);
+#endif
         }else if(anchor && mesh){
             position=anchor->GetLocation()+FVector(0,0,mesh->GetBounds().BoxExtent.Z);
             facing=anchor->Rotator();
@@ -1191,7 +1248,8 @@ bool AProbeArenaHUD::UpdateBattleBackdrop()
     const auto location=camera->GetCameraLocation();
     const auto rotation=camera->GetCameraRotation();
     const auto forward=rotation.Vector();
-    constexpr double depth=4000.0;
+    // Keep the camera-facing scenery beyond the entire stage, including during long-lens orbits.
+    const double depth=ClassicArenaCamera.IsValid()?FMath::Max(4000.0,location.Size()+1000.0):4000.0;
     const auto pointOnPlane=[&](double x,double y,FVector& point){
         const auto pixel=rpg::presentation::canvas_to_viewport(x,y,CanvasCoordinates);
         FVector origin,direction;
@@ -1395,7 +1453,6 @@ void AProbeArenaHUD::DrawHUD()
         if(stacked!=bUseVerticalStackedClassicView){
             bUseVerticalStackedClassicView=stacked;
             Pointer.cancel_until_release();Gesture.cancel();
-            RefreshArenaActors();
             UE_LOG(LogTemp,Display,TEXT("CLASSIC_VIEW %s"),stacked?TEXT("PortraitStacked"):TEXT("HorizontalSide"));
         }
         if(!ClassicAngle.IsSet()){
@@ -1436,6 +1493,7 @@ void AProbeArenaHUD::DrawHUD()
                     ++count;
                 }
                 UE_LOG(LogTemp,Display,TEXT("LAB_VIEW angle=%s placed=%d"),ClassicAngleName(),count);
+                MeasureClassicProjection(ClassicAngleName());
                 if(count!=6){FPlatformMisc::RequestExitWithStatus(false,1);return;}
                 FString folder;
                 if(FParse::Value(FCommandLine::Get(),TEXT("UserDir="),folder)){
@@ -1447,6 +1505,7 @@ void AProbeArenaHUD::DrawHUD()
                 FString folder;
                 FParse::Value(FCommandLine::Get(),TEXT("UserDir="),folder);
                 const auto shot=[&](const TCHAR* name){
+                    MeasureClassicProjection(name);
                     FScreenshotRequest::RequestScreenshot(FPaths::Combine(folder,name),false,false);
                 };
                 static TWeakObjectPtr<USkeletalMeshComponent> runner;
@@ -1480,11 +1539,11 @@ void AProbeArenaHUD::DrawHUD()
                 }else if(sample==0){
                     if(!runner.IsValid()){fail();return;}
                     const double displacement=FVector::Dist(home,runner->GetComponentLocation());
-                    if(peak<45 && displacement>=45){shot(TEXT("Avanco.png"));}
+                    if(peak<65 && displacement>=65){shot(TEXT("Avanco.png"));}
                     peak=FMath::Max(peak,displacement);
                     if(frameTime-start>0.47){
                         UE_LOG(LogTemp,Display,TEXT("CLASSIC_RETURN peak=%.2f error=%.3f"),peak,displacement);
-                        if(peak<45 || displacement>0.1){fail();return;}
+                        if(peak<65 || displacement>0.1){fail();return;}
                         shot(TEXT("Retorno.png"));sample=1;
                     }
                 }else{
@@ -1820,7 +1879,11 @@ void AProbeArenaHUD::DrawHUD()
                 const double phase=FMath::Clamp(cueAge/0.44,0.0,1.0);
                 step=75.0*FMath::Square(FMath::Sin(PI*phase));
             }
-            body->SetRelativeLocation(*rest+FVector(step,0,0));
+            // The exposed flank can step out around its neighbour. Keep this in
+            // team-local space so switching cameras never redirects the animation.
+            const double flank=FVector::DotProduct(it->GetActorLocation(),it->GetActorRightVector());
+            const FVector stride=flank>150.0?FVector(0.72,0.694,0.0):FVector::ForwardVector;
+            body->SetRelativeLocation(*rest+step*stride);
         }
     }
     TArray<FBox2D> occupied;

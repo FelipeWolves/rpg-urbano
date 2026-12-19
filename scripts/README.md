@@ -7,7 +7,7 @@ Para uma conferência local, abra **[Central.cmd](Central.cmd)** no Windows. O m
 PowerShell 7.3+ na raiz. Executar uma rotina de cada vez e com o módulo do Editor atualizado. Nenhuma gera pacote ou envia arquivos.
 
 - `pwsh -NoProfile -File scripts/unreal/Conferir-Atlas-P1.ps1` chama a verificação do Atlas, confere materiais e UVs, exporta as poses do Editor e calcula os contatos no Blender em segundo plano. Parâmetros opcionais `-Engine` (pasta da Unreal) e `-Blender` (executável). Relatório em `build/qa-p1/malha.json`. Com `-Capturas`, inclui quadros de cor e iluminação. Com `-Capturas -Referencia pasta`, compara com oito PNGs independentes de 512 × 512 aprovados pelo responsável. Sinaliza mais de 1% das amostras com diferença RGB somada acima de 60. Não normalizar desvios usando a própria saída como referência. Retornos 0 para verificações solicitadas sem alertas, 2 para revisão ou ausência de referência visual e 1 para falha.
-- `pwsh -NoProfile -File scripts/unreal/Testar-Lab-P1.ps1` usa a prévia do Editor com perfis temporários separados. Confere entrada no Clássico, avanço do relógio, abandono, retorno simulado do resultado, leitura do enquadramento e presença do áudio em retrato e paisagem. Aceita `-Engine`. Em uma execução separada, use `-Visoes` para entrar pelo Lab-Exp e conferir a projeção e a renderização recente dos seis modelos em Noroeste, Frente, Nordeste e Lateral. A verificação dos aliados à direita e adversários à esquerda se aplica à Lateral e a Noroeste. O ensaio simula a escolha de alvo no 3×3 e mede a volta do atacante ao ponto inicial (tolerância de 0,1 cm). Registra também duelo, 4×4, 5×5 e chefe na Lateral e em Noroeste (`-NO`). Acrescente `-RetratoAlto` para incluir 360×772. Revise os PNGs para avaliar sobreposição, orientação e legibilidade. Logs e imagens locais em `build/qa-p1/teste-*`. Retornos 0 para sucesso e 1 para erro. Não avalia o som nos alto-falantes.
+- `pwsh -NoProfile -File scripts/unreal/Testar-Lab-P1.ps1` usa a prévia do Editor com perfis temporários separados. Confere entrada no Clássico, avanço do relógio, abandono, retorno simulado do resultado, leitura do enquadramento e presença do áudio em retrato e paisagem. Aceita `-Engine`. Em uma execução separada, use `-Visoes` para entrar pelo Lab-Exp e conferir a projeção e a renderização recente dos seis modelos em Noroeste, Frente, Nordeste e Lateral. A verificação dos aliados à direita e adversários à esquerda se aplica à Lateral e a Noroeste. O ensaio simula a escolha de alvo no 3×3 e mede a volta do atacante ao ponto inicial (tolerância de 0,1 cm). Registra também duelo, 4×4, 5×5 e chefe na Lateral e em Noroeste (`-NO`). Acrescente `-RetratoAlto` para incluir 360×772. O registro LAB_PROJECTION mede a inclinação da vertical de cada ponto em graus, a interseção de retângulos aproximados de tronco em relação ao menor e a margem do painel e do fundo. Os limites internos de triagem são 4°, 15% e zero cortes estimados. Revise os PNGs para avaliar a silhueta real, incluindo asas, caudas, orientação e legibilidade. Logs e imagens locais em `build/qa-p1/teste-*`. Retornos 0 para sucesso e 1 para erro. Não avalia o som nos alto-falantes.
 
 ## Uso por pessoas, Dot e outros agentes
 
@@ -78,6 +78,15 @@ Opção 7 ou `pwsh -NoProfile -File scripts/Central.ps1 Prevencao` para triagem 
 ## Procedimento econômico
 
 Consulte o resumo correspondente à tarefa e à revisão. Reutilize-o somente se as entradas continuarem válidas. Abra os registros divergentes ou o primeiro erro antes de ler arquivos extensos. Não envie evidências privadas, credenciais, dados de usuários ou logs brutos. A central não recebe comandos livres e não chama builds, editor, deploy, rede ou publicação. Use uma cópia confiável do projeto e confira mudanças nos scripts antes de executá-los. A central não isola código de terceiros.
+
+## Commit local econômico
+
+Selecione somente o escopo revisado com `git add -- caminho1 caminho2`. Verifique antes se já existe uma seleção de outra tarefa. As caixas marcadas no GitHub Desktop podem não estar no índice do Git.
+
+- Conferir sem criar commit — `pwsh -NoProfile -File scripts/git/Commit.ps1`
+- Conferir e gravar em uma chamada — `pwsh -NoProfile -File scripts/git/Commit.ps1 -Mensagem "Resumo da alteração" -Gravar`
+
+O atalho verifica caminhos e espaços no índice, mantém os hooks do Git e resume a saída. Não inclui arquivos por conta própria, não faz push nem solicita builds. Retorno 0 indica sucesso e 1 pede revisão. A checagem não substitui a revisão de conteúdo, segredos, licenças ou testes da tarefa.
 
 ## Caminhos portáveis no Windows
 

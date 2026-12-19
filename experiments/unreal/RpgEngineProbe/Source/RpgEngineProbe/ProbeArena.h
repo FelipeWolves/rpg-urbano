@@ -348,6 +348,13 @@ private:
     FTransform ClassicCameraOriginal,ClassicCameraStart,ClassicCameraTarget;
     double ClassicCameraAnimationStart=-1;
     bool ClassicCameraOriginalAspect=true;
+    float ClassicOriginalFov=90.f;
+    int32 ClassicPartySize=0;
+    bool ClassicHasBoss=false;
+#if WITH_EDITOR
+    TMap<FName,double> ClassicTestHeights;
+    void MeasureClassicProjection(const TCHAR* shot);
+#endif
     const TCHAR* ClassicAngleName() const;
     void CycleClassicAngle();
     void UpdateClassicCamera(bool enabled,double now);

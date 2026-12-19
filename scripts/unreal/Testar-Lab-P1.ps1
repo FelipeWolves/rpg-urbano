@@ -15,8 +15,26 @@ foreach($size in $sizes){
     $p=Start-Process "$Engine/Engine/Binaries/Win64/UnrealEditor-Cmd.exe" -ArgumentList $cmd -PassThru -WindowStyle Hidden
     if(!$p.WaitForExit(300000)){throw "Tempo excedido no processo $($p.Id). Consulte $log"}
     if($Visoes){
-        foreach($name in 'Alvo','Avanco','Retorno','Duelo','Quatro','Cinco','Chefe','Duelo-NO','Quatro-NO','Cinco-NO','Chefe-NO'){
-            if(!(Test-Path "$folder/$name.png")){throw "Falta $name em $folder"}
+        $measurements=@(Select-String -LiteralPath $log -Pattern 'LAB_PROJECTION shot=(\S+) count=(\d+) tilt=([\d.]+) overlap=([\d.]+) clipped=(\d+)')
+        $seen=@{}
+        foreach($line in $measurements){
+            $g=$line.Matches[0].Groups
+            $shot=$g[1].Value.Replace('.png','')
+            $expected=switch($shot.Split('-')[0]){
+                Duelo {2}
+                Quatro {8}
+                Cinco {10}
+                Chefe {4}
+                default {6}
+            }
+            $seen[$shot]=$true
+            if([int]$g[2].Value -ne $expected -or [double]$g[3].Value -gt 4.0 -or
+               [double]$g[4].Value -gt 0.15 -or [int]$g[5].Value -ne 0){
+                throw "Rever projeção em $folder/$shot.png — $($line.Matches[0].Value)"
+            }
+        }
+        foreach($shot in 'Lateral','Frente','Noroeste','Nordeste','Alvo','Avanco','Retorno','Duelo','Quatro','Cinco','Chefe','Duelo-NO','Quatro-NO','Cinco-NO','Chefe-NO'){
+            if(!$seen.ContainsKey($shot) -or !(Test-Path "$folder/$shot.png")){throw "Falta medição de $shot em $folder"}
         }
         foreach($view in 'Noroeste','Frente','Nordeste','Lateral'){
             if($p.ExitCode -or !(Test-Path "$folder/$view.png") -or

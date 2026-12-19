@@ -86,6 +86,60 @@ FVector AnchorLocation(const AStaticMeshActor& fighter,FName socket){
     return center;
 }
 
+
+// Visual aliases only. The reference encounter keeps its A1..B3 IDs and ATB rules.
+const FAtlasCharacter* ClassicTrainingModel(const std::string& id)
+{
+    if(id=="A1"){return &AtlasCharacters[0];} // Felipe
+    if(id=="A2"){return &AtlasCharacters[1];} // Gib
+    if(id=="A3"){return &AtlasCharacters[2];} // Igor
+    if(id=="B1"){return &AtlasCharacters[3];} // Michel
+    if(id=="B2"){return &AtlasCharacters[4];} // Jackky
+    if(id=="B3"){return &BallStoryWolf;}
+#if WITH_EDITOR
+    if(id=="A4"){return &AtlasCharacters[3];}
+    if(id=="B4"){return &AtlasVariants[1].Appearance;}
+    if(id=="A5"){return &AtlasCharacters[4];}
+    if(id=="B5"){return &AtlasVariants[2].Appearance;}
+#endif
+    return nullptr;
+}
+
+struct FClassicSlot
+{
+    FVector Feet;
+    FRotator Facing;
+    double Height;
+};
+
+// The side camera looks along +Y, so world -X is screen right.
+// Use a centered, shallow diagonal, with less scale for larger parties.
+FClassicSlot ClassicSlot(bool ally,int32 index,int32 count,bool portrait,bool boss,const FAtlasCharacter* model)
+{
+    const double side=ally?-1.0:1.0;
+    const double t=index-0.5*(count-1);
+    const double scale=count<=3?1.0:3.15/count;
+    double height=(portrait?166.0:162.0)*scale;
+    double width=0.0;
+    if(model){
+        if(const auto* mesh=LoadObject<USkeletalMesh>(nullptr,model->Mesh)){
+            const auto extent=mesh->GetBounds().BoxExtent;
+            width=FMath::Clamp(extent.X/FMath::Max(1.0,extent.Z),0.35,1.3);
+            height*=FMath::Clamp(1.25-0.32*width,0.87,1.0);
+        }
+    }
+    if(boss){height=245.0*scale;}
+    const double step=(portrait?166.0:157.0)*scale*(1.0+0.06*FMath::Max(0.0,width-0.8));
+    const double halfGap=portrait?246.0:255.0;
+    const double x=halfGap-t*step*(portrait?0.52:0.57);
+    // Leave room for the fifth status row in landscape and the stacked panel in portrait.
+    const double landscapeY=count>=5?120.0:10.0;
+    const double centerY=portrait?(ally?(count>=4?56.0:-46.0):191.0):landscapeY;
+    const FVector feet(side*x,centerY+t*step,0.0);
+    const FVector opposite(-side*halfGap,portrait?(ally?191.0:-46.0):landscapeY,0.0);
+    return {feet,(opposite-feet).Rotation(),height};
+}
+
 constexpr double BattleModelYawOffset=90.0;
 constexpr double YoungWolfYawOffset=-90.0;
 
@@ -127,7 +181,7 @@ void ShowBattleModel(AStaticMeshActor& actor,const FAtlasCharacter& modelInfo,do
     UE_LOG(LogTemp,Display,TEXT("ARENA_CHARACTER_VISUAL id=%s animated=%s"),*actor.Tags[0].ToString(),idle && !reducedMotion?TEXT("yes"):TEXT("no"));
 }
 
-bool ShowKouryshuu(AStaticMeshActor& actor)
+bool ShowKouryshuu(AStaticMeshActor& actor,double desiredHeight=385.0)
 {
     constexpr const TCHAR* parts[]={TEXT("Corpo"),TEXT("Asa_E"),TEXT("Asa_D"),TEXT("Cauda")};
     UStaticMesh* models[UE_ARRAY_COUNT(parts)]{};
@@ -141,7 +195,7 @@ bool ShowKouryshuu(AStaticMeshActor& actor)
     const double modelHeight=models[0]->GetBoundingBox().GetSize().Z;
     if(modelHeight<=UE_KINDA_SMALL_NUMBER){return false;}
     const FVector floor(0,0,-anchor->GetStaticMesh()->GetBounds().BoxExtent.Z);
-    const FVector scale(385.0/modelHeight);
+    const FVector scale(desiredHeight/modelHeight);
     for(UStaticMesh* mesh:models){
 #if WITH_EDITOR
         if(FApp::CanEverRender()){
@@ -262,9 +316,32 @@ bool AProbeArenaHUD::ResolveClassicStackedView() const
 #endif
 }
 
-bool AProbeArenaHUD::IsClassicDiagonalCamera() const
+FString AProbeArenaHUD::BattleFighterName(const std::string& id) const
 {
-    return ClassicDiagonalCamera.Get(bUseVerticalStackedClassicView);
+#if WITH_EDITOR || UE_BUILD_DEVELOPMENT
+    if(ClassicLab){
+        if(const auto* model=ClassicTrainingModel(id)){return model->ShortName;}
+    }
+#endif
+    if(BallStoryBattleActive && id=="CHAR_FELIPE_JOVEM"){return TEXT("Jovem Lobo");}
+    if(id=="ELEMENTAL_VENTO"){return TEXT("Elemental do Vento");}
+    return IsKouryshuuScore() && id=="ECO-1"?FString(TEXT("Kouryshuu")):FString(UTF8_TO_TCHAR(id.c_str()));
+}
+
+const TCHAR* AProbeArenaHUD::ClassicAngleName() const
+{
+    switch(ClassicAngle.Get(EClassicAngle::Lateral)){
+        case EClassicAngle::Noroeste:return TEXT("Noroeste");
+        case EClassicAngle::Frente:return TEXT("Frente");
+        case EClassicAngle::Nordeste:return TEXT("Nordeste");
+        default:return TEXT("Lateral");
+    }
+}
+
+void AProbeArenaHUD::CycleClassicAngle()
+{
+    const auto index=static_cast<int32>(ClassicAngle.Get(EClassicAngle::Lateral));
+    ClassicAngle=static_cast<EClassicAngle>((index+1)%static_cast<int32>(EClassicAngle::Count));
 }
 
 void AProbeArenaHUD::UpdateClassicCamera(bool enabled,double now)
@@ -281,12 +358,21 @@ void AProbeArenaHUD::UpdateClassicCamera(bool enabled,double now)
     if(!camera){return;}
 
     const bool stacked=bUseVerticalStackedClassicView;
-    const bool diagonal=IsClassicDiagonalCamera();
-    // Keep the existing framing for the viewport and orbit the scene for the alternate angle.
-    const float orbit=stacked?(diagonal?0.f:-13.f):(diagonal?19.f:0.f);
+    const auto angle=ClassicAngle.Get(EClassicAngle::Lateral);
+    float orbit=0.f, pitch=stacked?-52.5f:-38.f;
+    switch(angle){
+        case EClassicAngle::Noroeste: orbit=stacked?-12.f:-19.f; pitch=stacked?-53.f:-39.f; break;
+        case EClassicAngle::Frente: orbit=stacked?-73.f:-90.f; pitch=stacked?-53.f:-43.f; break;
+        case EClassicAngle::Nordeste: orbit=stacked?-106.f:-119.f; pitch=stacked?-52.f:-39.f; break;
+        default: break;
+    }
+    const bool across=angle==EClassicAngle::Frente || angle==EClassicAngle::Nordeste;
     const FVector base=stacked?FVector(0,-1250,1060):FVector(0,-850,560);
-    const FTransform target(FRotator(stacked?(diagonal?-53.f:-51.f):(diagonal?-39.f:-33.f),90.f+orbit,0.f),
-        base.RotateAngleAxis(orbit,FVector::UpVector));
+    const FVector pivot(0,stacked && across?100.0:0.0,0);
+    const double narrow=stacked && Canvas && Canvas->SizeX>0?FMath::Max(1.0,Canvas->SizeY*9.0/(16.0*Canvas->SizeX)):1.0;
+    const double distanceScale=narrow*(angle==EClassicAngle::Frente?(stacked?1.31:1.16):
+                                      angle==EClassicAngle::Nordeste?(stacked?1.13:1.06):1.0);
+    const FTransform target(FRotator(pitch,90.f+orbit,0.f),pivot+distanceScale*base.RotateAngleAxis(orbit,FVector::UpVector));
     if(ClassicArenaCamera.Get()!=camera){
         ClassicArenaCamera=camera;
         ClassicCameraOriginal=camera->GetActorTransform();
@@ -301,14 +387,19 @@ void AProbeArenaHUD::UpdateClassicCamera(bool enabled,double now)
         ClassicCameraStart=camera->GetActorTransform();
         ClassicCameraTarget=target;
         ClassicCameraAnimationStart=now;
-        UE_LOG(LogTemp,Display,TEXT("CLASSIC_CAMERA_SWITCH %s"),diagonal?TEXT("Diagonal"):TEXT("Lateral"));
+        UE_LOG(LogTemp,Display,TEXT("CLASSIC_CAMERA_SWITCH %s"),ClassicAngleName());
     }
     if(ClassicCameraAnimationStart<0){return;}
-    const float linear=HubReducedMotion?1.f:FMath::Clamp(static_cast<float>((now-ClassicCameraAnimationStart)/0.65),0.f,1.f);
+    const double sweep=FMath::FindDeltaAngleDegrees(ClassicCameraStart.Rotator().Yaw,ClassicCameraTarget.Rotator().Yaw);
+    const double duration=FMath::Clamp(FMath::Abs(sweep)/100.0,0.65,1.4);
+    const float linear=HubReducedMotion?1.f:FMath::Clamp(static_cast<float>((now-ClassicCameraAnimationStart)/duration),0.f,1.f);
     const float eased=linear*linear*(3.f-2.f*linear);
-    FTransform blended;
-    blended.Blend(ClassicCameraStart,ClassicCameraTarget,eased);
-    camera->SetActorTransform(blended);
+    // Interpolate in the orbit frame so long switches never cut through the formation.
+    const FRotator from=ClassicCameraStart.Rotator(), to=ClassicCameraTarget.Rotator();
+    const FRotator rotation(FMath::Lerp(from.Pitch,to.Pitch,double(eased)),from.Yaw+sweep*eased,0);
+    const FVector startLocal=ClassicCameraStart.GetLocation().RotateAngleAxis(-from.Yaw,FVector::UpVector);
+    const FVector endLocal=ClassicCameraTarget.GetLocation().RotateAngleAxis(-to.Yaw,FVector::UpVector);
+    camera->SetActorLocationAndRotation(FMath::Lerp(startLocal,endLocal,double(eased)).RotateAngleAxis(rotation.Yaw,FVector::UpVector),rotation);
     if(linear>=1.f){
         ClassicCameraAnimationStart=-1;
         UE_LOG(LogTemp,Display,TEXT("CLASSIC_CAMERA_SETTLED"));
@@ -609,6 +700,9 @@ void AProbeArenaHUD::RefreshArenaActors()
             if(it->Tags.Num()==2 && it->Tags[0]==BattleSlotTag){slots.Add(it->Tags[1],it->GetActorTransform());}
         }
     }
+    ClassicRestOffsets.Reset();
+    const int32 numAllies=static_cast<int32>(std::ranges::count(roster,rpg::Team::A,&rpg::Definition::team));
+    const int32 numEnemies=static_cast<int32>(roster.size())-numAllies;
     int32 allySlot=0,enemySlot=0;
     for(const auto& placement:placements){
         const bool ally=placement.side==rpg::Team::A;
@@ -620,12 +714,15 @@ void AProbeArenaHUD::RefreshArenaActors()
             FName(TEXT("Boss_01")):slot);
         FVector position(placement.x,placement.y,placement.z);
         FRotator facing(0,placement.facing_yaw,0);
-        if(classicView && bUseVerticalStackedClassicView){
-            const int32 index=(ally?allySlot:enemySlot)-1;
-            const double column=index/2;
-            const bool back=index%2!=0;
-            position=FVector((ally?-65.0:220.0)-column*135.0,(ally?-130.0:340.0)+(ally?-1.0:1.0)*(back?145.0:0.0),60.0);
-            facing=FRotator(0,ally?112.0:-68.0,0);
+        const bool large=classicView && fighter!=snapshot.fighters.end() && fighter->definition.is_boss;
+        const auto* training=classicView && ClassicLab && !large?ClassicTrainingModel(placement.fighter_id):nullptr;
+        double classicHeight=0;
+        if(classicView && mesh){
+            const auto point=ClassicSlot(ally,(ally?allySlot:enemySlot)-1,ally?numAllies:numEnemies,
+                                         bUseVerticalStackedClassicView,large,training);
+            position=point.Feet+FVector(0,0,mesh->GetBounds().BoxExtent.Z);
+            facing=point.Facing;
+            classicHeight=point.Height;
         }else if(anchor && mesh){
             position=anchor->GetLocation()+FVector(0,0,mesh->GetBounds().BoxExtent.Z);
             facing=anchor->Rotator();
@@ -633,6 +730,24 @@ void AProbeArenaHUD::RefreshArenaActors()
         FActorSpawnParameters spawn;spawn.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
         auto* sphere=GetWorld()->SpawnActor<AStaticMeshActor>(position,facing,spawn);
         if(sphere && mesh){sphere->GetStaticMeshComponent()->SetMobility(EComponentMobility::Movable);sphere->GetStaticMeshComponent()->SetStaticMesh(mesh);sphere->GetStaticMeshComponent()->UpdateBounds();sphere->GetStaticMeshComponent()->SetCollisionEnabled(ECollisionEnabled::QueryOnly);sphere->GetStaticMeshComponent()->SetCollisionResponseToAllChannels(ECR_Ignore);sphere->GetStaticMeshComponent()->SetCollisionResponseToChannel(ECC_Visibility,ECR_Block);sphere->Tags.Add(FName(*Label(placement.fighter_id)));sphere->Tags.Add(FName(TEXT("RpgPrototypeActor")));
+#if WITH_EDITOR || UE_BUILD_DEVELOPMENT
+            if(classicView && ClassicLab){
+                if(large){ShowKouryshuu(*sphere,classicHeight);}
+                else if(training){
+                    const double yaw=training==&BallStoryWolf?YoungWolfYawOffset:BattleModelYawOffset+training->GalleryYaw;
+                    // Gib was not visible with the imported idle in the training preview.
+                    // Use the Atlas reference pose for this training alias only.
+                    auto appearance=*training;
+                    if(training==&AtlasCharacters[1]){appearance.Animation=TEXT("");}
+                    ShowBattleModel(*sphere,appearance,classicHeight,HubReducedMotion,yaw);
+                    if(auto* body=sphere->FindComponentByClass<USkeletalMeshComponent>()){
+                        ClassicRestOffsets.Add(sphere->Tags[0],body->GetRelativeLocation());
+                        if(training==&AtlasCharacters[4]){body->SetForcedLOD(1);}
+                    }
+                }
+                continue;
+            }
+#endif
             if(IsKouryshuuScore() && placement.fighter_id=="ECO-1"){
                 ShowKouryshuu(*sphere);
             }else if(BallStoryBattleActive && placement.fighter_id=="ELEMENTAL_VENTO"){
@@ -1211,6 +1326,7 @@ void AProbeArenaHUD::DrawHUD()
         if(FParse::Value(FCommandLine::Get(),TEXT("UserDir="),qaRoot) && !qaRoot.IsEmpty()){
             authoringTestStarted=true;
             const bool passed=RunGameAuthoringSmoke(FParse::Param(FCommandLine::Get(),TEXT("GameAuthoringReopen")));
+            if(passed && ClassicLab && FParse::Param(FCommandLine::Get(),TEXT("ClassicLabViews"))){return;}
             UE_LOG(LogTemp,Display,TEXT("GAME_AUTHORING_SMOKE passed=%d"),passed);
             FPlatformMisc::RequestExitWithStatus(false,passed?0:1);
             return;
@@ -1267,7 +1383,7 @@ void AProbeArenaHUD::DrawHUD()
     }
     if(!InspectionMode && PlayerOwner->WasInputKeyJustPressed(EKeys::Escape)){HandleBack();return;}
     if(HubEnabled && Flow.in_hub()){
-        ClassicDiagonalCamera.Reset();
+        ClassicAngle.Reset();
         UpdateClassicCamera(false,frameTime);
         DrawHub();return;
     }
@@ -1282,24 +1398,133 @@ void AProbeArenaHUD::DrawHUD()
             RefreshArenaActors();
             UE_LOG(LogTemp,Display,TEXT("CLASSIC_VIEW %s"),stacked?TEXT("PortraitStacked"):TEXT("HorizontalSide"));
         }
-        if(!ClassicDiagonalCamera.IsSet()){
+        if(!ClassicAngle.IsSet()){
             FString mode;
             FParse::Value(FCommandLine::Get(),TEXT("ClassicCamera="),mode);
-            if(mode.Equals(TEXT("Auto"),ESearchCase::IgnoreCase)){ClassicDiagonalCamera=stacked;}
-            else if(mode.Equals(TEXT("Diagonal"),ESearchCase::IgnoreCase)){ClassicDiagonalCamera=true;}
-            else if(mode.Equals(TEXT("Lateral"),ESearchCase::IgnoreCase)){ClassicDiagonalCamera=false;}
-            else{ClassicDiagonalCamera=(FGuid::NewGuid().A&1u)!=0;}
-            UE_LOG(LogTemp,Display,TEXT("CLASSIC_CAMERA_INITIAL %s"),IsClassicDiagonalCamera()?TEXT("Diagonal"):TEXT("Lateral"));
+            if(mode.Equals(TEXT("Auto"),ESearchCase::IgnoreCase)){ClassicAngle=stacked?EClassicAngle::Noroeste:EClassicAngle::Lateral;}
+            else if(mode.Equals(TEXT("Diagonal"),ESearchCase::IgnoreCase) || mode.Equals(TEXT("Noroeste"),ESearchCase::IgnoreCase)){ClassicAngle=EClassicAngle::Noroeste;}
+            else if(mode.Equals(TEXT("Lateral"),ESearchCase::IgnoreCase)){ClassicAngle=EClassicAngle::Lateral;}
+            else if(mode.Equals(TEXT("Frente"),ESearchCase::IgnoreCase)){ClassicAngle=EClassicAngle::Frente;}
+            else if(mode.Equals(TEXT("Nordeste"),ESearchCase::IgnoreCase)){ClassicAngle=EClassicAngle::Nordeste;}
+            else{ClassicAngle=(FGuid::NewGuid().A&1u)?EClassicAngle::Lateral:EClassicAngle::Noroeste;}
+            UE_LOG(LogTemp,Display,TEXT("CLASSIC_CAMERA_INITIAL %s"),ClassicAngleName());
         }
         if(PopupLines.IsEmpty() && Flow.screen()==rpg::presentation::UiScreen::Arena &&
            PlayerOwner->WasInputKeyJustPressed(EKeys::C)){
-            ClassicDiagonalCamera=!IsClassicDiagonalCamera();
+            CycleClassicAngle();
         }
     }
     UpdateClassicCamera(classicView,frameTime);
     const bool backdropReady=UpdateBattleBackdrop();
     SetSceneFogHidden(backdropReady);
 #if WITH_EDITOR
+    if(authoringTestStarted && ClassicLab && FParse::Param(FCommandLine::Get(),TEXT("ClassicLabViews"))){
+        static int32 stableFrames=0;
+        if(ClassicCameraAnimationStart<0){
+            ++stableFrames;
+            if(stableFrames%15==0 && stableFrames<=60){
+                int32 count=0;
+                for(TActorIterator<AStaticMeshActor> it(GetWorld());it;++it){
+                    if(!it->ActorHasTag(TEXT("RpgPrototypeActor"))){continue;}
+                    const bool ally=it->Tags[0].ToString().StartsWith(TEXT("A"));
+                    FVector2D point;
+                    const auto* visual=it->FindComponentByClass<USkeletalMeshComponent>();
+                    if(!visual || !visual->IsVisible() || !visual->WasRecentlyRendered(0.25f) ||
+                       !PlayerOwner->ProjectWorldLocationToScreen(it->GetActorLocation(),point) ||
+                       point.X<=0 || point.X>=Canvas->SizeX || point.Y<=0 || point.Y>=Canvas->SizeY ||
+                       ((ClassicAngle==EClassicAngle::Lateral || ClassicAngle==EClassicAngle::Noroeste) && (point.X>Canvas->SizeX*0.5)!=ally)){break;}
+                    ++count;
+                }
+                UE_LOG(LogTemp,Display,TEXT("LAB_VIEW angle=%s placed=%d"),ClassicAngleName(),count);
+                if(count!=6){FPlatformMisc::RequestExitWithStatus(false,1);return;}
+                FString folder;
+                if(FParse::Value(FCommandLine::Get(),TEXT("UserDir="),folder)){
+                    FScreenshotRequest::RequestScreenshot(FPaths::Combine(folder,FString(ClassicAngleName())+TEXT(".png")),false,false);
+                }
+            }
+            if(stableFrames>15 && stableFrames<60 && stableFrames%15==2){CycleClassicAngle();}
+            if(stableFrames>=63){
+                FString folder;
+                FParse::Value(FCommandLine::Get(),TEXT("UserDir="),folder);
+                const auto shot=[&](const TCHAR* name){
+                    FScreenshotRequest::RequestScreenshot(FPaths::Combine(folder,name),false,false);
+                };
+                static TWeakObjectPtr<USkeletalMeshComponent> runner;
+                static FVector home;
+                static double start=-1,peak=0;
+                static int32 sample=0;
+                const auto fail=[](){UE_LOG(LogTemp,Error,TEXT("CLASSIC_STAGE_FAILED"));FPlatformMisc::RequestExitWithStatus(false,1);};
+                if(stableFrames==63){
+                    Session.tick_classic_atb(10000,false,false);
+                    const auto state=Session.state();
+                    if(!state.combat.battle.current_actor || state.automatic){fail();return;}
+                    SelectedSlot=1;SelectionRevision=state.revision;
+                    for(TActorIterator<AStaticMeshActor> it(GetWorld());it;++it){
+                        if(it->ActorHasTag(TEXT("RpgPrototypeActor")) && it->ActorHasTag(FName(*Label(*state.combat.battle.current_actor)))){
+                            runner=it->FindComponentByClass<USkeletalMeshComponent>();
+                        }
+                    }
+                    if(!runner.IsValid()){fail();return;}
+                    home=runner->GetComponentLocation();
+                }
+                if(stableFrames<=68){
+                    for(TActorIterator<AStaticMeshActor> it(GetWorld());it;++it){
+                        if(!it->ActorHasTag(TEXT("RpgPrototypeActor")) || !it->ActorHasTag(TEXT("B2"))){continue;}
+                        FVector2D point;
+                        if(!PlayerOwner->ProjectWorldLocationToScreen(it->GetActorLocation(),point)){fail();return;}
+                        Input={};Input.origin_x=Input.x=point.X;Input.origin_y=Input.y=point.Y;
+                        Input.down=stableFrames<68;Input.tap=!Input.down;
+                    }
+                    if(stableFrames==66){shot(TEXT("Alvo.png"));}
+                    if(stableFrames==68){start=frameTime;}
+                }else if(sample==0){
+                    if(!runner.IsValid()){fail();return;}
+                    const double displacement=FVector::Dist(home,runner->GetComponentLocation());
+                    if(peak<45 && displacement>=45){shot(TEXT("Avanco.png"));}
+                    peak=FMath::Max(peak,displacement);
+                    if(frameTime-start>0.47){
+                        UE_LOG(LogTemp,Display,TEXT("CLASSIC_RETURN peak=%.2f error=%.3f"),peak,displacement);
+                        if(peak<45 || displacement>0.1){fail();return;}
+                        shot(TEXT("Retorno.png"));sample=1;
+                    }
+                }else{
+                    ++sample;
+                    const int32 stage=(sample-1)/32;
+                    const int32 tick=(sample-1)%32;
+                    if(stage>=4){FPlatformMisc::RequestExitWithStatus(false,0);return;}
+                    const int sizes[]={1,4,5,3};
+                    const bool dragon=stage==3;
+                    const int size=sizes[stage];
+                    if(tick==4){
+                        auto setup=rpg::classic_reference_setup();
+                        const auto base=setup.roster;
+                        setup.roster.clear();
+                        for(int team=0;team<2;++team){
+                            const int n=dragon && team?1:size;
+                            for(int i=0;i<n;++i){
+                                auto unit=base[team*3+i%3];
+                                unit.id=std::string(team?"B":"A")+std::to_string(i+1);
+                                unit.is_boss=dragon && team;
+                                setup.roster.push_back(unit);
+                            }
+                        }
+                        Session=rpg::presentation::VisualSession(std::move(setup),rpg::CombatProfile::Classic);
+                        CombatCueTime=-1;Message.Empty();SelectedSlot=0;SelectedTarget.Empty();RefreshArenaActors();
+                    }
+                    if(tick==18){ClassicAngle=EClassicAngle::Noroeste;}
+                    if(tick==28){ClassicAngle=EClassicAngle::Lateral;}
+                    if(tick==25){
+                        const TCHAR* names[]={TEXT("Duelo-NO.png"),TEXT("Quatro-NO.png"),TEXT("Cinco-NO.png"),TEXT("Chefe-NO.png")};
+                        shot(names[stage]);
+                    }
+                    if(tick==16){
+                        const TCHAR* names[]={TEXT("Duelo.png"),TEXT("Quatro.png"),TEXT("Cinco.png"),TEXT("Chefe.png")};
+                        shot(names[stage]);
+                    }
+                }
+            }
+        }
+    }
     if(backdropReady){
         static FString capture;
         static const bool captureRequested=FParse::Value(FCommandLine::Get(),TEXT("BattleArtCapture="),capture);
@@ -1514,7 +1739,11 @@ void AProbeArenaHUD::DrawHUD()
     const auto sharedHud=SharedActive?std::optional<rpg::presentation::SharedHud>{ActiveShared()->hud()}:std::nullopt;
     const FString sceneTitle=BallStoryBattleActive?FString(TEXT("A Bola Perdida · 1-2")):SharedActive?FString(TEXT("3 FRENTES LOCAIS / HP unico")):SequenceActive?FString(TEXT("EQUIPES SEQUENCIAIS / 3 times")):WavesActive?(DraftTitle.IsEmpty()?FString(TEXT("ONDAS LOCAIS / Felipe")):DraftTitle):PveActive?Label(pveHud->mode_label)+TEXT(" / Felipe e ecos"):classic?FString(TEXT("RPG URBANO / Classic lateral arena")):FString(TEXT("RPG URBANO / Standard depth arena"));
     const bool narrowHeader=Canvas->SizeX<720;
-    fittedText(classicRules && !InspectionMode?FString(TEXT("Modo Clássico")):sceneTitle,FColor::White,20,headerOffset+15.f,Canvas->SizeX-(narrowHeader?(classicRules && !InspectionMode?162.f:40.f):350.f),1.f);
+    const bool classicHeader=classicView && !InspectionMode && running;
+    if(!classicHeader || Canvas->SizeX>=382){
+        const float reserved=classicHeader?310.f:narrowHeader?(classicRules && !InspectionMode?162.f:40.f):350.f;
+        fittedText(classicRules && !InspectionMode?FString(TEXT("Modo Clássico")):sceneTitle,FColor::White,20,headerOffset+15.f,Canvas->SizeX-reserved,1.f);
+    }
     if(!BallStoryBattleActive && (!classicRules || InspectionMode)){DrawText(FString::Printf(TEXT("Actor %s | Round %llu | Opportunity %llu | Actions %llu"),*actor,
         static_cast<unsigned long long>(view.combat.battle.round),static_cast<unsigned long long>(view.combat.battle.turn_id),static_cast<unsigned long long>(view.combat.battle.accepted_actions)),FColor::White,20,headerOffset+38.f);}
     if(!BallStoryBattleActive && !narrowHeader && (!classicRules || InspectionMode)){DrawText(classicRules?TEXT("Rules: Classic / Attack + Defense"):TEXT("Rules: Team / Ability slots"),FColor::Cyan,Canvas->SizeX-320.f,headerOffset+15.f);}
@@ -1577,6 +1806,23 @@ void AProbeArenaHUD::DrawHUD()
     const double cueAge=now-CombatCueTime;
     const bool showCue=CombatCueTime>=0 && cueAge>=0 && cueAge<0.72;
     const bool showImpact=showCue && CombatCueImpact && (HubReducedMotion || LoboAttack.IsActive() || cueAge>=0.10) && cueAge<0.42;
+    // This short visual advance never moves the root, changes ATB or dispatches actions.
+    // Each sample starts at the saved rest offset, including recovery and interruption.
+    if(classicView && ClassicLab){
+        for(TActorIterator<AStaticMeshActor> it(GetWorld());it;++it){
+            if(!it->ActorHasTag(TEXT("RpgPrototypeActor"))){continue;}
+            const auto* rest=ClassicRestOffsets.Find(it->Tags[0]);
+            auto* body=it->FindComponentByClass<USkeletalMeshComponent>();
+            if(!rest || !body){continue;}
+            double step=0.0;
+            if(!HubReducedMotion && showCue && cueAge<0.44 && CombatCueAction==rpg::ActionType::Attack &&
+               it->Tags[0]==FName(*Label(CombatCueActor))){
+                const double phase=FMath::Clamp(cueAge/0.44,0.0,1.0);
+                step=75.0*FMath::Square(FMath::Sin(PI*phase));
+            }
+            body->SetRelativeLocation(*rest+FVector(step,0,0));
+        }
+    }
     TArray<FBox2D> occupied;
     std::vector<rpg::presentation::TargetHitRegion> targetRegions;
     const FVector cameraPosition=PlayerOwner->PlayerCameraManager?PlayerOwner->PlayerCameraManager->GetCameraLocation():FVector::ZeroVector;
@@ -1589,7 +1835,9 @@ void AProbeArenaHUD::DrawHUD()
             it->GetStaticMeshComponent()->SetCollisionEnabled(fighter.health>0?ECollisionEnabled::QueryOnly:ECollisionEnabled::NoCollision);
             FVector2D screen;
             const bool kouryshuu=it->ActorHasTag(KouryshuuVisualTag);
-            if(!PlayerOwner->ProjectWorldLocationToScreen(AnchorLocation(**it,kouryshuu?FeetSocket:HeadSocket),screen)){continue;}
+            FVector worldMarker=AnchorLocation(**it,kouryshuu?FeetSocket:HeadSocket);
+            if(classicView && kouryshuu){worldMarker.Z=it->GetComponentsBoundingBox(true).Max.Z;}
+            if(!PlayerOwner->ProjectWorldLocationToScreen(worldMarker,screen)){continue;}
             const auto labelPosition=rpg::presentation::viewport_to_canvas(screen.X,screen.Y,CanvasCoordinates);
             if(!labelPosition){continue;}screen=FVector2D(labelPosition->x,labelPosition->y);
             if(fighter.health<=0){continue;}
@@ -1622,8 +1870,22 @@ void AProbeArenaHUD::DrawHUD()
                     DrawRect(FLinearColor(0.55f,0.90f,1.f),x,y+6,width*static_cast<float>(shield.overlay_fraction),2.f);
                 }
             }
+            if(classicView){
+                const bool friendly=fighter.definition.team==rpg::Team::A;
+                const float badgeX=static_cast<float>(screen.X), badgeY=anchorY;
+                const FLinearColor tint=friendly?FLinearColor(0.1f,0.95f,0.92f):FLinearColor(1.f,0.19f,0.24f);
+                // Split wings for allies, closed diamond for enemies. Keep the gold turn arrow above.
+                for(int pass=0;pass<2;++pass){
+                    const float stroke=pass?2.f:4.f;
+                    const FLinearColor ink=pass?tint:FLinearColor::Black;
+                    for(float sign:{-1.f,1.f}){
+                        DrawLine(badgeX+sign*(friendly?9.f:5.f),badgeY,badgeX,badgeY+5.f,ink,stroke);
+                        if(!friendly){DrawLine(badgeX+sign*5.f,badgeY,badgeX,badgeY-5.f,ink,stroke);}
+                    }
+                }
+            }
             if(active || hit){
-                const float sx=static_cast<float>(screen.X), sy=(floatingHealth?y:anchorY)-4.f;
+                const float sx=static_cast<float>(screen.X), sy=(floatingHealth?y:anchorY)-(classicView?10.f:4.f);
                 const FLinearColor marker=hit?FLinearColor(1.f,0.48f,0.24f):classicRules?
                     FLinearColor(0.93f,0.72f,0.32f):FLinearColor(0.25f,0.93f,0.89f);
                 DrawLine(sx-5,sy-5,sx,sy,marker,2.f);
@@ -1662,6 +1924,12 @@ void AProbeArenaHUD::DrawHUD()
                     targetRegions.push_back({fighter.definition.id,{x,y-(effectIndex>0?20.f:4.f),width,effectIndex>0?29.f:13.f},depth,true});
                 }
                 FVector center,extent;center=it->GetStaticMeshComponent()->Bounds.Origin;extent=it->GetStaticMeshComponent()->Bounds.BoxExtent;
+                if(classicView && ClassicLab){
+                    if(const auto* body=it->FindComponentByClass<USkeletalMeshComponent>()){
+                        center=body->Bounds.Origin;
+                        extent.Z=body->Bounds.BoxExtent.Z;
+                    }
+                }
                 double left=1e20,top=1e20,right=-1e20,bottomEdge=-1e20;int projected=0;
                 for(int corner=0;corner<8;++corner){
                     FVector2D viewportPoint;
@@ -1673,7 +1941,7 @@ void AProbeArenaHUD::DrawHUD()
                 }
                 if(projected==8){const double w=std::max(48.0,right-left),h=std::max(48.0,bottomEdge-top);targetRegions.push_back({fighter.definition.id,{(left+right-w)/2,(top+bottomEdge-h)/2,w,h},depth,false});}
             }
-            if(fighter.health>0 && (SelectedTarget==id || (classic && targetable && rpg::presentation::pick_target(Input,targetRegions)==fighter.definition.id))){
+            if(fighter.health>0 && !classicView && (SelectedTarget==id || (classic && targetable && rpg::presentation::pick_target(Input,targetRegions)==fighter.definition.id))){
                 FString style;FParse::Value(FCommandLine::Get(),TEXT("TargetMarker="),style);
                 const int32 segments=style==TEXT("Diamond")?4:28;
                 // World-depth lines sit at the model's feet instead of painting over its silhouette.
@@ -1681,6 +1949,32 @@ void AProbeArenaHUD::DrawHUD()
                 const float radius=rpg::presentation::marker_radius(static_cast<float>(extent.X),static_cast<float>(extent.Y));
                 const FVector base=AnchorLocation(**it,FeetSocket)+FVector(0,0,1);
                 UpdateTargetMarker(base,radius,segments);
+            }
+        }
+    }
+    if(classicView){
+        // Resolve only after collecting all hit regions, using the same picker as the tap.
+        auto preview=Input;
+        preview.tap=Input.tap || Input.down;
+        const auto hovered=SelectedSlot? rpg::presentation::pick_target(preview,targetRegions):std::nullopt;
+        const auto focus=hovered?Label(*hovered):showCue && CombatCueTargets.Num()?Label(CombatCueTargets[0]):SelectedTarget;
+        if(!focus.IsEmpty()){
+            for(TActorIterator<AStaticMeshActor> it(GetWorld());it;++it){
+                if(!it->ActorHasTag(TEXT("RpgPrototypeActor")) || !it->ActorHasTag(FName(*focus)) || it->IsHidden()){continue;}
+                const auto feet=AnchorLocation(**it,FeetSocket);
+                UpdateTargetMarker(feet+FVector(0,0,1),it->ActorHasTag(KouryshuuVisualTag)?95.f:55.f,28);
+                FVector2D p;
+                if(PlayerOwner->ProjectWorldLocationToScreen(feet,p)){
+                    if(const auto uv=rpg::presentation::viewport_to_canvas(p.X,p.Y,CanvasCoordinates)){
+                        for(float sign:{-1.f,1.f}){
+                            for(float dy:{-1.f,1.f}){
+                                DrawLine(uv->x+sign*19,uv->y+dy*11,uv->x+sign*12,uv->y+dy*5,FLinearColor::Black,5.f);
+                                DrawLine(uv->x+sign*19,uv->y+dy*11,uv->x+sign*12,uv->y+dy*5,FLinearColor(1.f,0.8f,0.18f),3.f);
+                            }
+                        }
+                    }
+                }
+                break;
             }
         }
     }
@@ -1717,8 +2011,9 @@ void AProbeArenaHUD::DrawHUD()
         const float width=FMath::Min(290.f,Canvas->SizeX*0.46f);
         const float x=Canvas->SizeX-width-10.f;
         float textWidth=0,textHeight=0;GetTextSize(caption,textWidth,textHeight);
-        DrawRect(FLinearColor(0.025f,0.045f,0.075f,Preferences.high_contrast?0.94f:0.57f),x,12,width,25);
-        DrawText(caption,showImpact?FColor::Orange:FColor::Cyan,x+6,16,nullptr,
+        const float cueY=classicView?Canvas->SizeY-28.f:12.f;
+        DrawRect(FLinearColor(0.025f,0.045f,0.075f,Preferences.high_contrast?0.94f:0.57f),x,cueY,width,25);
+        DrawText(caption,showImpact?FColor::Orange:FColor::Cyan,x+6,cueY+4,nullptr,
             FMath::Min(0.85f,(width-12)/FMath::Max(1.f,textWidth)));
     }
     const float bottom=FMath::Max(280.f,Canvas->SizeY-135.f);
@@ -1959,9 +2254,9 @@ void AProbeArenaHUD::DrawHUD()
         }
     }
     if(classicView && PopupLines.IsEmpty() && running &&
-       button(Canvas->SizeX-(narrowHeader?150.f:302.f),narrowHeader?65.f:12.f,130.f,narrowHeader?48.f:30.f,
-           IsClassicDiagonalCamera()?TEXT("Câmera: diagonal"):TEXT("Câmera: lateral"),true)){
-        ClassicDiagonalCamera=!IsClassicDiagonalCamera();
+       button(FMath::Max(0.f,Canvas->SizeX-288.f),12.f,130.f,bUseVerticalStackedClassicView?48.f:30.f,
+           FString::Printf(TEXT("Câmera: %s"),ClassicAngleName()),true)){
+        CycleClassicAngle();
         Pointer.cancel_until_release();
         return;
     }
@@ -2028,7 +2323,7 @@ void AProbeArenaHUD::DrawHUD()
     }
     if(!running && !PveActive && !WavesActive && !SequenceActive && !SharedActive){DrawText(view.combat.battle.winner==rpg::Team::A?TEXT("Team A wins"):view.combat.battle.winner==rpg::Team::B?TEXT("Team B wins"):TEXT("Draw"),FColor::Yellow,20,62);}
     if((!running || view.stopped) && PopupLines.IsEmpty() && button(20.f,bottom,100,50,TEXT("Nova tentativa"),true)){
-        if(classicView){ClassicDiagonalCamera.Reset();}
+        if(classicView){ClassicAngle.Reset();}
         ResetActiveBattle();Flow.finish();Flow.restart_result();Gesture.cancel();SelectedSlot=0;SelectedTarget.Empty();NextAutomatic=0;Message=TEXT("New attempt.");UE_LOG(LogTemp,Display,TEXT("VIS_RESET"));return;
     }
     if(classicRules && !classic && button(Canvas->SizeX-205.f,bottom+90.f,180,30.f,TEXT("Confirmar"),

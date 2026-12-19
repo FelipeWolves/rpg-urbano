@@ -1,4 +1,6 @@
 # Quadro vigente — 10/12/2026
+> **15/12 · [Retorno do jogador e próxima fila](PRIORIDADE-1.md#retorno-do-jogador-e-próxima-fila).** Clássico com elenco de treino em validação local. Próxima implementação após aceite do bloco é o pulso do Jackky. Seguem Igor, Jovem Lobo, Gib e vento nas três alas.
+
 > **15/12 · [Prioridade 1](PRIORIDADE-1.md).** Ajustes do Atlas, Hub, vitrine, áudio e Lab-Exp em revisão local. 19 versões de ativos em ensaio interno. A r18 continua vigente. Aguardar autorização antes de gerar EXE ou APK. Os registros abaixo descrevem as rodadas anteriores.
 
 > **15/12 · [REG-IA-09T](../regulatorio/ORIGENS-ATLAS.md).** 17 vínculos técnicos conferidos e sete bases Blender preparadas. Ensaio interno registrado. Exigir acabamento humano documentado e revisão dos direitos de cada versão antes da distribuição.

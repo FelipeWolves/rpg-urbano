@@ -1,9 +1,11 @@
 # Estado oficial do LOBO
+> **15/12 · [Retorno do jogador e próxima fila](PRIORIDADE-1.md#retorno-do-jogador-e-próxima-fila).** Jogador aprovou o enquadramento do Kouryshuu e confirmou o funcionamento do Clássico. Gib V2 correu sem deformação aparente. Postura e câmera em revisão.
+
 > **15/12 · [Prioridade 1](PRIORIDADE-1.md).** Ajustes do Atlas, Hub, vitrine, áudio e Lab-Exp em revisão local. 19 versões de ativos em ensaio interno. A r18 continua vigente. Aguardar autorização antes de gerar EXE ou APK. Os registros abaixo descrevem as rodadas anteriores.
 
 > **15/12 · [REG-IA-10](../regulatorio/DISTRIBUICAO.md).** Revisão por loja concluída. Distribuição bloqueada. Antes de enviar a terceiros, excluir experimentais, verificar direitos e registrar aprovação do pacote e do canal.
 
-> **15/12 · [REG-IA-09](../regulatorio/ENTRADAS.md).** 299 entradas conferidas. Zero impedimentos para testes da equipe e 17 versões experimentais aguardando resultado. A r18 está preservada. Distribuição externa bloqueada.
+> **15/12 · [REG-IA-09](../regulatorio/ENTRADAS.md).** 299 entradas conferidas. Zero impedimentos para testes da equipe. A rodada original tinha 17 versões experimentais. Na P1 são 19 aguardando resultado, incluindo duas do Jovem Lobo. A r18 está preservada. Distribuição externa bloqueada.
 
 > **15/12 · [REG-IA-08](../regulatorio/VISUAL.md).** 30 arquivos visuais conferidos na r18 em ambas as plataformas. Autorização das artes em revisão.
 

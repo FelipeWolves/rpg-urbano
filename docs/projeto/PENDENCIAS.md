@@ -1,11 +1,13 @@
 # Pendências por rota e necessidade
+> **15/12 · [Retorno do jogador e próxima fila](PRIORIDADE-1.md#retorno-do-jogador-e-próxima-fila).** Conferir a câmera, a identificação dos lados e a seleção de alvo no Clássico após a troca de visão. Abertos pulso do Jackky, interação e mãos do Igor, corridas do Jovem Lobo e do Gib V2 e vento pouco perceptível.
+
 > **15/12 · [Prioridade 1](PRIORIDADE-1.md).** Ajustes do Atlas, Hub, vitrine, áudio e Lab-Exp em revisão local. 19 versões de ativos em ensaio interno. A r18 continua vigente. Aguardar autorização antes de gerar EXE ou APK. Os registros abaixo descrevem as rodadas anteriores.
 
 > **15/12 · [REG-IA-09T](../regulatorio/ORIGENS-ATLAS.md).** 17 vínculos técnicos conferidos e sete bases Blender preparadas. Ensaio interno registrado. Exigir acabamento humano documentado e revisão dos direitos de cada versão antes da distribuição.
 
 > **15/12 · [REG-IA-10](../regulatorio/DISTRIBUICAO.md).** Revisão por loja concluída. Distribuição bloqueada. Antes de enviar a terceiros, excluir experimentais, verificar direitos e registrar aprovação do pacote e do canal.
 
-> **15/12 · [REG-IA-09](../regulatorio/ENTRADAS.md).** 17 resultados de teste e decisões pendentes. Sem bloqueio de entrada interna nesta rodada. Excluir experimentais de pacotes externos e registrar conferência do inventário final. Aprovação externa por pacote e canal pendente.
+> **15/12 · [REG-IA-09](../regulatorio/ENTRADAS.md).** 17 versões na rodada original. Conferir resultados e decisões das 19 versões atuais da P1, incluindo as duas do Jovem Lobo. Sem bloqueio de entrada interna nesta rodada. Excluir experimentais de pacotes externos e registrar conferência do inventário final. Aprovação externa por pacote e canal pendente.
 
 > **15/12 · [REG-IA-08](../regulatorio/VISUAL.md).** Confirmar direitos dos logos e fundos. Conferir na próxima versão 12 avisos Windows e 10 Android, duas OFL e tela offline em ambos.
 
@@ -48,7 +50,7 @@
 - [ ] **HUB / AMB** — Investigar o breve engasgo na transição entre alas e os flashes brancos em deslizes normais ou rápidos perto das bordas.
 - [ ] **HUB / VIS** — Ajustar o vento fraco e a passagem irregular das nuvens no S23 Ultra.
 - [ ] **Atlas** — Aceite restrito à orientação frontal inicial. Permanecem abertos textura, deformação, contato entre mãos e roupa e validação automática conforme o reteste abaixo.
-- [ ] **VIS / ENG** — Disponibilizar a entrada jogável do Combate Clássico pelo Lab-Exp.
+- [ ] **VIS / ENG** — Combate Clássico pelo Lab-Exp implementado na P1. Pendente no pacote e no aceite físico no S23 Ultra.
 
 
 ## Hub 3D · [Evolução visual em seis frentes](../../entregas/07-cenarios3d-personagens-animacoes/Cenarios/2026-12-13_evolucao-visual-hub-3d.md)
@@ -103,7 +105,7 @@ A [verificação atual](../../scripts/unreal/Conferir-Atlas.ps1) cobre vínculos
 | LAB-PVE / VIS / AMB | Varredura luminosa vertical fluida no Windows, muito lenta no virtual e mais rápida, porém irregular, no S23 Ultra. | Comparar velocidade e regularidade do holograma nas três plataformas. |
 | LAB-PVE / AUD | O jogador ouve a trilha da batalha. Os impactos ficaram inaudíveis no teste e baixar o volume de fundo teve efeito menor que o esperado. | Conferir se os impactos disparam e ficam audíveis. Alterar o volume da música e comparar a resposta com a trilha e com os efeitos durante o encontro. |
 | VIS / ART · Atlas | Arrastar para a direita ou esquerda gira no sentido contrário ao esperado. Um toque faz Jackky e Gib v02 desaparecerem. | Ajustes integrados após a r18. Confirmar que o giro segue o gesto e que Jackky Smart e Gib v02 ficam visíveis ao tocar e ao voltar ao repouso no retrato do Android. |
-| VIS / ENG · Clássico | Adicionar **Combate Clássico** como entrada jogável em **Lab-Exp**, acessível pelo Hub. A r18 seleciona o perfil no lançamento. | Entrar em Lab-Exp pelo Hub, iniciar a batalha pelo novo botão e conferir ATB, comandos e retorno ao Lab-Exp. Repetir em retrato no S23 Ultra. |
+| VIS / ENG · Clássico | Entrada pelo Lab-Exp implementada na [P1](PRIORIDADE-1.md) e verificada localmente com ATB, abandono e retorno. Pendente no próximo pacote e no aceite físico. | Entrar em Lab-Exp pelo Hub, iniciar a batalha pelo novo botão e conferir ATB, comandos e retorno ao Lab-Exp. Repetir em retrato no S23 Ultra. |
 
 
 **Prioridade após a r13.** A [Rota Dourada](ROTA-DOURADA-BOLA-PERDIDA.md#percurso-e-evidências) fechou o recorte funcional no celular. O próximo aceite é o ciclo de criação de uma fase no Editor da Unreal. A legibilidade segue adiada.

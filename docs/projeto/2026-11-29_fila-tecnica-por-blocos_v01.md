@@ -1,4 +1,6 @@
 # Fila técnica do LOBO por blocos
+> **15/12 · [Retorno do jogador e próxima fila](PRIORIDADE-1.md#retorno-do-jogador-e-próxima-fila).** Combate em validação local. Aguardam execução os quatro itens do Atlas e o vento. Incluir verificações de pulso e enquadramento nas automações.
+
 > **15/12 · [Prioridade 1](PRIORIDADE-1.md).** Ajustes do Atlas, Hub, vitrine, áudio e Lab-Exp em revisão local. 19 versões de ativos em ensaio interno. A r18 continua vigente. Aguardar autorização antes de gerar EXE ou APK. Os registros abaixo descrevem as rodadas anteriores.
 
 > **15/12 · [REG-IA-09T](../regulatorio/ORIGENS-ATLAS.md).** 17 vínculos técnicos conferidos e sete bases Blender preparadas. Ensaio interno registrado. Exigir acabamento humano documentado e revisão dos direitos de cada versão antes da distribuição.
@@ -34,7 +36,7 @@
 
 **13/12 · ART / VIS / AUT-13 · Personagens.** Jackky Smart integrado no Atlas com novo avatar, dois gestos, correção dos pesos do casaco e um nível de detalhe leve. Gib v02 e Igor Mestiço receberam materiais com textura vinculada. As variantes do elenco estão disponíveis no Atlas, e os movimentos compartilháveis têm pasta própria. Próximo aceite nos dois Androids: textura, toque, giro e troca de detalhe. Movimentos próprios de combate seguem na fila. Consulte a [revisão das fontes](PENDENCIAS.md#personagens--revisão-das-fontes-em-13122026).
 
-**13/12 · r18 no Galaxy S23 Ultra.** Abertura, save, equipamento, bola, navegação, clima/escoamento, A1 e deslize dos livros confirmados. Pendências por rota: vento e passagem das nuvens no S23 Ultra, flashes no gesto rápido, vitrine e áudio do Kouryshuu, giro e visibilidade no Atlas. A próxima integração do Clássico é a entrada jogável pelo Lab-Exp. A vitrine oficial deve ser publicável para todos os aparelhos e para produção. Consulte o [retorno do S23 Ultra](PENDENCIAS.md#retorno-da-r18-no-galaxy-s23-ultra).
+**13/12 · r18 no Galaxy S23 Ultra.** Abertura, save, equipamento, bola, navegação, clima/escoamento, A1 e deslize dos livros confirmados. Pendências por rota: vento e passagem das nuvens no S23 Ultra, flashes no gesto rápido, vitrine e áudio do Kouryshuu, giro e visibilidade no Atlas. A entrada jogável pelo Lab-Exp, pendente na r18, foi implementada na P1. Resta conferir o pacote e obter o aceite físico. A vitrine oficial deve ser publicável para todos os aparelhos e para produção. Consulte o [retorno do S23 Ultra](PENDENCIAS.md#retorno-da-r18-no-galaxy-s23-ultra).
 
 **13/12 · HUB / VIS / AMB · Candidata r18 entregue.** O Panorama Android volta a pedir paisagem e o foco, retrato. Em Opções, o seletor Horário do Hub agora oferece noite clara, noite com chuva e noite com tempestade numa sequência direta. A versão também inclui a A1 do Felipe já aprovada na prévia Windows. No Pixel 7 virtual, o usuário aprovou a rotação do Panorama e as opções de horário da r18 e relatou ter testado a A1. O engasgo entre alas continua em investigação.
 

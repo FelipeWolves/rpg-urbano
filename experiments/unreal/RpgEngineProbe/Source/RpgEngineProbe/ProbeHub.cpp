@@ -661,7 +661,7 @@ void AProbeArenaHUD::ReturnToHub(){
         SessionIsFelipe=ClassicLab->Felipe;
         CastBattleQAActive=ClassicLab->CastQA;
         ClassicLab.reset();
-        ClassicDiagonalCamera.Reset();
+        ClassicAngle.Reset();
         HubPanelRoute=HubRoute::SpecialEvent;
         AtbCarry=0;AtbFrameTime=-1;BattleMenuPage=0;
         RefreshArenaActors();
@@ -1158,7 +1158,7 @@ void AProbeArenaHUD::DrawHub(){
                 ReferenceProfile=rpg::CombatProfile::Classic;
                 Session=rpg::presentation::VisualSession(rpg::classic_reference_setup(),ReferenceProfile);
                 SessionIsFelipe=false;CastBattleQAActive=false;
-                AtbCarry=0;AtbFrameTime=-1;ClassicDiagonalCamera.Reset();
+                AtbCarry=0;AtbFrameTime=-1;ClassicAngle.Reset();
                 Gesture.cancel();SelectedSlot=0;SelectedTarget.Empty();BattleMenuPage=0;
                 NextAutomatic=GetWorld()->GetTimeSeconds()+0.5;
                 Message=TEXT("Combate Clássico · Treino sem recompensas");

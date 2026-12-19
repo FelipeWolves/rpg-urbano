@@ -359,6 +359,7 @@ bool AProbeArenaHUD::RunGameAuthoringSmoke(bool reopen)
             DrawHub();
             Input={};
             if(!ClassicLab || Flow.screen()!=UiScreen::Arena || Session.state().combat.profile!=rpg::CombatProfile::Classic){return false;}
+            if(FParse::Param(FCommandLine::Get(),TEXT("ClassicLabViews"))){return true;}
             Session.tick_classic_atb(30,false,false);
             if(attempt==0){
                 if(!Flow.pause() || !Flow.request_abandon() || !Flow.confirm_abandon()){return false;}

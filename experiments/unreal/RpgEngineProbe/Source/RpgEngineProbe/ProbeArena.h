@@ -283,11 +283,7 @@ private:
         return PveActive && SelectedPveLab==rpg::presentation::PveLabKind::Score &&
             !PubQaBattle && !StoryQaBattle && !RitualFormationBattle;
     }
-    FString BattleFighterName(const std::string& id) const {
-        if(BallStoryBattleActive && id=="CHAR_FELIPE_JOVEM"){return TEXT("Jovem Lobo");}
-        if(id=="ELEMENTAL_VENTO"){return TEXT("Elemental do Vento");}
-        return IsKouryshuuScore() && id=="ECO-1"?FString(TEXT("Kouryshuu")):FString(UTF8_TO_TCHAR(id.c_str()));
-    }
+    FString BattleFighterName(const std::string& id) const;
     rpg::presentation::PveVisualSession* ActivePve(){return PubQaBattle?PubQaBattle.get():StoryQaBattle?StoryQaBattle.get():RitualFormationBattle?RitualFormationBattle.get():PveLabs[static_cast<std::size_t>(SelectedPveLab)].get();}
     const rpg::presentation::PveVisualSession* ActivePve()const{return PubQaBattle?PubQaBattle.get():StoryQaBattle?StoryQaBattle.get():RitualFormationBattle?RitualFormationBattle.get():PveLabs[static_cast<std::size_t>(SelectedPveLab)].get();}
     rpg::presentation::VisualState ActiveState()const{return TutorialActive?Tutorial->state():SharedActive?ActiveShared()->state():SequenceActive?ActiveSequence()->state():WavesActive?Waves->state():PveActive?ActivePve()->state():Session.state();}
@@ -345,12 +341,15 @@ private:
     EClassicViewPattern GetClassicViewPattern(bool* forced=nullptr) const;
     bool bUseVerticalStackedClassicView=false;
     bool ResolveClassicStackedView() const;
-    TOptional<bool> ClassicDiagonalCamera;
+    enum class EClassicAngle : uint8 { Lateral, Noroeste, Frente, Nordeste, Count };
+    TOptional<EClassicAngle> ClassicAngle;
+    TMap<FName,FVector> ClassicRestOffsets;
     TWeakObjectPtr<class ACameraActor> ClassicArenaCamera;
     FTransform ClassicCameraOriginal,ClassicCameraStart,ClassicCameraTarget;
     double ClassicCameraAnimationStart=-1;
     bool ClassicCameraOriginalAspect=true;
-    bool IsClassicDiagonalCamera() const;
+    const TCHAR* ClassicAngleName() const;
+    void CycleClassicAngle();
     void UpdateClassicCamera(bool enabled,double now);
     rpg::presentation::Orientation IntroAndroidOrientation=rpg::presentation::Orientation::Keep;
     double IntroRotationStarted=0;

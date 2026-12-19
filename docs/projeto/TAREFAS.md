@@ -1,5 +1,5 @@
 # Quadro vigente — 10/12/2026
-> **15/12 · [Retorno do jogador e próxima fila](PRIORIDADE-1.md#retorno-do-jogador-e-próxima-fila).** Clássico com elenco de treino em validação local. Próxima implementação após aceite do bloco é o pulso do Jackky. Seguem Igor, Jovem Lobo, Gib e vento nas três alas.
+> **19/12 · [Retorno do jogador e próxima fila](PRIORIDADE-1.md#retorno-do-jogador-e-próxima-fila).** Clássico e pulsos do Jackky em revisão visual. Após o aceite do Jackky, seguir com Igor Mestiço v02, Jovem Lobo, Gib e vento nas três alas.
 
 > **15/12 · [Prioridade 1](PRIORIDADE-1.md).** Ajustes do Atlas, Hub, vitrine, áudio e Lab-Exp em revisão local. 19 versões de ativos em ensaio interno. A r18 continua vigente. Aguardar autorização antes de gerar EXE ou APK. Os registros abaixo descrevem as rodadas anteriores.
 

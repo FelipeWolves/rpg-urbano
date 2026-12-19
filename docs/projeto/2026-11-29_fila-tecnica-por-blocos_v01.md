@@ -1,5 +1,5 @@
 # Fila técnica do LOBO por blocos
-> **15/12 · [Retorno do jogador e próxima fila](PRIORIDADE-1.md#retorno-do-jogador-e-próxima-fila).** Combate em validação local. Aguardam execução os quatro itens do Atlas e o vento. Incluir verificações de pulso e enquadramento nas automações.
+> **19/12 · [Retorno do jogador e próxima fila](PRIORIDADE-1.md#retorno-do-jogador-e-próxima-fila).** Combate e Jackky em validação local. Automação de pulso e enquadramento integrada. Aguardam execução Igor Mestiço v02, Jovem Lobo, Gib V2 e vento.
 
 > **15/12 · [Prioridade 1](PRIORIDADE-1.md).** Ajustes do Atlas, Hub, vitrine, áudio e Lab-Exp em revisão local. 19 versões de ativos em ensaio interno. A r18 continua vigente. Aguardar autorização antes de gerar EXE ou APK. Os registros abaixo descrevem as rodadas anteriores.
 

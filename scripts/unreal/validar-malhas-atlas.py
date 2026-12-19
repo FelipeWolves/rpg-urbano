@@ -67,6 +67,32 @@ def audit(tag):
             tree=BVHTree.FromPolygons(x,body[mask],all_triangles=True)
             result.append({(int(mask[i]),j) for i,j in tree.overlap(BVHTree.FromPolygons(x,a,all_triangles=True))})
         return result
+    # Jackky Smart LOD0. Localize a seção da pele e as duas ilhas do punho de roupa.
+    wrists=[]
+    if tag=='JackkySmart':
+        for side,suffix,sizes in [(1,'l',(233,179)),(2,'r',(241,175))]:
+            fore,palm,finger=(ids[k+'_'+suffix] for k in ('lowerarm','hand','middle_01'))
+            center=bind[palm,:3,3]
+            ring=np.flatnonzero((hand==side)&(np.linalg.norm(v-center,axis=1)<4.4))
+            cuffs=[p for p in parts if len(p) in sizes and np.min(np.linalg.norm(v[p]-center,axis=1))<7]
+            if len(ring)<12 or sorted(map(len,cuffs))!=sorted(sizes):
+                raise ValueError('Remapear pulso '+suffix)
+            cloth=tri[np.isin(tri,np.concatenate(cuffs)).all(1)]
+            axis=Vector(bind[palm,:3,:3].T@(bind[finger,:3,3]-center)).normalized()
+            local=Matrix((inv[fore]@bind[palm])[:3,:3]).to_quaternion()
+            wrists.append((fore,palm,ring,np.linalg.pinv(v[ring]-v[ring].mean(0)),axis,local,cloth))
+    def wrist_metrics(frame,x,j):
+        fore,palm,ring,fit,axis,local,cloth=wrists[j]
+        def rotation(i):
+            a,b,c,d=frame[i][1]
+            return Quaternion((d,a,b,c)).normalized()
+        delta=local.inverted()@rotation(fore).inverted()@rotation(palm)
+        twist=abs(float(np.degrees(2*np.arctan2(abs(Vector((delta.x,delta.y,delta.z)).dot(axis)),abs(delta.w)))))
+        # Determinante do ajuste afim local. Inversão ou colapso podem ocorrer sem estirar arestas.
+        volume=float(np.linalg.det(fit@(x[ring]-x[ring].mean(0))))
+        sleeve=BVHTree.FromPolygons(x,cloth,all_triangles=True)
+        contacts=len(sleeve.overlap(BVHTree.FromPolygons(x,arms[j],all_triangles=True)))
+        return twist,volume,contacts
     baseline=collisions(v)
     print("base",[len(s) for s in baseline])
     def deform(frame):
@@ -80,6 +106,7 @@ def audit(tag):
         peak=0.
         max_hits=[0,0]
         findings=[]
+        samples=[]
         for i,frame in enumerate(frames):
             x=deform(frame)
             if not np.isfinite(x).all():raise ValueError('Coordenadas inválidas '+clip)
@@ -88,9 +115,21 @@ def audit(tag):
             peak=max(peak,float(delta.max()))
             hit=[len(a) for a in collisions(x)]
             max_hits=list(map(max,hit,max_hits))
+            metrics=[wrist_metrics(frame,x,j) for j in range(len(wrists))]
+            samples.append(metrics)
+            if any(t>90 or volume<0.45 or volume>1.5 or contacts for t,volume,contacts in metrics):
+                findings.append(dict(frame=i,seconds=duration*i/(len(frames)-1),wrists=metrics))
             if max(hit) or delta.max()>5.0:
                 findings.append(dict(frame=i,seconds=duration*i/(len(frames)-1),pairs=hit,stretch=float(delta.max()),edge=edge.tolist(),region=[names[w[j].argmax()] for j in edge]))
         report[clip]=dict(peak=peak,contacts=max_hits,frames=len(frames),rest=[len(x) for x in baseline],warnings=findings)
+        if wrists:
+            summary={}
+            for j,side in enumerate(('left','right')):
+                t,vol,c=np.asarray(samples)[:,j].T
+                summary[side]=dict(max_twist_deg=float(t.max()),twist_frame=int(t.argmax()),
+                                   min_volume_ratio=float(vol.min()),volume_frame=int(vol.argmin()),
+                                   max_cuff_contacts=int(c.max()))
+            report[clip]['wrists']=summary
         print('QA',clip,round(peak,2),len(findings),findings[:1])
 report={}
 for t in ['GibV02','JackkySmart']:audit(t)

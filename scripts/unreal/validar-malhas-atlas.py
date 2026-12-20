@@ -213,7 +213,52 @@ def audit(tag):
                                    max_cuff_contacts=int(c.max()))
             report[clip]['wrists']=summary
         print('QA',clip,round(peak,2),len(findings),findings[:1])
+def audit_young_wolf():
+    """Simula o pivô da vitrine e o pior enquadramento ao girar o LOD0."""
+    data=json.loads((root/'LoboJovem.json').read_text())
+    names=data['names']
+    pelvis=names.index('pelvis')
+    bind=np.array(list(map(mat,data['ref'])))
+    inv=np.linalg.inv(bind)
+    n=len(data['weights'])
+    v=np.column_stack((data['verts'][:n],np.ones(n)))
+    weights=np.zeros((n,len(names)))
+    for i,row in enumerate(data['weights']):
+        for name,value in row.items():
+            weights[i,names.index(name)]=value
+    center,extent=np.array(data['bounds'])
+    radius=np.linalg.norm(extent[:2]+np.abs(center[:2]))
+    tangent=np.tan(np.deg2rad(19))
+    distance=max(100,max(extent[2],radius)*1.18/tangent+radius*.25)
+    pitch=np.arctan2(extent[2]*.04,distance)
+    c,s=np.cos(pitch),np.sin(pitch)
+    def projected(points):
+        xyz=points-center
+        r=np.linalg.norm(xyz[:,:2],axis=1)
+        z=xyz[:,2]
+        # Profundidade relativa à câmera. Extremos verticais em +/-r.
+        depth=distance/c-z*s
+        if np.any(depth<=r*c):
+            raise ValueError('Jovem Lobo atrás da câmera')
+        horizontal=r/np.sqrt(depth**2-(r*c)**2)
+        vertical=[np.abs(z*c+y*s)/(depth+y*c) for y in (r,-r)]
+        return float(np.max([horizontal,*vertical])/tangent)
+    peak=projected(v[:,:3])
+    drift=0.
+    frames=data['clips']['AN_LoboJovem_Run'][1]
+    for frame in frames:
+        bones=np.array(list(map(mat,frame)))
+        transforms=weights@((bones@inv)[:,:3].reshape(len(names),12))
+        xyz=np.einsum('nij,nj->ni',transforms.reshape(-1,3,4),v)
+        offset=bones[pelvis,:2,3]-bind[pelvis,:2,3]
+        drift=max(drift,float(np.linalg.norm(offset)))
+        xyz[:,:2]-=offset
+        peak=max(peak,projected(xyz))
+    report['AN_LoboJovem_Run']=dict(frames=len(frames),peak=drift,
+        margin_px=(1-peak)*256,warnings=['Risco de corte no Atlas'] if peak>=1 else [])
+
 report={}
+audit_young_wolf()
 for t in ['GibV02','JackkySmart']:audit(t)
 (root/'malha.json').write_text(json.dumps(report,indent=2))
 if any(r['warnings'] for r in report.values()): raise RuntimeError('Rever malha.json')

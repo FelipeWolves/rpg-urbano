@@ -17,9 +17,13 @@ for folder,name,tex in [('Elenco/GibV02','GibV02','GibV02_Mobile_Cor'),('Elenco/
                     or not settings.get_editor_property('use_full_precision_u_vs') or color.blueprint_get_size_x()<2048):
         raise RuntimeError('Textura ou UV divergente '+name)
     print('QA textura',name,color.blueprint_get_size_x())
-for tag,anims in [('GibV02',['GibV02/AN_GibV02_Run']),('JackkySmart',['Movimentos/AN_Jackky_Agree','Movimentos/AN_Jackky_Bow'])]:
+for tag,anims in [('GibV02',['GibV02/AN_GibV02_Run']),('JackkySmart',['Movimentos/AN_Jackky_Agree','Movimentos/AN_Jackky_Bow']),('LoboJovem',['Lobo/Jovem/AN_LoboJovem_Run'])]:
     base='/Game/Characters/Elenco/'
-    m=u.load_asset(base+tag+'/SK_'+tag)
+    if tag=='LoboJovem':
+        base='/Game/Characters/'
+        m=u.load_asset(base+'Lobo/Jovem/SK_LoboJovem')
+    else:
+        m=u.load_asset(base+tag+'/SK_'+tag)
     sw=u.SkinWeightModifier()
     sw.set_skeletal_mesh(m)
     names=list(map(str,sw.get_all_bone_names()))
@@ -47,6 +51,6 @@ for tag,anims in [('GibV02',['GibV02/AN_GibV02_Run']),('JackkySmart',['Movimento
     verts=[vec(dyn.get_vertex_position(i)[0]) for i in range(dyn.get_vertex_count())]
     tris=[vec(dyn.get_triangle_indices(i)[0]) for i in range(dyn.get_triangle_count())]
     weights=[{str(n):w for n,w in sw.get_vertex_weights(i).items()} for i in range(sw.get_num_vertices())]
-    (out/(tag+'.json')).write_text(json.dumps(dict(names=names,ref=ref,clips=clips,verts=verts,tris=tris,weights=weights)))
+    (out/(tag+'.json')).write_text(json.dumps(dict(bounds=[vec(m.get_bounds().origin),vec(m.get_bounds().box_extent)],names=names,ref=ref,clips=clips,verts=verts,tris=tris,weights=weights)))
     print('QA',tag,'OK')
 print('QA concluido')

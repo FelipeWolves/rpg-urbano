@@ -560,10 +560,12 @@ void AProbeArenaHUD::DrawAtlasGallery(const Rect& safe)
         }
         return;
     }
+    const FVector galleryOrigin(56000,0,1200);
+    const bool youngWolf=FCString::Strcmp(character.Mesh,BallStoryWolf.Mesh)==0;
     if(!AtlasGalleryCamera){
         auto* model=LoadObject<USkeletalMesh>(nullptr,character.Mesh);
         if(model){
-            const FVector origin(56000,0,1200);
+            const FVector& origin=galleryOrigin;
             const auto bounds=model->GetBounds();
             AtlasGalleryYaw=character.GalleryYaw;
             AtlasGalleryHorizontalPivot=FVector(bounds.Origin.X,bounds.Origin.Y,0);
@@ -575,7 +577,7 @@ void AProbeArenaHUD::DrawAtlasGallery(const Rect& safe)
             const FVector extent=bounds.BoxExtent;
             const double radius=FVector2D(extent.X+FMath::Abs(bounds.Origin.X),extent.Y+FMath::Abs(bounds.Origin.Y)).Size();
             const double halfFrame=FMath::Max(extent.Z,radius);
-            const double distance=FMath::Max(100.0,halfFrame/FMath::Tan(FMath::DegreesToRadians(19.0))*1.10+radius*0.25);
+            const double distance=FMath::Max(100.0,halfFrame/FMath::Tan(FMath::DegreesToRadians(19.0))*(youngWolf?1.18:1.10)+radius*0.25);
             const FVector camera=center+FVector(0,-distance,extent.Z*0.04);
             AtlasGalleryCamera=GetWorld()->SpawnActor<ASceneCapture2D>(camera,(center-camera).Rotation());
             if(!AtlasGalleryWolf || !AtlasGalleryCamera){BackFromAtlasQa();return;}
@@ -685,6 +687,18 @@ void AProbeArenaHUD::DrawAtlasGallery(const Rect& safe)
             AtlasGalleryAnimationEnd=FMath::Max(AtlasGalleryAnimationEnd,now+0.15);
         }
         if((capture && Input.released) || (now>=AtlasGalleryNextCapture && (capture || now<=AtlasGalleryAnimationEnd))){
+            // The run offsets the pelvis even with a stationary root. Anchor only the
+            // gallery actor in XY, preserving vertical stride and the shared combat clip.
+            if(youngWolf){
+                FVector pivot=AtlasGalleryHorizontalPivot;
+                const int32 pelvis=visual->GetBoneIndex(TEXT("pelvis"));
+                if(AtlasGalleryGestureUntil>0 && pelvis!=INDEX_NONE){
+                    const FVector rest=visual->GetSkeletalMeshAsset()->GetComposedRefPoseMatrix(pelvis).GetOrigin();
+                    const FVector current=visual->GetBoneTransform(pelvis,FTransform::Identity).GetLocation();
+                    pivot+=FVector(current.X-rest.X,current.Y-rest.Y,0);
+                }
+                AtlasGalleryWolf->SetActorLocation(galleryOrigin-AtlasGalleryWolf->GetActorQuat().RotateVector(pivot));
+            }
             AtlasGalleryCamera->GetCaptureComponent2D()->CaptureScene();
             AtlasGalleryNextCapture=now+1.0/30.0;
         }

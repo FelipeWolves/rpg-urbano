@@ -11,7 +11,8 @@ for index, (folder, name) in enumerate([
     ('Elenco/GibV02', 'GibV02'), ('Elenco/JackkySmart', 'JackkySmart'),
     ('Elenco/IgorMestico', 'IgorMestico'), ('Lobo/Jovem', 'LoboJovem')
 ]):
-    mesh = u.load_asset('/Game/Characters/' + folder + '/SK_' + name)
+    model = 'IgorLivre' if name == 'IgorMestico' else name
+    mesh = u.load_asset('/Game/Characters/' + folder + '/SK_' + model)
     origin = v(56000, index * 3000, 1200)
     actor = actors.spawn_actor_from_class(u.SkeletalMeshActor, origin, u.Rotator(), transient=True)
     visual = actor.get_component_by_class(u.SkeletalMeshComponent)

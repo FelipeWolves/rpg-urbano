@@ -4,7 +4,7 @@
 
 ## Atualização do Atlas · 15/12/2026
 
-A [conferência das origens](ORIGENS-ATLAS.md) acrescentou um FBX recuperado e sete bases de edição. Agora há 80 versões atuais em revisão e uma ficha histórica da corrida antes da incorporação da textura. Treze fichas receberam dados técnicos sem atribuição de autoria ou decisão de entrada.
+A [conferência das origens](ORIGENS-ATLAS.md) acrescentou um FBX recuperado e sete bases de edição. A revisão chegou a 80 versões. Com o editável e o FBX do Igor em 20/12, há 82 versões em revisão e uma ficha histórica da corrida antes da incorporação da textura. Treze fichas receberam dados técnicos sem atribuição de autoria ou decisão de entrada.
 
 ## Evidência disponível
 

@@ -74,6 +74,39 @@ def check_gib():
     ue.log(f"ATLAS_QA balanço Gib v2 confirmado ({min(arms):.1f} a {max(arms):.1f} cm)")
 
 
+def check_igor():
+    mesh, (clip,) = mesh_and_clips("IgorMestico", "SK_IgorLivre", ["IgorMestico/AN_Igor_Saudacao"])
+    project = Path(ue.Paths.convert_relative_path_to_full(ue.Paths.project_dir()))
+    source = (project / "Source/RpgEngineProbe/ProbeCastModels.h").read_text(encoding="utf-8-sig")
+    expected = rf'TEXT\("{re.escape(mesh.get_path_name())}"\),\s*TEXT\(""\),\s*TEXT\("{re.escape(clip.get_path_name())}"\)'
+    if not re.search(expected, source):
+        raise RuntimeError("O gesto do Igor precisa estar associado à variante Mestiço no Atlas")
+    material = mesh.get_editor_property("materials")[0].get_editor_property("material_interface")
+    if material != asset(ELENCO + "IgorMestico/M_IgorMestico", ue.MaterialInterface):
+        raise RuntimeError("Material do Igor divergente após reimportação")
+    settings = ue.SkeletalMeshEditorSubsystem.get_lod_build_settings(mesh, 0)
+    if not settings.get_editor_property("use_full_precision_u_vs"):
+        raise RuntimeError("Igor sem UV de alta precisão")
+    height = 2 * mesh.get_bounds().box_extent.z
+    peak = 0
+    for frame, pose in enumerate(sample(mesh, clip, 61)):
+        for bone in ("root", "head", "lowerarm_r", "lowerarm_l", "hand_r", "hand_l"):
+            current = poses.get_bone_pose(pose, bone, ue.AnimPoseSpaces.WORLD)
+            rest = poses.get_ref_bone_pose(pose, bone, ue.AnimPoseSpaces.WORLD)
+            delta = current.translation - rest.translation
+            if bone == "hand_r":
+                peak = max(peak, delta.z)
+            if bone == "root" or frame in (0, 60):
+                if delta.length() > .005 * height or (current.scale3d - rest.scale3d).length() > .02:
+                    raise RuntimeError(f"Igor fora do repouso em {bone}, quadro {frame}")
+                a, b = current.rotation, rest.rotation
+                if abs(a.x*b.x+a.y*b.y+a.z*b.z+a.w*b.w) < .9999:
+                    raise RuntimeError(f"Rotação residual em {bone}, quadro {frame}")
+    if peak < .20 * height:
+        raise RuntimeError("Saudação do Igor sem elevação da mão direita")
+    ue.log(f"ATLAS_QA Igor Mestiço · subida do pulso {peak:.1f} cm, raiz e retorno verificados")
+
+
 def check_catalogue():
     project = Path(ue.Paths.convert_relative_path_to_full(ue.Paths.project_dir()))
     catalogue = project / "Source/RpgEngineProbe/ProbeCastModels.h"
@@ -93,4 +126,5 @@ def check_catalogue():
 check_catalogue()
 check_jackky()
 check_gib()
+check_igor()
 ue.log("ATLAS_QA_OK")

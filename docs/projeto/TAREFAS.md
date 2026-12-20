@@ -1,7 +1,7 @@
 # Quadro vigente — 10/12/2026
-> **20/12 · [Retorno do jogador e próxima fila](PRIORIDADE-1.md#retorno-do-jogador-e-próxima-fila).** Clássico em revisão visual. Correções de deformação do Jackky aceitas. Refinar giros e movimento das mãos depois. Seguir com Igor Mestiço v02, Jovem Lobo, Gib e vento nas três alas.
+> **20/12 · [Retorno do jogador e próxima fila](PRIORIDADE-1.md#retorno-do-jogador-e-próxima-fila).** Clássico em revisão visual. Correções de deformação do Jackky aceitas. Refinar giros e movimento das mãos depois. Igor Mestiço v02 com mãos livres e saudação aprovadas. Bolsos e referência em alta qualidade ficam para acabamento posterior. Depois, Jovem Lobo, Gib e vento nas três alas.
 
-> **15/12 · [Prioridade 1](PRIORIDADE-1.md).** Ajustes do Atlas, Hub, vitrine, áudio e Lab-Exp em revisão local. 19 versões de ativos em ensaio interno. A r18 continua vigente. Aguardar autorização antes de gerar EXE ou APK. Os registros abaixo descrevem as rodadas anteriores.
+> **15/12 · [Prioridade 1](PRIORIDADE-1.md).** Ajustes do Atlas, Hub, vitrine, áudio e Lab-Exp em revisão local. 19 versões no início da P1 e 22 após o ajuste do Igor em 20/12. A r18 continua vigente. Aguardar autorização antes de gerar EXE ou APK. Os registros abaixo descrevem as rodadas anteriores.
 
 > **15/12 · [REG-IA-09T](../regulatorio/ORIGENS-ATLAS.md).** 17 vínculos técnicos conferidos e sete bases Blender preparadas. Ensaio interno registrado. Exigir acabamento humano documentado e revisão dos direitos de cada versão antes da distribuição.
 

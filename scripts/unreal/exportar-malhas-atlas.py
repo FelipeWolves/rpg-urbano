@@ -4,7 +4,7 @@ import unreal as u
 from pathlib import Path
 out=Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir())).parents[2]/'build/qa-p1'
 out.mkdir(parents=True,exist_ok=True)
-for folder,name,tex in [('Elenco/GibV02','GibV02','GibV02_Mobile_Cor'),('Elenco/JackkySmart','JackkySmart','JackkySmart_Cor'),('Elenco/IgorMestico','IgorMestico','IgorMestico_Cor'),('Lobo/Jovem','LoboJovem','LoboJovem_Cor')]:
+for folder,name,tex in [('Elenco/GibV02','GibV02','GibV02_Mobile_Cor'),('Elenco/JackkySmart','JackkySmart','JackkySmart_Cor'),('Elenco/IgorMestico','IgorLivre','IgorMestico_Cor'),('Lobo/Jovem','LoboJovem','LoboJovem_Cor')]:
     path='/Game/Characters/'+folder+'/'
     mesh=u.load_asset(path+'SK_'+name)
     color=u.load_asset(path+'T_'+tex)

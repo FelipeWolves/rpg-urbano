@@ -2,6 +2,8 @@
 
 **15/12/2026 · REG-IA-09T** · [Entrada de ativos](ENTRADAS.md) · [Autoria](AUTORIA.md) · [Recuperação](RECUPERACAO.md)
 
+**20/12 · Igor Mestiço v02.** A [fonte da vitrine](../../entregas/07-cenarios3d-personagens-animacoes/Personagens/Igor/Mestico-integracao/) reúne o FBX original, o editável `IgorLivre.blend` e `SK_IgorLivre.fbx`. A malha e a saudação foram importadas deste último, com vínculo ao novo esqueleto. A conferência de origens cobre 14 importações e 6 referências. O controle de entrada também inclui duas versões do Jovem Lobo e totaliza 22 experimentais. Transformação automatizada para teste interno, sem liberação externa.
+
 A revisão local REG-IA-09T-20261215-163526-793 identificou 12 importações e 5 vínculos internos. As 17 versões foram registradas para [teste interno controlado](ENTRADAS.md). O resultado de cada ensaio e a revisão para distribuição permanecem pendentes. O autor informou que abriu os modelos no Blender para inspecionar eventuais falhas antes de decidir se voltava ao Tripo. Não salvou alterações manuais. A inspeção foi registrada separadamente da transformação criativa exigida na [política](../projeto/POLITICA-VERSIONAMENTO.md).
 
 | Grupo | Origem técnica | Revisão sugerida |

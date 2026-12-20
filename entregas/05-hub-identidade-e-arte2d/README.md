@@ -117,6 +117,16 @@ Prioridade: **P2 — produção independente**. Guia de preparação, não autor
 
 Mundus Lupis Disco / codinome LOBO; Cormorant Garamond + Lora, sem Cinzel. Dois acessos definidos, terceiro adiado. Logo e panorama existentes, sem necessidade de reenviar.
 
+## Sugestão de título em avaliação — 20/12/2026
+
+**שִׁירַת עוֹלְמוֹת • τοῦ Λύκου**
+
+*Shirat Olmot toû Lýkou*
+
+Em português, o autor propôs *As Músicas dos Mundos do Lobo* ou *Os Cantos dos Mundos do Lobo*.
+
+Até a decisão final, o projeto mantém o título *Mundus Lupis Disco* e o codinome `LOBO`.
+
 ## O que você pode reunir ou responder
 
 - [ ] Entregue imagem final ou revisão com versão nova, zonas de recorte, posições dos acessos e áreas que não podem sumir em retrato.

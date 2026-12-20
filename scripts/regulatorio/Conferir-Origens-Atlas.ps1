@@ -14,6 +14,8 @@ $src=[ordered]@{
     'GibV02/AN_GibV02_Run'=$run
     'GibV02/SK_GibV02'="$gib/Integracao/SK_GibV02.fbx"
     'GibV02/T_GibV02_Mobile_Cor'="$gib/filhote-v02/Gib-V2.jpg"
+    'IgorMestico/SK_IgorLivre'="$igor/SK_IgorLivre.fbx"
+    'IgorMestico/AN_Igor_Saudacao'="$igor/SK_IgorLivre.fbx"
     'IgorMestico/SK_IgorMestico'="$igor/SK_IgorMestico.fbx"
     'IgorMestico/T_IgorMestico_Cor'="$igor/IgorMestico_BaseColor.jpg"
     'JackkySmart/SK_JackkySmart'="$jack/SK_JackkySmart.fbx"
@@ -29,6 +31,7 @@ $links=[ordered]@{
     'GibV02/M_GibV02_Mobile'='GibV02/T_GibV02_Mobile_Cor'
     'IgorMestico/M_IgorMestico'='IgorMestico/T_IgorMestico_Cor'
     'JackkySmart/M_JackkySmart'='JackkySmart/T_JackkySmart_Cor'
+    'IgorMestico/SK_IgorLivre_Skeleton'='IgorMestico/SK_IgorLivre'
     'IgorMestico/SK_IgorMestico_Skeleton'='IgorMestico/SK_IgorMestico'
     'JackkySmart/SK_JackkySmart_Skeleton'='JackkySmart/SK_JackkySmart'
 }

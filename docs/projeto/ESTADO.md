@@ -1,17 +1,17 @@
 # Estado oficial do LOBO
 > **15/12 · [Retorno do jogador e próxima fila](PRIORIDADE-1.md#retorno-do-jogador-e-próxima-fila).** Jogador aprovou o enquadramento do Kouryshuu e confirmou o funcionamento do Clássico. Gib V2 correu sem deformação aparente. Postura e câmera em revisão.
 
-> **15/12 · [Prioridade 1](PRIORIDADE-1.md).** Ajustes do Atlas, Hub, vitrine, áudio e Lab-Exp em revisão local. 19 versões de ativos em ensaio interno. A r18 continua vigente. Aguardar autorização antes de gerar EXE ou APK. Os registros abaixo descrevem as rodadas anteriores.
+> **15/12 · [Prioridade 1](PRIORIDADE-1.md).** Ajustes do Atlas, Hub, vitrine, áudio e Lab-Exp em revisão local. 19 versões no início da P1 e 22 após o ajuste do Igor em 20/12. A r18 continua vigente. Aguardar autorização antes de gerar EXE ou APK. Os registros abaixo descrevem as rodadas anteriores.
 
 > **15/12 · [REG-IA-10](../regulatorio/DISTRIBUICAO.md).** Revisão por loja concluída. Distribuição bloqueada. Antes de enviar a terceiros, excluir experimentais, verificar direitos e registrar aprovação do pacote e do canal.
 
-> **15/12 · [REG-IA-09](../regulatorio/ENTRADAS.md).** 299 entradas conferidas. Zero impedimentos para testes da equipe. A rodada original tinha 17 versões experimentais. Na P1 são 19 aguardando resultado, incluindo duas do Jovem Lobo. A r18 está preservada. Distribuição externa bloqueada.
+> **15/12 · [REG-IA-09](../regulatorio/ENTRADAS.md).** 299 entradas conferidas. Zero impedimentos para testes da equipe. A rodada original tinha 17 versões experimentais. Na P1 eram 19, incluindo duas do Jovem Lobo. Em 20/12, com o Igor, são 302 entradas e 22 experimentais aguardando resultado. A r18 está preservada. Distribuição externa bloqueada.
 
 > **15/12 · [REG-IA-08](../regulatorio/VISUAL.md).** 30 arquivos visuais conferidos na r18 em ambas as plataformas. Autorização das artes em revisão.
 
 > **15/12 · [REG-IA-07](../regulatorio/MIDIA.md).** 26 arquivos de mídia conferidos. Chute CC0 identificado. Direitos de trilhas e componentes audiovisuais em aberto.
 
-> **15/12 · [REG-IA-06](../regulatorio/AUTORIA.md).** Controle de autoria 3D disponível. O levantamento inicial da pasta 07 registrou 72 versões. Hoje há 80 versões em revisão de autoria e uma ficha histórica da corrida anterior à incorporação da textura.
+> **15/12 · [REG-IA-06](../regulatorio/AUTORIA.md).** Controle de autoria 3D disponível. O levantamento inicial da pasta 07 registrou 72 versões. O total passou a 80 e, em 20/12, a 82 versões em revisão de autoria e uma ficha histórica da corrida anterior à incorporação da textura.
 
 
 **15/12 · [REG-IA-04](../regulatorio/PREVENCAO.md).** Triagem de 14 tarefas e 106 arquivos de código. Duas pendências de revisão. Sem mudança de maturidade ou progresso.

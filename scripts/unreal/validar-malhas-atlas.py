@@ -93,13 +93,55 @@ def audit(tag):
         sleeve=BVHTree.FromPolygons(x,cloth,all_triangles=True)
         contacts=len(sleeve.overlap(BVHTree.FromPolygons(x,arms[j],all_triangles=True)))
         return twist,volume,contacts
+    # Arestas podem encolher sem ultrapassar o limite de alongamento.
+    # Medir a mistura das transformações junto ao cotovelo e a folga do punho.
+    from mathutils.kdtree import KDTree
+    def cuff_gap(x,skin,cuff):
+        tree=KDTree(len(skin))
+        for i in skin:tree.insert(x[i],int(i))
+        tree.balance()
+        return float(np.percentile([tree.find(x[i])[2] for i in cuff],95))
+    sleeves=[]
+    for j,(prefix,suffix) in enumerate([('Left','l'),('Right','r')]):
+        bones=(prefix+'Arm',prefix+'ForeArm',prefix+'Hand') if gib else (
+            'upperarm_'+suffix,'lowerarm_'+suffix,'hand_'+suffix)
+        upper,fore,palm=(ids[k] for k in bones)
+        elbow=bind[fore,:3,3]
+        center=bind[palm,:3,3]
+        length=np.linalg.norm(center-elbow)
+        zone=(np.linalg.norm(v-elbow,axis=1)<min(6.,length*.5))
+        blend=w[zone & ((w[:,upper]+w[:,fore])>.001)]
+        active=np.flatnonzero(blend.any(0))
+        skin=np.unique(arms[j])
+        if gib:
+            # Manga contínua no corpo do Gib. Recorte distal do antebraço.
+            body_ids=np.asarray(max(parts,key=len))
+            cuff=body_ids[(w[body_ids,fore]>.5)&(np.linalg.norm(v[body_ids]-center,axis=1)<length*.48)]
+        else:
+            cuff=np.unique(wrists[j][-1])
+            # O lado do cotovelo assenta na manga, não na pele nua.
+            # Considerar ambos os suportes apenas na região do próprio braço.
+            body_ids=np.asarray(max(parts,key=len))
+            support=body_ids[(lab[body_ids]==j+1)&(np.linalg.norm(v[body_ids]-elbow,axis=1)<.75*length)]
+            if len(support)<12:raise ValueError('Remapear suporte da manga '+tag+' '+suffix)
+            skin=np.union1d(skin,support)
+        if len(cuff)<12 or len(blend)<10:raise ValueError('Remapear manga '+tag+' '+suffix)
+        # Folga medida entre vértices, em cm. A abertura direita do Jackky
+        # já é excessiva no repouso importado. Limite próprio para o gesto.
+        limit=cuff_gap(v,skin,cuff)+.8
+        if not gib and suffix=='r':limit=min(limit,2.5)
+        sleeves.append((blend[:,active],active,skin,cuff,limit))
+    def sleeve_metrics(m,x,region):
+        blend,active,skin,cuff,limit=region
+        linear=blend@m[active,:3,:3].reshape(len(active),9)
+        compression=float(np.linalg.det(linear.reshape(-1,3,3)).min())
+        return compression,cuff_gap(x,skin,cuff)
     baseline=collisions(v)
     print("base",[len(s) for s in baseline])
-    def deform(frame):
-        m=np.array(list(map(mat,frame)))@inv
+    influences=[(j,np.flatnonzero(w[:,j]>0)) for j in np.flatnonzero(w.any(0))]
+    def deform(m):
         result=np.zeros_like(v)
-        for j in range(len(names)):
-            i=w[:,j]>0
+        for j,i in influences:
             result[i]+=(v[i]@m[j,:3,:3].T+m[j,:3,3])*w[i,j,None]
         return result
     for clip,(duration,frames) in d['clips'].items():
@@ -107,21 +149,61 @@ def audit(tag):
         max_hits=[0,0]
         findings=[]
         samples=[]
+        sleeve_samples=[]
+        # A concordância tem mão aberta. A reverência permite punho fechado.
+        palm_samples=[]
+        if tag=='JackkySmart' and clip=='AN_Jackky_Agree':
+            fore,palm=wrists[1][:2]
+            center=bind[palm,:3,3]
+            def unit(v):return v/np.linalg.norm(v)
+            axis=unit(unit(center-bind[fore,:3,3])+unit(bind[ids['middle_01_r'],:3,3]-center))
+            distance=(v-center)@axis
+            region=(hand==2)&(distance>-4)&(distance<5.5)
+            palm_edges=region[edges].all(1)&(rest>1.e-5)
+            if palm_edges.sum()<50:raise ValueError('Remapear palma direita')
+            digits=[ids[finger+'_01_r'] for finger in ('thumb','index','middle','ring','pinky')]
         for i,frame in enumerate(frames):
-            x=deform(frame)
+            m=np.array(list(map(mat,frame)))@inv
+            x=deform(m)
             if not np.isfinite(x).all():raise ValueError('Coordenadas inválidas '+clip)
             delta=lengths(x)-rest
             edge=edges[delta.argmax()]
             peak=max(peak,float(delta.max()))
+            if tag=='JackkySmart' and clip=='AN_Jackky_Agree':
+                # Rotações relativas à pose de referência, sem a rotação global da mão.
+                rotations=m[palm,:3,:3].T@m[digits,:3,:3]
+                traces=np.trace(rotations,axis1=1,axis2=2)
+                angle=float(np.degrees(np.arccos(np.clip((traces.min()-1)/2,-1,1))))
+                stretch=float(np.percentile(1+delta[palm_edges]/rest[palm_edges],99))
+                palm_samples.append((angle,stretch))
+                if angle>120 or stretch>1.85:
+                    findings.append(dict(frame=i,seconds=duration*i/(len(frames)-1),
+                                         finger_angle_deg=angle,palm_stretch_p99=stretch))
             hit=[len(a) for a in collisions(x)]
             max_hits=list(map(max,hit,max_hits))
             metrics=[wrist_metrics(frame,x,j) for j in range(len(wrists))]
             samples.append(metrics)
+            readings=[sleeve_metrics(m,x,r) for r in sleeves]
+            sleeve_samples.append(readings)
+            for j,(compression,gap) in enumerate(readings):
+                if compression<.40 or gap>sleeves[j][-1]:
+                    findings.append(dict(frame=i,seconds=duration*i/(len(frames)-1),
+                        side=('left','right')[j],elbow_min_det=compression,cuff_gap_p95_cm=gap))
             if any(t>90 or volume<0.45 or volume>1.5 or contacts for t,volume,contacts in metrics):
                 findings.append(dict(frame=i,seconds=duration*i/(len(frames)-1),wrists=metrics))
             if max(hit) or delta.max()>5.0:
                 findings.append(dict(frame=i,seconds=duration*i/(len(frames)-1),pairs=hit,stretch=float(delta.max()),edge=edge.tolist(),region=[names[w[j].argmax()] for j in edge]))
         report[clip]=dict(peak=peak,contacts=max_hits,frames=len(frames),rest=[len(x) for x in baseline],warnings=findings)
+        if palm_samples:
+            angles,stretches=np.array(palm_samples).T
+            report[clip]['right_palm']=dict(max_finger_angle_deg=float(angles.max()),
+                angle_frame=int(angles.argmax()),max_stretch_p99=float(stretches.max()),
+                stretch_frame=int(stretches.argmax()))
+        report[clip]['sleeves']={}
+        for j,side in enumerate(('left','right')):
+            det,gap=np.asarray(sleeve_samples)[:,j].T
+            report[clip]['sleeves'][side]=dict(elbow_min_det=float(det.min()),elbow_frame=int(det.argmin()),
+                max_cuff_gap_p95_cm=float(gap.max()),gap_frame=int(gap.argmax()),limit_cm=sleeves[j][-1])
         if wrists:
             summary={}
             for j,side in enumerate(('left','right')):

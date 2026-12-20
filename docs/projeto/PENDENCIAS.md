@@ -1,5 +1,5 @@
 # Pendências por rota e necessidade
-> **19/12 · [Retorno do jogador e próxima fila](PRIORIDADE-1.md#retorno-do-jogador-e-próxima-fila).** Conferir a câmera, a identificação dos lados e a seleção de alvo no Clássico após a troca de visão. Falta o aceite visual dos dois gestos do Jackky após o ajuste de 19/12. Seguem abertos a interação e as mãos do Igor, as corridas do Jovem Lobo e do Gib V2 e o vento pouco perceptível.
+> **20/12 · [Retorno do jogador e próxima fila](PRIORIDADE-1.md#retorno-do-jogador-e-próxima-fila).** Conferir a câmera, a identificação dos lados e a seleção de alvo no Clássico após a troca de visão. Jackky Smart com deformações corrigidas e aceitas pelo jogador. Para depois, revisar os giros, a naturalidade das mãos e a transição com o repouso. Seguem abertos a interação e as mãos do Igor, as corridas do Jovem Lobo e do Gib V2 e o vento pouco perceptível.
 
 > **15/12 · [Prioridade 1](PRIORIDADE-1.md).** Ajustes do Atlas, Hub, vitrine, áudio e Lab-Exp em revisão local. 19 versões de ativos em ensaio interno. A r18 continua vigente. Aguardar autorização antes de gerar EXE ou APK. Os registros abaixo descrevem as rodadas anteriores.
 

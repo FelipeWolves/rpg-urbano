@@ -1,7 +1,7 @@
 #requires -Version 7.3
 [CmdletBinding()]
 param(
-    [ValidateSet('Ajuda','Catalogo','Caminhos','Prevencao','Autoria','Midia','Visual','Entradas','Distribuicao','Backup','Geracoes','Avisos','Comparar','Auditar')][string]$Acao='Ajuda',
+    [ValidateSet('Ajuda','Catalogo','Paineis','Evidencias','Caminhos','Prevencao','Autoria','Midia','Visual','Entradas','Distribuicao','Backup','Geracoes','Avisos','Comparar','Auditar')][string]$Acao='Ajuda',
     [ValidatePattern('^[\p{L}\d._ -]+$')][string]$Filtro,
     [ValidatePattern('^REG-IA-02-\d{8}-\d{6}-\d{3}$')][string]$Inventario,
     [ValidatePattern('^[0-9][a-z0-9._-]+$')][string]$Versao,
@@ -11,11 +11,13 @@ param(
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
 if(($Rascunho -and $Acao -ne 'Prevencao') -or ($Filtro -and $Acao -ne 'Catalogo') -or ($Inventario -and $Acao -ne 'Comparar') -or
-    ($Versao -and $Acao -notin 'Auditar','Visual','Distribuicao') -or ($Gravar -and $Acao -notin 'Comparar','Geracoes','Backup','Prevencao','Autoria','Midia','Visual','Entradas','Distribuicao')){throw 'Parâmetros incompatíveis. Consulte a ajuda.'}
+    ($Versao -and $Acao -notin 'Auditar','Visual','Distribuicao') -or ($Gravar -and $Acao -notin 'Paineis','Comparar','Geracoes','Backup','Prevencao','Autoria','Midia','Visual','Entradas','Distribuicao')){throw 'Parâmetros incompatíveis. Consulte a ajuda.'}
 switch($Acao){
     'Ajuda' {
         'LOBO | PowerShell 7.3+ | scripts/README.md'
         'Catalogo [-Filtro palavra]  Lista arquivos sem executá-los.'
+        'Paineis [-Gravar]           Confere ou sincroniza progresso, filas e relatórios.'
+        'Evidencias                  Compara os insumos dos ensaios da P1 sem abrir o jogo.'
         'Caminhos                    Confere caminhos do Git e das entregas locais.'
         'Prevencao [-Rascunho nome.txt] [-Gravar]  Triagem de prompts e código.'
         'Distribuicao [-Versao nome] [-Gravar]  Confere restrições para envio externo.'
@@ -37,6 +39,7 @@ switch($Acao){
             $path=[IO.Path]::GetRelativePath($root,$item.FullName).Replace('\','/')
             if($Filtro -and !$path.Contains($Filtro,[StringComparison]::OrdinalIgnoreCase)){continue}
             $group=switch -Regex ($path){
+                '^scripts/projeto/' {'Projeto';break}
                 '^scripts/regulatorio/' {'Regulatório';break}
                 '^scripts/builds/' {'Versões';break}
                 '^scripts/unreal/' {'Unreal';break}
@@ -48,6 +51,14 @@ switch($Acao){
             }
             "$group | $path"
         }
+    }
+    'Paineis' {
+        & "$PSScriptRoot/projeto/Atualizar-Paineis.ps1" -Gravar:$Gravar
+        exit $LASTEXITCODE
+    }
+    'Evidencias' {
+        & "$PSScriptRoot/projeto/Conferir-Evidencias.ps1"
+        exit $LASTEXITCODE
     }
     'Caminhos' {
         & "$PSScriptRoot/git/Conferir-Caminhos.ps1" -EntregasLocais

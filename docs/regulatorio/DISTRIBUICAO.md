@@ -2,9 +2,11 @@
 
 Revisão de 15/12/2026 · **Distribuição externa bloqueada**. As dez etapas de revisão foram percorridas. O aceite da Rota Dourada e os ensaios da equipe não liberam o jogo para convidados, apoiadores, imprensa, testes externos ou lojas. Esta análise não altera a versão, o progresso ou o estágio do projeto.
 
-## O que foi conferido
+**21/12 · Atualização da prévia interna.** A [triagem vigente](ENTRADAS.md#situação-atual) registra 302 entradas, duas revisões de materiais e 22 versões experimentais com decisão pendente. Nenhum novo pacote ou canal foi liberado.
 
-- Nas 299 entradas atuais, a [triagem interna](ENTRADAS.md) encontrou zero impedimentos para ensaio da equipe. As 17 versões experimentais coincidem por caminho e SHA-256 com o registro privado. São oito de Jackky, quatro de Gib V2, quatro de Igor Mestiço e uma do Jovem Lobo. Faltam resultados e decisões individuais. Excluir essas versões de qualquer pacote externo.
+## O que foi conferido em 15/12
+
+- Nas 299 entradas de 15/12, a [triagem interna](ENTRADAS.md) encontrou zero impedimentos para ensaio da equipe. As 17 versões experimentais coincidem por caminho e SHA-256 com o registro privado. São oito de Jackky, quatro de Gib V2, quatro de Igor Mestiço e uma do Jovem Lobo. Faltam resultados e decisões individuais. Excluir essas versões de qualquer pacote externo.
 - A r18 (0.5.56-alfa-candidata-panorama-horizontal-e-noites-do-hub, Development, Android 18) tem 270 entradas de Content no snapshot. Dos 17 caminhos, dois têm outro hash e os demais não constam. Nenhum coincide por caminho e hash. Isso não estabelece quais arquivos foram empacotados nem concede licença às versões antigas.
 - A busca no código de jogo não identificou integração ativa de Patreon, compras ou geração de conteúdo por IA durante a partida. Os benefícios, pagamentos e formulários abaixo são decisões de lançamento a confirmar. Não foi realizada submissão, consulta a contas ou inspeção do tráfego.
 

@@ -1,7 +1,42 @@
-# Quadro vigente — 10/12/2026
-> **20/12 · [Retorno do jogador e próxima fila](PRIORIDADE-1.md#retorno-do-jogador-e-próxima-fila).** Clássico em revisão visual. Correções de deformação do Jackky aceitas. Refinar giros e movimento das mãos depois. Igor Mestiço v02 com mãos livres e saudação aprovadas. Bolsos e referência em alta qualidade ficam para acabamento posterior. Corrida no lugar do Jovem Lobo aprovada no Atlas. Ficam para depois a iluminação dele em batalha e a revisão dos movimentos dos personagens 2D. Corrida do Gib V2 aprovada pelo jogador. Vento ajustado nas três alas e conferido no editor em 21/12. O jogador confirmou que o vento está mais perceptível. Retestar no Android virtual e no S23 Ultra. Calibrar a força por horário e clima em etapa posterior.
+# Tarefas do LOBO
 
-> **15/12 · [Prioridade 1](PRIORIDADE-1.md).** Ajustes do Atlas, Hub, vitrine, áudio e Lab-Exp em revisão local. 19 versões no início da P1 e 22 após o ajuste do Igor em 20/12. A r18 continua vigente. Aguardar autorização antes de gerar EXE ou APK. Os registros abaixo descrevem as rodadas anteriores.
+<!-- LOBO:resumo -->
+> **21/12/2026 · Demo estimada em [58,02%](PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
+> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **P2-01 · Escudos e efeitos**.
+
+## Acompanhamento da P2
+
+| ID | Bloco | Entrega | Estado |
+|---|---|---|---|
+| P2-01 | VIS / ESC | Escudos e efeitos | Planejado |
+| P2-02 | VIS / HAB | Habilidades e alvos | Planejado |
+| P2-03 | VIS / ENG | Formações e acessibilidade | Planejado |
+| P2-04 | SIS / CIC | Inventário, equipamento e progressão | Planejado |
+| P2-05 | PvE / ART | Primeiro ataque do Kouryshuu | Planejado |
+| P2-06 | LAB-PVE / WAVE | Ondas, resultados e recompensas | Planejado |
+| P2-07 | SEQ / PAR | Equipes e frentes | Planejado |
+| P2-08 | ART / AUT-13 | Movimentos compartilhados e personagens | Planejado |
+| P2-09 | HUB / VIS | Cidade, materiais e iluminação | Planejado |
+| P2-10 | HUB / ENG | Exploração e câmeras | Planejado |
+| P2-11 | EXP / CIC | A Bola Perdida, cenas 03–10 | Planejado |
+| P2-12 | FUN / ENG | Editores de fases, personagens e chefes | Planejado |
+| P2-13 | AUD / AUT-10 / AUT-11 | Abertura e mixagem | Planejado |
+<!-- /LOBO:resumo -->
+
+## Fechado no editor
+
+- [x] Lab-Exp, separação entre câmera e formação e quatro vistas.
+- [x] Jackky, Igor Mestiço, Jovem Lobo e Gib V2 nos aspectos aceitos pelo jogador.
+- [x] Vento das seis árvores, incluindo Movimento Reduzido.
+- [x] Separação de [acabamentos posteriores](PRIORIDADE-1.md#acabamento-posterior) e [retestes](PENDENCIAS.md).
+
+## Antes de empacotar
+
+- [ ] Rever os materiais do vento e conferir o controle de entradas por versão.
+- [ ] Obter autorização específica para EXE ou APK. Preservar o registro da r18.
+- [ ] Registrar separadamente ensaios do editor, Android virtual e S23 Ultra. Conferir [automação](../../scripts/README.md#painéis-e-evidências).
+
+## Registros de rodadas anteriores
 
 > **15/12 · [REG-IA-09T](../regulatorio/ORIGENS-ATLAS.md).** 17 vínculos técnicos conferidos e sete bases Blender preparadas. Ensaio interno registrado. Exigir acabamento humano documentado e revisão dos direitos de cada versão antes da distribuição.
 
@@ -86,7 +121,7 @@ A [fila técnica por blocos](2026-11-29_fila-tecnica-por-blocos_v01.md) é a ref
 
 > **LAB-PVE-01 entregue — 22/11:** [observação e contrato de HUD](LAB-PVE-01-CONTRATO-HUD.md), sem nova tela/rota habilitada. Próximo: **LAB-PVE-02, Ritual no Terminal**; não depende de nova entrega. Demais itens da fila continuam planejados. Progresso global ~28% mantido.
 
-# Tarefas — quadro vigente
+## Quadro histórico de tarefas
 
 22/11/2026. Demo ~28% (26–30%). Percentual não é quantidade de tarefas concluídas.
 

@@ -1,103 +1,97 @@
 {
-  "date": "2026-11-23",
-  "scope": "Primeira demo integrada com Felipe, arena e validação em celular-alvo; não jogo comercial completo",
-  "method": "Mesmos pesos; estimativas de maturidade, não horas ou contagem de tarefas",
-  "weighted_percent": 28.43,
-  "rounded_percent": 28,
-  "range": [
-    26,
-    30
-  ],
+  "date": "2026-12-21",
+  "scope": "Primeira demo integrada",
+  "source_commit": "cee2a4f",
+  "package": "r18",
+  "stage": "candidata à Alfa",
+  "weighted_percent": 58.02,
+  "rounded_percent": 58.0,
+  "baseline_r13": 55.72,
+  "delta_pp": 2.3,
   "areas": [
     {
       "Area": "Código core",
-      "Peso": "20",
-      "Progresso": 60,
-      "Base": "ESC/SIS/PvE testados; catálogo completo e integração dos modos pendentes"
+      "Peso": 20,
+      "Progresso": 66,
+      "Base": "Sem nova regra de combate consolidada. ATB e resolução preservados."
     },
     {
       "Area": "Integração Unreal",
-      "Peso": "10",
-      "Progresso": 50,
-      "Base": "Laboratorios e dois tutoriais integrados/compilados; 19texturas ligadas e stage92; aceites e plataformas pendentes"
+      "Peso": 10,
+      "Progresso": 88,
+      "Base": "Clássico acessível pelo Lab-Exp e sessão restaurada no editor. Falta conferir no pacote."
     },
     {
       "Area": "Front / interface",
-      "Peso": "10",
-      "Progresso": 30,
-      "Base": "Sprites, retrato, letreiros e paineis didaticos ligados; aceite da integracao e matriz ampla pendentes"
+      "Peso": 10,
+      "Progresso": 66,
+      "Base": "Atlas com variantes e controles de câmera separados da formação. Falta aceite de leitura e toque."
     },
     {
       "Area": "Hub / navegação",
-      "Peso": "7",
-      "Progresso": 30,
-      "Base": "Terminal e piloto Felipe acessíveis pelo hub e aceitos; sete destinos não significam sete sistemas"
+      "Peso": 7,
+      "Progresso": 75,
+      "Base": "Panorama horizontal e retorno ao retrato confirmados. Flashes e engasgos em reteste."
     },
     {
       "Area": "Arte 2D",
-      "Peso": "5",
-      "Progresso": 25,
-      "Base": "Panorama e recursos autorais recebidos/conectados; sem nova produção ou aceite integral de arte final"
+      "Peso": 5,
+      "Progresso": 36,
+      "Base": "Movimentos funcionais no aparelho. Acabamento da atuação e expressões adiado."
     },
     {
       "Area": "Cenários 3D",
-      "Peso": "10",
-      "Progresso": 5,
-      "Base": "Arena geométrica provisória; sem cenário 3D final"
+      "Peso": 10,
+      "Progresso": 48,
+      "Base": "Chuva global e escoamento verificados, vento mais perceptível nas três alas. Nuvens e materiais ainda em revisão."
     },
     {
       "Area": "Personagens / rig / animação",
-      "Peso": "12",
-      "Progresso": 0,
-      "Base": "Sem personagem, rig ou animações finais integrados"
+      "Peso": 12,
+      "Progresso": 58,
+      "Base": "A1 e correções específicas de quatro personagens aceitas. Faltam repouso, reaproveitamento dos movimentos e rig do chefe."
     },
     {
       "Area": "VFX / cinematics / vídeo",
-      "Peso": "5",
-      "Progresso": 15,
-      "Base": "Player, primeiro clique, hover e skip aceitos no Windows; vídeo por compilação; mobile/legendas/VFX pendentes"
+      "Peso": 5,
+      "Progresso": 33,
+      "Base": "Vitrine com enquadramento aprovado. Cadência do holograma ainda requer medição Android."
     },
     {
       "Area": "Áudio / música",
-      "Peso": "5",
-      "Progresso": 0,
-      "Base": "Direção recebida; sem mixer, música ou voz finais integrados"
+      "Peso": 5,
+      "Progresso": 15,
+      "Base": "Controle de música e atenuação no impacto implementados. Audição e retomada pendentes no novo pacote."
     },
     {
       "Area": "Conteúdo / tutorial",
-      "Peso": "5",
-      "Progresso": 15,
-      "Base": "Tutorial técnico Felipe implementado; sem aceite específico do roteiro/tutorial completo"
+      "Peso": 5,
+      "Progresso": 46,
+      "Base": "Fases 1-1 e 1-2 funcionais. Nós editáveis não equivalem às oito cenas autorais."
     },
     {
       "Area": "Progressão / save",
-      "Peso": "5",
-      "Progresso": 25,
-      "Base": "Save v1 e sessões isoladas; persistência real e recuperação via UI ainda não aceitas"
+      "Peso": 5,
+      "Progresso": 57,
+      "Base": "Persistência e selo único já computados na r13. Sem nova etapa de progressão validada."
     },
     {
       "Area": "Mobile / otimização",
-      "Peso": "4",
-      "Progresso": 15,
-      "Base": "APK ARM64 instalado no Pixel 7 virtual, com toque, rotação, vídeo e uma ação de combate validados. Aparelho físico, áudio, persistência e desempenho pendentes."
+      "Peso": 4,
+      "Progresso": 30,
+      "Base": "Panorama e horários testados no virtual e no S23 Ultra. Reteste da P1 ainda necessário."
     },
     {
       "Area": "QA integrado",
-      "Peso": "1",
-      "Progresso": 38,
-      "Base": "Retestes Windows aceitos e regressões pertinentes aprovadas; save/resoluções/Shipping/mobile pendentes"
+      "Peso": 1,
+      "Progresso": 90,
+      "Base": "Automação de poses, projeção e retorno. Comparações visuais dependem de referências aprovadas."
     },
     {
       "Area": "Documentação",
-      "Peso": "1",
-      "Progresso": 85,
-      "Base": "Estado reconciliado com commits e aceites; fila por dependência e recebíveis atualizados"
+      "Peso": 1,
+      "Progresso": 96,
+      "Base": "Aceites separados de pendências e fila consolidada. Conferência e atualização dos painéis automatizadas."
     }
-  ],
-  "latest_verified_commit": "8e7d7a3",
-  "user_acceptance": "Previous basic click/video/marker acceptances preserved; 23Nov logo, uppercase PRAÇA and font/style direction accepted; revised weight/size/hover pending",
-  "documentation_only_this_update": false,
-  "android_used": true,
-  "engine_opened": false,
-  "latest_technical_report": "docs/projeto/ANDROID-DEPENDENCIAS.md"
+  ]
 }

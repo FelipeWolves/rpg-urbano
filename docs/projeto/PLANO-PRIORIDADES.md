@@ -1,3 +1,21 @@
+<!-- LOBO:resumo -->
+> **21/12/2026 · Demo estimada em [58,02%](PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
+> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **P2-01 · Escudos e efeitos**.
+<!-- /LOBO:resumo -->
+
+## Plano de execução
+
+Uma frente de implementação por vez. Acompanhar os retestes da [P1](PRIORIDADE-1.md) separadamente, sem transformar cada aceite pendente em nova implementação.
+
+1. P2-01 a 04 tornam proteção, habilidades, formação e equipamento visíveis.
+2. P2-05 a 08 tratam do chefe, resultados, equipes e movimentos.
+3. P2-09 e 10 concentram cenário e exploração.
+4. P2-11 a 13 organizam história, autoria e áudio.
+
+[Quadro de tarefas](TAREFAS.md) · [Critérios por entrega](PRIORIDADE-2.md) · [Medição](PROGRESSO-GERAL.md)
+
+## Referências de ciclos anteriores
+
 > **03/12/2026 — Piloto narrativo 2D.** Planejar uma fatia de A Bola Perdida do acesso pela História ao pós-batalha. Priorizar a integração com as rotas existentes e o contrato de dados, seguidos da apresentação em duas proporções e do aceite com Movimento Reduzido. O resultado do piloto orienta a ampliação a outros contos. [Fila técnica](2026-11-29_fila-tecnica-por-blocos_v01.md#exp--cic--cenas-de-história-e-diálogos-2d).
 
 > **28/11/2026 — revisão da Pré-Alfa.** A demo integrada foi reestimada em **34,60%**. O Terminal compartilhado, a História, a Biblioteca, as capas e o Quadro Negro estão integrados no recorte de QA. Retestes de jogo e conteúdo definitivo seguem em aberto.

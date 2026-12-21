@@ -12,6 +12,8 @@
 
 > [Estado oficial do LOBO](docs/projeto/ESTADO.md) · [Pendências e aceites](docs/projeto/PENDENCIAS.md). Use a versão, a maturidade e os aceites do estado oficial ao planejar o trabalho. As notas datadas abaixo registram a situação de cada rodada.
 
+> **Transição P1 / P2.** A [P1](docs/projeto/PRIORIDADE-1.md) tem retestes próprios. Use a [P2](docs/projeto/PRIORIDADE-2.md) para a ordem das novas frentes. Antes de repetir ensaios da P1, consulte `pwsh -NoProfile -File scripts/Central.ps1 Evidencias`. Ao mudar filas ou notas, atualize as fontes e confira `pwsh -NoProfile -File scripts/Central.ps1 Paineis`. Use `-Gravar` apenas para sincronizar a documentação e confira o diff. [Instruções e limites](scripts/README.md#painéis-e-evidências).
+
 > **Fila de trabalho.** Consulte o [quadro técnico por blocos](docs/projeto/2026-11-29_fila-tecnica-por-blocos_v01.md) para selecionar a próxima implementação e localizar validações e recebíveis por sigla. Os registros abaixo preservam os contratos e evidências históricas.
 
 > **Diretrizes LOBO vigentes.** A fila e os contratos existentes têm prioridade. Consulte o [alinhamento de desenvolvimento e design](docs/projeto/2026-11-23_diretrizes-desenvolvimento-lobo_v01.md) para planejar telas, organizar entregas e relatar verificações.

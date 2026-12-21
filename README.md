@@ -1,5 +1,12 @@
 # LOBO · Contos de Um Lobo na Cidade
 
+<!-- LOBO:resumo -->
+> **21/12/2026 · Demo estimada em [58,02%](docs/projeto/PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
+> [P1](docs/projeto/PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](docs/projeto/PRIORIDADE-2.md) com 0/13 concluídas. **P2-01 · Escudos e efeitos**.
+<!-- /LOBO:resumo -->
+
+Consulte a [fila técnica](docs/projeto/2026-11-29_fila-tecnica-por-blocos_v01.md) e a [Central](scripts/README.md) antes de repetir verificações. A prévia do editor contém alterações posteriores aos pacotes.
+
 [Estado oficial do LOBO](docs/projeto/ESTADO.md) · [Pendências e aceites](docs/projeto/PENDENCIAS.md) · [Progresso da demo](docs/projeto/PROGRESSO-GERAL.md)
 
 A Rota Dourada de A Bola Perdida está aprovada nas fases 1-1 e 1-2. A candidata à Alfa aguarda a validação física final do usuário.

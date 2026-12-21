@@ -25,7 +25,7 @@ Personagens experimentais com entrada válida podem integrar o teste isolado ant
 
 Em `1.0.89-producao-ajuste-de-batalha`, `1` identifica o ciclo principal, `0` a base estável desse ciclo e `89` indica 89% do trabalho rumo à base `1.1.0`. A maturidade e o resumo dão contexto ao arquivo. Os valores de planejamento são informados em `versao.json`. A mudança de base e de maturidade segue a decisão do projeto.
 
-Para identificar a entrega vigente, consulte o [estado oficial](../../docs/projeto/ESTADO.md) e o build.json da pasta gerada. O APK de referência em versao.json serve à geração do pacote seguinte. O `56` representa a última estimativa arredondada publicada da demo, de 55,72%. Atualize `Progresso` com a estimativa para a próxima base quando o projeto tiver essa medição. Os atalhos geram pacotes locais em Development. A maturidade indicada no nome registra a situação do projeto.
+Para identificar a entrega vigente, consulte o [estado oficial](../../docs/projeto/ESTADO.md) e o build.json da pasta gerada. O APK de referência em versao.json serve à geração do pacote seguinte. O `56` da r18 mantém a medição de 10/12. Antes de uma próxima geração autorizada, confira `pwsh -NoProfile -File scripts/Central.ps1 Paineis` e use o campo `rounded_percent` do [relatório](../../docs/relatorios/atuais/PROGRESSO-GERAL.json) para revisar `Progresso`. A sincronização de painéis preserva o arquivo de configuração local e o versionCode. Os atalhos geram pacotes locais em Development. A maturidade indicada no nome registra a situação do projeto.
 
 ## Execução automatizada
 

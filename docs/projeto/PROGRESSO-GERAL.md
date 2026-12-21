@@ -1,5 +1,41 @@
 # Progresso geral do projeto
 
+<!-- LOBO:medicao -->
+**21/12/2026 · 58,02% da primeira demo integrada** (cerca de 58%). Variação de **2,30 pp** desde os 55,72% da r13. Revisão técnica de referência `cee2a4f`.
+
+| Área | Peso | r13 | Atual | Variação ponderada | Evidência ou limite |
+|---|---:|---:|---:|---:|---|
+| Código core | 20% | 66% | 66% | 0,00 pp | Sem nova regra de combate consolidada. ATB e resolução preservados. |
+| Integração Unreal | 10% | 86% | 88% | 0,20 pp | Clássico acessível pelo Lab-Exp e sessão restaurada no editor. Falta conferir no pacote. |
+| Front / interface | 10% | 62% | 66% | 0,40 pp | Atlas com variantes e controles de câmera separados da formação. Falta aceite de leitura e toque. |
+| Hub / navegação | 7% | 73% | 75% | 0,14 pp | Panorama horizontal e retorno ao retrato confirmados. Flashes e engasgos em reteste. |
+| Arte 2D | 5% | 36% | 36% | 0,00 pp | Movimentos funcionais no aparelho. Acabamento da atuação e expressões adiado. |
+| Cenários 3D | 10% | 43% | 48% | 0,50 pp | Chuva global e escoamento verificados, vento mais perceptível nas três alas. Nuvens e materiais ainda em revisão. |
+| Personagens / rig / animação | 12% | 51% | 58% | 0,84 pp | A1 e correções específicas de quatro personagens aceitas. Faltam repouso, reaproveitamento dos movimentos e rig do chefe. |
+| VFX / cinematics / vídeo | 5% | 32% | 33% | 0,05 pp | Vitrine com enquadramento aprovado. Cadência do holograma ainda requer medição Android. |
+| Áudio / música | 5% | 13% | 15% | 0,10 pp | Controle de música e atenuação no impacto implementados. Audição e retomada pendentes no novo pacote. |
+| Conteúdo / tutorial | 5% | 46% | 46% | 0,00 pp | Fases 1-1 e 1-2 funcionais. Nós editáveis não equivalem às oito cenas autorais. |
+| Progressão / save | 5% | 57% | 57% | 0,00 pp | Persistência e selo único já computados na r13. Sem nova etapa de progressão validada. |
+| Mobile / otimização | 4% | 29% | 30% | 0,04 pp | Panorama e horários testados no virtual e no S23 Ultra. Reteste da P1 ainda necessário. |
+| QA integrado | 1% | 88% | 90% | 0,02 pp | Automação de poses, projeção e retorno. Comparações visuais dependem de referências aprovadas. |
+| Documentação | 1% | 95% | 96% | 0,01 pp | Aceites separados de pendências e fila consolidada. Conferência e atualização dos painéis automatizadas. |
+| **Demo** | **100%** | **55,72%** | **58,02%** | **2,30 pp** | Estimativa de maturidade. |
+
+A [P1](PRIORIDADE-1.md) entregou os ajustes locais. A [P2](PRIORIDADE-2.md) tem 0/13 frentes concluídas. O pacote r18 mantém sua identificação original.
+<!-- /LOBO:medicao -->
+
+## Critério de medição
+
+As notas são estimativas técnicas de maturidade da **primeira demo integrada**. Preservamos os 14 pesos da r13. O cálculo soma nota × peso por área e divide por 100. O avanço compara essa soma com a da r13 e inclui a evolução intermediária até a prévia local. As contribuições da tabela estão em pontos percentuais. Os avanços parciais não certificam o Android, o acabamento comercial nem a entrada em Alfa.
+
+A [base de notas](medicao.csv) registra os motivos da revisão. As [20 famílias](MAPA-FAMILIAS-E-PRIORIDADES.md) têm escopos sobrepostos. Não se somam aos 14 pesos. A contagem da fila e o total de commits também não dão pontos automáticos. O conteúdo dos volumes seguintes continua sem estimativa comercial fechada.
+
+[Estado e versão](ESTADO.md) · [Política](POLITICA-VERSIONAMENTO.md) · [Reprodução do cálculo](../../scripts/README.md#painéis-e-evidências)
+
+## Histórico da medição
+
+A identificação 0.5.56 da r18 mantém o arredondamento da r13. As notas abaixo retratam o estágio de cada entrega.
+
 **Medição de 10/12/2026 · r13.** A primeira demo integrada está em **55,72%**, aproximadamente **56%**, com faixa indicativa de **53% a 59%**. São **1,52 pontos percentuais** acima dos **54,20%** da r12 e **4,78 pontos percentuais** acima dos **50,94%** de 07/12. Em 04/12, a estimativa era de 48,06%.
 
 Os 14 pesos anteriores foram preservados. As notas estimam a maturidade da primeira demo. O escopo comercial completo ainda precisa ser fechado para receber uma porcentagem defensável. [Política de versionamento](POLITICA-VERSIONAMENTO.md) · [Rota Dourada](ROTA-DOURADA-BOLA-PERDIDA.md)
@@ -26,9 +62,9 @@ O cálculo soma as notas multiplicadas pelos pesos e divide o resultado por 100.
 
 **Rota Dourada.** Fases 1-1 e 1-2 aprovadas no Samsung Galaxy S23 Ultra. A validação física final da candidata continua aberta.
 
-## Onde testar
+## Onde testar a versão empacotada
 
-Use o EXE e o APK identificados no [Estado oficial do LOBO](ESTADO.md). A etiqueta 56 arredonda a medição acima.
+Use o EXE e o APK identificados no [Estado oficial do LOBO](ESTADO.md). A prévia atualizada da P1 é a do editor. A r18 continua sendo o pacote de referência.
 
 ## Pacotes anteriores e atalhos de desenvolvimento
 

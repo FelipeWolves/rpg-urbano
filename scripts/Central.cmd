@@ -13,9 +13,13 @@ echo 9. Conferir audio, videos e creditos
 echo V. Conferir artes, fontes e avisos
 echo E. Conferir entradas antes de compilar
 echo D. Conferir distribuicao
+echo P. Conferir paineis e progresso
+echo T. Conferir insumos dos testes da P1
 echo 0. Sair
-choice /c 123456789VED0 /n /m "Escolha uma opcao: "
-if errorlevel 13 exit /b 0
+choice /c 123456789VEDPT0 /n /m "Escolha uma opcao: "
+if errorlevel 15 exit /b 0
+if errorlevel 14 goto evidencias
+if errorlevel 13 goto paineis
 if errorlevel 12 goto distribuicao
 if errorlevel 11 goto entradas
 if errorlevel 10 goto visual
@@ -29,6 +33,12 @@ if errorlevel 3 goto referencia
 if errorlevel 2 goto avisos
 if not errorlevel 1 exit /b 1
 pwsh -NoProfile -File "%~dp0Central.ps1" Catalogo
+goto fim
+:paineis
+pwsh -NoProfile -File "%~dp0Central.ps1" Paineis
+goto fim
+:evidencias
+pwsh -NoProfile -File "%~dp0Central.ps1" Evidencias
 goto fim
 :distribuicao
 pwsh -NoProfile -File "%~dp0Central.ps1" Distribuicao

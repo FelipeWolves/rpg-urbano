@@ -1,0 +1,15 @@
+Area;Peso;R13;Progresso;Base
+Código core;20;66;66;Sem nova regra de combate consolidada. ATB e resolução preservados.
+Integração Unreal;10;86;88;Clássico acessível pelo Lab-Exp e sessão restaurada no editor. Falta conferir no pacote.
+Front / interface;10;62;66;Atlas com variantes e controles de câmera separados da formação. Falta aceite de leitura e toque.
+Hub / navegação;7;73;75;Panorama horizontal e retorno ao retrato confirmados. Flashes e engasgos em reteste.
+Arte 2D;5;36;36;Movimentos funcionais no aparelho. Acabamento da atuação e expressões adiado.
+Cenários 3D;10;43;48;Chuva global e escoamento verificados, vento mais perceptível nas três alas. Nuvens e materiais ainda em revisão.
+Personagens / rig / animação;12;51;58;A1 e correções específicas de quatro personagens aceitas. Faltam repouso, reaproveitamento dos movimentos e rig do chefe.
+VFX / cinematics / vídeo;5;32;33;Vitrine com enquadramento aprovado. Cadência do holograma ainda requer medição Android.
+Áudio / música;5;13;15;Controle de música e atenuação no impacto implementados. Audição e retomada pendentes no novo pacote.
+Conteúdo / tutorial;5;46;46;Fases 1-1 e 1-2 funcionais. Nós editáveis não equivalem às oito cenas autorais.
+Progressão / save;5;57;57;Persistência e selo único já computados na r13. Sem nova etapa de progressão validada.
+Mobile / otimização;4;29;30;Panorama e horários testados no virtual e no S23 Ultra. Reteste da P1 ainda necessário.
+QA integrado;1;88;90;Automação de poses, projeção e retorno. Comparações visuais dependem de referências aprovadas.
+Documentação;1;95;96;Aceites separados de pendências e fila consolidada. Conferência e atualização dos painéis automatizadas.

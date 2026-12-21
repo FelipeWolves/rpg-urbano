@@ -1,5 +1,12 @@
 # Histórico
 
+## 2026-12-21 — Prévia interna após a P1
+
+- Lab-Exp com Combate Clássico, quatro vistas, formação independente da câmera e verificações de seleção e retorno.
+- Atlas com correções de Jackky, Igor, Jovem Lobo e Gib. Vento com fases individuais para as seis árvores.
+- [Seis ajustes entregues e retestes](docs/projeto/PRIORIDADE-1.md). [P2 planejada](docs/projeto/PRIORIDADE-2.md) com 13 frentes.
+- Demo reestimada em 58,02% sobre os mesmos 14 pesos. Central com sincronização de painéis e triagem de evidências. Sem alteração dos pacotes r18 ou do estágio de candidata à Alfa.
+
 ## 2026-12-12 — Autoria dentro do jogo
 
 - O Hub e o mapa do conto dão acesso ao editor de fases. Os nós 03–10 aceitam publicação local e teste em batalha.

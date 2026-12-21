@@ -1,7 +1,21 @@
 # Fila técnica do LOBO por blocos
-> **20/12 · [Retorno do jogador e próxima fila](PRIORIDADE-1.md#retorno-do-jogador-e-próxima-fila).** Combate em validação local. Correções de deformação do Jackky aceitas. Giros e naturalidade das mãos ficam para acabamento posterior. Automação de compressão, folga e abertura da mão integrada. Igor Mestiço v02 com mãos livres e saudação aprovadas no Atlas. Revisar bolsos e preparar referência em alta qualidade em etapa posterior. Corrida no lugar do Jovem Lobo aprovada no Atlas. Ficam para depois a iluminação dele em batalha e a revisão dos movimentos dos personagens 2D. Nova corrida do Gib V2 aprovada pelo jogador. Vento ajustado nas três alas e conferido no editor em 21/12. O jogador confirmou que o vento está mais perceptível. Retestar no Android virtual e no S23 Ultra. Calibrar a força por horário e clima em etapa posterior.
 
-> **15/12 · [Prioridade 1](PRIORIDADE-1.md).** Ajustes do Atlas, Hub, vitrine, áudio e Lab-Exp em revisão local. 19 versões no início da P1 e 22 após o ajuste do Igor em 20/12. A r18 continua vigente. Aguardar autorização antes de gerar EXE ou APK. Os registros abaixo descrevem as rodadas anteriores.
+<!-- LOBO:resumo -->
+> **21/12/2026 · Demo estimada em [58,02%](PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
+> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **P2-01 · Escudos e efeitos**.
+<!-- /LOBO:resumo -->
+
+## Sequência vigente
+
+A [fila da P2](PRIORIDADE-2.md#fila-de-execução) define ordem, dependências e aceite. O [mapa de famílias](MAPA-FAMILIAS-E-PRIORIDADES.md) separa manutenção de implementação. Os [resultados da P1](PRIORIDADE-1.md#fechamento-da-implementação) não encerram testes de pacote.
+
+- **VIS / ESC / HAB / ENG / SIS / CIC** — começar pela leitura de escudos, habilidades e alvos, depois formações e equipamento.
+- **PvE / LAB-PVE / WAVE / SEQ / PAR / ART** — avançar do ataque do chefe aos resultados e frentes. Reusar os laboratórios aceitos.
+- **HUB / VIS / ENG / AMB** — manter o Terminal ilustrado. Calibração de vento por clima e horário reservada à etapa de acabamento.
+- **EXP / CIC / FUN / AUD** — conteúdo por cena, autoria e mixagem condicionados aos respectivos insumos.
+- **REG-IA** — conferir as duas entradas do Hub antes de novo pacote. Resultado experimental por versão e distribuição continuam separados.
+
+## Notas por rodada
 
 > **15/12 · [REG-IA-09T](../regulatorio/ORIGENS-ATLAS.md).** 17 vínculos técnicos conferidos e sete bases Blender preparadas. Ensaio interno registrado. Exigir acabamento humano documentado e revisão dos direitos de cada versão antes da distribuição.
 
@@ -52,12 +66,12 @@
 
 **Medição de 10/12/2026.** [Estimativa ponderada da demo: 55,72%](PROGRESSO-GERAL.md). Os contratos e IDs existentes seguem abaixo. A [direção da primeira sessão](DIRECAO-PRIMEIRA-SESSAO.md) governa a ordem de execução. Aceites históricos correspondem aos cortes indicados.
 
-## Ordem de implementação disponível
+## Recorte anterior da implementação
 
 | Bloco | Integrado na prévia Windows | Próxima implementação | Validação ou dependência |
 |---|---|---|---|
 | AUT-10 / AUT-11 / AUD | Sonhando em duas orientações. Chegada ao hub na r12 no EXE e no Android virtual | Revisar transições, volumes e emendas | Som, pulo e retorno no S23 Ultra. |
-| HUB / VIS | Hub 3D de entrada em retrato, grade retirada dos dois hubs e Terminal 2D nas duas rotas | [Seis frentes](../../entregas/07-cenarios3d-personagens-animacoes/Cenarios/2026-12-13_evolucao-visual-hub-3d.md) em ordem, com evidências em retrato e horizontal. HUB-MOB-01 para aproximação por toque. HUB-PC-01 a 03 para locomoção, vistas e minimapa. HUB-MOB-02 e 03 futuros. Manter o Terminal ilustrado. | Uma rodada final de EXE e APK via script. Apenas instalar no virtual. Aceite físico pelo usuário no S23 Ultra. Terminal 3D adiado. |
+| HUB / VIS | Hub 3D de entrada em retrato, grade retirada dos dois hubs e Terminal 2D nas duas rotas | [Seis frentes](../../entregas/07-cenarios3d-personagens-animacoes/Cenarios/2026-12-13_evolucao-visual-hub-3d.md) em ordem, com evidências em retrato e horizontal. HUB-MOB-01 para aproximação por toque. HUB-PC-01 a 03 para locomoção, vistas e minimapa. HUB-MOB-02 e 03 futuros. Manter o Terminal ilustrado. | Aguardar autorização para gerar pacotes ou instalar no virtual. Aceite físico pelo usuário no S23 Ultra. Terminal 3D adiado. |
 | EXP / CIC | 1-1 e 1-2 concluídas no celular pela rota de História | Desenvolver as próximas cenas do Volume 1 | Cenas 03–10 e recompensas autorais. |
 | SIS / ESC / CIC / AUT-09 | Persistência, selo equipado, 31 PV e item único aprovados na r13 | Evoluir apresentação do inventário e da progressão em recorte próprio | Economia definitiva e recompensas dos próximos encontros. |
 | VIS / AUT-13 / ART | Alvo e habilidade em duas interações no padrão. Atlas responsivo com troca de personagem. | Acabamento do Felipe por partes e uma A1 completa com pose, contato e retorno | A1 direta em retrato e paisagem verificada. Validar corpo inteiro e close, movimentos e orientação do elenco. |

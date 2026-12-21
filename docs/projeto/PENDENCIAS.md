@@ -1,7 +1,24 @@
 # Pendências por rota e necessidade
-> **20/12 · [Retorno do jogador e próxima fila](PRIORIDADE-1.md#retorno-do-jogador-e-próxima-fila).** Conferir a câmera, a identificação dos lados e a seleção de alvo no Clássico após a troca de visão. Jackky Smart com deformações corrigidas e aceitas pelo jogador. Para depois, revisar os giros, a naturalidade das mãos e a transição com o repouso. Mãos livres e saudação do Igor aprovadas. Acabamento dos bolsos e referência em alta qualidade adiados. Corrida no lugar do Jovem Lobo aprovada no Atlas. Ficam para depois a iluminação dele em batalha e a revisão dos movimentos dos personagens 2D. As animações 2D funcionam, mas o jogador considera o movimento artificial. Rever ritmo e articulação das partes do corpo para evitar a impressão de uma ilustração plana deformada. Aceite visual pendente. Corrida do Gib V2 aprovada no Atlas. Conferir separadamente o contato da mão esquerda em repouso. Vento ajustado nas três alas e conferido no editor em 21/12. O jogador confirmou que o vento está mais perceptível. Retestar no Android virtual e no S23 Ultra. Calibrar a força por horário e clima em etapa posterior.
 
-> **15/12 · [Prioridade 1](PRIORIDADE-1.md).** Ajustes do Atlas, Hub, vitrine, áudio e Lab-Exp em revisão local. 19 versões no início da P1 e 22 após o ajuste do Igor em 20/12. A r18 continua vigente. Aguardar autorização antes de gerar EXE ou APK. Os registros abaixo descrevem as rodadas anteriores.
+<!-- LOBO:resumo -->
+> **21/12/2026 · Demo estimada em [58,02%](PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
+> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **P2-01 · Escudos e efeitos**.
+<!-- /LOBO:resumo -->
+
+## Retestes da P1
+
+O [quadro de aceites](PRIORIDADE-1.md#fechamento-da-implementação) delimita o que já foi concluído. Repetir apenas o cenário afetado por mudança técnica ou ainda sem evidência no ambiente solicitado.
+
+| Ambiente | Concluído | Pendente |
+|---|---|---|
+| Editor Windows | Lab-Exp, quatro câmeras, Atlas e vento integrados. Enquadramento do chefe aprovado. | Aceite da composição final do Clássico, repouso do Gib e Jackky, referências de cor e persistência da vitrine em perfis diferentes. |
+| Pixel 7 virtual | Panorama, horários e A1 observados na r18. | No próximo pacote autorizado, repetir gesto lateral, vento, nuvens, custos do Atlas, Clássico, holograma e canais de áudio. |
+| Galaxy S23 Ultra | Rota Dourada, save e selo. Na r18, abertura, navegação, horários, chuva, escoamento e A1 confirmados. | Aceite final da r18 pelo jogador. Em outra rodada, testar a P1 empacotada, incluindo flashes, textura, toque, holograma e impacto. |
+| Controle interno | 14 avisos locais conferidos. | Rever as duas entradas de materiais do Hub e registrar decisões para 22 versões experimentais. Distribuição externa bloqueada. |
+
+[Detalhes adiados pelo jogador](PRIORIDADE-1.md#acabamento-posterior) · [Critérios da fila P2](PRIORIDADE-2.md#fila-de-execução)
+
+## Registros anteriores por rodada
 
 > **15/12 · [REG-IA-09T](../regulatorio/ORIGENS-ATLAS.md).** 17 vínculos técnicos conferidos e sete bases Blender preparadas. Ensaio interno registrado. Exigir acabamento humano documentado e revisão dos direitos de cada versão antes da distribuição.
 
@@ -42,7 +59,7 @@
 
 **15/12 · [REG-IA](../regulatorio/GOVERNANCA-IA.md).** Recuperação local e 16 caminhos conferidos no REG-IA-05. Pendentes direitos do logo, trilha spookloopable, documentação das transformações humanas e termos comerciais de geração.
 
-## Em aberto · 13/12/2026
+## Pendências em acompanhamento
 
 [Estado oficial do LOBO](ESTADO.md) · Candidata à Alfa
 
@@ -50,7 +67,7 @@
 - [ ] **HUB / AMB** — Investigar o breve engasgo na transição entre alas e os flashes brancos em deslizes normais ou rápidos perto das bordas.
 - [ ] **HUB / VIS** — [Vento nas três alas](PRIORIDADE-1.md#vento-nas-três-alas--2112) ajustado na prévia do editor. Confirmar intensidade, fluidez e Movimento Reduzido em Foco e Panorama no Android virtual e no S23 Ultra. Investigar separadamente a passagem irregular das nuvens no S23 Ultra.
 - [ ] **HUB / AMB · Acabamento posterior** — Calibrar a intensidade do vento por faixa de horário e condição do tempo, diferenciando tempo seco, chuva e tempestade.
-- [ ] **Atlas** — Aceite restrito à orientação frontal inicial. Permanecem abertos textura, deformação, contato entre mãos e roupa e validação automática conforme o reteste abaixo.
+- [ ] **Atlas** — Orientação frontal e ajustes específicos de Jackky, Igor, Jovem Lobo e Gib aprovados no escopo da P1. Retestar as texturas no Android, o repouso das mãos e a comparação com referências aprovadas.
 - [ ] **VIS / ENG** — Combate Clássico pelo Lab-Exp implementado na P1. Pendente no pacote e no aceite físico no S23 Ultra.
 
 
@@ -62,7 +79,15 @@
 - [ ] **HUB-MOB-02 e 03 · Futuro** — Avaliar panorama isométrico inicial das três alas e primeira pessoa no mirante com celular na mão. Fora do aceite deste ciclo.
 - [ ] **HUB / AMB** — Reavaliar nuvens na frente 4 e vento, engasgos e flashes nas transições na frente 5. Manter o aceite físico separado.
 
-## Personagens — revisão das fontes em 13/12/2026
+## Personagens · situação após a P1
+
+- [x] Retirar Piloto e Alado (Refino06) do catálogo do Atlas. Adulto e Jovem mantidos. Preservar os arquivos de origem.
+- [x] Integrar a verificação de malha deformada, contato e enquadramento no [controle da P1](../../scripts/unreal/Conferir-Atlas-P1.ps1). A comparação de imagens ainda depende de referências aprovadas.
+- [ ] Conferir pele, tecido e dedos no repouso, custo em aparelho e comportamento das transições. Não transformar possíveis contatos em defeitos confirmados sem inspeção.
+
+### Personagens — revisão das fontes em 13/12/2026
+
+A tabela e os relatos até a seção de retorno da r18 preservam os problemas de origem. Para o estado atual, usar o quadro de retestes acima.
 
 As fontes de Felipe, Gib, Igor, Jackky e Michel estão em [Personagens](../../entregas/07-cenarios3d-personagens-animacoes/Personagens/). A prévia Windows em retrato confirmou o carregamento do Jackky Smart, do Gib v02 e do Igor Mestiço v02. Os testes de toque, giro e textura nos Androids seguem abertos.
 
@@ -90,11 +115,13 @@ O arrasto horizontal do Atlas foi alinhado ao gesto. Os clipes de gesto e a corr
 | ART / VIS / AUT-13 · Gib v02 | O print mostra uma faixa de tecido esticada entre as mãos e sobre o tronco durante a corrida. Investigar se a deformação vem dos pesos, da pose ou de ambos. A alternância dos braços já é medida pelo script, mas o teste passou mesmo com esse defeito visual. | Amostrar o ciclo inteiro, incluindo as transições de entrada e saída. Medir estiramento de trechos da malha em relação à referência e cruzamentos entre braços, mãos, tronco e roupa. Guardar o quadro, o instante do clipe e a região que disparou o alerta. |
 | ART / VIS / AUT-13 · Igor Mestiço v02 e Jovem Lobo | Ambos exibem regiões de textura em blocos nos prints. Reproduzir na vitrine e investigar UV, material e amostragem. Incluir Gib v02 e Jackky Smart na cobertura de regressão de textura. | Além de verificar os vínculos, renderizar a cor base em enquadramento e resolução fixos e comparar com referências aprovadas. Repetir com o material e a iluminação da vitrine e validar a versão empacotada nos Androids. O relatório deve identificar a variante e registrar a captura divergente. |
 | ART / VIS / AUT-13 · Jackky Smart | Investigar mão, dedos, mangas e casaco que se atravessam ou parecem unidos durante os gestos. | Avaliar a malha deformada no repouso, nos dois gestos e na volta à pose inicial. Detectar penetração e deformação nas regiões anotadas, respeitando os contatos previstos entre mãos e roupa. Registrar o quadro e tratar interpenetração indevida como falha do teste. |
-| ART / VIS · Pilotos do Lobo | Remover posteriormente do Atlas as duas variantes piloto, com textura e sem textura, após as correções acima. Confirmar no catálogo quais entradas correspondem a esses dois pilotos antes da retirada. | Na etapa de remoção, conferir que as duas entradas saíram do Atlas e que as versões mantidas continuam acessíveis e abrem de frente. |
+| ART / VIS · Pilotos do Lobo | Solicitação de 13/12 concluída na P1. Piloto e Alado retirados apenas do catálogo. | Na etapa de remoção, conferir que as duas entradas saíram do Atlas e que as versões mantidas continuam acessíveis e abrem de frente. |
 
-A [verificação atual](../../scripts/unreal/Conferir-Atlas.ps1) cobre vínculos de materiais, escala e alcance de gestos e alternância entre braços e pernas. Captura comparativa de textura e inspeção da malha deformada entram na fila de ampliação da automação.
+A [verificação inicial de 13/12](../../scripts/unreal/Conferir-Atlas.ps1) cobre vínculos de materiais, escala e alcance de gestos e alternância entre braços e pernas. A rotina da P1 ampliou a cobertura com inspeção da malha deformada e comparação opcional de capturas.
 
 ## Retorno da r18 no Galaxy S23 Ultra
+
+Relatos da versão empacotada. A prévia posterior corrigiu o enquadramento e recebeu ajustes de vento, áudio, gestos, Atlas e Clássico. Estes relatos não reabrem implementações da P1.
 
 **Aceites.** Atualização e abertura, Panorama e navegação, horários, chuva e escoamento, A1 do Felipe adulto e deslize de livros em Compêndios. No recorte de A Bola Perdida, o jogador confirmou os movimentos 2D dos personagens, o save, o equipamento e a bola. As animações 2D passaram no teste funcional e seguem na fila de acabamento visual.
 
@@ -472,6 +499,8 @@ Esta decisão substitui a proposta inicial de10% do HP atual do protegido para o
 **Estado:** ESC-07 definido documentalmente para o comportamento comum. Exceções futuras precisam de contrato específico. Implementação e testes do caso comum concluídos em ESCUDO-PADRAO.md.
 
 ## 🟠 P2 — apresentação e contratos relacionados
+
+Recorte histórico de VIS e REG. A [fila consolidada](PRIORIDADE-2.md) separa conferências visuais de contratos já encerrados.
 
 As respostas ESC também encerram partes dos itens abaixo. **Definido**, **implementado/testado nativamente** e **aceito visualmente** são estados diferentes. Não pedir de novo decisões já registradas; pesquisar/testar apenas o restante.
 

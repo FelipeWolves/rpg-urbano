@@ -1,13 +1,54 @@
-# Prioridade 1 · Revisão de estabilidade de 15/12/2026
+# Prioridade 1 · Estabilidade
 
-Somente teste interno. A candidata r18 permanece igual. A nova geração de EXE e APK depende de permissão explícita. Não houve aceite físico desta revisão ou mudança de percentual.
+<!-- LOBO:resumo -->
+> **21/12/2026 · Demo estimada em [58,02%](PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
+> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **P2-01 · Escudos e efeitos**.
+<!-- /LOBO:resumo -->
+
+## Fechamento da implementação
+
+Os seis ajustes da fila de retorno chegaram à prévia do editor. O aceite refere-se ao aspecto observado pelo jogador. A validação da revisão em pacote continua aberta. A r18 não contém essas alterações. A versão das observações posteriores à r18 e o aparelho não foram informados em todos os casos.
+
+| ID | Frente da P1 | Entrega local | Evidência técnica | Aceite do jogador | Ainda verificar |
+|---|---|---|---|---|---|
+| P1-01 | Clássico | Concluída | Lab-Exp, ATB, abandono e retorno. 45 capturas, quatro vistas e retorno ao ponto em 3×3. | Funcionamento confirmado. | Composição final, alvo, transições, pausa, nova tentativa e toque no pacote. |
+| P1-02 | Jackky Smart | Concluída | 97 poses de concordância e 145 de reverência na revisão de malha. | Deformações observadas corrigidas. | Mão esquerda em repouso, material e custo do LOD0 no Android. |
+| P1-03 | Igor Mestiço v02 | Concluída | Pulso sobe 29,9 cm e retorna à pose inicial. | Mãos livres e saudação aprovadas. | Toque, textura e Movimento Reduzido no aparelho. |
+| P1-04 | Jovem Lobo | Concluída | Três ciclos sem deriva e margem projetada mínima de 17 px no quadro de 512 px. | Corrida no lugar aprovada no Atlas. | Textura, giro e enquadramento no pacote. |
+| P1-05 | Gib V2 | Concluída | 33 poses da corrida revisada sem alerta de contato. | Passada, mãos e braços aprovados na corrida. | Repouso da mão esquerda, transição e textura no aparelho. |
+| P1-06 | Vento | Concluída | 16 quadros no Windows, seis árvores com fases próprias, base fixa e Movimento Reduzido. | Vento mais perceptível confirmado. | Foco, Panorama e fluidez nos dois ambientes Android. |
+
+### Validações que continuam abertas
+
+- **Hub.** Comparar botões e gestos lentos e rápidos nas bordas. Verificar flashes, engasgos e passagem das nuvens no S23 Ultra. Repetir no Pixel 7 virtual como referência de desempenho.
+- **Vitrine.** Enquadramento do Kouryshuu aprovado. Verificar a persistência dos ajustes em perfis novos e existentes e a fluidez do holograma nos dois aparelhos. O campo de visão conferido no Windows foi 19°.
+- **Som.** Conferir música, efeito de impacto e retomada no ataque real em 0%, 50% e 100%. O aceite de áudio da Rota Dourada não cobre essa mixagem.
+- **Atlas.** Obter referências de cor aprovadas e revisar contatos em repouso. Manter os resultados por versão. A contagem de 275 poses corresponde ao ensaio anterior descrito abaixo.
+- **Versão e permissões.** Separar o aceite físico final da r18 no S23 Ultra do teste de uma futura compilação com P1. Conferir [entradas](../regulatorio/ENTRADAS.md) antes de empacotar. Nenhuma autorização de distribuição foi concedida.
+
+## Acabamento posterior
+
+| Frente | Detalhe adiado pelo jogador | Retomar com |
+|---|---|---|
+| Jackky | Giro de antebraços, pulsos, palmas, dedos e transição de volta ao repouso. | P2-08 |
+| Igor | Fechar a aparente abertura nos bolsos e preparar referência de alta qualidade. | P2-08 |
+| Jovem Lobo | Rever a iluminação sobre o modelo em batalha. | P2-08 |
+| História 2D | Refinar ritmo, expressão e articulação. O movimento ainda parece artificial. | P2-11 |
+| Ambiente | Calibrar a força por horário, tempo seco, chuva e tempestade. | P2-09 |
+| Interface | Legibilidade em telas pequenas e hierarquia dos indicadores. | P2-03 |
+
+## Triagem antes da P2
+
+No corte `cee2a4f`, a comparação dos insumos com as revisões de teste não encontrou alterações para Gib e vento. No Clássico mudou parte do elenco. Para Jackky e Igor mudaram código compartilhado e verificadores. Para o Jovem mudou o verificador. Tratar estes quatro resultados como triagem, sem invalidar automaticamente o aceite do jogador nem certificar o comportamento da nova combinação. Na próxima verificação integrada, reunir os três casos do Atlas na mesma execução. Conferir o Clássico com o elenco atualizado.
+
+## Evidências da implementação
 
 ## Atlas
 
 - O erro do Gib V2 vinha de pesos dos dedos em vértices do tronco e de influências cruzadas nas mangas. Jackky Smart tinha vértices do casaco sob influência dos dedos. Foram ajustados os pesos e a abertura dos braços no LOD0 e nos clipes correspondentes. A vitrine usa o LOD0 do Jackky para preservar o ajuste. Avaliar custo no Android.
 - O teste anterior dos ossos não media tecido. A nova rotina reconstrói a malha deformada com as poses da Unreal, compara comprimentos com o repouso e cruza as ilhas das mãos com triângulos dominados pelo corpo. O alerta inicial de estiramento é de 5 cm adicionais numa aresta. A triagem identifica clipe, instante, região e aresta. Não substitui revisão artística. Reanotar as regiões se houver retopologia.
 - Maior alongamento observado na corrida do Gib caiu de 71,38 para 3,55 cm. No Jackky o gesto de concordância passou de 10,32 para 4,33 cm e a reverência de 10,85 para 2,99 cm. Foram amostradas 33, 97 e 145 poses respectivamente. Sem alerta nos três clipes. Em repouso ainda foram detectados 83 pares de triângulos na mão esquerda do Gib e 22 na do Jackky. Verificar contato intencional, dedos, mangas, entrada e saída dos gestos. Pares de triângulos não equivalem ao número de defeitos.
-- Igor Mestiço e Jovem Lobo passaram a usar UV de alta precisão no primeiro nível, sem carregamento progressivo nem mipmaps na cor e limite de 2048 na preparação da textura. Monitorar memória e cintilação em movimento. Verificar quatro modelos com referências aprovadas e no pacote real. Orientação frontal é o único aceite visual anterior.
+- Igor Mestiço e Jovem Lobo passaram a usar UV de alta precisão no primeiro nível, sem carregamento progressivo nem mipmaps na cor e limite de 2048 na preparação da textura. Monitorar memória e cintilação em movimento. Verificar quatro modelos com referências aprovadas e no pacote real. O aceite de 13/12 cobria somente a orientação frontal. Os aceites posteriores constam no quadro de fechamento.
 - Saíram apenas do catálogo do Atlas as entradas Piloto e Alado (Refino06). Adulto e Jovem permanecem. As fontes e os recursos históricos continuam preservados.
 - Em 20/12, a rodada passou de 19 para 22 versões em ensaio interno com a nova malha, o esqueleto e a saudação do Igor. As duas entradas adicionais do Jovem Lobo estão incluídas. As 17 da conferência de origem anterior permanecem como recorte específico. As alterações de pesos foram feitas nos recursos da Unreal. Reimportar os FBX originais sem transferir os ajustes pode desfazê-los. Registrar o resultado individual e encerrar a ficha só após decidir o destino de cada versão. Distribuição bloqueada.
 
@@ -28,7 +69,7 @@ O Atlas passou na verificação do catálogo de nove malhas e da referência HD,
 
 Aceites de 15/12 para a situação observada pelo jogador. Aparelho e versão não informados. Kouryshuu teve o enquadramento aprovado. O combate Clássico funcionou. A corrida do Gib V2 não apresentou deformação visível no teste. Continuam separados o aceite da postura, a persistência do enquadramento entre aparelhos, o holograma e o áudio.
 
-Em 19/12 os itens 1 e 2 chegaram à prévia local. Os itens 3 a 6 aguardam execução.
+O recorte iniciado em 19/12 foi concluído na prévia local. Os registros abaixo detalham cada ajuste.
 
 1. **ENG / VIS · Combate Clássico.** Na lateral e na diagonal Noroeste do treino interno no Lab-Exp, Felipe, Gib e Igor ficam à direita (marcas em V ciano) contra Michel, Jackky e Jovem Lobo à esquerda (losangos vermelhos). Os marcadores acompanham os times em todas as perspectivas. Mantém IDs e regras do encontro de referência. Gib usa a pose estática do Atlas neste treino porque não ficou visível com o clipe de repouso. O Jovem Lobo também usa pose estática. O botão de câmera e a tecla C percorrem Lateral → Noroeste → Frente → Nordeste → Lateral. Frente olha de trás da equipe para os adversários. A entrada aleatória escolhe Lateral ou Noroeste para preservar os lados na seleção de comandos. A formação usa os mesmos pontos dos pés em retrato e paisagem. A equipe fica centralizada em um eixo, com recuo de 20 cm entre [F] e [R] no treino e orientação de repouso comum por lado. A câmera produz a diagonal e reserva espaço para o painel. As quatro vistas usam lente de 23° e distâncias adaptadas a duelo, treino, grupo cheio e chefe. O fundo acompanha a distância da câmera. A troca de tela não recria a formação. O avanço do treino é visual e retorna ao ponto de repouso. Para fixar a vista inicial, use `-ClassicCamera=Lateral|Noroeste|Frente|Nordeste`. `Diagonal` equivale a `Noroeste` e `Auto` usa Noroeste na interface empilhada e Lateral na horizontal. A automação com `-Visoes` verifica seis modelos renderizados nas quatro perspectivas e seus lados na lateral e em Noroeste. A prévia registra a seleção, o avanço e o retorno em 3×3, além de duelo, 4×4, 5×5 e chefe nas duas vistas iniciais. A opção `-RetratoAlto` acrescenta 360×772. Conferir manualmente silhuetas, transições, toque e área útil do aparelho. A entrada implementada na P1 ainda requer pacote e aceite físico no S23 Ultra.
 2. **Atlas · Jackky Smart.** Em 20/12, o jogador confirmou no Atlas que as deformações observadas foram corrigidas. Aceite visual restrito à correção da malha. Em etapa posterior, revisar o giro dos antebraços e pulsos, a orientação das palmas e a articulação dos dedos ao estender e recolher as mãos. Suavizar também a transição entre repouso e gesto.

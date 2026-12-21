@@ -1,7 +1,19 @@
 # Estado oficial do LOBO
-> **15/12 · [Retorno do jogador e próxima fila](PRIORIDADE-1.md#retorno-do-jogador-e-próxima-fila).** Jogador aprovou o enquadramento do Kouryshuu e confirmou o funcionamento do Clássico. Gib V2 correu sem deformação aparente. Postura e câmera em revisão.
 
-> **15/12 · [Prioridade 1](PRIORIDADE-1.md).** Ajustes do Atlas, Hub, vitrine, áudio e Lab-Exp em revisão local. 19 versões no início da P1 e 22 após o ajuste do Igor em 20/12. A r18 continua vigente. Aguardar autorização antes de gerar EXE ou APK. Os registros abaixo descrevem as rodadas anteriores.
+<!-- LOBO:resumo -->
+> **21/12/2026 · Demo estimada em [58,02%](PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
+> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **P2-01 · Escudos e efeitos**.
+<!-- /LOBO:resumo -->
+
+## Revisão local de 21/12/2026
+
+- **Prévia do editor** até `cee2a4f`. Clássico pelo Lab-Exp, quatro ajustes de personagens e vento nas três alas integrados. Escopo de cada aceite no [fechamento da P1](PRIORIDADE-1.md#fechamento-da-implementação).
+- **Pacote vigente** `0.5.56-alfa-candidata-panorama-horizontal-e-noites-do-hub` · Android versionCode 18. Sem novo EXE ou APK. A passagem à Alfa depende da validação física final da r18 pelo jogador no Samsung Galaxy S23 Ultra.
+- **Rota Dourada** 1-1 e 1-2 aprovadas, com reabertura, 31 PV máximos e apenas um Selo da Tempestade equipado. Preservar o resultado da r13.
+- **Para o próximo pacote** conferir dois materiais do Hub na [REG-IA-09](../regulatorio/ENTRADAS.md). Registro interno de 302 entradas, 22 experimentais aguardando decisão e duas revisões de entrada. Distribuição externa bloqueada. Aguardar autorização antes de gerar qualquer pacote.
+- **Próximo ciclo** acompanhar as [20 famílias](MAPA-FAMILIAS-E-PRIORIDADES.md) e as [pendências por ambiente](PENDENCIAS.md). A P2 começa pelo que o jogador consegue observar em combate. Nenhuma frente foi iniciada nesta revisão.
+
+## Referências regulatórias e pacote de 13/12 a 20/12
 
 > **15/12 · [REG-IA-10](../regulatorio/DISTRIBUICAO.md).** Revisão por loja concluída. Distribuição bloqueada. Antes de enviar a terceiros, excluir experimentais, verificar direitos e registrar aprovação do pacote e do canal.
 
@@ -33,7 +45,7 @@
 **13/12/2026 · Candidata à Alfa**
 
 - **Versão vigente** — `0.5.56-alfa-candidata-panorama-horizontal-e-noites-do-hub` · **r18** · Android **versionCode 18**. EXE e APK gerados. O manifesto local fica em `build/versoes/LOBO-0.5.56-alfa-candidata-panorama-horizontal-e-noites-do-hub/build.json`.
-- **Demo integrada** — **55,72%** nos [14 blocos ponderados](PROGRESSO-GERAL.md). O 56 no nome da versão é o arredondamento da medição da r13. Não houve nova pontuação.
+- **Demo na data da r18** — **55,72%** nos [14 blocos ponderados](PROGRESSO-GERAL.md). O 56 no nome da versão é o arredondamento da medição da r13. Não houve nova pontuação.
 - **Aparelho físico confirmado** — Samsung Galaxy S23 Ultra. O Pixel 7 virtual é um ambiente separado.
 - **[Rota Dourada](ROTA-DOURADA-BOLA-PERDIDA.md)** — 1-1 e 1-2 funcionalmente aprovadas, incluindo persistência após reabertura, Selo da Tempestade único e equipado e retorno com 31 PV máximos.
 - **Decisão em aberto** — a promoção à Alfa depende da validação física final da r18 pelo usuário no S23 Ultra. Os [aceites parciais e defeitos](PENDENCIAS.md) continuam registrados por área.
@@ -42,7 +54,7 @@
 
 No Android, o Hub abre em retrato. Panorama pede paisagem, inclusive em Opções. Focar uma área ou entrar num destino restaura o retrato. O iOS permanece em retrato.
 
-Panorama e os três horários noturnos (noite clara, com chuva e com tempestade) foram aprovados. A [próxima revisão visual](../../entregas/07-cenarios3d-personagens-animacoes/Cenarios/2026-12-13_evolucao-visual-hub-3d.md) parte do [inventário 3D](../../entregas/07-cenarios3d-personagens-animacoes/README.md) já integrado. Fluidez, flashes, vento e nuvens seguem em investigação.
+Panorama e os três horários noturnos (noite clara, com chuva e com tempestade) foram aprovados. A [próxima revisão visual](../../entregas/07-cenarios3d-personagens-animacoes/Cenarios/2026-12-13_evolucao-visual-hub-3d.md) parte do [inventário 3D](../../entregas/07-cenarios3d-personagens-animacoes/README.md) já integrado. Fluidez, flashes e nuvens seguem em investigação. O jogador confirmou a melhora do vento na prévia. Repetir no Android.
 
 ## Histórico de rodadas
 

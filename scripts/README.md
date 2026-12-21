@@ -2,6 +2,21 @@
 
 Para uma conferência local, abra **[Central.cmd](Central.cmd)** no Windows. O menu oferece catálogo, verificação de avisos e controle histórico da r18. Nenhuma dessas opções escreve relatórios. A terceira exige o inventário local original e serve apenas para conferir a referência. Use PowerShell 7.3 ou superior.
 
+## Painéis e evidências
+
+PowerShell 7.3+ na raiz. As opções **P** e **T** de [Central.cmd](Central.cmd) fazem somente consultas. Não abrem o editor nem geram pacotes.
+
+```powershell
+pwsh -NoProfile -File scripts/Central.ps1 Evidencias
+pwsh -NoProfile -File scripts/Central.ps1 Paineis
+pwsh -NoProfile -File scripts/Central.ps1 Paineis -Gravar
+```
+
+1. **Evidencias** chama [Conferir-Evidencias](projeto/Conferir-Evidencias.ps1). Compara pelo Git os caminhos monitorados de cada ensaio com o commit registrado, incluindo arquivos locais novos não ignorados. Retorno 0 indica insumos iguais nesse recorte. Retorno 2 indica diferença ou histórico ausente. Revisar a lista e agrupar cenários que usam a mesma execução. Uma mudança de script pode exigir só revisão do critério. Não atualizar a referência até registrar o novo ensaio. O controle não cobre arquivos ignorados, aparelho, compilador nem todas as dependências. Repetir se esses fatores mudarem. O resultado não é um teste do jogo.
+2. Atualizar somente as fontes pertinentes. [Ciclo](../docs/projeto/ciclo.json) identifica a data documental, o commit técnico e a candidata. [Medição](../docs/projeto/medicao.csv) contém as 14 notas editoriais com motivo. Manter pesos, ordem e base r13. Registrar evidência e aceite em [P1](../docs/projeto/PRIORIDADE-1.md), andamento e dependência em [P2](../docs/projeto/PRIORIDADE-2.md) e estado das 20 [famílias](../docs/projeto/MAPA-FAMILIAS-E-PRIORIDADES.md). Evitar barras verticais dentro das células.
+3. **Paineis** chama [Atualizar-Paineis](projeto/Atualizar-Paineis.ps1). Confere tabelas e pesos, calcula o avanço e lista saídas divergentes (2). Com `-Gravar`, atualiza somente trechos entre marcadores LOBO, os dois JSON e o CSV de progresso em `docs/relatorios/atuais`. Os originais de novembro estão em [histórico](../docs/relatorios/historico/2026-11/). Repetir a consulta deve resultar em 0 alterações. Revisar o diff. O script não atribui notas, aceite, permissão ou mudança de versão.
+4. Ambas as rotinas devolvem 1 em caso de erro. Não usar `-Gravar` com Evidencias. A verificação de entradas e o [commit econômico](git/Commit.ps1) continuam separados.
+
 ## Prioridade 1
 
 PowerShell 7.3+ na raiz. Executar uma rotina de cada vez e com o módulo do Editor atualizado. Nenhuma gera pacote ou envia arquivos.

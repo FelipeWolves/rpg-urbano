@@ -1,8 +1,36 @@
 # Mapa de famílias e prioridades
 
-[Estado oficial do LOBO](ESTADO.md) · [Pendências e aceites](PENDENCIAS.md). Os percentuais por família têm escopos sobrepostos. A medição consolidada usa somente os 14 blocos do painel da demo.
+<!-- LOBO:resumo -->
+> **21/12/2026 · Demo estimada em [58,02%](PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
+> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **P2-01 · Escudos e efeitos**.
+<!-- /LOBO:resumo -->
 
-A [fila técnica por blocos](2026-11-29_fila-tecnica-por-blocos_v01.md) é a referência atual. A ordem e o estado de cada bloco estão na fila técnica. Consulte cada bloco para ver tarefas disponíveis, aceites e dependências. Abaixo ficam os registros anteriores.
+## Situação por família
+
+As famílias compartilham trabalho. A numeração aponta para a fila da P2. Somente as 14 áreas de [Progresso geral](PROGRESSO-GERAL.md) compõem a estimativa da demo.
+
+| Sigla | Família | Entregue ou preservado | Próxima conferência ou entrega |
+|---|---|---|---|
+| VIS | Visual e interação | Quatro vistas, marcadores e orientação frontal. | P2-01 a 03. Escudos, alvos e leitura no aparelho. |
+| ENG | Integração Unreal | Lab-Exp acessível, sessão restaurada no editor. | P1 em pacote. P2-03, 10 e 12. |
+| HUB | Navegação | Panorama, horários e vento mais perceptível. | Flashes, nuvens e gesto rápido. P2-09 e 10. |
+| PvE | Encontros e chefes | Elemental repetível e enquadramento do dragão aprovado. | Holograma e som. P2-05 e 06. |
+| WAVE | Ondas | Coordenador e laboratório disponíveis. | P2-06, transição e resultados. |
+| CIC | Ciclo e persistência | Duas fases, selo único e retorno com 31 PV máximos aprovados. | P2-04 e 11, manter o save. |
+| HAB | Habilidades | A1 de Felipe confirmada. | P2-02, consulta, passivas e recargas. |
+| SIS | Sistemas | Contratos e recompensa do piloto integrados. | P2-04, efeito no inventário. |
+| ESC | Escudos | Regras Standard e Silver preservadas. | P2-01, camadas, leitura e duração. |
+| REG | Regras de combate | Contratos comuns de defesa e resolução já fechados. | Manutenção sob demanda, sem reabrir por motivo visual. |
+| SEQ | Equipes sequenciais | Laboratório de equipe aceito no recorte anterior. | P2-07, equipe ativa e troca. |
+| PAR | Frentes locais | Três frentes testadas pelo jogador. | P2-07, alcance e PV global. |
+| ART | Arte e animação | Quatro correções do Atlas com aceites específicos. | Repouso e texturas. P2-05, 08 e 11. |
+| AUD | Áudio | Som da rota aprovado, ajustes de impacto no editor. | Reteste do chefe e P2-13. |
+| EXP | Campanha | 1-1 e 1-2 concluídas e retomadas. | P2-11, conteúdo autoral de 03 a 10. |
+| AMB | Ambiente e ferramentas | r18 testada parcialmente. Evidência local de vento. | Aceite da r18 e reteste da P1 separados. |
+| COM | Motor de combate | Resolução independente da câmera. | Manutenção por alteração de regra. |
+| TIME | Tempo e recargas | ATB verificado no editor. | Regressão por mudança de tempo ou interação. |
+| RES | Resolução causal | R04 preservado. | Manutenção por alteração de causalidade. |
+| FUN | Fundação e organização | Edição local e reabertura automatizadas no Windows. | P2-12, ampliar catálogo e validar autoria manual. |
 
 ## Histórico e referências
 

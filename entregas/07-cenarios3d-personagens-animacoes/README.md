@@ -1,4 +1,6 @@
 # Cenários 3D, personagens e animações
+
+**21/12 · [Aceites da P1](../../docs/projeto/PRIORIDADE-1.md#fechamento-da-implementação).** Jackky, Igor, Jovem Lobo e Gib tiveram os ajustes específicos aprovados. A visibilidade do vento melhorou. Preservar as fontes e os ajustes da Unreal antes de qualquer reimportação. [Acabamentos adiados](../../docs/projeto/PRIORIDADE-1.md#acabamento-posterior) e [materiais a revisar](../../docs/regulatorio/ENTRADAS.md). O [planejamento da P2](../../docs/projeto/PRIORIDADE-2.md) inclui o rig do dragão, compatibilidade dos movimentos e evolução do Hub.
 > **15/12 · [REG-IA-09T](../../docs/regulatorio/ORIGENS-ATLAS.md).** 17 vínculos técnicos conferidos e sete bases Blender preparadas. Ensaio interno registrado. Exigir acabamento humano documentado e revisão dos direitos de cada versão antes da distribuição.
 
 

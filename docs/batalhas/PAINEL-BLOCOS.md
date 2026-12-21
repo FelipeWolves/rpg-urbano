@@ -1,3 +1,10 @@
+<!-- LOBO:resumo -->
+> **21/12/2026 · Demo estimada em [58,02%](../projeto/PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
+> [P1](../projeto/PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](../projeto/PRIORIDADE-2.md) com 0/13 concluídas. **P2-01 · Escudos e efeitos**.
+<!-- /LOBO:resumo -->
+
+Consulte o [mapa de famílias](../projeto/MAPA-FAMILIAS-E-PRIORIDADES.md) e a [fila técnica](../projeto/2026-11-29_fila-tecnica-por-blocos_v01.md). As etiquetas de prioridade dos estudos anteriores se referem àqueles contratos. O aceite visual e as extensões de combate seguem separados.
+
 > **15/12 · [REG-IA-10](../regulatorio/DISTRIBUICAO.md).** Revisão por loja concluída. Distribuição bloqueada. Antes de enviar a terceiros, excluir experimentais, verificar direitos e registrar aprovação do pacote e do canal.
 
 > **15/12 · [REG-IA-09](../regulatorio/ENTRADAS.md).** REG · 17 experimentais elegíveis para ensaio interno. Sem alteração de combate ou aceite visual.

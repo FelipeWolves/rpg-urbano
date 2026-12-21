@@ -2,7 +2,7 @@
 
 [Estado oficial do LOBO](ESTADO.md) · [Pendências e aceites](PENDENCIAS.md)
 
-**Escopo aprovado.** O Volume 1 é a fatia vertical inicial. Os Volumes 2 a 4 entram em ondas posteriores, após estabilizar o ciclo principal. A estimativa de referência para a demo integrada é **55,72%**, revisada em 10/12. O recorte 1-1/1-2 da **Rota Dourada está funcionalmente fechado na r13**, com aceite do jogador no celular. O usuário confirmou o Samsung Galaxy S23 Ultra como aparelho do aceite físico da r13.
+**Escopo aprovado.** O Volume 1 é a fatia vertical inicial. Os Volumes 2 a 4 entram em ondas posteriores, após estabilizar o ciclo principal. A [medição vigente da demo](PROGRESSO-GERAL.md) preserva os 55,72% de 10/12 como base de comparação. O recorte 1-1/1-2 da **Rota Dourada está funcionalmente fechado na r13**, com aceite do jogador no celular. O usuário confirmou o Samsung Galaxy S23 Ultra como aparelho do aceite físico da r13.
 
 ## Percurso e evidências
 

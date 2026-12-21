@@ -4,6 +4,10 @@
 
 ## Situação atual
 
+**21/12/2026 · Prévia local em `cee2a4f`.** A Central conferiu 14 referências de avisos e 302 entradas. Há 22 versões experimentais aguardando registro de resultado e decisão individual e duas entradas com revisão pendente. Verificar a origem e a alteração dos materiais `Content/Hub/SceneArt/M_HubArvoreCasca.uasset` e `Content/Hub/SceneArt/M_HubArvoreFolhas.uasset` por caminho e SHA-256 antes da próxima compilação. O aceite visual do vento não resolve a revisão. Após registrar a decisão, repetir `pwsh -NoProfile -File scripts/Central.ps1 Entradas`. Distribuição externa bloqueada.
+
+## Referência de 15/12/2026
+
 [Conferência do Atlas](ORIGENS-ATLAS.md) · 12 importações e cinco referências internas na rodada original. Em 20/12, 14 importações e seis referências conferidas. Bases de edição disponíveis. O autor confirmou inspeção sem edição manual salva. A revisão posterior registrou o ensaio interno das 17 versões. A revisão criativa permanece aberta para distribuição.
 
 A simulação conferiu 299 arquivos em Content e 14 avisos. O controle REG-IA-09-20261215-165158-626 encontrou zero impedimentos de entrada e 17 versões em teste interno aguardando resultado. A nova rodada não reaproveita aceites funcionais anteriores. A r18 já gerada continua disponível para testes. A verificação não altera a estimativa de progresso nem concede aceite de publicação.

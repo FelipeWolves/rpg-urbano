@@ -1,6 +1,13 @@
 # Fila de desenvolvimento independente
 
-[Estado oficial do LOBO](ESTADO.md) · [Pendências e aceites](PENDENCIAS.md). Priorizar as [seis frentes do Hub](../../entregas/07-cenarios3d-personagens-animacoes/Cenarios/2026-12-13_evolucao-visual-hub-3d.md) com o mapa editável, Felipe 3D e o kit urbano existentes. A A1 do Felipe foi aprovada na r18.
+<!-- LOBO:resumo -->
+> **21/12/2026 · Demo estimada em [58,02%](PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
+> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **P2-01 · Escudos e efeitos**.
+<!-- /LOBO:resumo -->
+
+Antes de abrir cada item, conferir o [quadro técnico](2026-11-29_fila-tecnica-por-blocos_v01.md). As quatro primeiras frentes usam dados e regras já disponíveis. Em paralelo, o jogador pode preparar as cenas 03–10 e recompensas. Registrar bloqueios na P2. Os planos datados abaixo conservam o contexto da época.
+
+[Estado oficial do LOBO](ESTADO.md) · [Pendências e aceites](PENDENCIAS.md). Na P2-09, retomar as [seis frentes do Hub](../../entregas/07-cenarios3d-personagens-animacoes/Cenarios/2026-12-13_evolucao-visual-hub-3d.md) com o mapa editável, Felipe 3D e o kit urbano existentes. A A1 do Felipe foi aprovada na r18.
 
 **10/12/2026.** A [fila técnica por blocos](2026-11-29_fila-tecnica-por-blocos_v01.md) é a referência para implementação e aceites. A [direção da primeira sessão](DIRECAO-PRIMEIRA-SESSAO.md) registra o que as referências mudaram no projeto.
 

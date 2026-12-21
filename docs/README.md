@@ -1,5 +1,12 @@
 # Documentação — índice vigente
 
+<!-- LOBO:resumo -->
+> **21/12/2026 · Demo estimada em [58,02%](projeto/PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
+> [P1](projeto/PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](projeto/PRIORIDADE-2.md) com 0/13 concluídas. **P2-01 · Escudos e efeitos**.
+<!-- /LOBO:resumo -->
+
+Comece pelo [estado oficial](projeto/ESTADO.md), [painel de áreas](projeto/PROGRESSO-GERAL.md), [famílias](projeto/MAPA-FAMILIAS-E-PRIORIDADES.md), [tarefas](projeto/TAREFAS.md) e [automações](../scripts/README.md). Os registros abaixo descrevem suas versões de origem.
+
 A [candidata r15](projeto/VALIDACAO-ALFA-R15-2026-12-11.md) inclui chuva e drenagem nas três alas e no panorama. APK e EXE foram gerados da mesma revisão.
 
 A [candidata à Alfa r14](projeto/VALIDACAO-ALFA-R14-2026-12-11.md) reúne o EXE Windows e o APK Android da mesma revisão, com chuva em 3D, vento e folhas na praça.

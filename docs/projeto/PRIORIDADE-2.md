@@ -1,0 +1,39 @@
+# Prioridade 2 · Experiência de jogo
+
+<!-- LOBO:resumo -->
+> **21/12/2026 · Demo estimada em [58,02%](PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
+> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **P2-01 · Escudos e efeitos**.
+<!-- /LOBO:resumo -->
+
+## Como iniciar
+
+Abrir uma frente por vez, começando por **P2-01**. Registrar o cenário reproduzível e reaproveitar a evidência válida antes de desenvolver. Se a funcionalidade já existe, verificar a apresentação e corrigir apenas as lacunas. Ao depender de material externo, registrar o bloqueio e avançar para a próxima frente independente. As siglas indicam os responsáveis técnicos, não percentuais adicionais.
+
+A fila abaixo é a fonte da ordem de execução. Cada linha exige evidência vinculada à versão, formato de tela e ambiente. Estados permitidos em ordem de trabalho são `Planejado`, `Em curso`, `Em validação` e `Concluído`. Usar `Bloqueado` quando houver impedimento real. Só marcar conclusão com o critério atendido e uma referência na última coluna. Registrar separadamente aceite do jogador e verificação técnica.
+
+## Fila de execução
+
+| ID | Bloco | Entrega | Estado | Esforço | Dependência ou limite | Critério de aceite | Evidência da P2 |
+|---|---|---|---|---|---|---|---|
+| P2-01 | VIS / ESC | Escudos e efeitos | Planejado | Médio | Reusar Standard e Silver e o painel existente. Não mudar fórmulas. | Aplicar, consumir, renovar e expirar. Conferir camadas, duração, valores, ícone em zero e leitura em retrato e paisagem. | — |
+| P2-02 | VIS / HAB | Habilidades e alvos | Planejado | Médio | Aproveitar a inspeção da P2-01 e os kits atuais. | Conferir passivas, recargas, silêncio, troca de alvo, recusa de alvo inválido e consulta sem disparo. No Padrão preservar a ação direta. | — |
+| P2-03 | VIS / ENG | Formações e acessibilidade | Planejado | Médio | Partir das quatro vistas e pontos fixos da P1. | Conferir duelo, grupo cheio e chefe, aliados, inimigos e alvo sem cortes. Testar áreas seguras, toque de 48×48 dp, contraste e Movimento Reduzido. | — |
+| P2-04 | SIS / CIC | Inventário, equipamento e progressão | Planejado | Grande | Usar o Selo da Tempestade e o save atual. A economia final depende de definição. | Mostrar origem e efeito, equipar e remover. Reabrir com 31 PV máximos quando equipado e um único selo após repetir 1-2. | — |
+| P2-05 | PvE / ART | Primeiro ataque do Kouryshuu | Planejado | Grande | Conferir fonte editável e permissão de ensaio. Preservar a vitrine aprovada. | Articular cabeça, asas e cauda. Mostrar preparação, contato e retorno ao repouso sem alterar o instante de resolução do golpe. | — |
+| P2-06 | LAB-PVE / WAVE | Ondas, resultados e recompensas | Planejado | Médio | Laboratórios 01–06 existentes. Usar dados de teste até definir recompensas finais. | Conferir transições, contadores, 12 ações do chefe, resultado, recibo sem duplicação e retorno ao Terminal. | — |
+| P2-07 | SEQ / PAR | Equipes e frentes | Planejado | Grande | Reusar Ritual, equipes e três frentes locais já testadas. Fazer SEQ antes de PAR. | Identificar equipe ativa, troca, frente escolhida, PV global, efeito local ou global e resultado. Preservar os contadores. | — |
+| P2-08 | ART / AUT-13 | Movimentos compartilhados e personagens | Planejado | Grande | Mapear esqueletos compatíveis e preservar ajustes na reimportação. | Ensaiar corrida em outro rig, verificar pés, pulsos, roupa, apoio, retorno e enquadramento. Registrar exceções por personagem. | — |
+| P2-09 | HUB / VIS | Cidade, materiais e iluminação | Planejado | Muito grande | Seguir as seis frentes do Hub com os recursos existentes. Manter Terminal 2D. | Comparar arquitetura, profundidade, materiais, cor, vida urbana e sinalização em Foco e Panorama, de dia e à noite. Medir fluidez por perfil. | — |
+| P2-10 | HUB / ENG | Exploração e câmeras | Planejado | Muito grande | HUB-MOB-01 e HUB-PC-01 a 03. Panorama inicial elevado e mirante móvel ficam para o futuro. | Testar aproximação suave por toque, exploração com Felipe no PC, vistas manuais, minimapa, seleção e retorno sem perder o destino. | — |
+| P2-11 | EXP / CIC | A Bola Perdida, cenas 03–10 | Planejado | Por cena | O jogador define roteiro, nós, artes e recompensas por cena. Publicação de teste não fecha conteúdo autoral. | Conferir diálogo, entrada por toque, batalha quando prevista, conclusão, desbloqueio e retomada após reabrir sem regredir 1-1 e 1-2. | — |
+| P2-12 | FUN / ENG | Editores de fases, personagens e chefes | Planejado | Grande | Aproveitar o ciclo local de edição já testado. Definir o catálogo a ampliar. | Editar, validar, salvar, reabrir e testar equipe e fase. Separar rascunho local da configuração comum da vitrine. | — |
+| P2-13 | AUD / AUT-10 / AUT-11 | Abertura e mixagem | Planejado | Médio | Aproveitar vídeos e sons locais. Conferir direitos antes da distribuição. | Verificar emendas, pulo, retorno, pausa, canais em 0/50/100%, impactos e retomada sem salto de volume nos dois formatos. | — |
+
+## Evidências e limites
+
+- Para P2-01 a 03, comparar o [painel de combate](../batalhas/PAINEL-BLOCOS.md) e as evidências de [câmera da P1](PRIORIDADE-1.md#evidência-de-câmera--1912). REG-01 a 03 são contratos relacionados. Reabrir somente diante de divergência reproduzida ou mudança aprovada.
+- Para P2-04 a 08, preservar o [percurso aprovado](ROTA-DOURADA-BOLA-PERDIDA.md), o [enquadramento do chefe](VITRINE_CHEFES.md) e os [ensaios internos](../regulatorio/ENTRADAS.md). Nenhum resultado de laboratório concede recompensa real automaticamente.
+- Para P2-09 a 13, consultar a [diretriz urbana](../../entregas/07-cenarios3d-personagens-animacoes/Cenarios/2026-12-13_evolucao-visual-hub-3d.md), os [recebíveis](../../entregas/NECESSIDADES-ATUAIS.md) e o [editor](EDITOR-FASES-UNREAL.md).
+- Os [detalhes adiados da P1](PRIORIDADE-1.md#acabamento-posterior) permanecem separados. O responsável decide o recorte ao abrir a frente correspondente. Nova geração de EXE ou APK e gastos no Tripo dependem de autorização prévia.
+
+[Automações](../../scripts/README.md) · [Pendências](PENDENCIAS.md) · [Estado](ESTADO.md)

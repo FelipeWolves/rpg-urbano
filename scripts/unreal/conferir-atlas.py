@@ -54,15 +54,56 @@ def check_jackky():
 def check_gib():
     mesh, (clip,) = mesh_and_clips("GibV02", "SK_GibV02", ["GibV02/AN_GibV02_Run"])
     pares = []
-    for pose in sample(mesh, clip, 33):
+    wrists = {"left": [], "right": []}
+    elbows = {"left": [], "right": []}
+    shoulders = []
+    knees = {"left": [], "right": []}
+    supports = {"left": [], "right": []}
+    endpoints = []
+    for index, pose in enumerate(sample(mesh, clip, 33)):
         def y(bone):
             return poses.get_bone_pose(pose, bone, ue.AnimPoseSpaces.WORLD).translation.y
 
         balance = (y("lefthand") - y("leftarm")) - (y("righthand") - y("rightarm"))
+        # Check both sides independently. Alternation alone can pass with rigid shoulders.
+        if index in (0, 16, 32):
+            endpoints.append([poses.get_bone_pose(pose, bone, ue.AnimPoseSpaces.WORLD).translation
+                              for bone in ("hips", "leftfoot", "rightfoot", "lefthand", "righthand")])
+        for side in wrists:
+            def position(part):
+                return poses.get_bone_pose(pose, side + part, ue.AnimPoseSpaces.WORLD).translation
+
+            knees[side].append(position("leg").x)
+            foot = position("foot")
+            toe = position("toebase")
+            # Measure turnout only near support. The toe points down during recovery.
+            if foot.z < 18 and toe.z < 9:
+                direction = toe - foot
+                if direction.y <= 0 or abs(direction.x) > .27 * direction.y:
+                    raise RuntimeError(f"Gib V2 com pé aberto no apoio em {side}, pose {index}")
+                supports[side].append(index)
+            shoulder = y(side + "arm")
+            wrists[side].append(y(side + "hand") - shoulder)
+            elbows[side].append(y(side + "forearm") - shoulder)
+        shoulders.append(y("leftarm") - y("rightarm"))
         leading_knee = y("leftleg") - y("rightleg")
         pares.append((balance, leading_knee))
 
     scale = mesh.get_bounds().box_extent.z
+    for endpoint in endpoints[1:]:
+        if any((a - b).length() > .5 for a, b in zip(endpoints[0], endpoint)):
+            raise RuntimeError("Gib V2 com descontinuidade entre as passadas")
+    for side, offsets in wrists.items():
+        lateral = max(knees[side]) - min(knees[side])
+        if len(supports[side]) < 3 or lateral > 8:
+            raise RuntimeError(f"Gib V2 em {side} com {len(supports[side])} apoios e oscilação do joelho de {lateral:.1f} cm")
+        ue.log(f"ATLAS_QA Gib {side} · {len(supports[side])} poses de apoio, excursão lateral do joelho {lateral:.1f} cm")
+        reach = max(elbows[side]) - min(elbows[side])
+        if min(offsets) > -scale * .15 or max(offsets) < scale * .25 or reach < scale * .28:
+            raise RuntimeError(f"Gib V2 com passada presa no lado {side}")
+        ue.log(f"ATLAS_QA Gib {side} · pulso {min(offsets):.1f} a {max(offsets):.1f} cm, cotovelo {reach:.1f} cm")
+    if max(shoulders) - min(shoulders) < scale * .21:
+        raise RuntimeError("Gib V2 com ombros rígidos")
     arms = [pair[0] for pair in pares]
     if min(arms) > -scale * 0.08 or max(arms) < scale * 0.08:
         raise RuntimeError("Gib v2 não alterna os braços ao correr")

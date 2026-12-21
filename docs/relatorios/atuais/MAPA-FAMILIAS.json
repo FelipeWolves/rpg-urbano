@@ -139,11 +139,11 @@
       "id": "P2-02",
       "bloco": "VIS / HAB",
       "entrega": "Habilidades e alvos",
-      "estado": "Planejado",
+      "estado": "Em validação",
       "esforco": "Médio",
       "dependencia": "Aproveitar a inspeção da P2-01 e os kits atuais.",
       "aceite": "Conferir passivas, recargas, silêncio, troca de alvo, recusa de alvo inválido e consulta sem disparo. No Padrão preservar a ação direta.",
-      "evidencia": "—"
+      "evidencia": "[Ensaio no editor](#p2-02--habilidades-e-alvos)"
     },
     {
       "id": "P2-03",

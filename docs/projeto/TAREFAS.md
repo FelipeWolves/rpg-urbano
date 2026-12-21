@@ -2,14 +2,14 @@
 
 <!-- LOBO:resumo -->
 > **21/12/2026 · Demo estimada em [58,02%](PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
-> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **P2-01 · Escudos e efeitos (Em validação)**.
+> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **Em validação · P2-01, P2-02**.
 
 ## Acompanhamento da P2
 
 | ID | Bloco | Entrega | Estado |
 |---|---|---|---|
 | P2-01 | VIS / ESC | Escudos e efeitos | Em validação |
-| P2-02 | VIS / HAB | Habilidades e alvos | Planejado |
+| P2-02 | VIS / HAB | Habilidades e alvos | Em validação |
 | P2-03 | VIS / ENG | Formações e acessibilidade | Planejado |
 | P2-04 | SIS / CIC | Inventário, equipamento e progressão | Planejado |
 | P2-05 | PvE / ART | Primeiro ataque do Kouryshuu | Planejado |
@@ -22,6 +22,8 @@
 | P2-12 | FUN / ENG | Editores de fases, personagens e chefes | Planejado |
 | P2-13 | AUD / AUT-10 / AUT-11 | Abertura e mixagem | Planejado |
 <!-- /LOBO:resumo -->
+
+[Validações do jogador](VALIDACOES-P1-P2.md) · [Windows](VALIDACOES-P1-P2.md#windows) · [Android virtual](VALIDACOES-P1-P2.md#android-virtual--pixel-7) · [S23 Ultra](VALIDACOES-P1-P2.md#samsung-galaxy-s23-ultra)
 
 ## Fechado no editor
 

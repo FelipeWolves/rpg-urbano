@@ -251,7 +251,41 @@ rpg::EncounterSetup CastBattleSetup()
     return setup;
 }
 
-rpg::EncounterSetup SelectedEncounter(){if(CastBattleRequested()){return CastBattleSetup();}if(SelectedCombatProfile()==rpg::CombatProfile::Classic){return rpg::classic_reference_setup();}if(FParse::Param(FCommandLine::Get(),TEXT("FelipePilot"))){return rpg::felipe_pilot_setup(FParse::Param(FCommandLine::Get(),TEXT("FelipeTutorial")));}return rpg::terminal_lab_setup();}
+#if WITH_EDITOR
+// Only the isolated, offscreen QA process can drive the HUD.
+const FString& AbilityCaptureDir(){
+    static const FString folder=[]{
+        FString value;
+        if(FParse::Param(FCommandLine::Get(),TEXT("RenderOffscreen")) && FParse::Param(FCommandLine::Get(),TEXT("Arena"))){
+            FParse::Value(FCommandLine::Get(),TEXT("AbilityCaptureDir="),value);
+        }
+        return value;
+    }();
+    return folder;
+}
+#endif
+rpg::EncounterSetup SelectedEncounter(){
+#if WITH_EDITOR
+    if(!AbilityCaptureDir().IsEmpty()){
+        auto setup=rpg::terminal_lab_setup();
+        for(auto& unit:setup.roster){
+            if(unit.id=="A2"){unit.speed=1000;}
+            if(unit.id=="A3"){unit.speed=910;}
+            if(unit.id=="B1"){unit.speed=810;}
+        }
+        // B1 targets the lowest-HP opponent, A3, after A3 has spent its second skill.
+        for(auto& skill:setup.rules.skills){
+            if(skill.id=="B1-terceira"){
+                skill.target=rpg::TargetRule::Enemy;
+                rpg::EffectDefinition silence{rpg::EffectKind::Silence,0,2};
+                silence.irresistible=true;silence.debuff=true;
+                skill.effects={silence};
+            }
+        }
+        return setup;
+    }
+#endif
+    if(CastBattleRequested()){return CastBattleSetup();}if(SelectedCombatProfile()==rpg::CombatProfile::Classic){return rpg::classic_reference_setup();}if(FParse::Param(FCommandLine::Get(),TEXT("FelipePilot"))){return rpg::felipe_pilot_setup(FParse::Param(FCommandLine::Get(),TEXT("FelipeTutorial")));}return rpg::terminal_lab_setup();}
 std::optional<rpg::presentation::ArenaLayout> SelectedLayout(){FString name;if(!FParse::Value(FCommandLine::Get(),TEXT("ArenaLayout="),name)){return rpg::presentation::default_arena_layout;}return rpg::presentation::parse_arena_layout(TCHAR_TO_UTF8(*name));}
 }
 AProbeArenaHUD::AProbeArenaHUD():Session(SelectedEncounter(),SelectedCombatProfile()){ReferenceProfile=SelectedCombatProfile();CastBattleQAActive=CastBattleRequested();SessionIsFelipe=ReferenceProfile!=rpg::CombatProfile::Classic && FParse::Param(FCommandLine::Get(),TEXT("FelipePilot"));PilotTutorial=SessionIsFelipe && FParse::Param(FCommandLine::Get(),TEXT("FelipeTutorial"));static ConstructorHelpers::FObjectFinder<UStaticMesh> marker(TEXT("/Engine/BasicShapes/Cube.Cube"));TargetMarkerMesh=marker.Object;static ConstructorHelpers::FObjectFinder<UMaterialInterface> markerMaterial(TEXT("/Engine/ArtTools/RenderToTexture/Materials/Debug/M_Emissive_Color.M_Emissive_Color"));TargetMarkerMaterial=markerMaterial.Object;}
@@ -458,6 +492,7 @@ void AProbeArenaHUD::UpdateClassicCamera(bool enabled,double now)
 void AProbeArenaHUD::BeginPlay()
 {
     Super::BeginPlay();
+    if(ReferenceProfile==rpg::CombatProfile::Team){Message=TEXT("Segure uma habilidade para ver detalhes.");}
 #if PLATFORM_ANDROID
     const auto& console=IConsoleManager::Get();
     const auto* effects=console.FindConsoleVariable(TEXT("sg.EffectsQuality"));
@@ -1668,10 +1703,77 @@ void AProbeArenaHUD::DrawHUD()
     const double now=GetWorld()->GetTimeSeconds();
     const auto layout=SelectedLayout();
     const bool classic=classicView || layout==rpg::presentation::ArenaLayout::ClassicLateral;
+#if WITH_EDITOR
+    static std::array<rpg::presentation::Rect,3> qaCards{};
+    static std::vector<rpg::presentation::TargetHitRegion> qaRegions;
+    if(!AbilityCaptureDir().IsEmpty()){
+        // Input is replayed at 40 fps against last frame's actual hit regions.
+        static int32 tick=0;
+        static rpg::presentation::PointerInput replay;
+        ++tick;
+        const auto checkFrame=[&](bool ok){
+            if(!ok){
+                UE_LOG(LogTemp,Error,TEXT("ABILITY_QA_FAILED tick=%d slot=%d rev=%llu"),tick,SelectedSlot,static_cast<unsigned long long>(view.revision));
+                FPlatformMisc::RequestExitWithStatus(false,1);
+            }
+        };
+        const auto capture=[&](const TCHAR* name){
+            FScreenshotRequest::RequestScreenshot(FPaths::Combine(AbilityCaptureDir(),name),false,false);
+        };
+        const bool closed=PopupLines.IsEmpty();
+        switch(tick){
+        case 32:checkFrame(!closed && !view.revision && !SelectedSlot);capture(TEXT("passiva.png"));break;
+        case 39:case 81:case 118:case 168:checkFrame(!closed);HandleBack();break;
+        case 75:checkFrame(!closed && !view.revision && !SelectedSlot);capture(TEXT("consulta.png"));break;
+        case 91:checkFrame(closed && SelectedSlot==1 && !view.revision);break;
+        case 97:checkFrame(SelectedSlot==1 && !view.revision && Message.Contains(TEXT("inválido")));capture(TEXT("invalido.png"));break;
+        case 105:checkFrame(view.revision==1 && view.combat.battle.current_actor=="A3" && !SelectedSlot);break;
+        case 113:checkFrame(!closed && view.revision==1 && !SelectedSlot);capture(TEXT("condicao.png"));break;
+        case 125:checkFrame(SelectedTarget==TEXT("B1") && view.revision==1);break;
+        case 132:checkFrame(SelectedTarget==TEXT("B2") && view.revision==1);capture(TEXT("alvo.png"));break;
+        case 140:checkFrame(view.revision==2 && view.automatic && !SelectedSlot);break;
+        case 164:checkFrame(!closed && view.revision==2 && view.automatic);break;
+        // Back deliberately gives the player half a second before resuming automation.
+        case 198:checkFrame(closed && view.revision==3 && view.combat.battle.current_actor=="A2");break;
+        case 212:
+            checkFrame(view.revision==4 && view.combat.battle.current_actor=="A3" &&
+                rpg::presentation::ability_card(view,1).selectable &&
+                rpg::presentation::ability_card(view,2).cooldown>0 &&
+                rpg::presentation::ability_card(view,3).status=="Silêncio");
+            capture(TEXT("recarga.png"));break;
+        case 220:checkFrame(!closed && view.revision==4 && SelectedSlot==0);capture(TEXT("silencio.png"));break;
+        case 228:
+            UE_LOG(LogTemp,Display,TEXT("ABILITY_QA_COMPLETE"));
+            FPlatformMisc::RequestExit(false);break;
+        }
+        const auto target=[&](const char* id){
+            for(const auto& region:qaRegions){if(region.id==id && region.label){return region.bounds;}}
+            checkFrame(false);return rpg::presentation::Rect{};
+        };
+        rpg::presentation::Rect hit{};
+        if(tick==29 || tick==137 || tick==142){hit=qaCards[1];}
+        if((tick>=45 && tick<=70) || tick==87){hit=qaCards[0];}
+        if(tick==109 || tick==216){hit=qaCards[2];}
+        if(tick==201){hit=target("B1");}
+        if(tick==205){hit=qaCards[0];}
+        if(tick==94){hit=target("A2");}
+        if(tick==101 || tick==122){hit=target("B1");}
+        if(tick==129){hit=target("B2");}
+        static rpg::presentation::PointerSample sample{};
+        sample.down=hit.width>0;
+        if(sample.down){sample={true,true,hit.x+hit.width/2,hit.y+hit.height/2};}
+        Input=replay.update(sample,{},true,now,{view.revision,static_cast<std::uint8_t>(PopupLines.IsEmpty()?0:1)});
+        if(Input.cancelled){Gesture.cancel();}
+    }
+#endif
     const float mx=static_cast<float>(Input.x),my=static_cast<float>(Input.y);
     const bool pressed=Input.pressed;
     const bool released=Input.released;
-    if(auto held=Gesture.hold(now,view.revision)){OpenInfo(TEXT("Ability details"),rpg::presentation::ability_details(view,*held));}
+    const auto inspectAbility=[&](uint32 slot){
+        OpenInfo(TEXT("Detalhes da habilidade"),rpg::presentation::ability_details(view,slot));
+        Pointer.cancel_until_release();
+    };
+    if(auto held=Gesture.hold(now,view.revision)){inspectAbility(*held);}
     const bool abilityRelease=Gesture.active() && released;
     const auto shortSlot=released?Gesture.release(now,view.revision):std::optional<std::uint32_t>{};
     const bool clicked=Input.tap && !abilityRelease;
@@ -1827,16 +1929,19 @@ void AProbeArenaHUD::DrawHUD()
     };
     const auto pveHud=PveActive?std::optional<rpg::presentation::PveHud>{rpg::presentation::pve_hud(ActivePve()->observation())}:std::nullopt;
     const auto sharedHud=SharedActive?std::optional<rpg::presentation::SharedHud>{ActiveShared()->hud()}:std::nullopt;
-    const FString sceneTitle=BallStoryBattleActive?FString(TEXT("A Bola Perdida · 1-2")):SharedActive?FString(TEXT("3 FRENTES LOCAIS / HP unico")):SequenceActive?FString(TEXT("EQUIPES SEQUENCIAIS / 3 times")):WavesActive?(DraftTitle.IsEmpty()?FString(TEXT("ONDAS LOCAIS / Felipe")):DraftTitle):PveActive?Label(pveHud->mode_label)+TEXT(" / Felipe e ecos"):classic?FString(TEXT("RPG URBANO / Classic lateral arena")):FString(TEXT("RPG URBANO / Standard depth arena"));
+    const FString sceneTitle=BallStoryBattleActive?FString(TEXT("A Bola Perdida · 1-2")):SharedActive?FString(TEXT("3 FRENTES LOCAIS / HP unico")):SequenceActive?FString(TEXT("EQUIPES SEQUENCIAIS / 3 times")):WavesActive?(DraftTitle.IsEmpty()?FString(TEXT("ONDAS LOCAIS / Felipe")):DraftTitle):PveActive?Label(pveHud->mode_label)+TEXT(" / Felipe e ecos"):classic?FString(TEXT("RPG URBANO / Classic lateral arena")):FString(TEXT("Arena · Modo Padrão"));
+    const double cueAge=now-CombatCueTime;
+    const bool showCue=CombatCueTime>=0 && cueAge>=0 && cueAge<0.72;
+    const bool headerCue=showCue && !classicView && !CombatCueActor.empty();
     const bool narrowHeader=Canvas->SizeX<720;
     const bool classicHeader=classicView && !InspectionMode && running;
-    if(!classicHeader || Canvas->SizeX>=382){
+    if((!classicHeader || Canvas->SizeX>=382) && !(narrowHeader && headerCue)){
         const float reserved=classicHeader?310.f:narrowHeader?(classicRules && !InspectionMode?162.f:40.f):350.f;
         fittedText(classicRules && !InspectionMode?FString(TEXT("Modo Clássico")):sceneTitle,FColor::White,20,headerOffset+15.f,Canvas->SizeX-reserved,1.f);
     }
-    if(!BallStoryBattleActive && (!classicRules || InspectionMode)){DrawText(FString::Printf(TEXT("Actor %s | Round %llu | Opportunity %llu | Actions %llu"),*actor,
+    if(!BallStoryBattleActive && (!classicRules || InspectionMode)){DrawText(FString::Printf(TEXT("Vez de %s · Rodada %llu · Turno %llu · Ações %llu"),*actor,
         static_cast<unsigned long long>(view.combat.battle.round),static_cast<unsigned long long>(view.combat.battle.turn_id),static_cast<unsigned long long>(view.combat.battle.accepted_actions)),FColor::White,20,headerOffset+38.f);}
-    if(!BallStoryBattleActive && !narrowHeader && (!classicRules || InspectionMode)){DrawText(classicRules?TEXT("Rules: Classic / Attack + Defense"):TEXT("Rules: Team / Ability slots"),FColor::Cyan,Canvas->SizeX-320.f,headerOffset+15.f);}
+    if(!headerCue && !BallStoryBattleActive && !narrowHeader && (!classicRules || InspectionMode)){DrawText(classicRules?TEXT("Rules: Classic / Attack + Defense"):TEXT("Equipe · Habilidades"),FColor::Cyan,Canvas->SizeX-320.f,headerOffset+15.f);}
     if(PveActive){
         const auto hud=rpg::presentation::pve_hud(ActivePve()->observation());
         DrawText(Label(hud.objective_label)+TEXT(" — ")+BattleFighterName(hud.boss_id),FColor::Cyan,20,headerOffset+62.f,nullptr,0.85f);
@@ -1892,8 +1997,6 @@ void AProbeArenaHUD::DrawHUD()
         shieldBand(health,x+12,y+23,width-24,4.f);
         shieldIcons(health,x+width-120,y+4);
     }
-    const double cueAge=now-CombatCueTime;
-    const bool showCue=CombatCueTime>=0 && cueAge>=0 && cueAge<0.72;
     const bool showImpact=showCue && CombatCueImpact && (HubReducedMotion || LoboAttack.IsActive() || cueAge>=0.10) && cueAge<0.42;
     // This short visual advance never moves the root, changes ATB or dispatches actions.
     // Each sample starts at the saved rest offset, including recovery and interruption.
@@ -2007,7 +2110,7 @@ void AProbeArenaHUD::DrawHUD()
                 }
             }
 
-            if(targetable || SelectedSlot==0){
+            if(targetable || SelectedSlot==0 || (!classicRules && manual)){
                 const double depth=FVector::DistSquared(cameraPosition,it->GetActorLocation());
                 if(sprite){targetRegions.push_back({fighter.definition.id,*sprite,depth,false});}
                 if(floatingHealth){
@@ -2042,6 +2145,9 @@ void AProbeArenaHUD::DrawHUD()
             }
         }
     }
+#if WITH_EDITOR
+    if(!AbilityCaptureDir().IsEmpty()){qaRegions=targetRegions;}
+#endif
     if(classicView){
         // Resolve only after collecting all hit regions, using the same picker as the tap.
         auto preview=Input;
@@ -2098,10 +2204,10 @@ void AProbeArenaHUD::DrawHUD()
         }
         if(showImpact && CombatCueTargets.Num()==1){caption+=TEXT(" → ")+Label(CombatCueTargets[0]);}
         if(showImpact && CombatCueTargets.Num()>1){caption+=FString::Printf(TEXT(" → %d alvos"),CombatCueTargets.Num());}
-        const float width=FMath::Min(290.f,Canvas->SizeX*0.46f);
+        const float width=narrowHeader && headerCue?Canvas->SizeX-20.f:FMath::Min(290.f,Canvas->SizeX*0.46f);
         const float x=Canvas->SizeX-width-10.f;
         float textWidth=0,textHeight=0;GetTextSize(caption,textWidth,textHeight);
-        const float cueY=classicView?Canvas->SizeY-28.f:12.f;
+        const float cueY=classicView?Canvas->SizeY-28.f:headerOffset+12.f;
         DrawRect(FLinearColor(0.025f,0.045f,0.075f,Preferences.high_contrast?0.94f:0.57f),x,cueY,width,25);
         DrawText(caption,showImpact?FColor::Orange:FColor::Cyan,x+6,cueY+4,nullptr,
             FMath::Min(0.85f,(width-12)/FMath::Max(1.f,textWidth)));
@@ -2289,26 +2395,31 @@ void AProbeArenaHUD::DrawHUD()
         const float cardStart=Canvas->SizeX>=840?Canvas->SizeX-660.f:Canvas->SizeX>=640?140.f:20.f;
         const float cardWidth=FMath::Max(48.f,(Canvas->SizeX-cardStart-20.f)/3.f-8.f);
         const float x=cardStart+(ability.slot.position-1)*(cardWidth+8.f);
-        const FString text=FString::Printf(TEXT("%s%u %s %s"),standardHud?TEXT("A"):TEXT(""),ability.slot.position,standardHud?TEXT("·"):TEXT("/"),*Label(card.kind));
+#if WITH_EDITOR
+        if(!AbilityCaptureDir().IsEmpty() && ability.slot.position>=1 && ability.slot.position<=3){
+            qaCards[ability.slot.position-1]={x,bottom,cardWidth,50};
+        }
+#endif
+        const FString text=FString::Printf(TEXT("A%u · %s"),ability.slot.position,*Label(ability.slot.name));
         button(x,bottom,cardWidth,50,TEXT(""),ready);
         const float iconSize=standardHud?FMath::Clamp(cardWidth*0.29f,22.f,44.f):44.f;
-        const float textOffset=iconSize+10.f;
-        fittedText(text,FLinearColor::White,x+textOffset,bottom+6,cardWidth-textOffset-5.f,0.8f);
         const bool young=actor.Contains(TEXT("JOVEM"));
         const bool felipe=young || actor.Contains(TEXT("FELIPE"));
+        const bool compactCard=cardWidth<146.f;
+        const float textOffset=felipe?iconSize+10.f:7.f;
+        const bool badgeSpace=card.badge!=rpg::presentation::AbilityBadge::Ready && card.badge!=rpg::presentation::AbilityBadge::Cooldown;
+        const float titleSpace=cardWidth-textOffset-(badgeSpace?29.f:5.f);
+        const auto title=compactCard?FString::Printf(TEXT("A%u"),ability.slot.position):text;
+        fittedText(title,FLinearColor::White,x+textOffset,bottom+5,titleSpace,0.82f);
         FString icon=young?FString::Printf(TEXT("ico_skill_jovem_lobo_a%u"),ability.slot.position):FString::Printf(TEXT("ico_skill_felipe_a%u"),ability.slot.position);
         if(ability.slot.position==2){const auto unit=std::ranges::find(view.combat.battle.fighters,view.combat.battle.current_actor.value_or(""),[](const rpg::Fighter& f){return f.definition.id;});if((VigilFlashActor==actor && now<VigilFlashUntil) || (unit!=view.combat.battle.fighters.end()&&unit->definition.vigil&&unit->vigil_charges>=unit->definition.vigil->max_party_size)){icon+=TEXT("_active");}}
         if(felipe){if(auto* texture=UiTexture(icon)){DrawTexture(texture,x+6,bottom+(50-iconSize)*0.5f,iconSize,iconSize,0,0,1,1,ready?FLinearColor::White:FLinearColor(0.5f,0.5f,0.6f,1.f),BLEND_Translucent);}}
         const FColor color=card.badge==rpg::presentation::AbilityBadge::Passive?FColor(180,130,240):card.badge==rpg::presentation::AbilityBadge::Ready?FColor::Cyan:card.badge==rpg::presentation::AbilityBadge::Unavailable?FColor(180,180,180):FColor(245,158,11);
         const bool selected=ready && SelectedSlot==static_cast<int32>(ability.slot.position);
-        fittedText(selected?TEXT("Selecionada"):Label(card.status),FLinearColor(color),
-            x+textOffset,bottom+30,cardWidth-textOffset-(card.cooldown>0?31.f:5.f),0.75f);
+        const auto status=card.badge==rpg::presentation::AbilityBadge::Cooldown?
+            FString::Printf(TEXT("Recarga %d"),card.cooldown):selected?FString(TEXT("Escolha o alvo")):Label(card.status);
+        fittedText(status,FLinearColor(color),x+textOffset,bottom+27,cardWidth-textOffset-5.f,0.75f);
         const float cx=x+cardWidth-16,cy=bottom+15;
-        if(card.cooldown>0){
-            const FString timer=FString::FromInt(card.cooldown);float width=0,height=0;GetTextSize(timer,width,height);
-            const float scale=FMath::Min(1.f,32.f/FMath::Max(1.f,width));
-            DrawText(timer,FColor(245,158,11),x+cardWidth-40,bottom+30,nullptr,scale);
-        }
         if(card.badge==rpg::presentation::AbilityBadge::Locked){
             DrawLine(cx-6,cy-1,cx+6,cy-1,FLinearColor(color),1.5f);DrawLine(cx-6,cy-1,cx-6,cy+7,FLinearColor(color),1.5f);
             DrawLine(cx+6,cy-1,cx+6,cy+7,FLinearColor(color),1.5f);DrawLine(cx-6,cy+7,cx+6,cy+7,FLinearColor(color),1.5f);
@@ -2319,21 +2430,27 @@ void AProbeArenaHUD::DrawHUD()
         }else if(card.badge==rpg::presentation::AbilityBadge::Passive){DrawText(TEXT("i"),color,cx-3,cy-9);}
         if(selected){DrawLine(x+2,bottom+2,x+cardWidth-2,bottom+2,FLinearColor::Yellow,2);}
         if(pressed && PopupLines.IsEmpty() && inside(x,bottom,cardWidth,50)){Gesture.press(ability.slot.position,now,view.revision);}
-        if(shortSlot==ability.slot.position && inside(x,bottom,cardWidth,50)){
-            if(!ready){Message=TutorialActive && !Tutorial->allowed_slot(ability.slot.position)?TEXT("Neste primeiro passo, use A1 — Garra do Asfalto."):Label(card.reason);return;}
-            SelectedSlot=static_cast<int32>(ability.slot.position);SelectionRevision=view.revision;
+        if(shortSlot==ability.slot.position && inside(x,bottom,cardWidth,50) && PopupLines.IsEmpty()){
+            if(!ready){
+                if(TutorialActive && !Tutorial->allowed_slot(ability.slot.position)){
+                    Message=TEXT("Neste primeiro passo, use A1 — Garra do Asfalto.");
+                }else if(!card.selectable){inspectAbility(ability.slot.position);}
+                return;
+            }
             const auto ids=ActiveTargets(view,ability.slot.position);
+            if(ids.empty()){Message=TEXT("Nenhum alvo válido para esta habilidade.");return;}
+            SelectedSlot=static_cast<int32>(ability.slot.position);SelectionRevision=view.revision;
             if(!classicRules){
                 candidates=ids;
                 const bool marked=!SelectedTarget.IsEmpty();
                 if(marked && validTarget(TCHAR_TO_UTF8(*SelectedTarget))){
                     const FString target=SelectedTarget;
                     submit(target);
-                }else if(!marked && ids.size()==1){
+                }else if(ids.size()==1 && (!marked || currentId==ids.front())){
                     submit(Label(ids.front()));
                 }else{
                     SelectedTarget.Empty();
-                    Message=TEXT("Escolha o alvo da habilidade.");
+                    Message=marked?TEXT("Alvo incompatível. Escolha outro."):TEXT("Escolha o alvo da habilidade.");
                 }
                 return;
             }
@@ -2364,7 +2481,7 @@ void AProbeArenaHUD::DrawHUD()
         return;
     }
     const float messageY=classicRules && bUseVerticalStackedClassicView?Canvas->SizeY-static_cast<float>(HubInsets.bottom)-32.f:bottom+(classicRules?88.f:52.f);
-    const rpg::presentation::Rect messageArea{20,messageY,std::max(48.0,static_cast<double>(Canvas->SizeX)-245),48};
+    const rpg::presentation::Rect messageArea{20,messageY,std::max(48.0,static_cast<double>(Canvas->SizeX)-(classicRules?245:40)),48};
     const float messageScale=0.75f;float ellipsisWidth=0,ellipsisHeight=0;GetTextSize(TEXT("..."),ellipsisWidth,ellipsisHeight,HubBodyFont);
     const std::string messageText=TCHAR_TO_UTF8(*Message);
     const auto messageLines=rpg::presentation::wrap_text(messageText,std::max(1.0,messageArea.width-26-ellipsisWidth*messageScale),[&](std::string_view text){float width=0,height=0;GetTextSize(Label(std::string(text)),width,height,HubBodyFont);return static_cast<double>(width*messageScale);});
@@ -2429,6 +2546,10 @@ void AProbeArenaHUD::DrawHUD()
     if(PopupLines.IsEmpty() && clicked && manual && SelectedSlot){
         if(const auto target=rpg::presentation::pick_target(Input,targetRegions)){
             const int32 slot=SelectedSlot;
+            if(!classicRules && !validTarget(*target)){
+                Message=TEXT("Alvo inválido. Escolha outro.");
+                return;
+            }
             if(!classicRules || classic || slot==5){
                 submit(Label(*target));
             }else{

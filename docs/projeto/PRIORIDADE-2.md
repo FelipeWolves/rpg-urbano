@@ -2,8 +2,10 @@
 
 <!-- LOBO:resumo -->
 > **21/12/2026 · Demo estimada em [58,02%](PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
-> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **P2-01 · Escudos e efeitos (Em validação)**.
+> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **Em validação · P2-01, P2-02**.
 <!-- /LOBO:resumo -->
+
+[Validações do jogador](VALIDACOES-P1-P2.md) · [Windows](VALIDACOES-P1-P2.md#windows) · [Android virtual](VALIDACOES-P1-P2.md#android-virtual--pixel-7) · [S23 Ultra](VALIDACOES-P1-P2.md#samsung-galaxy-s23-ultra)
 
 ## Como iniciar
 
@@ -16,7 +18,7 @@ A fila abaixo é a fonte da ordem de execução. Cada linha exige evidência vin
 | ID | Bloco | Entrega | Estado | Esforço | Dependência ou limite | Critério de aceite | Evidência da P2 |
 |---|---|---|---|---|---|---|---|
 | P2-01 | VIS / ESC | Escudos e efeitos | Em validação | Médio | Reusar Standard e Silver e o painel existente. Não mudar fórmulas. | Aplicar, consumir, renovar e expirar. Conferir camadas, duração, valores, ícone em zero e leitura em retrato e paisagem. | [Ensaio no editor](#p2-01--escudos-e-efeitos) |
-| P2-02 | VIS / HAB | Habilidades e alvos | Planejado | Médio | Aproveitar a inspeção da P2-01 e os kits atuais. | Conferir passivas, recargas, silêncio, troca de alvo, recusa de alvo inválido e consulta sem disparo. No Padrão preservar a ação direta. | — |
+| P2-02 | VIS / HAB | Habilidades e alvos | Em validação | Médio | Aproveitar a inspeção da P2-01 e os kits atuais. | Conferir passivas, recargas, silêncio, troca de alvo, recusa de alvo inválido e consulta sem disparo. No Padrão preservar a ação direta. | [Ensaio no editor](#p2-02--habilidades-e-alvos) |
 | P2-03 | VIS / ENG | Formações e acessibilidade | Planejado | Médio | Partir das quatro vistas e pontos fixos da P1. | Conferir duelo, grupo cheio e chefe, aliados, inimigos e alvo sem cortes. Testar áreas seguras, toque de 48×48 dp, contraste e Movimento Reduzido. | — |
 | P2-04 | SIS / CIC | Inventário, equipamento e progressão | Planejado | Grande | Usar o Selo da Tempestade e o save atual. A economia final depende de definição. | Mostrar origem e efeito, equipar e remover. Reabrir com 31 PV máximos quando equipado e um único selo após repetir 1-2. | — |
 | P2-05 | PvE / ART | Primeiro ataque do Kouryshuu | Planejado | Grande | Conferir fonte editável e permissão de ensaio. Preservar a vitrine aprovada. | Articular cabeça, asas e cauda. Mostrar preparação, contato e retorno ao repouso sem alterar o instante de resolução do golpe. | — |
@@ -36,6 +38,14 @@ A fila abaixo é a fonte da ordem de execução. Cada linha exige evidência vin
 - **Verificação técnica** · 74 grupos em sete suítes C++ aprovados com [`-Escudos`](../../scripts/README.md#escudos-da-arena--p2-01). Os [17 casos da inspeção](AUT-05-INSPECAO.md#casos-disponíveis) incluem aplicação, consumo, renovação, expiração e morte. Com 100/200 PV, A2 recebe 10 + 150. Um golpe de 18 deixa 142 prateados e mantém os 100 PV. A renovação volta a 160. Depois de dois turnos naturais de A2 sobram 10 do padrão por um turno.
 - **Editor** · Inspeção no perfil Padrão, com marcadores de teste. Conferidos arena e detalhes de `ShieldLayers` em retrato (450 × 800) e paisagem (1024 × 576). Em retrato, `ShieldSilver`, `ShieldSilverExpired` e `ShieldExhausted` mostraram, respectivamente, só o ícone prateado, só o padrão e nenhum. A indicação por cor é pequena em barras curtas. O painel é a referência para os valores exatos. Falta conferir o HUD do Clássico e a faixa do chefe em combate jogável.
 - **Aceite pendente** · Conferir a leitura nas barras menores e no painel, inclusive no aparelho físico quando houver pacote autorizado. Os casos 14 a 17 podem ser vistos sem jogar a batalha inteira. Para o zero, usar `ShieldExhausted` e `ShieldExpired`. A aprovação visual do jogador continua separada da verificação técnica.
+
+## P2-02 · Habilidades e alvos
+
+**21/12/2026 · Base local `2476b8f` · Windows, editor UE 5.8.** No Padrão, segure uma habilidade por meio segundo para consultar. Um toque na passiva ou na habilidade indisponível também abre os detalhes. A restrição da primeira lição do tutorial continua valendo. Uma habilidade pronta age diretamente se o alvo marcado for válido. Uma habilidade de uso próprio usa o lançador. Para um ataque com vários alvos possíveis, sem marca prévia, escolha o inimigo depois da habilidade.
+
+- **Verificação técnica** · 89 grupos em dez suítes C++ passaram com [`-Habilidades`](../../scripts/README.md#habilidades-e-alvos--p2-02). Incluem recusa de alvo derrotado seguida de escolha válida no mesmo turno, aliados vivos, alvo próprio, ataque em área e distinção entre a Vigília do Felipe e um escudo de abertura.
+- **Editor** · Ensaio do Padrão com marcadores de laboratório e entradas simuladas em 450 × 800 e 1024 × 576. Conferidos consulta da passiva, gesto prolongado sem disparo, recusa de aliado para o ataque básico, ação com a habilidade primeiro, troca de B1 para B2 e ação direta. Durante a consulta o adversário aguardou. Após fechar, retomou com a pausa prevista de 0,5 s. A condição de PV, a recarga e o silêncio aparecem na tela. A velocidade dos participantes e a aplicação do silêncio são específicas do ensaio isolado.
+- **Aceite pendente** · Validar com os personagens no jogo, inclusive leitura, paginação, ícones e gesto no Galaxy S23 Ultra quando houver pacote autorizado. A r18 não contém estas mudanças.
 
 ## Evidências e limites
 

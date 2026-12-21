@@ -88,7 +88,9 @@ $active=@($queue|Where-Object estado -eq 'Em curso')
 if($active.Count -gt 1){throw 'Há mais de uma frente em curso na P2'}
 $validating=@($queue|Where-Object estado -eq 'Em validação')
 $next=($active + $validating + @($queue|Where-Object estado -eq 'Planejado')) | Select-Object -First 1
-$focus=if($next){
+$focus=if(!$active.Count -and $validating.Count -gt 1){
+    "Em validação · "+(($validating | ForEach-Object {$_.id}) -join ', ')
+}elseif($next){
     $suffix=if($next.estado -eq 'Planejado'){''}else{" ($($next.estado))"}
     "$($next.id) · $($next.entrega)$suffix"
 }else{'Conferir validações e bloqueios'}

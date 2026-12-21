@@ -2,7 +2,7 @@
 
 <!-- LOBO:resumo -->
 > **21/12/2026 · Demo estimada em [58,02%](PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
-> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **P2-01 · Escudos e efeitos (Em validação)**.
+> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **Em validação · P2-01, P2-02**.
 <!-- /LOBO:resumo -->
 
 ## Revisão local de 21/12/2026
@@ -11,7 +11,7 @@
 - **Pacote vigente** `0.5.56-alfa-candidata-panorama-horizontal-e-noites-do-hub` · Android versionCode 18. Sem novo EXE ou APK. A passagem à Alfa depende da validação física final da r18 pelo jogador no Samsung Galaxy S23 Ultra.
 - **Rota Dourada** 1-1 e 1-2 aprovadas, com reabertura, 31 PV máximos e apenas um Selo da Tempestade equipado. Preservar o resultado da r13.
 - **Para o próximo pacote** conferir dois materiais do Hub na [REG-IA-09](../regulatorio/ENTRADAS.md). Registro interno de 302 entradas, 22 experimentais aguardando decisão e duas revisões de entrada. Distribuição externa bloqueada. Aguardar autorização antes de gerar qualquer pacote.
-- **Próximo ciclo** acompanhar as [20 famílias](MAPA-FAMILIAS-E-PRIORIDADES.md) e as [pendências por ambiente](PENDENCIAS.md). A P2 começou pela apresentação dos [escudos e efeitos](PRIORIDADE-2.md#p2-01--escudos-e-efeitos).
+- **Próximo ciclo** acompanhar as [20 famílias](MAPA-FAMILIAS-E-PRIORIDADES.md) e as [pendências por ambiente](PENDENCIAS.md). A P2 aguarda aceite de [escudos e efeitos](PRIORIDADE-2.md#p2-01--escudos-e-efeitos) e [habilidades e alvos](PRIORIDADE-2.md#p2-02--habilidades-e-alvos).
 
 ## Referências regulatórias e pacote de 13/12 a 20/12
 

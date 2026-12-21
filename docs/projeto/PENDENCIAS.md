@@ -2,8 +2,10 @@
 
 <!-- LOBO:resumo -->
 > **21/12/2026 · Demo estimada em [58,02%](PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
-> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **P2-01 · Escudos e efeitos (Em validação)**.
+> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **Em validação · P2-01, P2-02**.
 <!-- /LOBO:resumo -->
+
+[Validações do jogador](VALIDACOES-P1-P2.md) · [Windows](VALIDACOES-P1-P2.md#windows) · [Android virtual](VALIDACOES-P1-P2.md#android-virtual--pixel-7) · [S23 Ultra](VALIDACOES-P1-P2.md#samsung-galaxy-s23-ultra)
 
 ## Retestes da P1
 
@@ -520,7 +522,7 @@ As respostas ESC também encerram partes dos itens abaixo. **Definido**, **imple
 
 **✅ Implementado/testado nativamente:** validação de alvo vivo, recusa sem alteração do combate, informação da habilidade padrão, candidatos e gesto curto/prolongado. Passivas são consultáveis e não selecionáveis; nível só quando cadastrado. Textos do impedimento de ação foram alterados para “impossibilitado de agir”/“unable to act”, sem implementar bloqueio automático.
 
-**⚠️ Falta verificar visualmente:** abrir/fechar/paginar detalhes; soltar após gesto sem agir; consultar passiva/recarga/condição; selecionar/trocar alvo e confirmar conforme apresentação; automação suspensa durante consulta; motivos claros de recusa, incluindo alvo morto. Conferir a nova terminologia sem confundir indisponibilidade da habilidade com bloqueio automático de dano. Ícone final de recarga/cadeado/indisponibilidade e imagem personalizada de alvo ainda exigem acabamento e aceite, sem presumir entrega só pelos textos.
+**Em validação** · A [P2-02](PRIORIDADE-2.md#p2-02--habilidades-e-alvos) registra os testes de interação e os limites do ensaio. No Padrão, marcar o alvo e tocar na habilidade válida executa a ação diretamente. Conferir a leitura e paginação no jogo, a consulta sem disparo, a troca de alvo e a retomada no aparelho físico. Ícone final de recarga/cadeado/indisponibilidade e imagem personalizada de alvo ainda exigem acabamento e aceite, sem presumir entrega só pelos textos.
 
 **Estado:** parcialmente concluído; não repetir perguntas sobre alvo morto, categoria de ação ou básica. Arte de ícones/marcador, toque e validação visual permanecem abertos; abrir aplicativo exige autorização específica.
 

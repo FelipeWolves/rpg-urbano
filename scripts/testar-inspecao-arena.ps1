@@ -1,9 +1,11 @@
 # Compiles only inspection dependencies and related native presentation tests.
-param([switch]$Escudos)
+param([switch]$Escudos,[switch]$Habilidades)
+if($Escudos -and $Habilidades){throw 'Selecione apenas uma frente por execução.'}
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
 $build=Join-Path $root 'build/arena-inspection'
 if($Escudos){$build=Join-Path $root 'build/qa-p2/escudos'}
+if($Habilidades){$build=Join-Path $root 'build/qa-p2/habilidades'}
 $vswhere=Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
 $vs=@(& $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -format json -utf8 | ConvertFrom-Json)
 if($vs.Count -ne 1){throw 'Existing C++ tools required; nothing is installed'}
@@ -25,17 +27,22 @@ $tests=@('arena_inspection_tests','arena_layout_tests','battle_presentation_test
 if($Escudos){
     $tests=@('arena_inspection_tests','battle_presentation_tests','standard_shield_tests','special_shield_tests','classic_visual_tests','wide_numeric_tests','ability_card_tests')
 }
+if($Habilidades){
+    $tests=@('ability_interaction_tests','ability_card_tests','battle_presentation_tests','visual_session_tests',
+        'control_rules_tests','interaction_routing_tests','pointer_input_tests','text_panel_tests','standard_shield_tests','classic_visual_tests')
+}
 foreach($name in $tests){$batch+="`ncl.exe %FLAGS% /I`"$root/include`" `"$root/tests/$name.cpp`" $objects /Fo`"$build/$name.obj`" /Fe`"$build/$name.exe`" /link /INCREMENTAL:NO`nif errorlevel 1 exit /b 12`n`"$build/$name.exe`"`nif errorlevel 1 exit /b 13"}
 $batch+="`nexit /b 0`n"
 $batchPath=Join-Path $build 'testar.cmd';$batch | Set-Content -LiteralPath $batchPath -Encoding ascii
 $output=@(& $env:ComSpec /d /c $batchPath 2>&1 | ForEach-Object {$_.ToString()});$code=$LASTEXITCODE
 $output | Set-Content (Join-Path $build 'resultado.log') -Encoding utf8
-if($Escudos){
+if($Escudos -or $Habilidades){
+    $required=if($Habilidades){'ABILITY_INTERACTION_TESTS_RESULT passed=8 total=8'}else{'ARENA_INSPECTION_TESTS_RESULT passed=15 total=15 cases=17'}
     $results=@($output | Where-Object {$_ -match '_TESTS_RESULT passed=(\d+) total=\1(?: |$)'})
     $results
-    if($code -ne 0 -or $results.Count -ne $tests.Count -or $results -notcontains 'ARENA_INSPECTION_TESTS_RESULT passed=15 total=15 cases=17'){
+    if($code -ne 0 -or $results.Count -ne $tests.Count -or $results -notcontains $required){
         $output | Select-Object -Last 8
-        throw "Falha nos testes de escudos. Consulte $build/resultado.log"
+        throw "Falha nos testes da arena. Consulte $build/resultado.log"
     }
     exit 0
 }

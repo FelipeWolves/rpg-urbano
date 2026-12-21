@@ -34,7 +34,7 @@ AbilityCard ability_card(const VisualState& state,std::uint32_t position){
     card.kind=ability.slot.active_skill?(position==1?"BASICA":"HABILIDADE"):"PASSIVA";
     if(!ability.slot.active_skill){
         card.badge=AbilityBadge::Passive;card.status="Passiva";
-        card.reason=ability.passive_implemented?"Passiva automática; não é uma ação selecionável.":"Informação passiva; gatilho ainda não implementado.";
+        card.reason=ability.passive_implemented?"Ativa automaticamente quando a condição é atendida.":"Efeito informado, gatilho ainda não implementado.";
         return card;
     }
     card.cooldown=std::max(0,ability.cooldown);
@@ -47,10 +47,10 @@ AbilityCard ability_card(const VisualState& state,std::uint32_t position){
     if(actor->health<=0 || ability.availability==AbilityAvailability::Incapacitated || incapacitated(*actor)){card.reason="Personagem impossibilitado de agir.";return card;}
     const auto skill=std::ranges::find(state.combat.battle.rules.skills,*ability.slot.active_skill,&SkillDefinition::id);
     if(skill==state.combat.battle.rules.skills.end() || skill->owner!=actor->definition.id){card.reason="Habilidade não disponível para o personagem ativo.";return card;}
-    if(ability.availability==AbilityAvailability::Silenced){card.reason="Habilidade silenciada; ataque básico disponível.";return card;}
+    if(ability.availability==AbilityAvailability::Silenced){card.status="Silêncio";card.reason="Silêncio impede esta habilidade. Use o ataque básico.";return card;}
     if(ability.availability==AbilityAvailability::Finished){card.reason="O combate terminou.";return card;}
     if(ability.availability==AbilityAvailability::Cooldown || card.cooldown>0){
-        card.badge=AbilityBadge::Cooldown;card.status="Em recarga";card.reason="Aguarde a recarga: "+std::to_string(card.cooldown)+" turno(s).";return card;
+        card.badge=AbilityBadge::Cooldown;card.status="Em recarga";card.reason="Disponível em "+std::to_string(card.cooldown)+(card.cooldown==1?" turno.":" turnos.");return card;
     }
     if(ability.availability==AbilityAvailability::ConditionBlocked || !ability.condition_met){
         card.badge=AbilityBadge::Locked;card.status="Condição";
@@ -58,7 +58,13 @@ AbilityCard ability_card(const VisualState& state,std::uint32_t position){
         return card;
     }
     if(ability.availability!=AbilityAvailability::Ready){card.reason="Estado da habilidade indisponível.";return card;}
-    card.badge=AbilityBadge::Ready;card.status="Pronta";card.reason="Selecione a habilidade e um alvo válido; confirme a ação.";card.selectable=true;
+    card.badge=AbilityBadge::Ready;card.status="Pronta";card.selectable=true;
+    switch(skill->target){
+        case TargetRule::Self:card.reason="Toque para usar em si mesmo.";break;
+        case TargetRule::Ally:card.reason="Escolha um aliado vivo. Você também pode se escolher.";break;
+        case TargetRule::Enemy:case TargetRule::EnemyTeam:
+            card.reason="Com o inimigo marcado, toque para agir. Se preferir, escolha a habilidade primeiro.";break;
+    }
     return card;
 }
 ShieldDisplay shield_display(const Fighter& fighter){
@@ -86,18 +92,18 @@ ShieldDisplay shield_display(const Fighter& fighter){
 }
 std::string effect_name(EffectKind kind){
     switch(kind){
-    case EffectKind::AttackUp:return "ATK aumentado";case EffectKind::SpeedDown:return "SPD reduzida";case EffectKind::SilverShield:return "Escudo prateado";case EffectKind::CleanseDebuffs:return "Cleanse";case EffectKind::StealBuffs:return "Steal buffs";case EffectKind::TransferDebuffs:return "Transfer debuffs";case EffectKind::Heal:return "Heal";
-    case EffectKind::DispelBuffs:return "Dispel buffs";case EffectKind::Bleed:return "Sangramento";case EffectKind::Poison:return "Veneno";
+    case EffectKind::AttackUp:return "ATK aumentado";case EffectKind::SpeedDown:return "SPD reduzida";case EffectKind::SilverShield:return "Escudo prateado";case EffectKind::CleanseDebuffs:return "Purificação";case EffectKind::StealBuffs:return "Roubo de benefícios";case EffectKind::TransferDebuffs:return "Transferência de penalidades";case EffectKind::Heal:return "Cura";
+    case EffectKind::DispelBuffs:return "Remoção de benefícios";case EffectKind::Bleed:return "Sangramento";case EffectKind::Poison:return "Veneno";
     case EffectKind::Stun:return "Atordoamento";case EffectKind::Freeze:return "Congelamento";case EffectKind::Petrify:return "Petrificação";case EffectKind::Silence:return "Silêncio";case EffectKind::Suppression:return "Supressão";case EffectKind::Invincible:return "Invencibilidade";case EffectKind::DebuffImmunity:return "Imunidade a penalidades";
     case EffectKind::StandardShield:return "Escudo padrão";case EffectKind::Shield:return "Escudo";case EffectKind::StructuralShield:return "Escudo estrutural";
     case EffectKind::Block:return "Impedido de agir";case EffectKind::FreezeCooldowns:return "Recargas congeladas";
     case EffectKind::Reflect:return "Reflexão";case EffectKind::DeathExplosion:return "Explosão ao cair";
     case EffectKind::PreventDeath:return "Proteção contra morte";case EffectKind::AutoRevive:return "Ressurreição automática";
     case EffectKind::Counter:return "Contra-ataque";case EffectKind::Marker:return "Marca";
-    case EffectKind::Damage:return "Damage";case EffectKind::ChangeAP:return "AP change";
-    case EffectKind::SetSpeed:return "Speed";case EffectKind::ExtraTurn:return "Extra turn";
+    case EffectKind::Damage:return "Dano";case EffectKind::ChangeAP:return "Alteração da barra de ação";
+    case EffectKind::SetSpeed:return "Velocidade";case EffectKind::ExtraTurn:return "Turno extra";
     }
-    return "Effect";
+    return "Efeito";
 }
 std::vector<std::string> effect_details(const Fighter& fighter){
     std::vector<std::string> lines;
@@ -146,8 +152,8 @@ std::vector<std::string> target_candidates(const VisualState& state,std::uint32_
         for(const auto& fighter:battle.fighters){if(fighter.health>0 && fighter.definition.team!=actor->definition.team){ids.push_back(fighter.definition.id);}}
         return ids;
     }
+    if(!ability_card(state,position).selectable){return {};}
     const auto ability=std::ranges::find(state.abilities,position,[](const AbilityView& v){return v.slot.position;});
-    if(ability==state.abilities.end() || ability->availability!=AbilityAvailability::Ready || !ability->slot.active_skill){return {};}
     const auto actor=std::ranges::find(battle.fighters,*battle.current_actor,[](const Fighter& f){return f.definition.id;});
     const auto skill=std::ranges::find(battle.rules.skills,*ability->slot.active_skill,&SkillDefinition::id);
     if(actor==battle.fighters.end() || actor->health<=0 || skill==battle.rules.skills.end()){return {};}
@@ -171,31 +177,53 @@ std::vector<std::string> ability_details(const VisualState& state,std::uint32_t 
         return out;
     }
     const auto ability=std::ranges::find(state.abilities,position,[](const AbilityView& v){return v.slot.position;});
-    if(ability==state.abilities.end()){return {"Ability unavailable in this view."};}
+    if(ability==state.abilities.end()){return {"Habilidade indisponível nesta tela."};}
     const auto& slot=ability->slot;
     std::vector<std::string> out={slot.name};
-    if(slot.level){out.push_back("Level: "+std::to_string(*slot.level));}
+    if(slot.level){out.push_back("Nível · "+std::to_string(*slot.level));}
     if(!slot.description.empty()){out.push_back(slot.description);}
     if(slot.active_skill){
         const auto skill=std::ranges::find(state.combat.battle.rules.skills,*slot.active_skill,&SkillDefinition::id);
         if(skill!=state.combat.battle.rules.skills.end()){
-            out.push_back(std::string("Target: ")+(skill->target==TargetRule::Self?"self":skill->target==TargetRule::Ally?"living ally":"living enemy"));
-            out.push_back("Cooldown: "+std::to_string(skill->cooldown)+" | remaining "+std::to_string(ability->cooldown));
-            for(const auto& effect:skill->effects){
-                auto detail=effect_name(effect.kind);
-                if(effect.kind==EffectKind::StandardShield){detail+=": 1% caster max HP, rounded down, minimum 1 point; 3 recipient natural turns; keep greater points/duration.";}
-                else if(effect.kind==EffectKind::Damage){detail+=": attack power, hits "+std::to_string(effect.hit_count);}
-                else{detail+=" | value "+std::to_string(effect.amount)+" | duration "+std::to_string(effect.duration);}
-                out.push_back(detail);
+            switch(skill->target){
+            case TargetRule::Self:out.push_back("Alvo · o próprio personagem");break;
+            case TargetRule::Ally:out.push_back("Alvo · um aliado vivo, incluindo o próprio personagem");break;
+            case TargetRule::Enemy:out.push_back("Alvo · um inimigo vivo");break;
+            case TargetRule::EnemyTeam:out.push_back("Alvo · todos os inimigos vivos");break;
+            }
+            if(skill->cooldown>0){
+                out.push_back("Recarga · "+std::to_string(skill->cooldown)+(skill->cooldown==1?" turno":" turnos"));
+            }
+            // A registered description already covers conditional hits and their prerequisites.
+            if(slot.description.empty()){
+                for(const auto& effect:skill->effects){
+                    auto detail=effect_name(effect.kind);
+                    if(effect.kind==EffectKind::StandardShield || effect.kind==EffectKind::SilverShield){
+                        detail+=effect.kind==EffectKind::StandardShield?
+                            " · 1% dos PV máximos de quem aplica por 3 turnos naturais de quem recebe.":
+                            " · 15% dos PV máximos de quem aplica por 2 turnos naturais de quem recebe.";
+                        detail+=" Arredonda para baixo, com mínimo de 1 ponto. A renovação preserva o maior valor e a maior duração.";
+                    }else if(effect.kind==EffectKind::Damage){
+                        detail+=" · "+std::to_string(effect.hit_count)+(effect.hit_count==1?" golpe":" golpes");
+                    }else{
+                        if(effect.amount){detail+=" · valor "+std::to_string(effect.amount);}
+                        if(effect.duration>0){detail+=" · "+std::to_string(effect.duration)+(effect.duration==1?" turno":" turnos");}
+                    }
+                    out.push_back(detail);
+                }
             }
         }
     }
-    if(slot.passive){out.push_back("Battle start: shield "+std::to_string(slot.passive->shield)+" points, duration "+std::to_string(slot.passive->duration));}
+    if(slot.passive && slot.passive->trigger==PassiveTrigger::BattleStart){
+        const auto& passive=*slot.passive;
+        out.push_back("Início do combate · escudo de "+std::to_string(passive.shield)+(passive.shield==1?" ponto por ":" pontos por ")+
+            std::to_string(passive.duration)+(passive.duration==1?" turno natural.":" turnos naturais."));
+    }
     if(!slot.passive_note.empty()){out.push_back(slot.passive_note);}
-    if(slot.requirement){out.push_back("Requires owner HP <= "+std::to_string(slot.requirement->at_most_percent)+"%.");}
     const auto card=ability_card(state,position);
-    out.push_back("Estado: "+card.status+". "+card.reason);
-    if(card.cooldown>0){out.push_back("Recarga restante: "+std::to_string(card.cooldown));}
+    if(slot.requirement && card.badge!=AbilityBadge::Locked){out.push_back("Requer até "+std::to_string(slot.requirement->at_most_percent)+"% dos PV máximos.");}
+    out.push_back("Estado · "+card.status+". "+card.reason);
+    if(card.cooldown>0 && card.badge!=AbilityBadge::Cooldown){out.push_back("Recarga restante · "+std::to_string(card.cooldown));}
     return out;
 }
 std::string action_error_message(ActionError error){

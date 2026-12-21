@@ -9,6 +9,12 @@ Na raiz, use PowerShell 7.3 ou posterior. Os dois comandos retornam 0 ao complet
 - `pwsh -NoProfile -File scripts/testar-inspecao-arena.ps1 -Escudos` usa as ferramentas C++ do Visual Studio. Compila e executa sete suítes locais e grava o resultado em `build/qa-p2/escudos/resultado.log`. Mantenha a opção `-Escudos` para preservar os relatórios antigos.
 - `pwsh -NoProfile -File scripts/unreal/Capturar-Escudos.ps1` usa o módulo já compilado do editor. Grava arena e detalhes em `Saved/ShieldQA/<rodada>/<formato>` no projeto Unreal, sem usar a tela. O padrão é `ShieldLayers` nos dois formatos. Escolha `-Caso ShieldSilver`, `ShieldRenewed`, `ShieldSilverExpired` ou outro cenário de escudo da inspeção. Use `-Formato Retrato` ou `-Formato Paisagem` para limitar a execução e `-Engine` para indicar a pasta da UE 5.8. A rotina verifica a existência e a resolução das capturas. O aceite visual e o teste em hardware são separados.
 
+## Habilidades e alvos · P2-02
+
+- `pwsh -NoProfile -File scripts/testar-inspecao-arena.ps1 -Habilidades` compila e executa dez suítes C++ locais com o Visual Studio. Consulte `build/qa-p2/habilidades/resultado.log`. Use um dos dois modos de teste por vez.
+- `pwsh -NoProfile -File scripts/unreal/Capturar-Arena.ps1 -Caso Habilidades` requer o módulo atualizado do editor e abre a arena fora da tela. Um perfil isolado da UE 5.8 recebe gestos simulados a 40 quadros por segundo. O teste usa as regiões de toque desenhadas pelo HUD e confere seleção, ações aceitas, pausa e retomada. Grava sete imagens e um registro por formato em `Saved/AbilityQA/<rodada>/<formato>`. Para limitar a captura, escolha `-Formato Retrato` ou `-Formato Paisagem`. A opção `-Engine` indica a pasta da Unreal.
+- Os comandos retornam 0 em sucesso e falham com código diferente de zero se uma verificação não passar. Não empacotam o jogo. O comando antigo de escudos continua disponível e encaminha os argumentos ao script da arena.
+
 ## Painéis e evidências
 
 PowerShell 7.3+ na raiz. As opções **P** e **T** de [Central.cmd](Central.cmd) fazem somente consultas. Não abrem o editor nem geram pacotes.

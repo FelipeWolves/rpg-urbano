@@ -2,7 +2,7 @@
 
 <!-- LOBO:resumo -->
 > **21/12/2026 · Demo estimada em [58,02%](PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
-> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **P2-01 · Escudos e efeitos (Em validação)**.
+> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **Em validação · P2-01, P2-02**.
 <!-- /LOBO:resumo -->
 
 Antes de abrir cada item, conferir o [quadro técnico](2026-11-29_fila-tecnica-por-blocos_v01.md). As quatro primeiras frentes usam dados e regras já disponíveis. Em paralelo, o jogador pode preparar as cenas 03–10 e recompensas. Registrar bloqueios na P2. Os planos datados abaixo conservam o contexto da época.

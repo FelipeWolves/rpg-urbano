@@ -149,11 +149,11 @@
       "id": "P2-03",
       "bloco": "VIS / ENG",
       "entrega": "Formações e acessibilidade",
-      "estado": "Planejado",
+      "estado": "Em validação",
       "esforco": "Médio",
       "dependencia": "Partir das quatro vistas e pontos fixos da P1.",
       "aceite": "Conferir duelo, grupo cheio e chefe, aliados, inimigos e alvo sem cortes. Testar áreas seguras, toque de 48×48 dp, contraste e Movimento Reduzido.",
-      "evidencia": "—"
+      "evidencia": "[Ensaio no editor](#p2-03--formações-e-acessibilidade)"
     },
     {
       "id": "P2-04",

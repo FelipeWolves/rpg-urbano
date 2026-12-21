@@ -2,7 +2,7 @@
 
 <!-- LOBO:resumo -->
 > **21/12/2026 · Demo estimada em [58,02%](PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
-> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **Em validação · P2-01, P2-02**.
+> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **Em validação · P2-01, P2-02, P2-03**.
 
 ## Acompanhamento da P2
 
@@ -10,7 +10,7 @@
 |---|---|---|---|
 | P2-01 | VIS / ESC | Escudos e efeitos | Em validação |
 | P2-02 | VIS / HAB | Habilidades e alvos | Em validação |
-| P2-03 | VIS / ENG | Formações e acessibilidade | Planejado |
+| P2-03 | VIS / ENG | Formações e acessibilidade | Em validação |
 | P2-04 | SIS / CIC | Inventário, equipamento e progressão | Planejado |
 | P2-05 | PvE / ART | Primeiro ataque do Kouryshuu | Planejado |
 | P2-06 | LAB-PVE / WAVE | Ondas, resultados e recompensas | Planejado |

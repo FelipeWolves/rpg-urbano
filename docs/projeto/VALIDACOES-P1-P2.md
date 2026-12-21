@@ -1,4 +1,4 @@
-# Validações do jogador · P1 e P2 até a P2-02
+# Validações do jogador · P1 e P2 até a P2-03
 
 **Corte de 21/12/2026.** A prévia do editor no Windows já permite começar. A r18 (`versionCode 18`) é anterior aos ajustes. Para testar as mudanças em EXE ou APK, aguarde um pacote interno autorizado que inclua a revisão correspondente. Registre a versão de cada teste, sem transferir o aceite entre aparelhos ou entre editor e pacote.
 
@@ -12,6 +12,7 @@
 - [ ] **P1 · Áudio** — Comparar o efeito de teste com o impacto em combate e conferir os controles de música e efeitos.
 - [ ] **P2-01 · Escudos** — Conferir as camadas e o painel nos dois formatos com [Abrir-Inspecao.cmd](../../Abrir-Inspecao.cmd). Verificar também a equipe no Clássico e a barra superior do chefe em combate jogável quando houver proteção.
 - [ ] **P2-02 · Habilidades** — Usar [Abrir-Piloto-Felipe.cmd](../../Abrir-Piloto-Felipe.cmd) para conferir a Vigília, os alvos e a ação direta. Usar o laboratório para habilidades condicionais e outros estados disponíveis.
+- [ ] **P2-03 · Formações** — Conferir os seis primeiros casos da inspeção, trocar o tamanho da janela e testar o Clássico pelo Lab-Exp. Alternar contraste e Movimento Reduzido.
 
 - [ ] **Depois, no EXE atualizado.** Registrar à parte os resultados dos fluxos acima acessíveis no pacote, com atenção ao elenco, aos comandos e à persistência. Os atalhos do editor não validam o EXE.
 
@@ -26,6 +27,7 @@
 - [ ] **P1 · Áudio** — Ouvir o impacto com a música ligada, testar cada canal e a retomada após interrupção.
 - [ ] **P2-01 · Escudos** — Observar faixa, ícones e abertura do painel por toque, inclusive em barras curtas, no Clássico e em chefe quando disponíveis.
 - [ ] **P2-02 · Habilidades** — Ensaiar toque curto, pressão longa, troca e recusa de alvo, consulta e retomada. Conferir a leitura e paginação com a tela em retrato.
+- [ ] **P2-03 · Formações** — Conferir se o toque acerta os alvos vizinhos e os botões da borda após mudar o formato. Verificar as margens do recorte e da barra de gestos.
 
 ## Samsung Galaxy S23 Ultra
 
@@ -42,6 +44,7 @@
 - [ ] **P1 · Áudio** — Verificar se os impactos antes inaudíveis se destacam e se a redução da música é perceptível. Conferir silêncio e retomada.
 - [ ] **P2-01 · Escudos** — Confirmar legibilidade real das camadas, valores e duração, e a remoção do ícone ao zerar. Observar também escudos na equipe do Clássico e no chefe quando disponíveis.
 - [ ] **P2-02 · Habilidades** — Conferir com personagens reais se tocar, segurar, soltar e trocar de alvo funcionam sem disparo indevido. Verificar passiva, recarga, silêncio, condição e paginação quando houver mais de uma página.
+- [ ] **P2-03 · Formações** — No próximo APK, conferir as mãos, asas e pés junto ao HUD e o tamanho e precisão dos toques. Comparar contraste e Movimento Reduzido com a configuração normal.
 
 ## Como conferir cada ponto
 
@@ -57,6 +60,8 @@
 
 - **P2-01** · Na [inspeção do Windows](AUT-05-INSPECAO.md#casos-disponíveis), quatro toques em **Anterior** a partir de 1/17 levam a 14/17. Abrir **Detalhes**. Nos casos 14 a 17, esperar 10 + 150 pontos, depois 142 prateados, renovação para 160 e, por fim, 10 do padrão por um turno. A faixa respeita os 100/200 PV preenchidos. Nos casos 11 e 12, nenhum ícone após esgotamento ou expiração. No jogo, comparar a faixa com os pontos e turnos reais do painel, sem exigir os números da inspeção.
 - **P2-02** · No Padrão, marcar um inimigo, trocar para outro e tocar numa habilidade pronta. Só o último alvo deve receber o golpe individual, sem confirmação. Tentar também habilidade primeiro com vários alvos possíveis. Escolher um aliado para um ataque deve preservar o turno. A proteção pessoal só se aplica ao lançador. Segurar por meio segundo e soltar, ou tocar em uma passiva ou habilidade indisponível, deve abrir a consulta sem agir. Conferir a descrição da Vigília, a condição de PV, o contador de recarga e a A1 disponível sob silêncio. Ao fechar, a ação automática pode retomar após a breve pausa normal.
+
+- **P2-03** · Na inspeção do Windows, os seis primeiros casos usam marcadores sem ações. Verifique se as barras ficam identificáveis. Em combate jogável, toque no corpo e na barra de inimigos próximos. Confira o alvo e o espaço acima dos comandos. No Clássico, confira as quatro câmeras, selecione o alvo, ataque e observe o retorno. Abra **Itens** e os detalhes de cada aliado. Com Movimento Reduzido, confira a troca direta de câmera e a indicação do golpe sem avanço. Registre qual vista, formação e formato apresentou falha.
 
 ## Registro do retorno
 

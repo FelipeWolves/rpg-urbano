@@ -2,7 +2,7 @@
 
 <!-- LOBO:resumo -->
 > **21/12/2026 · Demo estimada em [58,02%](docs/projeto/PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
-> [P1](docs/projeto/PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](docs/projeto/PRIORIDADE-2.md) com 0/13 concluídas. **Em validação · P2-01, P2-02**.
+> [P1](docs/projeto/PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](docs/projeto/PRIORIDADE-2.md) com 0/13 concluídas. **Em validação · P2-01, P2-02, P2-03**.
 <!-- /LOBO:resumo -->
 
 Consulte a [fila técnica](docs/projeto/2026-11-29_fila-tecnica-por-blocos_v01.md) e a [Central](scripts/README.md) antes de repetir verificações. A prévia do editor contém alterações posteriores aos pacotes.

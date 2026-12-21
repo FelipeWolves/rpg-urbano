@@ -32,6 +32,7 @@ foreach($name in @('battle','ability_profile','local_session','team_selection','
     $manifest+=@{Original="src/$name.cpp";StagedRelative="Source/RpgEngineProbe/Private/NativeCore/$name.cpp"}
     $manifest+=@{Original="include/rpg/$name.hpp";StagedRelative="Source/RpgEngineProbe/Public/NativeCore/rpg/$name.hpp"}
 }
+$manifest+=@{Original='include/rpg/arena_accessibility.hpp';StagedRelative='Source/RpgEngineProbe/Public/NativeCore/rpg/arena_accessibility.hpp'}
 $manifest+=@{Original='include/rpg/hunt_qa.hpp';StagedRelative='Source/RpgEngineProbe/Public/NativeCore/rpg/hunt_qa.hpp'}
 $manifest+=@{Original='include/rpg/persistence.hpp';StagedRelative='Source/RpgEngineProbe/Public/NativeCore/rpg/persistence.hpp'}
 $manifest+=@{Original='include/rpg/damage_pipeline.hpp';StagedRelative='Source/RpgEngineProbe/Public/NativeCore/rpg/damage_pipeline.hpp'}

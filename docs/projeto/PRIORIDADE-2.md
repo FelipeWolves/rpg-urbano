@@ -2,7 +2,7 @@
 
 <!-- LOBO:resumo -->
 > **21/12/2026 · Demo estimada em [58,02%](PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
-> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **Em validação · P2-01, P2-02**.
+> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **Em validação · P2-01, P2-02, P2-03**.
 <!-- /LOBO:resumo -->
 
 [Validações do jogador](VALIDACOES-P1-P2.md) · [Windows](VALIDACOES-P1-P2.md#windows) · [Android virtual](VALIDACOES-P1-P2.md#android-virtual--pixel-7) · [S23 Ultra](VALIDACOES-P1-P2.md#samsung-galaxy-s23-ultra)
@@ -19,7 +19,7 @@ A fila abaixo é a fonte da ordem de execução. Cada linha exige evidência vin
 |---|---|---|---|---|---|---|---|
 | P2-01 | VIS / ESC | Escudos e efeitos | Em validação | Médio | Reusar Standard e Silver e o painel existente. Não mudar fórmulas. | Aplicar, consumir, renovar e expirar. Conferir camadas, duração, valores, ícone em zero e leitura em retrato e paisagem. | [Ensaio no editor](#p2-01--escudos-e-efeitos) |
 | P2-02 | VIS / HAB | Habilidades e alvos | Em validação | Médio | Aproveitar a inspeção da P2-01 e os kits atuais. | Conferir passivas, recargas, silêncio, troca de alvo, recusa de alvo inválido e consulta sem disparo. No Padrão preservar a ação direta. | [Ensaio no editor](#p2-02--habilidades-e-alvos) |
-| P2-03 | VIS / ENG | Formações e acessibilidade | Planejado | Médio | Partir das quatro vistas e pontos fixos da P1. | Conferir duelo, grupo cheio e chefe, aliados, inimigos e alvo sem cortes. Testar áreas seguras, toque de 48×48 dp, contraste e Movimento Reduzido. | — |
+| P2-03 | VIS / ENG | Formações e acessibilidade | Em validação | Médio | Partir das quatro vistas e pontos fixos da P1. | Conferir duelo, grupo cheio e chefe, aliados, inimigos e alvo sem cortes. Testar áreas seguras, toque de 48×48 dp, contraste e Movimento Reduzido. | [Ensaio no editor](#p2-03--formações-e-acessibilidade) |
 | P2-04 | SIS / CIC | Inventário, equipamento e progressão | Planejado | Grande | Usar o Selo da Tempestade e o save atual. A economia final depende de definição. | Mostrar origem e efeito, equipar e remover. Reabrir com 31 PV máximos quando equipado e um único selo após repetir 1-2. | — |
 | P2-05 | PvE / ART | Primeiro ataque do Kouryshuu | Planejado | Grande | Conferir fonte editável e permissão de ensaio. Preservar a vitrine aprovada. | Articular cabeça, asas e cauda. Mostrar preparação, contato e retorno ao repouso sem alterar o instante de resolução do golpe. | — |
 | P2-06 | LAB-PVE / WAVE | Ondas, resultados e recompensas | Planejado | Médio | Laboratórios 01–06 existentes. Usar dados de teste até definir recompensas finais. | Conferir transições, contadores, 12 ações do chefe, resultado, recibo sem duplicação e retorno ao Terminal. | — |
@@ -46,6 +46,15 @@ A fila abaixo é a fonte da ordem de execução. Cada linha exige evidência vin
 - **Verificação técnica** · 89 grupos em dez suítes C++ passaram com [`-Habilidades`](../../scripts/README.md#habilidades-e-alvos--p2-02). Incluem recusa de alvo derrotado seguida de escolha válida no mesmo turno, aliados vivos, alvo próprio, ataque em área e distinção entre a Vigília do Felipe e um escudo de abertura.
 - **Editor** · Ensaio do Padrão com marcadores de laboratório e entradas simuladas em 450 × 800 e 1024 × 576. Conferidos consulta da passiva, gesto prolongado sem disparo, recusa de aliado para o ataque básico, ação com a habilidade primeiro, troca de B1 para B2 e ação direta. Durante a consulta o adversário aguardou. Após fechar, retomou com a pausa prevista de 0,5 s. A condição de PV, a recarga e o silêncio aparecem na tela. A velocidade dos participantes e a aplicação do silêncio são específicas do ensaio isolado.
 - **Aceite pendente** · Validar com os personagens no jogo, inclusive leitura, paginação, ícones e gesto no Galaxy S23 Ultra quando houver pacote autorizado. A r18 não contém estas mudanças.
+
+## P2-03 · Formações e acessibilidade
+
+**21/12/2026 · Base local `c10d898` · Windows, editor UE 5.8.** O enquadramento considera a altura disponível acima dos comandos sem mudar os pontos no chão. Desenho e toque compartilham margens e escala. O Clássico reserva 48 unidades por linha e redistribui comandos em duas colunas quando falta altura no retrato. Itens abre a consulta da bolsa. O uso de consumíveis continua fora deste ajuste.
+
+- **Testes locais** · [69 grupos em oito suítes](../../scripts/README.md#formações-e-acessibilidade--p2-03), incluindo conversão entre tela e toque, projeção e comandos com e sem Especial. No editor, 450 × 800, 360 × 772 e 1024 × 576.
+- **Padrão** · A primeira medição detectou invasão do rodapé e toques desviados pelas barras vizinhas em 5 × 5. A margem adicional de toque só vale quando a seleção não atingiu um corpo ou barra visível. Foram conferidos 1 × 1, 2 × 1, 3 × 3, 5 × 5, 1 × 5 e 5 × 1 com marcadores, contraste alto, Movimento Reduzido e margens simuladas de 8 nas laterais, 28 no topo e 20 na base. Na rodada final, 18 capturas e 198 verificações de centro (99 corpos e 99 barras) sem erro de alvo, com as áreas dos corpos dentro dos limites medidos.
+- **Clássico** · No Lab-Exp, quatro vistas, alvo, avanço, retorno, duelo, quatro e cinco por lado e chefe grande. Os ensaios com e sem Movimento Reduzido confirmaram a abertura de Itens, o retorno ao ponto de origem e a ausência de avanço na opção reduzida. Os modelos de ensaio permanecem restritos a testes internos. Nenhuma nova aprovação de distribuição.
+- **Falta o aceite do jogador** · [Lista por ambiente](VALIDACOES-P1-P2.md#p2). Conferir silhuetas, identificação das equipes, alvo, leitura, recortes e toque real de 48 × 48 dp. As caixas projetadas aproximam o corpo. Não verificam todos os pixels de asas, armas e roupas. A escala do Android usa a densidade informada pelo aparelho quando disponível e requer teste em pacote autorizado. A r18 é anterior a esta revisão.
 
 ## Evidências e limites
 

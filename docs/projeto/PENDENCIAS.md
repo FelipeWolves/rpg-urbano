@@ -2,7 +2,7 @@
 
 <!-- LOBO:resumo -->
 > **21/12/2026 · Demo estimada em [58,02%](PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
-> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **Em validação · P2-01, P2-02**.
+> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **Em validação · P2-01, P2-02, P2-03**.
 <!-- /LOBO:resumo -->
 
 [Validações do jogador](VALIDACOES-P1-P2.md) · [Windows](VALIDACOES-P1-P2.md#windows) · [Android virtual](VALIDACOES-P1-P2.md#android-virtual--pixel-7) · [S23 Ultra](VALIDACOES-P1-P2.md#samsung-galaxy-s23-ultra)
@@ -528,11 +528,9 @@ As respostas ESC também encerram partes dos itens abaixo. **Definido**, **imple
 
 ### VIS-03 — formações, tela e acessibilidade
 
-**✅ Já definido/testado no escopo próprio:** formações de1–5, apresentações Standard em profundidade e Classic lateral separadas das regras; geometria com6 grupos nativos anteriores. Essas decisões não dependem de escudo.
+**Em validação** · A [P2-03](PRIORIDADE-2.md#p2-03--formações-e-acessibilidade) registra a inspeção de 1 a 5 participantes por lado, assimetrias, câmera, toque e acessibilidade. Os pontos dos combatentes, ATB e regras permanecem independentes da câmera.
 
-**⚠️ Continua pendente:** inspeção visual1/3/5 e assimetrias; rótulos ao fundo sem caixas agregadoras; resoluções/redimensionamento; mobile/toque e acessibilidade. Sexta posição é extensão não aprovada como ampliação global. Retrato2D original e UI de chefe/auxiliares ainda pendentes; não inferir HP compartilhado pelo layout.
-
-**Estado:** as respostas ESC não resolvem esses testes/recursos. Não pedir nova definição de formação para reconhecer que ainda falta observá-la.
+**Falta conferir** · [Aceite por ambiente](VALIDACOES-P1-P2.md#p2) com personagens no jogo, alvos próximos, mudança de resolução, áreas seguras, contraste e Movimento Reduzido. Validar tamanho físico e precisão dos toques no próximo Android autorizado. A sexta posição não foi aprovada como ampliação global. Retrato 2D original e interface de chefe com auxiliares continuam pendentes. O enquadramento não define compartilhamento de PV.
 
 ### REG-01 — defesa clássica e bloqueio automático (explicação9)
 

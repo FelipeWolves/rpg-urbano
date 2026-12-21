@@ -1,5 +1,6 @@
 #requires -Version 7.3
-param([string]$Engine='D:/Unreal Engine/UE_5.8',[switch]$Visoes,[switch]$RetratoAlto)
+param([string]$Engine='D:/Unreal Engine/UE_5.8',[switch]$Visoes,[switch]$RetratoAlto,[switch]$Acessibilidade)
+if($Acessibilidade -and !$Visoes){throw 'Use -Acessibilidade com -Visoes.'}
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path "$PSScriptRoot/../..").Path
 $proj="$root/experiments/unreal/RpgEngineProbe/RpgEngineProbe.uproject"
@@ -12,9 +13,12 @@ foreach($size in $sizes){
     $log="$folder/ensaio.log"
     $cmd='"{0}" -game -Hub -SkipStartupIntro -GameAuthoringSmoke -PriorityOneSmoke -UserDir="{1}" -abslog="{2}" -ResX={3} -ResY={4} -ForceRes -Windowed -RenderOffscreen -unattended -nop4 -NoSound -nosplash' -f $proj,$folder,$log,$x,$y
     if($Visoes){$cmd+=' -ClassicLabViews -ClassicCamera=Diagonal'}
+    if($Acessibilidade){$cmd+=' -ReducedMotion -ArenaContrastQA -MeasureFormations -SafeTop=28 -SafeBottom=20 -SafeLeft=8 -SafeRight=8'}
     $p=Start-Process "$Engine/Engine/Binaries/Win64/UnrealEditor-Cmd.exe" -ArgumentList $cmd -PassThru -WindowStyle Hidden
     if(!$p.WaitForExit(300000)){throw "Tempo excedido no processo $($p.Id). Consulte $log"}
     if($Visoes){
+        $expectedItems=if($Acessibilidade){'CLASSIC_ITEMS opened=1 reduced=1 contrast=1'}else{'CLASSIC_ITEMS opened=1'}
+        if(!(Select-String -LiteralPath $log -SimpleMatch $expectedItems -Quiet)){throw "Rever Itens e preferências em $log"}
         $measurements=@(Select-String -LiteralPath $log -Pattern 'LAB_PROJECTION shot=(\S+) count=(\d+) tilt=([\d.]+) overlap=([\d.]+) clipped=(\d+)')
         $seen=@{}
         foreach($line in $measurements){

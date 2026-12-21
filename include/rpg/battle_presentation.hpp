@@ -1,6 +1,7 @@
 #pragma once
 #include "rpg/visual_session.hpp"
 #include "rpg/pve.hpp"
+#include <array>
 namespace rpg::presentation {
 struct PveCounter {
  std::uint64_t completed;
@@ -32,10 +33,20 @@ struct AbilityCard {
 };
 // Presentation only. Never enables an action rejected by the core.
 [[nodiscard]] AbilityCard ability_card(const VisualState& state,std::uint32_t position);
+struct ShieldLayer {
+    EffectKind kind;
+    std::int64_t points{};
+    double fraction{}; // Share of the full health bar, after visual clipping.
+};
 struct ShieldDisplay {
-    std::int64_t points;
-    double health_fraction;
-    double overlay_fraction;
+    std::int64_t points{};
+    double health_fraction{};
+    double overlay_fraction{};
+    // Absorption order. A zero layer has neither a stripe nor an icon.
+    std::array<ShieldLayer,4> layers{{
+        {EffectKind::StandardShield}, {EffectKind::SilverShield},
+        {EffectKind::Shield}, {EffectKind::StructuralShield}
+    }};
 };
 [[nodiscard]] ShieldDisplay shield_display(const Fighter& fighter);
 [[nodiscard]] std::string effect_name(EffectKind kind);

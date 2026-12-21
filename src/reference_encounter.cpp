@@ -98,6 +98,27 @@ std::vector<InspectionFrame> arena_inspection_frames(){
     capture("ShieldExpired",expired,{"Depois de 3 turnos naturais de A2: sem escudo, 50/100 PV.","Ataques basicos aos demais alvos avancaram o relogio sem causar dano em A2."});
     Battle dead=makeBattle(100);apply(dead,{"A1",ActionType::Skill,"A2","inspect-shield"});apply(dead,{"B1",ActionType::Attack,"A2",{}});
     capture("ShieldDeath",dead,{"Dano letal remove o escudo; A2 fica com 0 PV e seu modelo nao deve aparecer."});
+    // Exercise both shields in reverse application order with the live rules.
+    BattleRules pairRules;
+    pairRules.skills={{"pair","A1",0,TargetRule::Ally,{{EffectKind::SilverShield},{EffectKind::StandardShield}}}};
+    Battle pair({{"A1",Team::A,1000,1,300},{"A2",Team::A,200,1,100},{"B1",Team::B,1000,18,200}},
+                pairRules,{{"A1",1000},{"A2",100},{"B1",1000}});
+    const auto layers=[&](const char* id,const char* note){
+        frames.push_back({id,"Escudos em A2",pair.snapshot(),"A2",{note}});
+    };
+    const Action protect{"A1",ActionType::Skill,"A2","pair"};
+    apply(pair,protect);
+    layers("ShieldLayers","A faixa ocupa os PV preenchidos. O painel mantém todos os 160 pontos.");
+    apply(pair,{"B1",ActionType::Attack,"A2",{}});
+    layers("ShieldSilver","O golpe consumiu 10 do padrão e 8 do prateado. A2 manteve 100 PV.");
+    apply(pair,{"A2",ActionType::Attack,"B1",{}});
+    apply(pair,protect);
+    layers("ShieldRenewed","Renovação sem somar a proteção anterior.");
+    for(int i=0;i<24 && pair.find("A2")->natural_turns<3;++i){
+        const auto& actor=pair.current_actor()->definition;
+        apply(pair,{actor.id,ActionType::Attack,actor.team==Team::B?"A1":"B1",{}});
+    }
+    layers("ShieldSilverExpired","Após dois turnos naturais de A2, resta só o padrão.");
     return frames;
 }
 }

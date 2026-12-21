@@ -1,6 +1,6 @@
 <!-- LOBO:resumo -->
 > **21/12/2026 · Demo estimada em [58,02%](PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
-> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **P2-01 · Escudos e efeitos**.
+> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **P2-01 · Escudos e efeitos (Em validação)**.
 <!-- /LOBO:resumo -->
 
 ## Plano de execução

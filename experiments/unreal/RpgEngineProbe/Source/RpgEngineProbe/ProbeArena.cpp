@@ -1794,6 +1794,37 @@ void AProbeArenaHUD::DrawHUD()
         DrawText(line,FLinearColor(0.01f,0.02f,0.03f,0.95f),x+1,y+1,HubBodyFont,scale);
         DrawText(line,color,x,y,HubBodyFont,scale);
     };
+    // The same absorption order and HP clipping apply to all three HUD surfaces.
+    const auto shieldInk=[](rpg::EffectKind kind){
+        return kind==rpg::EffectKind::SilverShield?FLinearColor(0.88f,0.81f,1.f):FLinearColor(0.07f,0.59f,1.f);
+    };
+    const auto shieldBand=[&](const rpg::presentation::ShieldDisplay& shield,float x,float y,float width,float thickness){
+        float left=x;
+        for(const auto& layer:shield.layers){
+            if(layer.points<=0){continue;}
+            const float span=width*static_cast<float>(layer.fraction);
+            DrawRect(shieldInk(layer.kind),left,y,span,thickness);
+            left+=span;
+        }
+    };
+    const auto shieldIcons=[&](const rpg::presentation::ShieldDisplay& shield,float x,float y){
+        int32 count=0;
+        for(const auto& layer:shield.layers){
+            if(layer.points<=0){continue;}
+            const bool silver=layer.kind==rpg::EffectKind::SilverShield;
+            const float left=x+count*14.f;
+            const auto ink=shieldInk(layer.kind);
+            DrawRect(FLinearColor(0.01f,0.02f,0.05f,0.87f),left,y,13.f,15.f);
+            if(auto* texture=UiTexture(silver?TEXT("ico_status_shield_silver"):TEXT("ico_status_shield_standard"))){
+                DrawTexture(texture,left,y,13.f,13.f,0,0,1,1,FLinearColor::White,BLEND_Translucent);
+            }else{
+                DrawText(silver?TEXT("S"):TEXT("P"),ink,left+3.f,y,nullptr,0.8f);
+            }
+            DrawRect(ink,left,y+13.f,13.f,2.f);
+            if(++count==2){break;}
+        }
+        return count;
+    };
     const auto pveHud=PveActive?std::optional<rpg::presentation::PveHud>{rpg::presentation::pve_hud(ActivePve()->observation())}:std::nullopt;
     const auto sharedHud=SharedActive?std::optional<rpg::presentation::SharedHud>{ActiveShared()->hud()}:std::nullopt;
     const FString sceneTitle=BallStoryBattleActive?FString(TEXT("A Bola Perdida · 1-2")):SharedActive?FString(TEXT("3 FRENTES LOCAIS / HP unico")):SequenceActive?FString(TEXT("EQUIPES SEQUENCIAIS / 3 times")):WavesActive?(DraftTitle.IsEmpty()?FString(TEXT("ONDAS LOCAIS / Felipe")):DraftTitle):PveActive?Label(pveHud->mode_label)+TEXT(" / Felipe e ecos"):classic?FString(TEXT("RPG URBANO / Classic lateral arena")):FString(TEXT("RPG URBANO / Standard depth arena"));
@@ -1854,13 +1885,12 @@ void AProbeArenaHUD::DrawHUD()
         DrawRect(FLinearColor(0.048f,0.028f,0.052f,Preferences.high_contrast?0.96f:0.67f),x,y,width,40);
         DrawRect(FLinearColor(0.72f,0.27f,0.33f),x,y,3,40);
         fittedText(TEXT("CHEFE  ·  ")+BattleFighterName(boss->definition.id),FLinearColor(1.f,0.76f,0.78f),
-            x+12,y+3,width*0.65f,0.83f);
+            x+12,y+3,width-(health.points?136.f:100.f),0.83f);
         fittedText(FString::Printf(TEXT("HP %d%%"),percent),FLinearColor::White,x+width-86,y+3,76,0.82f);
         DrawRect(FLinearColor(0.12f,0.08f,0.13f),x+12,y+23,width-24,8);
         DrawRect(FLinearColor(0.83f,0.22f,0.31f),x+12,y+23,(width-24)*health.health_fraction,8);
-        if(health.overlay_fraction>0){
-            DrawRect(FLinearColor(0.30f,0.80f,0.98f),x+12,y+33,(width-24)*health.overlay_fraction,4);
-        }
+        shieldBand(health,x+12,y+23,width-24,4.f);
+        shieldIcons(health,x+width-120,y+4);
     }
     const double cueAge=now-CombatCueTime;
     const bool showCue=CombatCueTime>=0 && cueAge>=0 && cueAge<0.72;
@@ -1913,25 +1943,24 @@ void AProbeArenaHUD::DrawHUD()
             const float anchorY=sprite?FMath::Max(headerOffset+65.f,static_cast<float>(sprite->y)-10.f):FMath::Max(headerOffset+52.f,static_cast<float>(screen.Y)-9.f);
             float y=anchorY;
             const bool floatingHealth=!classicRules && (!bossPanel || &fighter!=&*boss);
+            const auto shield=rpg::presentation::shield_display(fighter);
+            const float iconSpace=shield.points?20.f:2.f;
             if(floatingHealth){
                 for(int32 attempt=0;attempt<6;++attempt){
                     y=FMath::Max(headerOffset+52.f,anchorY-attempt*11.f);
-                    const FBox2D box(FVector2D(x,y-2),FVector2D(x+width,y+8));
+                    const FBox2D box(FVector2D(x,y-iconSpace),FVector2D(x+width,y+8));
                     if(!occupied.ContainsByPredicate([&](const FBox2D& other){return box.Intersect(other);})){
                         occupied.Add(box);break;
                     }
                 }
-                const auto shield=rpg::presentation::shield_display(fighter);
                 DrawRect(FLinearColor(0.025f,0.034f,0.05f,0.94f),x-1,y-1,width+2,7.f);
                 const FLinearColor life=fighter.definition.team==rpg::Team::A?
                     FLinearColor(0.19f,0.89f,0.76f):FLinearColor(0.94f,0.30f,0.45f);
                 DrawRect(life,x,y,width*static_cast<float>(shield.health_fraction),5.f);
                 if(sprite && fighter.guarding){
-                    fittedText(TEXT("Defesa"),FColor(196,231,255),x-2,y-17,72,0.66f);
+                    fittedText(TEXT("Defesa"),FColor(196,231,255),x-2,y-15-iconSpace,72,0.66f);
                 }
-                if(shield.overlay_fraction>0){
-                    DrawRect(FLinearColor(0.55f,0.90f,1.f),x,y+6,width*static_cast<float>(shield.overlay_fraction),2.f);
-                }
+                shieldBand(shield,x,y,width,2.f);
             }
             if(classicView){
                 const bool friendly=fighter.definition.team==rpg::Team::A;
@@ -1948,22 +1977,20 @@ void AProbeArenaHUD::DrawHUD()
                 }
             }
             if(active || hit){
-                const float sx=static_cast<float>(screen.X), sy=(floatingHealth?y:anchorY)-(classicView?10.f:4.f);
+                const float sx=static_cast<float>(screen.X), sy=(floatingHealth?y:anchorY)-(classicView?10.f:(floatingHealth && shield.points?23.f:4.f));
                 const FLinearColor marker=hit?FLinearColor(1.f,0.48f,0.24f):classicRules?
                     FLinearColor(0.93f,0.72f,0.32f):FLinearColor(0.25f,0.93f,0.89f);
                 DrawLine(sx-5,sy-5,sx,sy,marker,2.f);
                 DrawLine(sx+5,sy-5,sx,sy,marker,2.f);
             }
 
-            int32 effectIndex=0;
+            int32 effectIndex=floatingHealth?shieldIcons(shield,x,y-20.f):0;
             if(!classicRules){
                 for(const auto& status:fighter.statuses){
                     FString effectName;
                     switch(status.kind){
                         case rpg::EffectKind::Bleed:effectName=TEXT("bleed");break;
                         case rpg::EffectKind::Poison:effectName=TEXT("poison");break;
-                        case rpg::EffectKind::StandardShield:effectName=TEXT("shield_standard");break;
-                        case rpg::EffectKind::SilverShield:effectName=TEXT("shield_silver");break;
                         case rpg::EffectKind::Silence:effectName=TEXT("silence");break;
                         case rpg::EffectKind::Suppression:effectName=TEXT("suppression");break;
                         case rpg::EffectKind::Freeze:effectName=TEXT("freeze");break;
@@ -2189,15 +2216,21 @@ void AProbeArenaHUD::DrawHUD()
             const auto ink=unit.health>0?FLinearColor::White:FLinearColor(0.55f,0.62f,0.68f);
             const FString fileira=compact?((index%2==0)?TEXT(" [F]"):TEXT(" [R]")):TEXT("");
             const FString name=BattleFighterName(unit.definition.id)+fileira+(unit.guarding?TEXT(" · Guarda"):TEXT(""));
-            fittedText(name,ink,nameX,y+3,hpX-nameX-7.f,0.81f);
+            const auto protection=rpg::presentation::shield_display(unit);
+            const int32 badgeCount=shieldIcons(protection,nameX,y+3.f);
+            const float nameLeft=nameX+badgeCount*14.f;
+            fittedText(name,ink,nameLeft,y+3,hpX-nameLeft-7.f,0.81f);
             fittedText(FString::Printf(TEXT("%lld / %lld"),static_cast<long long>(unit.health),
                 static_cast<long long>(unit.definition.max_health)),ink,hpX,y+3,spX-hpX-7.f,0.75f);
             fittedText(FString::Printf(TEXT("%u / %u"),unit.classic_sp,unit.definition.classic_max_sp),ink,spX,y+3,atbX-spX-7.f,0.75f);
+            if(compact || protection.points){
+                const float hpWidth=spX-hpX-8.f;
+                DrawRect(FLinearColor(0.13f,0.22f,0.29f),hpX,y+20,hpWidth,3.f);
+                DrawRect(FLinearColor(0.20f,0.85f,0.69f),hpX,y+20,hpWidth*protection.health_fraction,3.f);
+                shieldBand(protection,hpX,y+20,hpWidth,1.5f);
+            }
             if(compact){
-                const auto hp=rpg::presentation::shield_display(unit).health_fraction;
                 const float sp=unit.definition.classic_max_sp?static_cast<float>(unit.classic_sp)/unit.definition.classic_max_sp:0.f;
-                DrawRect(FLinearColor(0.13f,0.22f,0.29f),hpX,y+20,spX-hpX-8.f,3.f);
-                DrawRect(FLinearColor(0.20f,0.85f,0.69f),hpX,y+20,(spX-hpX-8.f)*hp,3.f);
                 DrawRect(FLinearColor(0.13f,0.22f,0.29f),spX,y+20,atbX-spX-8.f,3.f);
                 DrawRect(FLinearColor(0.37f,0.61f,0.91f),spX,y+20,(atbX-spX-8.f)*sp,3.f);
                 fittedText(FString::Printf(TEXT("%u%%"),unit.classic_limit/100),ink,limitX,y-1.f,limitWidth,0.69f);
@@ -2433,14 +2466,31 @@ void AProbeArenaHUD::DrawHUD()
 void AProbeArenaHUD::DrawInspectionControls()
 {
     const auto& frame=InspectionFrames[InspectionIndex];
+    bool openDetails=false;
+#if WITH_EDITOR
+    FString folder;
+    if(FParse::Value(FCommandLine::Get(),TEXT("InspectionCaptureDir="),folder)){
+        static int32 frames=0;
+        ++frames;
+        if(frames==40 || frames==85){
+            const FString file=Label(frame.id)+(frames==40?TEXT(".png"):TEXT("-details.png"));
+            FScreenshotRequest::RequestScreenshot(FPaths::Combine(folder,file),false,false);
+        }
+        openDetails=frames==55;
+        if(frames==105){FPlatformMisc::RequestExit(false);}
+    }
+#endif
     if(!PopupLines.IsEmpty()){
         if(DrawInfoPanel(PopupTitle,PopupLines,PopupPage)==1){PopupLines.Empty();}return;
     }
-    const float top=FMath::Max(80.f,Canvas->SizeY-145.f);
-    DrawRect(FLinearColor(0.02f,0.03f,0.05f,0.95f),0,top,Canvas->SizeX,145);
-    DrawText(FString::Printf(TEXT("INSPECAO SOMENTE LEITURA | %d / %d"),InspectionIndex+1,static_cast<int32>(InspectionFrames.size())),FColor::Yellow,16,top+8);
-    DrawText(Label(frame.id),FColor::White,16,top+32);
-    DrawText(TEXT("Sem comandos de combate, progresso ou recompensa."),FColor::White,16,top+55,nullptr,0.8f);
+    const bool landscape=Canvas->SizeX>Canvas->SizeY;
+    const float footer=landscape?90.f:145.f;
+    const float top=FMath::Max(80.f,Canvas->SizeY-footer);
+    DrawRect(FLinearColor(0.02f,0.03f,0.05f,0.95f),0,top,Canvas->SizeX,footer);
+    const auto heading=FString::Printf(TEXT("Inspeção · somente leitura · %d / %d"),InspectionIndex+1,static_cast<int32>(InspectionFrames.size()));
+    DrawText(heading,FColor::Yellow,16,top+8);
+    DrawText(Label(frame.id),FColor::White,landscape?264.f:16.f,top+(landscape?8.f:32.f));
+    if(!landscape){DrawText(TEXT("Sem comandos de combate, progresso ou recompensa."),FColor::White,16,top+55,nullptr,0.8f);}
     const double width=(Canvas->SizeX-32.0)/3;
     const auto button=[&](int index,const TCHAR* text){
         const rpg::presentation::Rect rect{8+index*(width+8),Canvas->SizeY-56.0,width,48};
@@ -2451,8 +2501,8 @@ void AProbeArenaHUD::DrawInspectionControls()
     const int32 count=static_cast<int32>(InspectionFrames.size());
     int32 next=InspectionIndex;
     if(button(0,TEXT("Anterior"))){next=(InspectionIndex+count-1)%count;}
-    if(button(1,TEXT("Proximo"))){next=(InspectionIndex+1)%count;}
-    if(button(2,TEXT("Detalhes"))){
+    if(button(1,TEXT("Próximo"))){next=(InspectionIndex+1)%count;}
+    if(button(2,TEXT("Detalhes")) || openDetails){
         std::vector<std::string> lines=frame.notes;
         const auto focus=std::ranges::find(frame.battle.fighters,frame.focus,[](const rpg::Fighter& f){return f.definition.id;});
         if(focus!=frame.battle.fighters.end()){

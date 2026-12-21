@@ -2,13 +2,13 @@
 
 <!-- LOBO:resumo -->
 > **21/12/2026 · Demo estimada em [58,02%](PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
-> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **P2-01 · Escudos e efeitos**.
+> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **P2-01 · Escudos e efeitos (Em validação)**.
 
 ## Acompanhamento da P2
 
 | ID | Bloco | Entrega | Estado |
 |---|---|---|---|
-| P2-01 | VIS / ESC | Escudos e efeitos | Planejado |
+| P2-01 | VIS / ESC | Escudos e efeitos | Em validação |
 | P2-02 | VIS / HAB | Habilidades e alvos | Planejado |
 | P2-03 | VIS / ENG | Formações e acessibilidade | Planejado |
 | P2-04 | SIS / CIC | Inventário, equipamento e progressão | Planejado |

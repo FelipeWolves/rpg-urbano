@@ -2,6 +2,13 @@
 
 Para uma conferência local, abra **[Central.cmd](Central.cmd)** no Windows. O menu oferece catálogo, verificação de avisos e controle histórico da r18. Nenhuma dessas opções escreve relatórios. A terceira exige o inventário local original e serve apenas para conferir a referência. Use PowerShell 7.3 ou superior.
 
+## Escudos da arena · P2-01
+
+Na raiz, use PowerShell 7.3 ou posterior. Os dois comandos retornam 0 ao completar e falham com código diferente de zero se faltar uma dependência ou um resultado. Nenhum deles gera pacotes do jogo.
+
+- `pwsh -NoProfile -File scripts/testar-inspecao-arena.ps1 -Escudos` usa as ferramentas C++ do Visual Studio. Compila e executa sete suítes locais e grava o resultado em `build/qa-p2/escudos/resultado.log`. Mantenha a opção `-Escudos` para preservar os relatórios antigos.
+- `pwsh -NoProfile -File scripts/unreal/Capturar-Escudos.ps1` usa o módulo já compilado do editor. Grava arena e detalhes em `Saved/ShieldQA/<rodada>/<formato>` no projeto Unreal, sem usar a tela. O padrão é `ShieldLayers` nos dois formatos. Escolha `-Caso ShieldSilver`, `ShieldRenewed`, `ShieldSilverExpired` ou outro cenário de escudo da inspeção. Use `-Formato Retrato` ou `-Formato Paisagem` para limitar a execução e `-Engine` para indicar a pasta da UE 5.8. A rotina verifica a existência e a resolução das capturas. O aceite visual e o teste em hardware são separados.
+
 ## Painéis e evidências
 
 PowerShell 7.3+ na raiz. As opções **P** e **T** de [Central.cmd](Central.cmd) fazem somente consultas. Não abrem o editor nem geram pacotes.

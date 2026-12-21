@@ -26,7 +26,13 @@ Não precisa jogar uma batalha inteira. O modo é explicitamente somente leitura
 | ShieldReapplied | Reaplicação restaura força10/duração3, sem somar2+10 |
 | ShieldExhausted | Ataque18 absorve10 e deixa42PV, escudo0 |
 | ShieldExpired | Após3turnos naturais do protegido, escudo0 e50PV |
-| ShieldDeath | Ataque letal deixa0PV e remove escudo; modelo deve ficar oculto |
+| ShieldDeath | Ataque letal deixa 0 PV e remove o escudo. O modelo deve ficar oculto. |
+| ShieldLayers | A2 tem 100/200 PV, 10 pontos do escudo padrão e 150 do prateado. A faixa cobre só a metade preenchida. |
+| ShieldSilver | Depois de 18 de dano, 142 pontos prateados e 100 PV. O ícone do padrão desaparece. |
+| ShieldRenewed | Voltam os 10 e 150, com 3 e 2 turnos naturais. A proteção anterior não soma. |
+| ShieldSilverExpired | Após dois turnos naturais de A2, restam 10 pontos do padrão por mais um turno. |
+
+Para o [ensaio P2-01](PRIORIDADE-2.md#p2-01--escudos-e-efeitos), abra o caso 14/17 e use **Detalhes**. No caso inicial 1/17, quatro toques em **Anterior** levam ao 14. As [automações de escudos](../../scripts/README.md#escudos-da-arena--p2-01) permitem repetir apenas os testes relacionados ou capturar a inspeção em dois formatos.
 
 No caso aplicado,10 pontos sobre50PV de um máximo100 representam10% da barra inteira e20% da parte preenchida. A força não é recalculada usando50% da vida do protegido. Fórmula mínima1, reaplicação por maiores força/duração e demais ESC permanecem as mesmas; não foram reimplementadas.
 

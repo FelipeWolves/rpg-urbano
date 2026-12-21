@@ -86,8 +86,12 @@ $queue=for($i=0;$i -lt $p2.Count;$i++){
 $done=@($queue|Where-Object estado -eq 'Concluído').Count
 $active=@($queue|Where-Object estado -eq 'Em curso')
 if($active.Count -gt 1){throw 'Há mais de uma frente em curso na P2'}
-$next=($active + @($queue|Where-Object estado -eq 'Planejado')) | Select-Object -First 1
-$focus=if($next){"$($next.id) · $($next.entrega)"}else{'Conferir validações e bloqueios'}
+$validating=@($queue|Where-Object estado -eq 'Em validação')
+$next=($active + $validating + @($queue|Where-Object estado -eq 'Planejado')) | Select-Object -First 1
+$focus=if($next){
+    $suffix=if($next.estado -eq 'Planejado'){''}else{" ($($next.estado))"}
+    "$($next.id) · $($next.entrega)$suffix"
+}else{'Conferir validações e bloqueios'}
 $sections=@('README.md','docs/README.md',"$project/ESTADO.md","$project/PRIORIDADE-1.md","$project/PRIORIDADE-2.md",
     "$project/TAREFAS.md","$project/PENDENCIAS.md","$project/2026-11-29_fila-tecnica-por-blocos_v01.md",
     "$project/MAPA-FAMILIAS-E-PRIORIDADES.md","$project/PLANO-PRIORIDADES.md","$project/FILA-DESENVOLVIMENTO-INDEPENDENTE.md",

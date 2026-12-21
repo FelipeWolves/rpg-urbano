@@ -62,23 +62,38 @@ AbilityCard ability_card(const VisualState& state,std::uint32_t position){
     return card;
 }
 ShieldDisplay shield_display(const Fighter& fighter){
-    std::int64_t shield=0;
-    for(const auto& status:fighter.statuses){if(status.kind==EffectKind::SilverShield || status.kind==EffectKind::StandardShield || status.kind==EffectKind::Shield || status.kind==EffectKind::StructuralShield){shield+=std::max<numeric::Quantity>(0,status.magnitude);}}
-    if(fighter.definition.max_health<=0){throw std::invalid_argument("Positive max HP required");}
-    const numeric::Quantity health=std::clamp<numeric::Quantity>(fighter.health,0,fighter.definition.max_health);
-    return {shield,static_cast<double>(health)/fighter.definition.max_health,
-        static_cast<double>(std::min<std::int64_t>(shield,health))/fighter.definition.max_health};
+    const auto maximum=fighter.definition.max_health;
+    if(maximum<=0){throw std::invalid_argument("Positive max HP required");}
+    ShieldDisplay display;
+    const auto health=std::clamp<numeric::Quantity>(fighter.health,0,maximum);
+    display.health_fraction=static_cast<double>(health)/maximum;
+    if(!health){return display;}
+    for(const auto& status:fighter.statuses){
+        if(status.magnitude<=0 || (status.category==StatusCategory::Temporary && status.remaining<=0)){continue;}
+        const auto layer=std::ranges::find(display.layers,status.kind,&ShieldLayer::kind);
+        if(layer==display.layers.end()){continue;}
+        layer->points+=status.magnitude;
+        display.points+=status.magnitude;
+    }
+    if(display.points){
+        // Keep both layers visible when protection exceeds current HP. Never clip actual points.
+        display.overlay_fraction=static_cast<double>(std::min<std::int64_t>(display.points,health))/maximum;
+        for(auto& layer:display.layers){
+            layer.fraction=display.overlay_fraction*layer.points/display.points;
+        }
+    }
+    return display;
 }
 std::string effect_name(EffectKind kind){
     switch(kind){
-    case EffectKind::AttackUp:return "ATK aumentado";case EffectKind::SpeedDown:return "SPD reduzida";case EffectKind::SilverShield:return "Silver shield";case EffectKind::CleanseDebuffs:return "Cleanse";case EffectKind::StealBuffs:return "Steal buffs";case EffectKind::TransferDebuffs:return "Transfer debuffs";case EffectKind::Heal:return "Heal";
-    case EffectKind::DispelBuffs:return "Dispel buffs";case EffectKind::Bleed:return "Bleed";case EffectKind::Poison:return "Poison";
-    case EffectKind::Stun:return "Stun";case EffectKind::Freeze:return "Freeze";case EffectKind::Petrify:return "Petrify";case EffectKind::Silence:return "Silence";case EffectKind::Suppression:return "Suppression";case EffectKind::Invincible:return "Invincible";case EffectKind::DebuffImmunity:return "Debuff immunity";
-    case EffectKind::StandardShield:return "Standard shield";case EffectKind::Shield:return "Shield";case EffectKind::StructuralShield:return "Structural shield";
-    case EffectKind::Block:return "Unable to act";case EffectKind::FreezeCooldowns:return "Cooldowns frozen";
-    case EffectKind::Reflect:return "Reflect";case EffectKind::DeathExplosion:return "On-death explosion";
-    case EffectKind::PreventDeath:return "Death prevention";case EffectKind::AutoRevive:return "Auto-revive";
-    case EffectKind::Counter:return "Counter";case EffectKind::Marker:return "Marker";
+    case EffectKind::AttackUp:return "ATK aumentado";case EffectKind::SpeedDown:return "SPD reduzida";case EffectKind::SilverShield:return "Escudo prateado";case EffectKind::CleanseDebuffs:return "Cleanse";case EffectKind::StealBuffs:return "Steal buffs";case EffectKind::TransferDebuffs:return "Transfer debuffs";case EffectKind::Heal:return "Heal";
+    case EffectKind::DispelBuffs:return "Dispel buffs";case EffectKind::Bleed:return "Sangramento";case EffectKind::Poison:return "Veneno";
+    case EffectKind::Stun:return "Atordoamento";case EffectKind::Freeze:return "Congelamento";case EffectKind::Petrify:return "Petrificação";case EffectKind::Silence:return "Silêncio";case EffectKind::Suppression:return "Supressão";case EffectKind::Invincible:return "Invencibilidade";case EffectKind::DebuffImmunity:return "Imunidade a penalidades";
+    case EffectKind::StandardShield:return "Escudo padrão";case EffectKind::Shield:return "Escudo";case EffectKind::StructuralShield:return "Escudo estrutural";
+    case EffectKind::Block:return "Impedido de agir";case EffectKind::FreezeCooldowns:return "Recargas congeladas";
+    case EffectKind::Reflect:return "Reflexão";case EffectKind::DeathExplosion:return "Explosão ao cair";
+    case EffectKind::PreventDeath:return "Proteção contra morte";case EffectKind::AutoRevive:return "Ressurreição automática";
+    case EffectKind::Counter:return "Contra-ataque";case EffectKind::Marker:return "Marca";
     case EffectKind::Damage:return "Damage";case EffectKind::ChangeAP:return "AP change";
     case EffectKind::SetSpeed:return "Speed";case EffectKind::ExtraTurn:return "Extra turn";
     }
@@ -86,15 +101,38 @@ std::string effect_name(EffectKind kind){
 }
 std::vector<std::string> effect_details(const Fighter& fighter){
     std::vector<std::string> lines;
-    if(fighter.definition.vigil){lines.push_back("Postura de Vigilia | "+std::to_string(fighter.vigil_charges)+"/"+std::to_string(fighter.definition.vigil->max_party_size)+" cargas douradas");}
-    if(fighter.guarding){lines.push_back("Defending: incoming hit damage is halved, rounded down.");}
-    for(const auto& effect:fighter.statuses){
-        if(effect.kind==EffectKind::AttackUp || effect.kind==EffectKind::SpeedDown){lines.push_back(effect_name(effect.kind)+" | "+std::to_string(effect.magnitude/100)+"% | sem acumulo");}else{lines.push_back(effect_name(effect.kind)+" | value "+std::to_string(effect.magnitude)+" | charges "+std::to_string(effect.charges));}
-        if(periodic_effect(effect.kind)){lines.push_back("  Source: "+effect.source_id+(effect.kind==EffectKind::Poison?" | snapshotted boss ATK cap":" | snapshotted tick damage"));}
-        if(effect.category==StatusCategory::Permanent){lines.push_back("  Permanent");}
-        else {lines.push_back("  Remaining: "+std::to_string(effect.remaining)+(effect.clock==TickPolicy::NaturalOnly?" natural turns":" all owner turns"));}
+    const auto protection=shield_display(fighter);
+    const auto duration=[](const Status& effect){
+        if(effect.category==StatusCategory::Permanent){return std::string("Permanente");}
+        if(effect.category==StatusCategory::Structural && !effect.remaining){return std::string("Até ser consumido");}
+        const bool natural=effect.clock==TickPolicy::NaturalOnly;
+        return std::to_string(effect.remaining)+(effect.remaining==1?
+            (natural?" turno natural":" turno"):(natural?" turnos naturais":" turnos"));
+    };
+    const auto points=[](std::int64_t n){return std::to_string(n)+(n==1?" ponto":" pontos");};
+    if(protection.points){
+        lines.push_back("Proteção total · "+points(protection.points));
+        for(const auto& layer:protection.layers){
+            if(!layer.points){continue;}
+            const auto effect=std::ranges::find(fighter.statuses,layer.kind,&Status::kind);
+            lines.push_back(effect_name(layer.kind)+" · "+points(layer.points)+" · "+duration(*effect));
+        }
     }
-    if(lines.empty()){lines.push_back("No active effects.");}
+    if(fighter.definition.vigil){lines.push_back("Postura de Vigília · "+std::to_string(fighter.vigil_charges)+"/"+std::to_string(fighter.definition.vigil->max_party_size)+" cargas douradas");}
+    if(fighter.guarding){lines.push_back("Defesa · dano recebido pela metade, arredondado para baixo.");}
+    for(const auto& effect:fighter.statuses){
+        if(std::ranges::find(protection.layers,effect.kind,&ShieldLayer::kind)!=protection.layers.end()){continue;}
+        auto text=effect_name(effect.kind);
+        if(effect.kind==EffectKind::AttackUp || effect.kind==EffectKind::SpeedDown){
+            text+=" · "+std::to_string(effect.magnitude/100)+"% · sem acúmulo";
+        }else if(effect.magnitude){text+=" · valor "+std::to_string(effect.magnitude);}
+        if(effect.charges>1){text+=" · "+std::to_string(effect.charges)+" cargas";}
+        lines.push_back(text+" · "+duration(effect));
+        if(periodic_effect(effect.kind)){
+            lines.push_back("Origem · "+effect.source_id+(effect.kind==EffectKind::Poison?" · limite pelo ATQ do chefe":" · dano por turno"));
+        }
+    }
+    if(lines.empty()){lines.push_back("Sem efeitos ativos.");}
     return lines;
 }
 std::vector<std::string> target_candidates(const VisualState& state,std::uint32_t position){

@@ -129,11 +129,11 @@
       "id": "P2-01",
       "bloco": "VIS / ESC",
       "entrega": "Escudos e efeitos",
-      "estado": "Planejado",
+      "estado": "Em validação",
       "esforco": "Médio",
       "dependencia": "Reusar Standard e Silver e o painel existente. Não mudar fórmulas.",
       "aceite": "Aplicar, consumir, renovar e expirar. Conferir camadas, duração, valores, ícone em zero e leitura em retrato e paisagem.",
-      "evidencia": "—"
+      "evidencia": "[Ensaio no editor](#p2-01--escudos-e-efeitos)"
     },
     {
       "id": "P2-02",

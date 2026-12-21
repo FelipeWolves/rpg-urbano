@@ -1,6 +1,6 @@
 <!-- LOBO:resumo -->
 > **21/12/2026 · Demo estimada em [58,02%](../projeto/PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
-> [P1](../projeto/PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](../projeto/PRIORIDADE-2.md) com 0/13 concluídas. **P2-01 · Escudos e efeitos**.
+> [P1](../projeto/PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](../projeto/PRIORIDADE-2.md) com 0/13 concluídas. **P2-01 · Escudos e efeitos (Em validação)**.
 <!-- /LOBO:resumo -->
 
 Consulte o [mapa de famílias](../projeto/MAPA-FAMILIAS-E-PRIORIDADES.md) e a [fila técnica](../projeto/2026-11-29_fila-tecnica-por-blocos_v01.md). As etiquetas de prioridade dos estudos anteriores se referem àqueles contratos. O aceite visual e as extensões de combate seguem separados.
@@ -136,7 +136,7 @@ As siglas são identificadores internos das áreas do projeto, não nomes de fer
 
 | Bloco | Entrega validada | Evidência/limite |
 |---|---|---|
-| ✅ Escudo padrão (ESC-01–07) | Contrato comum implementado:1% com mínimo de1 ponto;3 turnos;14 grupos nativos e build Editor | [Relatório](../projeto/ESCUDO-PADRAO.md); aceite visual continua pendente |
+| ✅ Escudo padrão (ESC-01–07) | Contrato comum implementado:1% com mínimo de1 ponto;3 turnos;14 grupos nativos e build Editor | [Contrato](../projeto/ESCUDO-PADRAO.md) e [camadas em validação na P2-01](../projeto/PRIORIDADE-2.md#p2-01--escudos-e-efeitos) |
 | ✅ FUN-01 | Fundação e organização | Visão, arquitetura e contratos |
 | ✅ FUN-02 | Diagnóstico inicial de ferramentas | Registro histórico; ambiente posterior em AMB-01 |
 | ✅ AMB-01 | C++20/MSVC x64 | Diagnóstico compilado e executado |

@@ -2,7 +2,7 @@
 
 <!-- LOBO:resumo -->
 > **21/12/2026 · Demo estimada em [58,02%](PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
-> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **P2-01 · Escudos e efeitos**.
+> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **P2-01 · Escudos e efeitos (Em validação)**.
 <!-- /LOBO:resumo -->
 
 ## Como iniciar
@@ -15,7 +15,7 @@ A fila abaixo é a fonte da ordem de execução. Cada linha exige evidência vin
 
 | ID | Bloco | Entrega | Estado | Esforço | Dependência ou limite | Critério de aceite | Evidência da P2 |
 |---|---|---|---|---|---|---|---|
-| P2-01 | VIS / ESC | Escudos e efeitos | Planejado | Médio | Reusar Standard e Silver e o painel existente. Não mudar fórmulas. | Aplicar, consumir, renovar e expirar. Conferir camadas, duração, valores, ícone em zero e leitura em retrato e paisagem. | — |
+| P2-01 | VIS / ESC | Escudos e efeitos | Em validação | Médio | Reusar Standard e Silver e o painel existente. Não mudar fórmulas. | Aplicar, consumir, renovar e expirar. Conferir camadas, duração, valores, ícone em zero e leitura em retrato e paisagem. | [Ensaio no editor](#p2-01--escudos-e-efeitos) |
 | P2-02 | VIS / HAB | Habilidades e alvos | Planejado | Médio | Aproveitar a inspeção da P2-01 e os kits atuais. | Conferir passivas, recargas, silêncio, troca de alvo, recusa de alvo inválido e consulta sem disparo. No Padrão preservar a ação direta. | — |
 | P2-03 | VIS / ENG | Formações e acessibilidade | Planejado | Médio | Partir das quatro vistas e pontos fixos da P1. | Conferir duelo, grupo cheio e chefe, aliados, inimigos e alvo sem cortes. Testar áreas seguras, toque de 48×48 dp, contraste e Movimento Reduzido. | — |
 | P2-04 | SIS / CIC | Inventário, equipamento e progressão | Planejado | Grande | Usar o Selo da Tempestade e o save atual. A economia final depende de definição. | Mostrar origem e efeito, equipar e remover. Reabrir com 31 PV máximos quando equipado e um único selo após repetir 1-2. | — |
@@ -28,6 +28,14 @@ A fila abaixo é a fonte da ordem de execução. Cada linha exige evidência vin
 | P2-11 | EXP / CIC | A Bola Perdida, cenas 03–10 | Planejado | Por cena | O jogador define roteiro, nós, artes e recompensas por cena. Publicação de teste não fecha conteúdo autoral. | Conferir diálogo, entrada por toque, batalha quando prevista, conclusão, desbloqueio e retomada após reabrir sem regredir 1-1 e 1-2. | — |
 | P2-12 | FUN / ENG | Editores de fases, personagens e chefes | Planejado | Grande | Aproveitar o ciclo local de edição já testado. Definir o catálogo a ampliar. | Editar, validar, salvar, reabrir e testar equipe e fase. Separar rascunho local da configuração comum da vitrine. | — |
 | P2-13 | AUD / AUT-10 / AUT-11 | Abertura e mixagem | Planejado | Médio | Aproveitar vídeos e sons locais. Conferir direitos antes da distribuição. | Verificar emendas, pulo, retorno, pausa, canais em 0/50/100%, impactos e retomada sem salto de volume nos dois formatos. | — |
+
+## P2-01 · Escudos e efeitos
+
+**21/12/2026 · Windows, editor UE 5.8, trabalho local sobre a base `474aa90`.** A r18 permanece a última candidata empacotada. As fórmulas de combate estão preservadas. A faixa azul do escudo padrão aparece antes da prateada e ambas se limitam à vida preenchida. O painel informa a proteção total, os pontos por camada e a duração em turnos do portador. Ao zerar uma camada, saem a faixa e o ícone correspondentes.
+
+- **Verificação técnica** · 74 grupos em sete suítes C++ aprovados com [`-Escudos`](../../scripts/README.md#escudos-da-arena--p2-01). Os [17 casos da inspeção](AUT-05-INSPECAO.md#casos-disponíveis) incluem aplicação, consumo, renovação, expiração e morte. Com 100/200 PV, A2 recebe 10 + 150. Um golpe de 18 deixa 142 prateados e mantém os 100 PV. A renovação volta a 160. Depois de dois turnos naturais de A2 sobram 10 do padrão por um turno.
+- **Editor** · Inspeção no perfil Padrão, com marcadores de teste. Conferidos arena e detalhes de `ShieldLayers` em retrato (450 × 800) e paisagem (1024 × 576). Em retrato, `ShieldSilver`, `ShieldSilverExpired` e `ShieldExhausted` mostraram, respectivamente, só o ícone prateado, só o padrão e nenhum. A indicação por cor é pequena em barras curtas. O painel é a referência para os valores exatos. Falta conferir o HUD do Clássico e a faixa do chefe em combate jogável.
+- **Aceite pendente** · Conferir a leitura nas barras menores e no painel, inclusive no aparelho físico quando houver pacote autorizado. Os casos 14 a 17 podem ser vistos sem jogar a batalha inteira. Para o zero, usar `ShieldExhausted` e `ShieldExpired`. A aprovação visual do jogador continua separada da verificação técnica.
 
 ## Evidências e limites
 

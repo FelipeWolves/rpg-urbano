@@ -2,7 +2,7 @@
 
 <!-- LOBO:resumo -->
 > **21/12/2026 · Demo estimada em [58,02%](PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
-> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **P2-01 · Escudos e efeitos**.
+> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **P2-01 · Escudos e efeitos (Em validação)**.
 <!-- /LOBO:resumo -->
 
 ## Retestes da P1
@@ -510,7 +510,7 @@ As respostas ESC também encerram partes dos itens abaixo. **Definido**, **imple
 
 **✅ Implementado/testado nativamente:** StandardShield é incluído na faixa/painel e os dados de proteção são testados. Aplicação válida com percentual abaixo de1 cria proteção mínima de1; consumo/expiração removem o estado; dados expostos vêm do núcleo. Build Editor aprovado em [ESCUDO-PADRAO.md](ESCUDO-PADRAO.md). As passivas fixas históricas permanecem distintas.
 
-**⚠️ Falta somente no aceite desta apresentação:** observar faixa/ícone/painel durante aplicação, consumo, reaplicação e expiração; confirmar valores completos e legibilidade. Cenários: aplicador1000PV→10 pontos sobre protegido50PV; aplicador550PV→5; aplicador com máximo abaixo de100PV→1 ponto; proteção maior que a vida preenchida. Conferir que o ícone some quando não há escudo e que uma aplicação mínima preserva maior proteção e pode renovar duração.
+**Aceite visual pendente** · Usar o [ensaio P2-01](PRIORIDADE-2.md#p2-01--escudos-e-efeitos) para observar faixa/ícone/painel durante aplicação, consumo, reaplicação e expiração; confirmar valores completos e legibilidade. Cenários: aplicador1000PV→10 pontos sobre protegido50PV; aplicador550PV→5; aplicador com máximo abaixo de100PV→1 ponto; proteção maior que a vida preenchida. Conferir que o ícone some quando não há escudo e que uma aplicação mínima preserva maior proteção e pode renovar duração.
 
 **Estado revisado por solicitação do usuário:** contrato anterior implementado/testado, sem alteração automática. Antes de avançar no aceite, comparar a geração do escudo associado à básica de Clara em [ANALISE-CLARA-ESCUDO-VIS-01.md](ANALISE-CLARA-ESCUDO-VIS-01.md). A descrição comunitária associa cura da básica à conversão de excedente pela passiva, não à regra universal de1%. O usuário manteve o gerador de1%/3 turnos e aprovou mínimo de1 ponto. Generalizar outros geradores continua extensão futura, não bloqueia essa correção. Essa revisão é de fórmula/escopo do gerador; a UI continua recebendo pontos reais. Fonte primária atualizada e arredondamento de Dislyte ainda não confirmados; código próprio atualizado apenas para o mínimo aprovado. Baixo HP atual do protegido não zera a fórmula vigente, que usa máximo do aplicador.
 

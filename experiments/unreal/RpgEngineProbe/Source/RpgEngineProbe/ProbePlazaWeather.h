@@ -95,7 +95,7 @@ private:
     FVector FindRunoffLanding(FVector From, int32 Source, int32& LowerRoof) const;
     double GroundHeight(FVector2D Point) const;
     FVector TraceRain(FVector2D Floor, bool& bRoof, bool& bBasin) const;
-    void ApplyTreeWind(FVector2D Offset);
+    void ApplyTreeWind(FLinearColor Motion);
     void UpdateRain(float Rain, int32 Quality, bool bReducedMotion);
     void UpdateLeaves(int32 Quality, bool bReducedMotion);
 };

@@ -430,12 +430,21 @@ void FProbePlazaWeather::BindTrees(UInstancedStaticMeshComponent& Trees)
     const FBox Bounds = Trees.GetStaticMesh()->GetBoundingBox();
     const FVector Root(Bounds.GetCenter().X, Bounds.GetCenter().Y, Bounds.Min.Z);
     const FVector Origin = Trees.GetOwner()->GetActorLocation();
+    // Static phase in radians for the bark and leaves. Keep one draw group for all wings.
+    Trees.SetNumCustomDataFloats(1);
+    int32 Phases = 0;
     for (int32 Index = 0; Index < Trees.GetInstanceCount(); ++Index)
     {
         FTransform Placed;
-        if (Trees.GetInstanceTransform(Index, Placed, true)) { AddLeafSource(Placed.TransformPosition(Root) - Origin); }
+        if (!Trees.GetInstanceTransform(Index, Placed, true)) { continue; }
+        const FVector Foot = Placed.TransformPosition(Root) - Origin;
+        AddLeafSource(Foot);
+        const float Phase = static_cast<float>(0.0041 * Foot.Y + 0.0013 * Foot.X);
+        if (Trees.SetCustomDataValue(Index, 0, Phase, false)) { ++Phases; }
     }
-    UE_LOG(LogTemp, Display, TEXT("LOBO_HUB_WIND trees=%d leafSources=%d"), Trees.GetInstanceCount(), LeafSources.Num());
+    Trees.MarkRenderStateDirty();
+    UE_LOG(LogTemp, Display, TEXT("LOBO_HUB_WIND trees=%d leafSources=%d phases=%d"),
+        Trees.GetInstanceCount(), LeafSources.Num(), Phases);
 
     for (int32 Index = 0; Index < Trees.GetNumMaterials(); ++Index)
     {
@@ -451,13 +460,13 @@ void FProbePlazaWeather::AddLeafSource(FVector Foot)
     LeafSources.Add(Foot);
 }
 
-void FProbePlazaWeather::ApplyTreeWind(FVector2D Offset)
+void FProbePlazaWeather::ApplyTreeWind(FLinearColor Motion)
 {
     for (const auto& Material : TreeMaterials)
     {
         if (auto* Instance = Material.Get())
         {
-            Instance->SetVectorParameterValue(TEXT("PlazaWind"), FLinearColor(Offset.X, Offset.Y, 0, 0));
+            Instance->SetVectorParameterValue(TEXT("PlazaWind"), Motion);
         }
     }
 }
@@ -472,7 +481,11 @@ void FProbePlazaWeather::Update(float DeltaSeconds, float Rain, bool bReducedMot
     const FVector2D Direction = FVector2D(1.0, 0.42 + Rain * 0.18 + 0.18 * FMath::Sin(Time * 0.064)).GetSafeNormal();
     Wind = Direction * (36.0 + Rain * 214.0) * Gust;
     if (!bReducedMotion) { CloudOffset += Wind * (FMath::Min(Step, 1.f / 24.f) / 40.0); }
-    ApplyTreeWind(bReducedMotion ? FVector2D::ZeroVector : Wind * (0.079 + 0.015 * FMath::Sin(Time * 2.35)));
+    // XY is bend in cm, Z drives the lateral wave in both tree materials.
+    // Keep a visible breeze when dry without accelerating clouds or changing rain trajectories.
+    const FVector2D Bend = Direction * ((7.0 + 5.0 * Gust) * (1.0 + 0.65 * Rain));
+    const float Wave = 2.35f * Time + 0.42f * FMath::Sin(1.67f * Time);
+    ApplyTreeWind(bReducedMotion ? FLinearColor::Transparent : FLinearColor(Bend.X, Bend.Y, Wave, 0));
 
     if (bReducedMotion)
     {
@@ -699,9 +712,10 @@ void FProbePlazaWeather::UpdateLeaves(int32 Quality, bool bReducedMotion)
             const double Flutter = FMath::Sin(Phase * 33.0 + Index);
             const FVector Point(Source.X + Drift.X, Source.Y + Drift.Y + Flutter * 13.0,
                 Source.Z + FMath::Lerp(215.0, 12.0, Phase) + Flutter * 11.0);
-            const double Size = 0.108 * FMath::Clamp((1.0 - Phase) * 9.0, 0.06, 1.0);
+            const double Size = 0.001 + (0.12 + Scatter(Index, 0.3487) * 0.045)
+                * FMath::SmoothStep(0.0, 0.06, Phase) * FMath::SmoothStep(0.0, 0.12, 1.0 - Phase);
             LeafTransforms.Add(FTransform(FRotator(Flutter * 49.0, Phase * 540.0, Flutter * 41.0),
-                Point, FVector(Size, Size * 0.53, 0.014)));
+                Point, FVector(Size, Size * 0.53, Size * 0.11)));
         }
     }
     ShowInstances(AirLeaves, LeafTransforms, MaxAirLeaves);

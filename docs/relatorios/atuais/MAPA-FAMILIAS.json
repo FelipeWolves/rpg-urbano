@@ -159,11 +159,11 @@
       "id": "P2-04",
       "bloco": "SIS / CIC",
       "entrega": "Inventário, equipamento e progressão",
-      "estado": "Planejado",
+      "estado": "Em curso",
       "esforco": "Grande",
       "dependencia": "Usar o Selo da Tempestade e o save atual. A economia final depende de definição.",
       "aceite": "Mostrar origem e efeito, equipar e remover. Reabrir com 31 PV máximos quando equipado e um único selo após repetir 1-2.",
-      "evidencia": "—"
+      "evidencia": "[Ponte local](#p2-04a--obsidian) · [Persistência](#p2-04b--inventários-por-modo) · [Atributos](#p2-04c--equipamentos-e-atributos)"
     },
     {
       "id": "P2-05",

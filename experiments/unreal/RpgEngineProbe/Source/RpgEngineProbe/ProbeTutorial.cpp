@@ -56,6 +56,17 @@ std::optional<rpg::presentation::BallStoryEncounter> LoadBallStoryEncounter(){
     return result;
 }
 }
+void AProbeArenaHUD::PrepareInventoryView(){
+    SealBaseHP=SealBoostHP=0;
+    if(const auto story=LoadBallStoryEncounter()){
+        SealBaseHP=story->wolf_health;
+        SealBoostHP=rpg::presentation::ball_story_encounter_definition(*story,true).stage.squad.front().max_health;
+    }
+    TutorialInventoryOpen=true;
+    TutorialInventoryPage=0;
+    TutorialInventoryStatus.Reset();
+}
+
 bool AProbeArenaHUD::StartStandardTutorial(bool ballStory){
     const auto story=ballStory?LoadBallStoryEncounter():std::optional<rpg::presentation::BallStoryEncounter>{};
     if(ballStory && !story){
@@ -95,9 +106,7 @@ void AProbeArenaHUD::DrawTutorialLesson(){
  const int32 action=DrawInfoPanel(completed?TEXT("A BOLA PERDIDA — ETAPA CONCLUÍDA"):TEXT("A BOLA PERDIDA"),
      lines,HubPanelPage,completed && TutorialCompleted.standard,TEXT("Abrir inventário"),completed?TEXT("Ver resultado"):TEXT("Continuar"));
  if(action==2){
-     TutorialInventoryOpen=true;
-     TutorialInventoryPage=0;
-     TutorialInventoryStatus.Reset();
+     LoadTutorialProgress();PrepareInventoryView();
      Pointer.cancel_until_release();
      return;
  }

@@ -38,6 +38,9 @@ private:
     bool StormSealSaveReadable=true;
     int32 TutorialInventoryPage=0;
     FString TutorialInventoryStatus;
+    TArray<FString> StandardEquipmentLines;
+    int32 SealBaseHP=0,SealBoostHP=0;
+    void PrepareInventoryView();
     void RecordTutorialCompletion(bool classic);
     UPROPERTY(Transient) TMap<FString,TObjectPtr<UTexture2D>> UiTextures;
     UPROPERTY(Transient) TObjectPtr<UFont> HubLabelFont=nullptr;

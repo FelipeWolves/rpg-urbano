@@ -498,7 +498,7 @@ void AProbeArenaHUD::DrawAtlasGallery(const Rect& safe)
     AtlasGalleryVariant=FMath::Clamp(AtlasGalleryVariant,0,variants.Num()-1);
     const auto& character=*variants[AtlasGalleryVariant];
     const bool adultFelipe=&character==&AtlasCharacters[0];
-    label(character.Name,{safe.x+124,safe.y+21,safe.width-136,38},FColor::White,1.15f);
+    label(FString(TEXT("Padrão · "))+character.Name,{safe.x+124,safe.y+21,safe.width-136,38},FColor::White,1.15f);
     if(safe.width<236 || safe.height<340){return;}
 
     const bool compact=safe.width<700 || safe.height>safe.width;
@@ -729,7 +729,7 @@ void AProbeArenaHUD::DrawAtlasGallery(const Rect& safe)
     stat(TEXT("Ataque"),stats.attack,1);
     stat(TEXT("Vel."),stats.speed,2);
     const double equipmentY=panelY+(compact?81:137);
-    label(TEXT("EQUIPAMENTO"),{panelX,equipmentY,panelWidth,20},FColor::Cyan,0.75f);
+    label(TEXT("SELO · A BOLA PERDIDA 1-2"),{panelX,equipmentY,panelWidth,20},FColor::Cyan,0.75f);
     label(TutorialCompleted.standard && StormSealEquipped?TEXT("Selo da Tempestade · equipado"):TEXT("Selo · espaço livre"),
         {panelX,equipmentY+21,panelWidth,20},FColor::White,0.79f);
 }

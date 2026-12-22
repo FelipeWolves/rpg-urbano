@@ -199,7 +199,7 @@
       "setId": "SET_STD_4P_WIND",
       "requiredPieces": 4,
       "displayName": "Passo da Garoa",
-      "displayDescription": "Aumenta a Velocidade (SPD) em +25%.",
+      "displayDescription": "Aumenta a Velocidade (SPD) em 25 pontos.",
       "localizationKeyName": "LOC_SET_STD_4P_WIND_NAME",
       "localizationKeyDesc": "LOC_SET_STD_4P_WIND_DESC",
       "designReferenceArchetype": "Wind (Stat Bonus)",
@@ -208,7 +208,7 @@
       "disableableByEquipmentSeal": false,
       "statBonuses": [
         {
-          "stat": "SPD_PCT",
+          "stat": "SPD_FLAT",
           "value": 25.0
         }
       ]

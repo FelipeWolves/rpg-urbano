@@ -1,5 +1,7 @@
 #include "ProbeArena.h"
 #include "rpg/persistence.hpp"
+#include "rpg/mode_inventory.hpp"
+#include "ProbeInventory.h"
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
@@ -210,12 +212,14 @@ bool AProbeArenaHUD::ResetBallStoryPath(){
 void AProbeArenaHUD::LoadTutorialProgress(){
  try{auto files=StoryProgressFiles(TEXT("Tutorials"));TutorialCompleted=rpg::presentation::load_tutorial_completion(files,StorageKeys(TEXT("bola-perdida-v1.txt")));TutorialSaveStatus=TEXT("Conclusoes locais carregadas.");}
  catch(const std::exception& e){TutorialSaveStatus=Text(e.what());}
- const auto keys=StorageKeys(TEXT("equipment-v1.txt"));
- auto files=StoryProgressFiles(TEXT("Tutorials"));
- const auto record=rpg::storage::bounded_read(files,keys.primary,128);
- StormSealEquipped=record.state==rpg::storage::ReadState::Ready && record.bytes=="SLOT_SEAL=QA_STORM_SEAL\n";
- StormSealSaveReadable=record.state==rpg::storage::ReadState::Missing || StormSealEquipped ||
-     (record.state==rpg::storage::ReadState::Ready && record.bytes=="SLOT_SEAL=\n");
+ try{
+    auto files=StoryProgressFiles(TEXT("Tutorials"));
+    const auto bag=rpg::inventory::load(files,rpg::inventory::Mode::Standard);
+    StandardEquipmentLines.Reset();
+    for(const auto& line:ProbeEquipmentLines(bag)){StandardEquipmentLines.Add(Text(line));}
+    StormSealEquipped=bag.storm_equipped;
+    StormSealSaveReadable=true;
+ }catch(const std::exception&){StormSealEquipped=false;StormSealSaveReadable=false;}
 }
 void AProbeArenaHUD::RecordTutorialCompletion(bool classic){
  try{auto files=StoryProgressFiles(TEXT("Tutorials"));TutorialCompleted=rpg::presentation::record_tutorial_completion(files,StorageKeys(TEXT("bola-perdida-v1.txt")),classic);TutorialSaveStatus=TEXT("Conclusao salva em Saved/Tutorials/bola-perdida-v1.txt; sem moedas.");}
@@ -1407,11 +1411,12 @@ void AProbeArenaHUD::DrawHub(){
 
 bool AProbeArenaHUD::SaveStormSealEquipment(bool equip){
     if(!TutorialCompleted.standard || !StormSealSaveReadable){return false;}
-    const auto keys=StorageKeys(TEXT("equipment-v1.txt"));
     auto files=StoryProgressFiles(TEXT("Tutorials"));
-    const std::string_view record=equip?"SLOT_SEAL=QA_STORM_SEAL\n":"SLOT_SEAL=\n";
-    if(!files.ensure_directory() || !files.write(keys.temporary,record) || !files.replace(keys.primary,keys.temporary)){
-        files.discard(keys.temporary);
+    try{
+        auto bag=rpg::inventory::load(files,rpg::inventory::Mode::Standard);
+        bag.storm_equipped=equip;
+        rpg::inventory::save(files,bag);
+    }catch(const std::exception&){
         TutorialInventoryStatus=TEXT("Não foi possível salvar a alteração.");
         return false;
     }
@@ -1452,7 +1457,22 @@ void AProbeArenaHUD::RunBallStorySmoke(bool reopen){
         const auto ally=std::ranges::find_if(view.combat.battle.fighters,[](const rpg::Fighter& fighter){
             return fighter.definition.id=="CHAR_FELIPE_JOVEM";
         });
-        const bool bonus=ally!=view.combat.battle.fighters.end() && ally->definition.max_health==31;
+        PrepareInventoryView();
+        TutorialInventoryOpen=false;
+        const bool bonus=ally!=view.combat.battle.fighters.end() && ally->definition.max_health==31 &&
+            SealBaseHP==30 && SealBoostHP==ally->definition.max_health;
+        if(FParse::Param(FCommandLine::Get(),TEXT("EquipmentSmoke"))){
+            using namespace rpg::inventory;
+            const auto standard=ProbeEquipmentLines(Bag{Mode::Standard,false,{{"SET_STD_4P_WIND",1}}});
+            const auto fixed=ProbeEquipmentLines(Bag{Mode::Classic,false,{{"EQ_CLS_WPN_01",1}}});
+            const auto mismatch=ProbeEquipmentLines(Bag{Mode::Classic,false,{{"SET_STD_4P_WIND",1}}});
+            const bool ok=standard.size()==2 && standard.back().find("Velocidade +25")!=std::string::npos &&
+                standard.back().find("+25%")==std::string::npos && fixed.size()==2 &&
+                fixed.back().find("Ataque +28")!=std::string::npos && mismatch.size()==2 &&
+                mismatch.back().find("Sem ficha")!=std::string::npos;
+            UE_LOG(LogTemp,Display,TEXT("EQUIPMENT_SMOKE passed=%d"),int(ok));
+            if(!ok){done(false);return;}
+        }
         UE_LOG(LogTemp,Display,TEXT("BALL_STORY_REOPEN stage=%d seal=%d bonus=%d"),BallStoryCompleted,StormSealEquipped,bonus);
         done(bonus);
         return;
@@ -1489,14 +1509,31 @@ void AProbeArenaHUD::RunBallStorySmoke(bool reopen){
 }
 #endif
 
+std::vector<std::string> ProbeClassicInventoryLines(){
+    auto files=StoryProgressFiles(TEXT("Tutorials"));
+    try{
+        const auto bag=rpg::inventory::load(files,rpg::inventory::Mode::Classic);
+        std::vector<std::string> lines{"Modo Clássico · Mochila"};
+        if(bag.items.empty()){lines.emplace_back("Mochila vazia.");}
+        for(const auto& line:ProbeEquipmentLines(bag)){lines.push_back(line);}
+        lines.emplace_back("Consulta · O uso de consumíveis ainda está em preparação.");
+        return lines;
+    }catch(const std::exception&){return {"Modo Clássico · Registro indisponível. Arquivo preservado."};}
+}
+
 void AProbeArenaHUD::DrawTutorialInventory(bool fromTutorial){
     const bool owned=TutorialCompleted.standard;
     TArray<FString> lines{
-        TEXT("Felipe · Selo / Frequência"),
+        TEXT("Felipe · A Bola Perdida · 1-2"),
         owned?TEXT("Selo da Tempestade · 1"):TEXT("Selo da Tempestade · Conclua A Bola Perdida para desbloquear."),
-        TEXT("Equipamento de teste · +5% de PV máximo na próxima tentativa de A Bola Perdida."),
+        SealBaseHP>0?FString::Printf(TEXT("PV máximos · Sem selo %d · Com selo %d (+5%%)"),SealBaseHP,SealBoostHP):
+            FString(TEXT("Selo · +5% de PV máximos na próxima tentativa.")),
         owned && StormSealEquipped?TEXT("Equipado em Felipe."):TEXT("Espaço de selo livre.")
     };
+    if(StormSealSaveReadable){
+        if(SealBaseHP>0){lines.Add(FString::Printf(TEXT("Próxima tentativa · %d PV"),owned && StormSealEquipped?SealBoostHP:SealBaseHP));}
+        lines.Append(StandardEquipmentLines);
+    }
     if(!fromTutorial){
         lines.Add(FString::Printf(TEXT("Item de troca de skin literária · Quantidade: %d"),StoryCoverQa.has_item?1:0));
         lines.Add(StoryCoverQa.unlocked()?TEXT("Item consumido no desbloqueio da edição física do Volume 1."):
@@ -1504,7 +1541,7 @@ void AProbeArenaHUD::DrawTutorialInventory(bool fromTutorial){
     }
     if(!StormSealSaveReadable){lines.Add(TEXT("O registro local de equipamento está indisponível."));}
     if(!TutorialInventoryStatus.IsEmpty()){lines.Add(TutorialInventoryStatus);}
-    const int32 action=DrawInfoPanel(TEXT("INVENTÁRIO"),lines,TutorialInventoryPage,
+    const int32 action=DrawInfoPanel(TEXT("Inventário · Modo Padrão"),lines,TutorialInventoryPage,
         owned && StormSealSaveReadable,StormSealEquipped?TEXT("Desequipar"):TEXT("Equipar em Felipe"),TEXT("Voltar"));
     if(action==1){
         TutorialInventoryOpen=false;
@@ -1619,9 +1656,7 @@ void AProbeArenaHUD::DrawTeamSetup(){
 #endif
     if(button(7,TEXT("Inventário"))){
         LoadStoryQaProgress();
-        TutorialInventoryOpen=true;
-        TutorialInventoryPage=0;
-        TutorialInventoryStatus.Reset();
+        LoadTutorialProgress();PrepareInventoryView();
         Pointer.cancel_until_release();
         return;
     }

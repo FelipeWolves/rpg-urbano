@@ -133,3 +133,25 @@ Use a opção **4** do menu ou `pwsh -NoProfile -File scripts/Central.ps1 Caminh
 - \`pwsh -NoProfile -File scripts/unreal/Capturar-Arena.ps1 -Caso Formacoes\` usa o editor UE 5.8 atualizado em perfil isolado, com alto contraste e Movimento Reduzido. Gera imagens e logs em \`Saved/FormationQA/<rodada>/<formato>\` no projeto da Unreal. Verifica contagem, limites dos alvos e toque simulado no centro de cada marcador. A opção \`-Formato Retrato\` inclui 450 × 800 e 360 × 772. A opção \`-Formato Paisagem\` usa 1024 × 576. Por padrão executa os três tamanhos.
 - \`pwsh -NoProfile -File scripts/unreal/Testar-Lab-P1.ps1 -Visoes -RetratoAlto\` confere a projeção e a abertura de Itens no Clássico com movimento normal. Acrescente `-Acessibilidade` para testar alto contraste, margens simuladas e ausência de avanço com Movimento Reduzido. Consulte \`build/qa-p1/teste-*/ensaio.log\` e as capturas. Use \`-Engine\` para indicar outra instalação da mesma Unreal nos dois ensaios do editor.
 - Os ensaios retornam erro se uma medida sair dos limites. Revise a imagem indicada. As medidas usam aproximações do corpo e o centro de cada alvo. A legibilidade e a área física do toque ainda exigem conferência no aparelho. Nenhum comando empacota o jogo.
+
+## Itens do Obsidian
+
+`pwsh -NoProfile -File scripts/conteudo/Itens-Obsidian.ps1 -Cofre "CAMINHO_DO_COFRE"` valida os arquivos Markdown diretamente em `Jogo/Itens`. Use uma nota por ID, com os quatro campos simples abaixo no início. Exemplo fictício para copiar, com uma ficha fictícia em `Livros/Personagens/Teste.md` contendo a seção `## Acessórios e Equipamentos`. Títulos anteriores de vestimentas e acessórios são aceitos.
+
+```yaml
+---
+id_item: PIN_01
+origem_canonica: "Obra de teste, capítulo 1"
+modo_alvo: cosmetico_ponte
+portador: "[[Teste]]"
+---
+```
+
+Modos aceitos são `padrao`, `classico` e `cosmetico_ponte`. A descrição livre fica após o cabeçalho. O script lê somente os campos de entrada e procura a seção na ficha. A origem informada exige revisão editorial. O indicador catalogado compara IDs exatos com itens clássicos e conjuntos do Padrão. Um ID novo pede mapeamento posterior.
+
+Com `-Gravar`, substitui apenas `build/qa-p2/obsidian/itens.json` após validar todo o lote. Não altera o cofre, o save nem o catálogo. Retorno 0 indica sucesso, 1 indica erro e 2 indica falta de notas. Em falha ou ausência, uma exportação anterior permanece antiga. Para testar sem o cofre, use `pwsh -NoProfile -File scripts/conteudo/Testar-Itens-Obsidian.ps1`. O teste cria e remove notas fictícias temporárias e retorna 0 em sucesso ou 1 em erro.
+
+## Inventários por modo
+
+- `pwsh -NoProfile -File scripts/testar-inspecao-arena.ps1 -Inventario` usa o Visual Studio para verificar o armazenamento em memória, saves e Clássico. Registro em `build/qa-p2/inventario/resultado.log`.
+- `pwsh -NoProfile -File scripts/unreal/Testar-Inventario.ps1` usa o módulo atualizado do editor UE 5.8. Aceita `-Engine` e abre duas sessões sem janela em um perfil exclusivo em `build/qa-p2/inventario/<id>`. Antes de abrir o editor, compara os catálogos com as cópias locais e verifica IDs, velocidade e cobertura dos atributos clássicos. Confere os registros de equipar e reabrir, o bônus, a ausência de gravação cruzada e a apresentação de um conjunto e uma arma com dados de teste em memória. Não gera pacote. Ambos retornam 0 em sucesso e código diferente de zero em falha.

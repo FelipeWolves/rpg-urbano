@@ -1,6 +1,6 @@
 <!-- LOBO:resumo -->
 > **21/12/2026 · Demo estimada em [58,02%](../projeto/PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
-> [P1](../projeto/PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](../projeto/PRIORIDADE-2.md) com 0/13 concluídas. **Em validação · P2-01, P2-02, P2-03**.
+> [P1](../projeto/PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](../projeto/PRIORIDADE-2.md) com 0/13 concluídas. **P2-04 · Inventário, equipamento e progressão (Em curso)**.
 <!-- /LOBO:resumo -->
 
 Consulte o [mapa de famílias](../projeto/MAPA-FAMILIAS-E-PRIORIDADES.md) e a [fila técnica](../projeto/2026-11-29_fila-tecnica-por-blocos_v01.md). As etiquetas de prioridade dos estudos anteriores se referem àqueles contratos. O aceite visual e as extensões de combate seguem separados.

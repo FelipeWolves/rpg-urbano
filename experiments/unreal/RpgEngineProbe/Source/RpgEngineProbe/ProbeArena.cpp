@@ -1,3 +1,4 @@
+#include "ProbeInventory.h"
 #include "BossGalleryWidget.h"
 #include "TimerManager.h"
 #include "ProbeArena.h"
@@ -2512,7 +2513,7 @@ void AProbeArenaHUD::DrawHUD()
                     if(shortSlot!=position){continue;}
                 }
                 if(position==3){OpenInfo(TEXT("Habilidades e magias"),rpg::presentation::ability_details(view,3));return;}
-                if(position==4){OpenInfo(TEXT("Bolsa de batalha"),{"Consumíveis clássicos serão exibidos aqui quando o inventário de batalha estiver integrado."});return;}
+                if(position==4){OpenInfo(TEXT("Bolsa de batalha"),ProbeClassicInventoryLines());return;}
                 if(position==2){perform(rpg::ActionType::Guard);return;}
                 if(blocked){perform(rpg::ActionType::Skip);return;}
                 SelectedSlot=1;SelectionRevision=view.revision;SelectedTarget.Empty();

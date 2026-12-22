@@ -1,3 +1,5 @@
+#include "ProbeInventory.h"
+#include "rpg/mode_inventory.hpp"
 #include "ProbeArena.h"
 #include "Dom/JsonObject.h"
 #include "Engine/GameViewportClient.h"
@@ -24,22 +26,117 @@ constexpr CatalogGroup classicGroups[]={
     {TEXT("items"),TEXT("itemId"),TEXT("Itens do Clássico")},
     {TEXT("slots"),TEXT("slotId"),TEXT("Espaços de equipamento")}
 };
+FString StatName(FString key){
+    key.RemoveFromEnd(TEXT("_PCT"));
+    key.RemoveFromEnd(TEXT("_FLAT"));
+    static const TMap<FString,FString> names={
+        {TEXT("SPD"),TEXT("Velocidade")},{TEXT("ATK"),TEXT("Ataque")},{TEXT("DEF"),TEXT("Defesa")},
+        {TEXT("HP"),TEXT("PV")},{TEXT("MAG"),TEXT("Magia")},{TEXT("SPR"),TEXT("Espírito")},
+        {TEXT("ACC"),TEXT("Precisão")},{TEXT("RESIST"),TEXT("Resistência")},
+        {TEXT("CRIT_RATE"),TEXT("Chance crítica")},{TEXT("CRIT_DMG"),TEXT("Dano crítico")},
+        {TEXT("CRIT_DMG_TAKEN_REDUCTION"),TEXT("Redução de dano crítico")},
+        {TEXT("OUTGOING_HEALING"),TEXT("Cura realizada")}};
+    if(const auto* found=names.Find(key)){return *found;}
+    return key;
+}
+
+FString EquipmentSummary(const FJsonObject& entry){
+    TArray<FString> parts;
+    const auto add=[&](const FString& key,double value){
+        const FString number=FText::AsNumber(value).ToString();
+        parts.Add(FString::Printf(TEXT("%s %s%s%s"),*StatName(key),value>0?TEXT("+"):TEXT(""),
+            *number,key.EndsWith(TEXT("_PCT"))?TEXT("%"):TEXT("")));
+    };
+    const TSharedPtr<FJsonObject>* stats=nullptr;
+    if(entry.TryGetObjectField(TEXT("stats"),stats) && stats && stats->IsValid()){
+        static constexpr const TCHAR* order[]={TEXT("HP"),TEXT("ATK"),TEXT("DEF"),TEXT("MAG"),TEXT("SPR"),
+            TEXT("SPD"),TEXT("CRIT_RATE_PCT"),TEXT("ACC_PCT"),TEXT("RESIST_PCT")};
+        for(const TCHAR* key:order){
+            double value=0;
+            if((*stats)->TryGetNumberField(key,value)){add(key,value);}
+        }
+    }
+    const TArray<TSharedPtr<FJsonValue>>* bonuses=nullptr;
+    if(entry.TryGetArrayField(TEXT("statBonuses"),bonuses) && bonuses){
+        for(const auto& value:*bonuses){
+            const TSharedPtr<FJsonObject>* bonus=nullptr;
+            FString key;double number=0;
+            if(value && value->TryGetObject(bonus) && bonus && *bonus &&
+                (*bonus)->TryGetStringField(TEXT("stat"),key) && (*bonus)->TryGetNumberField(TEXT("value"),number)){add(key,number);}
+        }
+    }
+    double pieces=0;
+    if(entry.TryGetNumberField(TEXT("requiredPieces"),pieces)){
+        parts.Insert(FString::Printf(TEXT("%.0f peças"),pieces),0);
+    }
+    TArray<FString> main;
+    if(entry.TryGetStringArrayField(TEXT("allowedMainStats"),main)){
+        for(auto& key:main){key=StatName(key)+(key.EndsWith(TEXT("_PCT"))?TEXT(" %"):TEXT(""));}
+        parts.Add(TEXT("Principal · ")+FString::Join(main,TEXT(", ")));
+    }
+    return FString::Join(parts,TEXT(" · "));
+}
+
+TSharedPtr<FJsonObject> ReadEquipmentCatalog(const FString& mode){
+    const FString path=FPaths::ProjectContentDir()/
+        FString::Printf(TEXT("Presentation/data/presentation/catalogo_equipamentos_%s.json"),*mode);
+    FString json;
+    TSharedPtr<FJsonObject> catalog;
+    if(!FFileHelper::LoadFileToString(json,*path) ||
+       !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(json),catalog)){return nullptr;}
+    FString profile;
+    const TSharedPtr<FJsonObject>* meta=nullptr;
+    if(!catalog || !catalog->TryGetObjectField(TEXT("catalogMetadata"),meta) || !meta || !*meta ||
+       !(*meta)->TryGetStringField(TEXT("combatProfile"),profile) ||
+       profile!=(mode==TEXT("classico")?TEXT("Classic"):TEXT("Standard_Teams"))){return nullptr;}
+    return catalog;
+}
+}
+
+std::vector<std::string> ProbeEquipmentLines(const rpg::inventory::Bag& bag){
+    if(bag.items.empty()){return {};}
+    const bool classic=bag.mode==rpg::inventory::Mode::Classic;
+    const FString mode=classic?TEXT("classico"):TEXT("padrao");
+    const auto catalog=ReadEquipmentCatalog(mode);
+    TMap<FString,FString> labels;
+    const auto collect=[&](const CatalogGroup& group){
+        const TArray<TSharedPtr<FJsonValue>>* entries=nullptr;
+        if(!catalog || !catalog->TryGetArrayField(group.field,entries) || !entries){return;}
+        for(const auto& value:*entries){
+            const TSharedPtr<FJsonObject>* item=nullptr;
+            FString id,name;
+            if(!value || !value->TryGetObject(item) || !item || !*item ||
+               !(*item)->TryGetStringField(group.id,id) || !(*item)->TryGetStringField(TEXT("displayName"),name)){continue;}
+#if !UE_BUILD_SHIPPING
+            FString alias;
+            if(GConfig && GConfig->GetString(*(TEXT("Lobo.EquipmentDisplay.")+mode),*id,alias,GGameUserSettingsIni) && !alias.IsEmpty()){name=alias;}
+#endif
+            const FString detail=EquipmentSummary(**item);
+            labels.Add(id,detail.IsEmpty()?name:name+TEXT(" · ")+detail);
+        }
+    };
+    if(classic){collect(classicGroups[0]);}
+    else{collect(standardGroups[0]);collect(standardGroups[1]);}
+    std::vector<std::string> lines{"Atributos de referência · sem bônus aplicado."};
+    for(const auto& [id,count]:bag.items){
+        const FString key=UTF8_TO_TCHAR(id.c_str());
+        const auto* label=labels.Find(key);
+        const FString text=label?*label:TEXT("Sem ficha · ")+key;
+        lines.push_back(std::to_string(count)+" × "+TCHAR_TO_UTF8(*text));
+    }
+    return lines;
 }
 
 void AProbeArenaHUD::OpenEquipmentCatalog(bool classic){
     auto* viewport=GetWorld()->GetGameViewport();
     if(!viewport || LocalTextOverlay){return;}
     const FString mode=classic?TEXT("classico"):TEXT("padrao");
-    const FString filename=FPaths::ProjectContentDir()/
-        FString::Printf(TEXT("Presentation/data/presentation/catalogo_equipamentos_%s.json"),*mode);
     const FString section=TEXT("Lobo.EquipmentDisplay.")+mode;
-    FString json;
-    TSharedPtr<FJsonObject> catalog;
-    const bool loaded=FFileHelper::LoadFileToString(json,*filename) &&
-        FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(json),catalog) && catalog.IsValid();
+    const auto catalog=ReadEquipmentCatalog(mode);
+    const bool loaded=catalog.IsValid();
     const auto rows=SNew(SScrollBox);
     const auto status=SNew(STextBlock).Text(FText::FromString(loaded?
-        TEXT("Nomes locais de desenvolvimento. Campo vazio restaura o nome do catálogo."):
+        TEXT("Prévia de atributos, sem equipar. Nome local vazio restaura o original."):
         TEXT("Catálogo indisponível."))).AutoWrapText(true);
     const auto addGroup=[&](const CatalogGroup& group){
         const TArray<TSharedPtr<FJsonValue>>* entries=nullptr;
@@ -55,6 +152,8 @@ void AProbeArenaHUD::OpenEquipmentCatalog(bool classic){
                 !(*entry)->TryGetStringField(group.id,id) || id.IsEmpty() ||
                 !(*entry)->TryGetStringField(TEXT("displayName"),original)){continue;}
             (*entry)->TryGetStringField(TEXT("displayDescription"),description);
+            const auto summary=EquipmentSummary(**entry);
+            if(!summary.IsEmpty()){description=summary+(description.IsEmpty()?FString():TEXT("\\n")+description);}
             FString name;
             if(GConfig){GConfig->GetString(*section,*id,name,GGameUserSettingsIni);}
             const TSharedRef<SEditableTextBox> input=SNew(SEditableTextBox)
@@ -115,7 +214,7 @@ void AProbeArenaHUD::OpenEquipmentCatalog(bool classic){
             + SVerticalBox::Slot().AutoHeight()
             [
                 SNew(STextBlock).Text(FText::FromString(classic?
-                    TEXT("Equipamentos · Clássico"):TEXT("Equipamentos · Padrão")))
+                    TEXT("Modo Clássico · Equipamentos fixos"):TEXT("Modo Padrão · Relíquias")))
             ]
             + SVerticalBox::Slot().AutoHeight().Padding(0,6)[status]
             + SVerticalBox::Slot().FillHeight(1.f)[rows]

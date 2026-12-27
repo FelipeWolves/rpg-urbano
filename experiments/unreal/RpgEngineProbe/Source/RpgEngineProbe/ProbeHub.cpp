@@ -1,4 +1,5 @@
 #include "ProbeArena.h"
+#include "rpg/terminal_view.hpp"
 #include "rpg/persistence.hpp"
 #include "rpg/mode_inventory.hpp"
 #include "ProbeInventory.h"
@@ -995,9 +996,18 @@ void AProbeArenaHUD::DrawHub(){
         Gesture.cancel();SelectedSlot=0;SelectedTarget.Empty();
         UE_LOG(LogTemp,Display,TEXT("HUB_BATTLE attempt=%llu"),static_cast<unsigned long long>(Session.state().progress.attempt));
     };
-    if(Flow.screen()==UiScreen::Location && HubPanelRoute==HubRoute::Terminal && !TerminalNav.labs_open()){
-        DrawTerminalTickets(layout.safe,false,focused3D);
-        return;
+    if(Flow.screen()==UiScreen::Location && HubPanelRoute==HubRoute::Terminal){
+        switch(terminal_view(preview3D,Hub3DApproach,TerminalNav.labs_open())){
+        case TerminalView::Approach:
+            HideTerminalWorldDock();
+            Pointer.cancel_until_release();
+            return;
+        case TerminalView::Tickets:
+            DrawTerminalTickets(layout.safe,false,focused3D);
+            return;
+        case TerminalView::Labs:
+            break;
+        }
     }
     HideTerminalWorldDock();
     if(!preview3D){DrawRect(FLinearColor(0.015f,0.02f,0.03f),0,0,Canvas->SizeX,Canvas->SizeY);}
@@ -1138,7 +1148,7 @@ void AProbeArenaHUD::DrawHub(){
     DrawText(HubTitle,HubCyan.ToFColorSRGB(),static_cast<float>(layout.header.x+68),static_cast<float>(layout.header.y+4),HubTitleFont);
     DrawText(TEXT("CODINOME: ")+HubCodename,FColor::White,static_cast<float>(layout.header.x+68),static_cast<float>(layout.header.y+28),HubBodyFont,0.75f);
     if(Flow.screen()==UiScreen::Options){DrawPreferences();return;}
-    if(Flow.screen()==UiScreen::Hub && button({firstAction,layout.header.y+112,actionWidth,48},Hub3DEnabled?TEXT("Voltar ao panorama"):TEXT("Ver hub 3D"))){
+    if(Flow.screen()==UiScreen::Hub && button({firstAction,layout.header.y+112,actionWidth,48},Hub3DEnabled?TEXT("Ver Hub 2D"):TEXT("Ver Hub 3D"))){
         Hub3DEnabled=!Hub3DEnabled;
         if(!Hub3DEnabled){RestoreHub3DCamera();}
         Pointer.cancel_until_release();
@@ -1181,7 +1191,6 @@ void AProbeArenaHUD::DrawHub(){
         const auto result=DrawInfoPanel(TEXT("LAB - EXP | EVENTOS ESPECIAIS"),text,HubPanelPage,true,TEXT("Iniciar busca clássica"),TEXT("Voltar ao Lab-Exp"));
         if(result==1){LabSearchInfo=false;}else if(result==2){LabSearchInfo=false;Search.reset();SearchActive=true;HubPanelPage=0;Pointer.cancel_until_release();}return;
     }
-    if(preview3D && Flow.screen()==UiScreen::Location && HubPanelRoute==HubRoute::Terminal && Hub3DApproach<0.99){return;}
     if(Flow.screen()==UiScreen::Location){
         if(HubPanelRoute==HubRoute::Terminal){
             const double x=layout.safe.x+12,w=std::max(48.0,std::min(400.0,layout.safe.width-24)),y=layout.header.y+104;
@@ -1317,7 +1326,7 @@ void AProbeArenaHUD::DrawHub(){
         HubPanelRoute=link.route;HubPanelTitle=Text(link.label);
         if(link.id=="arena-pvp"){HubPanelRoute=HubRoute::Battle;HubPanelTitle=TEXT("Arena PvP — piloto local temporario");HubPanelBody=TEXT("Acesso de teste ao piloto Felipe contra ECO-1 e ECO-2 controlados localmente. A1 ativa, A2 passiva e A3 em area. Nao e PvP, nao ha jogadores remotos ou servico online. Progresso e save separados do laboratorio do Terminal.");}
         else if(link.route==HubRoute::Terminal){
-            HubPanelBody=TEXT("Terminal de destinos. Os modais de transporte e seus destinos serão definidos em outro bloco. Você pode acessar abaixo a batalha de laboratório atual; ela não representa História, PvP ou viagem já implementados.");
+            HubPanelBody=TEXT("Escolha um bilhete para acessar os destinos disponíveis.");
         }else if(link.route==HubRoute::SpecialEvent){HubPanelTitle=HubEventTitle;HubPanelBody=HubEventBody;}
         else{HubPanelBody=TEXT("Em breve. Este local está mapeado no panorama, mas seu sistema ainda não foi implementado. Nenhuma compra, recompensa, partida online ou alteração de progresso será executada aqui.");}
         TerminalShortcutOpen=TerminalShortcutReturned=false;
@@ -1466,7 +1475,9 @@ void AProbeArenaHUD::RunBallStorySmoke(bool reopen){
             const auto standard=ProbeEquipmentLines(Bag{Mode::Standard,false,{{"SET_STD_4P_WIND",1}}});
             const auto fixed=ProbeEquipmentLines(Bag{Mode::Classic,false,{{"EQ_CLS_WPN_01",1}}});
             const auto mismatch=ProbeEquipmentLines(Bag{Mode::Classic,false,{{"SET_STD_4P_WIND",1}}});
-            const bool ok=standard.size()==2 && standard.back().find("Velocidade +25")!=std::string::npos &&
+            const bool atlasOk=ProbeCheckAtlasStats();
+            UE_LOG(LogTemp,Display,TEXT("ATLAS_MODES_SMOKE passed=%d"),int(atlasOk));
+            const bool ok=atlasOk && standard.size()==2 && standard.back().find("Velocidade +25")!=std::string::npos &&
                 standard.back().find("+25%")==std::string::npos && fixed.size()==2 &&
                 fixed.back().find("Ataque +28")!=std::string::npos && mismatch.size()==2 &&
                 mismatch.back().find("Sem ficha")!=std::string::npos;
@@ -1513,7 +1524,7 @@ std::vector<std::string> ProbeClassicInventoryLines(){
     auto files=StoryProgressFiles(TEXT("Tutorials"));
     try{
         const auto bag=rpg::inventory::load(files,rpg::inventory::Mode::Classic);
-        std::vector<std::string> lines{"Modo Clássico · Mochila"};
+        std::vector<std::string> lines{"Memória · Equipamentos fixos da campanha"};
         if(bag.items.empty()){lines.emplace_back("Mochila vazia.");}
         for(const auto& line:ProbeEquipmentLines(bag)){lines.push_back(line);}
         lines.emplace_back("Consulta · O uso de consumíveis ainda está em preparação.");
@@ -1524,6 +1535,7 @@ std::vector<std::string> ProbeClassicInventoryLines(){
 void AProbeArenaHUD::DrawTutorialInventory(bool fromTutorial){
     const bool owned=TutorialCompleted.standard;
     TArray<FString> lines{
+        TEXT("Coleção · Relíquias e conjuntos"),
         TEXT("Felipe · A Bola Perdida · 1-2"),
         owned?TEXT("Selo da Tempestade · 1"):TEXT("Selo da Tempestade · Conclua A Bola Perdida para desbloquear."),
         SealBaseHP>0?FString::Printf(TEXT("PV máximos · Sem selo %d · Com selo %d (+5%%)"),SealBaseHP,SealBoostHP):
@@ -1541,7 +1553,7 @@ void AProbeArenaHUD::DrawTutorialInventory(bool fromTutorial){
     }
     if(!StormSealSaveReadable){lines.Add(TEXT("O registro local de equipamento está indisponível."));}
     if(!TutorialInventoryStatus.IsEmpty()){lines.Add(TutorialInventoryStatus);}
-    const int32 action=DrawInfoPanel(TEXT("Inventário · Modo Padrão"),lines,TutorialInventoryPage,
+    const int32 action=DrawInfoPanel(TEXT("Modo Padrão · Inventário"),lines,TutorialInventoryPage,
         owned && StormSealSaveReadable,StormSealEquipped?TEXT("Desequipar"):TEXT("Equipar em Felipe"),TEXT("Voltar"));
     if(action==1){
         TutorialInventoryOpen=false;

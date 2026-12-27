@@ -12,6 +12,7 @@ int main(){
         constexpr Mode a=Mode::Standard,b=Mode::Classic;
         check(load(disk,a).items.empty() && load(disk,b).items.empty() && disk.files.empty());
         disk.files["equipment-v1.txt"]="SLOT_SEAL=QA_STORM_SEAL\n";
+        const auto legacy=disk.files;
         auto first=load(disk,a),second=load(disk,b);
         check(first.storm_equipped && !second.storm_equipped && disk.files.size()==1);
         first.items["ITEM"]=3;
@@ -21,6 +22,16 @@ int main(){
         first.storm_equipped=false;
         save(disk,first);
         check(!load(disk,a).storm_equipped && disk.files.at("equipment-v1.txt")=="SLOT_SEAL=QA_STORM_SEAL\n");
+        // A downgrade restores the entire pre-upgrade profile, never a single slot.
+        MemoryFiles restored;
+        restored.files=legacy;
+        check(load(restored,a).storm_equipped && load(restored,b).items.empty());
+        auto reopened=load(disk,a);
+        check(!reopened.storm_equipped && reopened.items.at("ITEM")==3 && load(disk,b).items.at("ITEM")==7);
+        auto broken=disk;
+        broken.files[keys(a).primary]="truncated";
+        check(rejects([&]{(void)load(broken,a);}) && rejects([&]{save(broken,first);}) &&
+              broken.files.at(keys(a).primary)=="truncated");
         second.storm_equipped=true;
         check(rejects([&]{save(disk,second);}));
         second.storm_equipped=false;
@@ -43,7 +54,7 @@ int main(){
         disk.files.clear();
         disk.files["equipment-v1.txt"]="invalid";
         check(rejects([&]{(void)load(disk,a);}) && load(disk,b).items.empty());
-        std::cout<<"MODE_INVENTORY_TESTS_RESULT passed="<<passed<<" total=12\n";
+        std::cout<<"MODE_INVENTORY_TESTS_RESULT passed="<<passed<<" total=15\n";
     }catch(const std::exception& e){
         std::cerr<<"After "<<passed<<" cases: "<<e.what()<<'\n';
         return 1;

@@ -214,7 +214,7 @@ void AProbeArenaHUD::OpenEquipmentCatalog(bool classic){
             + SVerticalBox::Slot().AutoHeight()
             [
                 SNew(STextBlock).Text(FText::FromString(classic?
-                    TEXT("Modo Clássico · Equipamentos fixos"):TEXT("Modo Padrão · Relíquias")))
+                    TEXT("Modo Clássico · Memória · Itens fixos"):TEXT("Modo Padrão · Coleção · Relíquias")))
             ]
             + SVerticalBox::Slot().AutoHeight().Padding(0,6)[status]
             + SVerticalBox::Slot().FillHeight(1.f)[rows]

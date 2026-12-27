@@ -6,21 +6,21 @@
 
 ## Acompanhamento da P2
 
-| ID | Bloco | Entrega | Estado |
-|---|---|---|---|
-| P2-01 | VIS / ESC | Escudos e efeitos | Em validação |
-| P2-02 | VIS / HAB | Habilidades e alvos | Em validação |
-| P2-03 | VIS / ENG | Formações e acessibilidade | Em validação |
-| P2-04 | SIS / CIC | Inventário, equipamento e progressão | Em curso |
-| P2-05 | PvE / ART | Primeiro ataque do Kouryshuu | Planejado |
-| P2-06 | LAB-PVE / WAVE | Ondas, resultados e recompensas | Planejado |
-| P2-07 | SEQ / PAR | Equipes e frentes | Planejado |
-| P2-08 | ART / AUT-13 | Movimentos compartilhados e personagens | Planejado |
-| P2-09 | HUB / VIS | Cidade, materiais e iluminação | Planejado |
-| P2-10 | HUB / ENG | Exploração e câmeras | Planejado |
-| P2-11 | EXP / CIC | A Bola Perdida, cenas 03–10 | Planejado |
-| P2-12 | FUN / ENG | Editores de fases, personagens e chefes | Planejado |
-| P2-13 | AUD / AUT-10 / AUT-11 | Abertura e mixagem | Planejado |
+| ID | Bloco | Entrega | Estado | Esforço |
+|---|---|---|---|---|
+| P2-01 | VIS / ESC | Escudos e efeitos | Em validação | Médio |
+| P2-02 | VIS / HAB | Habilidades e alvos | Em validação | Médio |
+| P2-03 | VIS / ENG | Formações e acessibilidade | Em validação | Médio |
+| P2-04 | SIS / CIC | Inventário, equipamento e progressão | Em curso | Grande |
+| P2-05 | PvE / ART | Primeiro ataque do Kouryshuu | Planejado | Grande |
+| P2-06 | LAB-PVE / WAVE | Ondas, resultados e recompensas | Planejado | Médio |
+| P2-07 | SEQ / PAR | Equipes e frentes | Planejado | Grande |
+| P2-08 | ART / AUT-13 | Movimentos compartilhados e personagens | Planejado | Grande |
+| P2-09 | HUB / VIS | Cidade, materiais e iluminação | Planejado | Muito grande |
+| P2-10 | HUB / ENG | Exploração e câmeras | Planejado | Muito grande |
+| P2-11 | EXP / CIC | A Bola Perdida, cenas 03–10 | Planejado | Por cena |
+| P2-12 | FUN / ENG | Editores de fases, personagens e chefes | Planejado | Grande |
+| P2-13 | AUD / AUT-10 / AUT-11 | Abertura e mixagem | Planejado | Médio |
 <!-- /LOBO:resumo -->
 
 [Validações do jogador](VALIDACOES-P1-P2.md) · [Windows](VALIDACOES-P1-P2.md#windows) · [Android virtual](VALIDACOES-P1-P2.md#android-virtual--pixel-7) · [S23 Ultra](VALIDACOES-P1-P2.md#samsung-galaxy-s23-ultra)

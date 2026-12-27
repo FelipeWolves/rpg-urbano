@@ -321,6 +321,43 @@ rpg::EncounterSetup SelectedEncounter(){
     if(CastBattleRequested()){return CastBattleSetup();}if(SelectedCombatProfile()==rpg::CombatProfile::Classic){return rpg::classic_reference_setup();}if(FParse::Param(FCommandLine::Get(),TEXT("FelipePilot"))){return rpg::felipe_pilot_setup(FParse::Param(FCommandLine::Get(),TEXT("FelipeTutorial")));}return rpg::terminal_lab_setup();}
 std::optional<rpg::presentation::ArenaLayout> SelectedLayout(){FString name;if(!FParse::Value(FCommandLine::Get(),TEXT("ArenaLayout="),name)){return rpg::presentation::default_arena_layout;}return rpg::presentation::parse_arena_layout(TCHAR_TO_UTF8(*name));}
 }
+// Gallery previews read immutable encounter fixtures, never the active session.
+const rpg::Definition* ProbeAtlasStats(int family,bool classic)
+{
+    if(family<0 || family>=int(UE_ARRAY_COUNT(AtlasCharacters))){return nullptr;}
+    const auto& identity=AtlasCharacters[family];
+    if(classic){
+        static const auto lab=rpg::classic_reference_setup();
+        for(const auto& unit:lab.roster){
+            if(ClassicTrainingModel(unit.id)==&identity){return &unit;}
+        }
+        return nullptr;
+    }
+    static const auto cast=CastBattleSetup();
+    for(const auto& unit:cast.roster){
+        if(family==0 && unit.id=="FELIPE"){return &unit;}
+        for(const auto& member:CastBattleMembers){
+            if(unit.id==member.Id && FCString::Strcmp(identity.Portrait,member.Portrait)==0){return &unit;}
+        }
+    }
+    return nullptr;
+}
+
+bool ProbeCheckAtlasStats()
+{
+    constexpr const char* labIds[]={"A1","A2","A3","B1","B2"};
+    constexpr const char* castIds[]={"FELIPE","FILHOTE","DALMATA","MICHEL",nullptr};
+    static_assert(UE_ARRAY_COUNT(labIds)==UE_ARRAY_COUNT(AtlasCharacters));
+    for(int i=0;i<int(UE_ARRAY_COUNT(labIds));++i){
+        const auto* standard=ProbeAtlasStats(i,false);
+        const auto* classic=ProbeAtlasStats(i,true);
+        if(!classic || classic->id!=labIds[i] || classic->classic_max_sp==0 ||
+           (castIds[i] ? (!standard || standard->id!=castIds[i]) : standard!=nullptr) ||
+           ProbeAtlasStats(i,false)!=standard){return false;}
+    }
+    return !ProbeAtlasStats(-1,false) && !ProbeAtlasStats(int(UE_ARRAY_COUNT(labIds)),true);
+}
+
 AProbeArenaHUD::AProbeArenaHUD():Session(SelectedEncounter(),SelectedCombatProfile()){ReferenceProfile=SelectedCombatProfile();CastBattleQAActive=CastBattleRequested();SessionIsFelipe=ReferenceProfile!=rpg::CombatProfile::Classic && FParse::Param(FCommandLine::Get(),TEXT("FelipePilot"));PilotTutorial=SessionIsFelipe && FParse::Param(FCommandLine::Get(),TEXT("FelipeTutorial"));static ConstructorHelpers::FObjectFinder<UStaticMesh> marker(TEXT("/Engine/BasicShapes/Cube.Cube"));TargetMarkerMesh=marker.Object;static ConstructorHelpers::FObjectFinder<UMaterialInterface> markerMaterial(TEXT("/Engine/ArtTools/RenderToTexture/Materials/Debug/M_Emissive_Color.M_Emissive_Color"));TargetMarkerMaterial=markerMaterial.Object;}
 AProbeArenaMode::AProbeArenaMode(){HUDClass=AProbeArenaHUD::StaticClass();DefaultPawnClass=nullptr;}
 void AProbeArenaMode::BeginPlay()
@@ -550,13 +587,8 @@ void AProbeArenaHUD::BeginPlay()
     if(FParse::Param(FCommandLine::Get(),TEXT("Hub"))){startInHub=true;}
     if(GetWorld()->GetMapName().EndsWith(TEXT("BattleArena")) || FParse::Param(FCommandLine::Get(),TEXT("Arena"))){startInHub=false;}
     Flow=rpg::presentation::ScreenFlow(startInHub?rpg::presentation::UiScreen::Hub:rpg::presentation::UiScreen::Arena);
-    Hub3DEnabled=GetWorld()->GetMapName().EndsWith(TEXT("EditableHub")) || FParse::Param(FCommandLine::Get(),TEXT("Hub3D"));
-    FString startupPresentation;
-    FParse::Value(FCommandLine::Get(),TEXT("Presentation="),startupPresentation);
-    if(startInHub && startupPresentation.Equals(TEXT("Mobile"),ESearchCase::IgnoreCase)){Hub3DEnabled=true;}
-#if PLATFORM_ANDROID || PLATFORM_IOS
-    if(startInHub){Hub3DEnabled=true;}
-#endif
+    Hub3DEnabled=!FParse::Param(FCommandLine::Get(),TEXT("Hub2D")) &&
+        (startInHub || GetWorld()->GetMapName().EndsWith(TEXT("EditableHub")) || FParse::Param(FCommandLine::Get(),TEXT("Hub3D")));
     LoadHubCatalog();LoadUiResources();LoadTutorialProgress();
     FString inspection;
     const bool namedInspection=FParse::Value(FCommandLine::Get(),TEXT("Inspection="),inspection);
@@ -2513,7 +2545,7 @@ void AProbeArenaHUD::DrawHUD()
                     if(shortSlot!=position){continue;}
                 }
                 if(position==3){OpenInfo(TEXT("Habilidades e magias"),rpg::presentation::ability_details(view,3));return;}
-                if(position==4){OpenInfo(TEXT("Bolsa de batalha"),ProbeClassicInventoryLines());return;}
+                if(position==4){OpenInfo(TEXT("Modo Clássico · Mochila"),ProbeClassicInventoryLines());return;}
                 if(position==2){perform(rpg::ActionType::Guard);return;}
                 if(blocked){perform(rpg::ActionType::Skip);return;}
                 SelectedSlot=1;SelectionRevision=view.revision;SelectedTarget.Empty();

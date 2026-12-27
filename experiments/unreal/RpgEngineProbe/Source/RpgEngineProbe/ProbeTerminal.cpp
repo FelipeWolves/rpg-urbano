@@ -1,4 +1,5 @@
 #include "ProbeArena.h"
+#include "rpg/terminal_view.hpp"
 #include "Camera/CameraActor.h"
 #include "Components/WidgetComponent.h"
 #include "Engine/Canvas.h"
@@ -182,15 +183,16 @@ void AProbeArenaHUD::DrawTerminalTickets(const Rect& safe, bool worldDock, bool 
         }
         box(dock,FLinearColor(0.025f,0.05f,0.10f));
         box({dock.x,dock.y,dock.width,2},FLinearColor(0.23f,0.43f,0.62f));
-        const double backWidth=dock.width*0.13;
+        const Rect back=rpg::presentation::terminal_back_rect(dock);
+        const double backWidth=back.width+4;
         const double portraitWidth=FMath::Min(48.0,dock.width*0.15);
         const double tabWidth=(dock.width-backWidth-portraitWidth-10)/3;
-        if(button(TerminalShortcutOpen?TEXT("3D"):TEXT("‹"),{dock.x+2,dock.y+3,backWidth-4,38})){close();return;}
+        if(button(TerminalShortcutOpen?TEXT("3D"):TEXT("‹"),back)){close();return;}
         const double portraitX=dock.x+backWidth;
         const double portraitSize=FMath::Min(portraitWidth-4,38.0);
         box({portraitX,dock.y+3,portraitWidth,38},FLinearColor(0.06f,0.26f,0.32f));
         if(auto* portrait=UiTexture(TEXT("avatar-felipe-v01"))){
-            DrawTexture(portrait,portraitX+(portraitWidth-portraitSize)*0.5,dock.y+(44-portraitSize)*0.5,
+            DrawTexture(portrait,portraitX+(portraitWidth-portraitSize)*0.5,dock.y+(dock.height-portraitSize)*0.5,
                 portraitSize,portraitSize,0,0,1,1,FLinearColor::White,BLEND_Translucent);
         }
         const double routesX=portraitX+portraitWidth+2;
@@ -212,10 +214,10 @@ void AProbeArenaHUD::DrawTerminalTickets(const Rect& safe, bool worldDock, bool 
 #endif
     auto& firstTicket=TerminalShortcutOpen?TerminalShortcutFirstTicket:TerminalFirstTicket;
     const bool focused=focused3D || HubView==rpg::presentation::HubView::Focused || mobileView || mobilePlatform;
-    if(TerminalArt && focused && !worldDock){
+    const Rect scene{safe.x,safe.y,safe.width,FMath::Max(1.0,safe.height-52.0)};
+    if(TerminalArt && focused && !worldDock && rpg::presentation::terminal_art_fits(scene)){
         // Crop out the mock balances and the baked navigation bar. Place real controls in the art's coordinate space.
         constexpr double artLeft=165,artTop=185,artWidth=1675,artHeight=2545;
-        const Rect scene{safe.x,safe.y,safe.width,FMath::Max(1.0,safe.height-52.0)};
         const double sx=scene.width/artWidth,sy=scene.height/artHeight;
         const auto artX=[&](double value){return scene.x+(value-artLeft)*sx;};
         const auto artY=[&](double value){return scene.y+(value-artTop)*sy;};
@@ -228,7 +230,7 @@ void AProbeArenaHUD::DrawTerminalTickets(const Rect& safe, bool worldDock, bool 
             artWidth/2000,artHeight/3000,FLinearColor::White,BLEND_Opaque);
         neonHeader({scene.x+12,artY(258),scene.width-24,33},{scene.x+12,artY(438),scene.width-24,19});
         if(qa){qaHeader({scene.x+12,artY(505),scene.width-24,FMath::Min(26.0,90*sy)});}
-        const double actionHeight=FMath::Max(44.0,154*sy);
+        const double actionHeight=FMath::Max(48.0,154*sy);
         for(const auto& ticket:rpg::presentation::terminal_tickets()){
             const auto& style=StyleFor(ticket.route);
             const double center=style.ArtTop+135;
@@ -243,7 +245,7 @@ void AProbeArenaHUD::DrawTerminalTickets(const Rect& safe, bool worldDock, bool 
             box({artX(1398),artY(center-86),296*sx,172*sy},FLinearColor(0.04f,0.075f,0.14f));
             if(ticketAction(ticket,action)){return;}
         }
-        tabs({scene.x,scene.y+scene.height+4,scene.width,44});
+        tabs({scene.x,scene.y+scene.height+4,scene.width,48});
         return;
     }
 
@@ -286,7 +288,7 @@ void AProbeArenaHUD::DrawTerminalTickets(const Rect& safe, bool worldDock, bool 
     const double listTop=top+(qa?94:64);
     const double available=footer-listTop-8;
     const bool fill=focused && available>=ticketCount*52.0+(ticketCount-1)*gap;
-    const double listHeight=fill?available:available-46;
+    const double listHeight=fill?available:available-52;
     const double rowHeight=fill?(listHeight-(ticketCount-1)*gap)/ticketCount:FMath::Clamp(listHeight/ticketCount-gap,56.0,96.0);
     const int32 count=fill?ticketCount:FMath::Clamp(FMath::FloorToInt((listHeight+gap)/(rowHeight+gap)),1,ticketCount);
     const int32 maxFirst=ticketCount-count;
@@ -329,15 +331,15 @@ void AProbeArenaHUD::DrawTerminalTickets(const Rect& safe, bool worldDock, bool 
         ticketName(ticket,style.Accent,{labelX,y+rowHeight*0.12,labelWidth,rowHeight*0.23});
         text(UTF8_TO_TCHAR(ticket.subtitle),{labelX,y+rowHeight*0.44,labelWidth,rowHeight*0.18},FColor(183,202,223),2.f);
         qaNote(ticket.route,{labelX,y+rowHeight*0.68,labelWidth,rowHeight*0.20});
-        const Rect action{x+width-actionWidth-7,y+(rowHeight-44)*0.5,actionWidth,44};
+        const Rect action{x+width-actionWidth-7,y+(rowHeight-48)*0.5,actionWidth,48};
         DrawLine(action.x-5,y+6,action.x-5,y+rowHeight-6,accent,1.0f);
         if(ticketAction(ticket,action)){return;}
     }
     if(maxFirst>0){
-        if(button(TEXT("Anterior"),{x,footer-48,width*0.32,44},firstTicket>0)){--firstTicket;}
-        if(button(TEXT("Mais"),{x+width*0.68,footer-48,width*0.32,44},firstTicket<maxFirst)){++firstTicket;}
+        if(button(TEXT("Anterior"),{x,footer-52,width*0.32,48},firstTicket>0)){--firstTicket;}
+        if(button(TEXT("Mais"),{x+width*0.68,footer-52,width*0.32,48},firstTicket<maxFirst)){++firstTicket;}
     }
-    tabs({x,footer,width,44});
+    tabs({x,footer,width,48});
 }
 
 void AProbeArenaHUD::HideTerminalWorldDock()

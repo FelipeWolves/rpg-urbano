@@ -1,7 +1,9 @@
 # Tests startup presentation contracts only; no Unreal, network, game or installer execution.
+param([switch]$Terminal)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
 $build=Join-Path $root 'build/startup-presentation'
+if($Terminal){$build=Join-Path $root 'build/qa-p2/terminal'}
 $vswhere=Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
 $vs=@(& $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -format json -utf8 | ConvertFrom-Json)
 if($vs.Count -ne 1){throw 'Installed C++ tools required; no installation is performed'}
@@ -21,6 +23,7 @@ cl.exe %FLAGS% /I"$root/include" "$root/tests/startup_presentation_tests.cpp" "$
 if errorlevel 1 exit /b 12
 "$build/tests.exe"
 if errorlevel 1 exit /b 13
+$(if($Terminal){'exit /b 0'})
 cl.exe %FLAGS% /I"$root/include" "$root/tests/hub_hotspot_tests.cpp" "$build/startup_presentation.obj" /Fo"$build/hub_tests.obj" /Fe"$build/hub_tests.exe" /link /INCREMENTAL:NO
 if errorlevel 1 exit /b 14
 "$build/hub_tests.exe"
@@ -81,6 +84,11 @@ $output=@(& $env:ComSpec /d /c $batchPath 2>&1 | ForEach-Object {$_.ToString()})
 $output | Set-Content (Join-Path $build 'resultado.log') -Encoding utf8
 if($code -ne 0){$output | Select-Object -Last 20 | Write-Output;throw "Presentation test executable/build failed: $code"}
 $passed=$code -eq 0 -and $output -contains 'STARTUP_PRESENTATION_TESTS_RESULT passed=13 total=13'
+if($Terminal){
+    if(!$passed){throw 'Falha na navegação do Terminal.'}
+    $output
+    exit 0
+}
 [ordered]@{CheckedUtc=[DateTime]::UtcNow.ToString('o');Passed=$passed;ExitCode=$code;Groups=13;Scope='Native hub and media geometry, Terminal navigation, Story and Hunt QA; no media playback/window/device execution';EngineExecuted=$false;DeviceRotationExecuted=$false} | ConvertTo-Json | Set-Content (Join-Path $root 'docs/relatorios/atuais/HUB-01A.json') -Encoding utf8
 $hotspotsPassed=$code -eq 0 -and $output -contains 'HUB_HOTSPOT_TESTS_RESULT passed=5 total=5'
 [ordered]@{CheckedUtc=[DateTime]::UtcNow.ToString('o');Passed=$hotspotsPassed;Groups=5;ExitCode=$code;Scope='Native hotspot projection/clipping/hit bounds; not Unreal UI acceptance';EngineExecuted=$false} | ConvertTo-Json | Set-Content (Join-Path $root 'docs/relatorios/atuais/HUB-01B.json') -Encoding utf8

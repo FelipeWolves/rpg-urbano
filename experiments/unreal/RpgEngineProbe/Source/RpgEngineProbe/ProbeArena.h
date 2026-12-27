@@ -161,6 +161,7 @@ private:
     UPROPERTY(Transient) TObjectPtr<class ASceneCapture2D> AtlasGalleryCamera;
     UPROPERTY(Transient) TObjectPtr<class ASkeletalMeshActor> AtlasGalleryWolf;
     UPROPERTY(Transient) TObjectPtr<class UTextureRenderTarget2D> AtlasGalleryRender;
+    bool AtlasGalleryClassic=false;
     bool AtlasGalleryOpen=false,AtlasGalleryMaximum=false,AtlasGalleryDragging=false;
     int32 AtlasGalleryCharacter=0;
     int32 AtlasGalleryVariant=0;

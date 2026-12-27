@@ -9,7 +9,7 @@
 
 A [fila da P2](PRIORIDADE-2.md#fila-de-execução) define ordem, dependências e aceite. O [mapa de famílias](MAPA-FAMILIAS-E-PRIORIDADES.md) separa manutenção de implementação. Os [resultados da P1](PRIORIDADE-1.md#fechamento-da-implementação) não encerram testes de pacote.
 
-- **VIS / ESC / HAB / ENG / SIS / CIC** — começar pela leitura de escudos, habilidades e alvos, depois formações e equipamento.
+- **VIS / ESC / HAB / ENG / SIS / CIC** — validar P2-01 a 03 e concluir a conferência da P2-04. [Roteiro por assunto e ambiente](VALIDACOES-P1-P2.md#consulta-por-tópico).
 - **PvE / LAB-PVE / WAVE / SEQ / PAR / ART** — avançar do ataque do chefe aos resultados e frentes. Reusar os laboratórios aceitos.
 - **HUB / VIS / ENG / AMB** — manter o Terminal ilustrado. Calibração de vento por clima e horário reservada à etapa de acabamento.
 - **EXP / CIC / FUN / AUD** — conteúdo por cena, autoria e mixagem condicionados aos respectivos insumos.

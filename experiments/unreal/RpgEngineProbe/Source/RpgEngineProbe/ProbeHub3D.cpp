@@ -1,4 +1,5 @@
 #include "ProbeArena.h"
+#include "rpg/terminal_view.hpp"
 #include "ProbeSceneArt.h"
 #include "ProbeCastModels.h"
 #include "Components/PoseableMeshComponent.h"
@@ -922,8 +923,7 @@ bool AProbeArenaHUD::UpdateHub3D(bool focused)
         }
     }
     const bool approaching=Flow.screen()==UiScreen::Location && HubPanelRoute==HubRoute::Terminal;
-    const double target=approaching && TerminalShortcutOpen?1.0:0.0;
-    Hub3DApproach=HubReducedMotion?target:FMath::FInterpConstantTo(Hub3DApproach,target,static_cast<double>(GetWorld()->GetDeltaSeconds()),1.35);
+    Hub3DApproach=rpg::presentation::terminal_progress(Hub3DApproach,GetWorld()->GetDeltaSeconds(),approaching,HubReducedMotion);
     const double blend=FMath::SmoothStep(0.0,1.0,Hub3DApproach);
     const auto selectedSide=[&](){return HubArea==HubArea::Left?-1.0:HubArea==HubArea::Right?1.0:0.0;};
     const double now=GetWorld()->GetTimeSeconds();

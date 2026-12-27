@@ -9,7 +9,7 @@
 
 ## Como iniciar
 
-Abrir uma frente por vez, começando por **P2-01**. Registrar o cenário reproduzível e reaproveitar a evidência válida antes de desenvolver. Se a funcionalidade já existe, verificar a apresentação e corrigir apenas as lacunas. Ao depender de material externo, registrar o bloqueio e avançar para a próxima frente independente. As siglas indicam os responsáveis técnicos, não percentuais adicionais.
+Abrir uma frente por vez. Consultar o [plano por tamanho](PLANO-PRIORIDADES.md#plano-de-execução) e a [lista de validações por tópico](VALIDACOES-P1-P2.md#consulta-por-tópico). Registrar o cenário reproduzível e reaproveitar a evidência válida antes de desenvolver. Se a funcionalidade já existe, verificar a apresentação e corrigir apenas as lacunas. Ao depender de material externo, registrar o bloqueio e avançar para a próxima frente independente. As siglas indicam os responsáveis técnicos, não percentuais adicionais.
 
 A fila abaixo é a fonte da ordem de execução. Cada linha exige evidência vinculada à versão, formato de tela e ambiente. Estados permitidos em ordem de trabalho são `Planejado`, `Em curso`, `Em validação` e `Concluído`. Usar `Bloqueado` quando houver impedimento real. Só marcar conclusão com o critério atendido e uma referência na última coluna. Registrar separadamente aceite do jogador e verificação técnica.
 
@@ -20,7 +20,7 @@ A fila abaixo é a fonte da ordem de execução. Cada linha exige evidência vin
 | P2-01 | VIS / ESC | Escudos e efeitos | Em validação | Médio | Reusar Standard e Silver e o painel existente. Não mudar fórmulas. | Aplicar, consumir, renovar e expirar. Conferir camadas, duração, valores, ícone em zero e leitura em retrato e paisagem. | [Ensaio no editor](#p2-01--escudos-e-efeitos) |
 | P2-02 | VIS / HAB | Habilidades e alvos | Em validação | Médio | Aproveitar a inspeção da P2-01 e os kits atuais. | Conferir passivas, recargas, silêncio, troca de alvo, recusa de alvo inválido e consulta sem disparo. No Padrão preservar a ação direta. | [Ensaio no editor](#p2-02--habilidades-e-alvos) |
 | P2-03 | VIS / ENG | Formações e acessibilidade | Em validação | Médio | Partir das quatro vistas e pontos fixos da P1. | Conferir duelo, grupo cheio e chefe, aliados, inimigos e alvo sem cortes. Testar áreas seguras, toque de 48×48 dp, contraste e Movimento Reduzido. | [Ensaio no editor](#p2-03--formações-e-acessibilidade) |
-| P2-04 | SIS / CIC | Inventário, equipamento e progressão | Em curso | Grande | Usar o Selo da Tempestade e o save atual. A economia final depende de definição. | Mostrar origem e efeito, equipar e remover. Reabrir com 31 PV máximos quando equipado e um único selo após repetir 1-2. | [Ponte local](#p2-04a--obsidian) · [Persistência](#p2-04b--inventários-por-modo) · [Atributos](#p2-04c--equipamentos-e-atributos) |
+| P2-04 | SIS / CIC | Inventário, equipamento e progressão | Em curso | Grande | Usar o Selo da Tempestade e o save atual. A economia final depende de definição. | Mostrar origem e efeito, equipar e remover. Reabrir com 31 PV máximos quando equipado e um único selo após repetir 1-2. | [Ponte local](#p2-04a--obsidian) · [Persistência](#p2-04b--inventários-por-modo) · [Atributos](#p2-04c--equipamentos-e-atributos) · [Simulação](#p2-04d--simulação-de-combate) · [Evolução](#p2-04e--orçamento-por-evolução) · [Fichas](#p2-04f--identidade-entre-modos) · [Terminal](#p2-04g--hub-e-terminal) |
 | P2-05 | PvE / ART | Primeiro ataque do Kouryshuu | Planejado | Grande | Conferir fonte editável e permissão de ensaio. Preservar a vitrine aprovada. | Articular cabeça, asas e cauda. Mostrar preparação, contato e retorno ao repouso sem alterar o instante de resolução do golpe. | — |
 | P2-06 | LAB-PVE / WAVE | Ondas, resultados e recompensas | Planejado | Médio | Laboratórios 01–06 existentes. Usar dados de teste até definir recompensas finais. | Conferir transições, contadores, 12 ações do chefe, resultado, recibo sem duplicação e retorno ao Terminal. | — |
 | P2-07 | SEQ / PAR | Equipes e frentes | Planejado | Grande | Reusar Ritual, equipes e três frentes locais já testadas. Fazer SEQ antes de PAR. | Identificar equipe ativa, troca, frente escolhida, PV global, efeito local ou global e resultado. Preservar os contadores. | — |
@@ -62,9 +62,9 @@ Primeira etapa local após `23ead6c`. A [ponte de itens](../../scripts/README.md
 
 ## P2-04B · Inventários por modo
 
-21/12/2026 · Editor Windows sobre a base `23ead6c`. Registros separados por modo na pasta Tutorials. O Padrão consulta o equipamento antigo apenas na ausência do novo arquivo e grava no formato novo ao alterar o equipamento. A conclusão da fase continua sendo a única fonte da posse do Selo. A mochila do Clássico abre em Itens para consulta. Não há concessão automática, consumo nem transferência de atributos.
+21/12/2026 · Editor Windows sobre a base `23ead6c`. Registros separados por modo na pasta Tutorials. [Retorno de versão](POLITICA-VERSIONAMENTO.md#compatibilidade-dos-saves-e-retorno-de-versão) exige cópia anterior completa em perfil separado. O Padrão consulta o equipamento antigo apenas na ausência do novo arquivo e grava no formato novo ao alterar o equipamento. A conclusão da fase continua sendo a única fonte da posse do Selo. A mochila do Clássico abre em Itens para consulta. Não há concessão automática, consumo nem transferência de atributos.
 
-[Ensaios locais](../../scripts/README.md#inventários-por-modo) · 27 grupos passaram, incluindo isolamento de quantidades, falhas de gravação e proteção de arquivo inválido. Em perfil isolado da Unreal, a etapa 1-2, o Selo equipado e os 31 PV foram recuperados em outro processo sem criar inventário clássico. Pendentes a conferência do jogador, repetição da vitória, remoção e retomada nos pacotes autorizados. A integração do catálogo e a apresentação dos equipamentos continuam na P2-04.
+[Ensaios locais](../../scripts/README.md#inventários-por-modo) · 30 grupos passaram após a revisão de compatibilidade, incluindo isolamento de quantidades, falhas de gravação e proteção de arquivo inválido. Em perfil isolado da Unreal, a etapa 1-2, o Selo equipado e os 31 PV foram recuperados em outro processo sem criar inventário clássico. Pendentes a conferência do jogador, repetição da vitória, remoção e retomada nos pacotes autorizados. A integração do catálogo e a apresentação dos equipamentos continuam na P2-04.
 
 ## P2-04C · Equipamentos e atributos
 
@@ -76,14 +76,65 @@ O inventário do Padrão mostra a origem do Selo, os PV com e sem equipamento e 
 
 ## P2-04 · Decisões de balanceamento
 
-Complemento às Diretrizes Alinhadas de 21/12/2026, em entregas/00-entrada-geral/recebidos. A implementação permanece planejada.
+Complemento às Diretrizes Alinhadas de 21/12/2026, em entregas/00-entrada-geral/recebidos. O ensaio local da P2-04D está disponível. A aplicação dos valores ao jogo aguarda decisão.
 
 - Passo da Garoa (SET_STD_4P_WIND) dá +25 SPD fixos no catálogo de teste do Padrão. Conferir a aplicação ao fechar quatro peças quando o sistema estiver integrado.
 - Crescimento por modo continua candidato. Para simular com 400 PV no nível 1, usar provisoriamente n = nível − 1, Clássico = base × (1 + 0,10 × n), Padrão = base × 1,08ⁿ. Confirmar a origem da curva antes de fixá-la. Preservar o tutorial de 31 PV.
 - A pressão do chefe é intencional. Com 400 PV, o quarto golpe de 110–120 é fatal sem mitigação. Pode-se reduzir a vida do chefe do exemplo para acomodar defesa e cura dentro de aproximadamente 15 turnos. Simular antes de escolher o valor. Não alterar Kouryshuu nem seus limites de laboratório com base neste exemplo.
 - Clássico, preliminarmente, conta um turno por ação de personagem comandada pelo jogador e efetivamente executada, inclusive defesa. Navegação, seleção e tentativas recusadas não contam. Separar esta métrica dos relógios de ATB e efeitos.
 - **Padrão · regra de contagem aprovada.** Cada ataque básico ou habilidade ativa executada no turno do personagem consome um turno. O turno extra concedido por habilidade também conta, em contador separado dos naturais. Classificar a ação uma única vez. Contra-ataques, assistências e efeitos passivos não consomem turno. Ações inimigas contam apenas para o lado inimigo.
-- **Verificação prevista** · Em duelo e 3 contra 1, registrar ações por personagem e turnos naturais e extras por equipe. Um ataque natural seguido de habilidade em turno extra, assistência e contra-ataque deve registrar um turno natural e um extra para o atacante. As duas reações não acrescentam turnos. Não usar o total global de ações aceitas como equivalente a turnos do jogador.
+- **Critério de contagem** · Em duelo e 3 contra 1, registrar ações por personagem e turnos naturais e extras por equipe. Um ataque natural seguido de habilidade em turno extra, assistência e contra-ataque deve registrar um turno natural e um extra para o atacante. As duas reações não acrescentam turnos. Não usar o total global de ações aceitas como equivalente a turnos do jogador.
+
+## P2-04D · Simulação de combate
+
+[Ensaio local](../../scripts/README.md#simulação-de-combate) concluído com 202 cenários de referência e 18 por fases no núcleo C++ e 37 grupos aprovados, incluindo as regressões de inventário. Padrão e Clássico usam seus relógios reais e dano fixo de laboratório. Nível 1 com 400 PV e ataque 70, bônus hipotético de 50 PV e 30 de ataque. Velocidades de teste 110 contra 100. O inimigo foca o primeiro aliado vivo. Com cura, cada aliado gasta uma ação para recuperar 250 PV quando chega a 200 ou menos, sem recarga ou custo de recurso.
+
+- Comum com ataque 90 e equipamento nos aliados. 500 PV em duelo exigem 5 ações. 1.500 PV contra três exigem 15 ações da equipe, 5 por integrante.
+- Chefe com ataque 115 e cura disponível. Em ambos os modos, 1.500 PV em duelo exigem 24 ações e 4.500 PV contra três exigem 51. Para 15 ações da equipe, o duelo comportou 1.000 PV (10 golpes e 5 curas) e o trio 1.400 PV (14 golpes e 1 cura).
+- Busca em passos de 100 PV. Com ataque 110 os limites se repetem. Com 120, o duelo admite 900 PV em 14 ações e o trio mantém 1.400. Sem equipamento e sem cura, o quarto golpe derruba cada aliado nos três valores de ataque.
+- Conferidos comando recusado, defesa clássica, turno extra por habilidade, contra-ataque sem consumo e curvas de PV nos níveis 1 e 3. A sequência controlada de ataque natural, habilidade extra, assistência e contra-ataque consome apenas dois turnos. A assistência usa um contexto derivado simulado. Revalidar quando uma habilidade real a disparar.
+
+**P2-04D concluída no laboratório.** As fases mudam após a quinta e a décima ação aliada. O ataque do chefe passa de 110 para 115 e 120. O ensaio termina em vitória, derrota ou 15 ações aliadas. Cada aliado pode usar até cinco curas de 250 PV. No Clássico cada uma custa também 20 dos 100 SP iniciais. Os limites de uso são hipóteses locais.
+
+| Formação | PV candidatos | Resultado nos dois modos com cura automática |
+| --- | ---: | --- |
+| Duelo | 1.000 | 10 ataques e 5 curas em 5 + 5 + 5 ações. Sem cura o aliado morre. Com quatro curas vence em 14 ações. |
+| Trio | 1.400 | 14 ataques e 1 cura em 5 + 5 + 5 ações. Sem cura vence em 14 ações e pode vencer com 1.500 PV em 15 ações. |
+
+Com 100 PV adicionais e a mesma estratégia automática de cinco cargas, restam 100 PV ao chefe na ação 15. A cura é opcional no trio. Conferir o ritmo em jogo antes de decidir se é necessário mais risco. Em ensaios isolados, o escudo padrão absorveu 4 de 110 pontos e a defesa clássica reduziu 110 para 55 e recuperou 15 SP. Uma tentativa sem SP suficiente preservou o estado. O balanceamento de produção, Kouryshuu, o tutorial e os saves reais permanecem inalterados.
+
+## P2-04E · Orçamento por evolução
+
+Ensaio de laboratório vinculado à seção 5 das Diretrizes Alinhadas. O [simulador](../../scripts/README.md#simulação-de-combate) separa a participação no orçamento total de cada forma dos atributos usados no duelo. Perder participação relativa ao evoluir não reduz os PV ou o ataque do personagem.
+
+| Evolução do Padrão | Personagem | Equipamentos e sistemas | Ponto médio ensaiado |
+| --- | --- | --- | --- |
+| 1 | 65–70% | 30–35% | 67,5 / 32,5% |
+| 2 | 60–65% | 35–40% | 62,5 / 37,5% |
+| 3 | 55–60% | 40–45% | 57,5 / 42,5% |
+
+A verificação cobre limites, pontos médios e rejeição de valores fora das faixas. Formas especiais continuam sem curva. A parcela disponível equivale ao personagem mais a fração obtida dos sistemas. Esse índice serve para planejar. Ainda falta medir quanto cada kit, conjunto ou sinergia realmente entrega.
+
+**47 casos de progressão.** Níveis de amostra 1, 10, 30 e 60, sem fixar o nível máximo. Duelos contra inimigo comum, sem cura, com as velocidades e curvas candidatas da P2-04D. Ensaio separado com dois alvos verifica que a evolução 3 pode ampliar a cobertura mantendo o dano individual. Atingir dois alvos aumenta o dano total e requer avaliação de cadência e custo.
+
+- Padrão · 36 casos, com 0%, 50% e 100% do bônus de referência. O ensaio escala os bônus iniciais de 50 PV e 30 de ataque pela mesma curva dos atributos. Com o bônus completo, os quatro níveis mantêm cinco ataques para vencer. Sem itens o personagem perde o duelo de ataques básicos. Rever a experiência inicial sem farm antes de aplicar a curva.
+- Clássico · 8 controles com e sem a peça inicial fixa. A partir da amostra de nível 10, o bônus inicial de 30 de ataque não basta. Três peças alternativas de teste mantêm +50 PV e substituem o bônus de ataque por +57, +117 e +207 nos níveis 10, 30 e 60, respectivamente. São os mínimos para cinco golpes neste duelo. Nenhuma peça se valoriza automaticamente.
+- O ensaio não altera o catálogo, o Selo, o combate jogável ou o progresso salvo. Os valores do laboratório não alimentam as fichas.
+
+## P2-04F · Identidade entre modos
+
+Atlas → personagem → Modo Padrão ou Modo Clássico. A escolha é de consulta e preserva a aparência selecionada. As versões compartilham a ficha do personagem. A consulta não troca o perfil de combate nem grava um inventário.
+
+- Padrão · Coleção, relíquias e conjuntos. Felipe permite consultar os valores base do tutorial e do piloto. O Selo pertence ao tutorial. Gib, Igor e Michel usam os valores experimentais do elenco de teste. Jackky ainda não tem números no Padrão.
+- Clássico · Memória, equipamentos fixos e escala própria com SP. Os dados são dos postos de treino do Lab-Exp, inclusive os adversários Michel e Jackky. Não representam fichas definitivas de campanha.
+- [Validação por ambiente](VALIDACOES-P1-P2.md#p2) pendente. O [ensaio de inventário](../../scripts/README.md#inventários-por-modo) passou no editor Windows em perfil isolado. Confirmou os vínculos das cinco identidades nos dois modos, a ausência de atributos padrão de Jackky e a reabertura com o Selo equipado sem criar inventário clássico. O ensaio verifica os dados. Layout e interação ainda dependem de aceite visual.
+
+## P2-04G · Hub e Terminal
+
+- O Hub 3D é a entrada principal. O Hub 2D fica como referência de arte e contingência, acessível por “Ver Hub 2D” ou `-Hub2D`. A opção de voltar ao 3D continua disponível. Panorama e foco são controles de câmera distintos. Manter a alternativa até validar a fluidez no S23 Ultra.
+- No 3D a câmera se aproxima do Terminal antes de liberar os bilhetes 2D. A aproximação leva cerca de 0,74 s em condições normais. Movimento Reduzido e o Hub 2D abrem a lista imediatamente. O laboratório independe da posição da câmera. A arena compartilhada e as regras dos modos permanecem intactas.
+- Os controles ativos dos bilhetes, de paginação e de retorno usam no mínimo 48 unidades de tela por eixo nos formatos ensaiados. Quando a arte não comporta os alvos de toque, o Terminal usa a lista adaptável.
+- [Ensaios locais](../../scripts/README.md#hub-e-terminal) aprovados em 13 grupos nativos e duas sessões do editor sem janela. A passagem de tempo foi simulada. Ainda faltam [aceite visual e verificação física](VALIDACOES-P1-P2.md#p2). A P2-04 permanece em curso até a validação do conjunto.
 
 ## Evidências e limites
 

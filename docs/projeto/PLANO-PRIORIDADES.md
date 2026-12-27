@@ -5,6 +5,28 @@
 
 ## Plano de execução
 
+<!-- LOBO:esforco -->
+**P2** · 9 planejadas, 1 em curso, 3 em validação, 0 bloqueadas e 0 concluídas.
+
+**Próxima implementação planejada** · P2-05 · Primeiro ataque do Kouryshuu (Grande).
+
+| Esforço das frentes planejadas | Quantidade | Entregas |
+|---|---:|---|
+| Médio | 2 | P2-06 · Ondas, resultados e recompensas / P2-13 · Abertura e mixagem |
+| Grande | 4 | P2-05 · Primeiro ataque do Kouryshuu / P2-07 · Equipes e frentes / P2-08 · Movimentos compartilhados e personagens / P2-12 · Editores de fases, personagens e chefes |
+| Muito grande | 2 | P2-09 · Cidade, materiais e iluminação / P2-10 · Exploração e câmeras |
+| Por cena | 1 | P2-11 · A Bola Perdida, cenas 03–10 |
+<!-- /LOBO:esforco -->
+
+A medida de esforço é relativa. Uma frente grande pode exigir várias entregas. A P2-11 representa oito cenas, de 03 a 10, com roteiro, arte, integração e aceite próprios. Na P3 ficam expansões posteriores, ainda sem fila dimensionada.
+
+- **P1** · Seis ajustes locais entregues. Conferir pacotes e aparelhos conforme o [roteiro por tópico](VALIDACOES-P1-P2.md#consulta-por-tópico).
+- **P2-01 a 03** · Validar escudos, habilidades e formações. Reabrir implementação se surgir uma falha reproduzível.
+- **P2-04** · A a C cobrem dados e equipamento, D e E são simulações e F e G tratam das fichas e do Terminal. Faltam os aceites por ambiente. Os valores experimentais ainda não estão liberados para o jogo.
+- **P2-05** · Antes de animar Kouryshuu, conferir o arquivo editável, a versão exata e a permissão de ensaio. Preservar a vitrine e o instante de resolução do ataque.
+
+[Ordem completa com esforço](TAREFAS.md#acompanhamento-da-p2) · [Dependências e critérios](PRIORIDADE-2.md#fila-de-execução)
+
 Uma frente de implementação por vez. Acompanhar os retestes da [P1](PRIORIDADE-1.md) separadamente, sem transformar cada aceite pendente em nova implementação.
 
 1. P2-01 a 04 tornam proteção, habilidades, formação e equipamento visíveis.

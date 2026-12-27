@@ -37,5 +37,6 @@ foreach($step in 'Equipar','Reabrir'){
     if(Get-ChildItem -LiteralPath $dir -Recurse -File -Filter 'inventory-classic-v1.txt'){throw 'Gravação cruzada detectada'}
     if($step -eq 'Reabrir' -and !(Select-String -LiteralPath $log -SimpleMatch 'BALL_STORY_REOPEN stage=2 seal=1 bonus=1' -Quiet)){throw "Rever bônus em $log"}
     if($step -eq 'Reabrir' -and !(Select-String -LiteralPath $log -SimpleMatch 'EQUIPMENT_SMOKE passed=1' -Quiet)){throw "Rever catálogos em $log"}
+    if($step -eq 'Reabrir' -and !(Select-String -LiteralPath $log -SimpleMatch 'ATLAS_MODES_SMOKE passed=1' -Quiet)){throw "Rever fichas por modo em $log"}
     Write-Host "$step OK | $log"
 }

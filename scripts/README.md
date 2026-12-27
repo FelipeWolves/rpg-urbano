@@ -151,7 +151,24 @@ Modos aceitos são `padrao`, `classico` e `cosmetico_ponte`. A descrição livre
 
 Com `-Gravar`, substitui apenas `build/qa-p2/obsidian/itens.json` após validar todo o lote. Não altera o cofre, o save nem o catálogo. Retorno 0 indica sucesso, 1 indica erro e 2 indica falta de notas. Em falha ou ausência, uma exportação anterior permanece antiga. Para testar sem o cofre, use `pwsh -NoProfile -File scripts/conteudo/Testar-Itens-Obsidian.ps1`. O teste cria e remove notas fictícias temporárias e retorna 0 em sucesso ou 1 em erro.
 
+### Consulta de filas e validações
+
+O comando `pwsh -NoProfile -File scripts/Central.ps1 Paineis` verifica a fila, os tamanhos planejados e o índice de testes. Edite os estados e o esforço na tabela da P2. Marque cada aceite apenas na lista do aparelho correspondente em [Validações](../docs/projeto/VALIDACOES-P1-P2.md). Use títulos de quarto nível com PC, Pixel ou S23, seguidos de ponto médio e assunto. Execute novamente com `-Gravar` para recalcular os totais e atalhos. Nenhum aceite é marcado pela rotina.
+
+## Hub e Terminal
+
+- `pwsh -NoProfile -File scripts/testar-apresentacao-inicial.ps1 -Terminal` executa só os 13 grupos nativos de apresentação, incluindo aproximação e retorno a 15, 30, 60 e 120 quadros/s simulados, contingência 2D, laboratório e limites dos botões. Registra em `build/qa-p2/terminal/resultado.log` e preserva os relatórios históricos.
+- `pwsh -NoProfile -File scripts/unreal/Testar-Terminal.ps1` usa o módulo atualizado do editor (opção `-Engine`) em duas sessões sem janela com perfis separados em `build/qa-p2/terminal/`. Inicia no destino Terminal, testa bloqueio de toque antecipado, avança a câmera ao fim e simula Monotrilho → laboratório → bilhetes → Hub e reentrada com Movimento Reduzido. Não mede fluidez nem valida a seleção inicial do prédio. Ambos os comandos retornam 0 em sucesso e código diferente de zero em falha. Não geram pacote.
+
+## Simulação de combate
+
+Execute na raiz `pwsh -NoProfile -File scripts/testar-inspecao-arena.ps1 -Balanceamento` com Visual Studio C++ instalado. Roda testes nativos de inventário, save, Clássico e [balanceamento](../docs/projeto/PRIORIDADE-2.md#p2-04d--simulação-de-combate) sem abrir o editor ou empacotar o jogo. Consulte `build/qa-p2/balanceamento/resultado.log` para os limites BEST. Use `cenarios.csv` da mesma pasta somente após sucesso. Cada linha indica modo, tamanho da equipe, equipamento, PV e ataque do adversário, cura habilitada, vitória, ações naturais e extras por equipe, curas e ações por aliado. Flags usam 1 para sim e 0 para não.
+
+A opção de balanceamento exige 202 registros em `cenarios.csv`, 18 em `fases.csv` e 47 em `progressao.csv`. O relatório de fases mostra limite de curas por aliado, ações do grupo e golpes inimigos por fase, curas usadas, PV restantes do chefe e SP consumidos. Vitória 0 com chefe vivo pode indicar derrota ou fim do orçamento de 15 ações. Retorno 0 indica sucesso. Em falha, consulte o log e desconsidere os CSV anteriores.
+
+Em `progressao.csv`, campos `_bp` usam pontos-base (10.000 equivalem a 100%) e ficam vazios no Clássico. `completion_pct` indica a fração do bônus testada. Compare golpes necessários (`hits_needed`), ações realizadas (`actions`) e vitória (`win`). `primary` e `secondary` medem um golpe independente contra dois alvos. `tier` identifica uma peça alternativa de bônus fixo. Veja as [hipóteses de progressão](../docs/projeto/PRIORIDADE-2.md#p2-04e--orçamento-por-evolução).
+
 ## Inventários por modo
 
 - `pwsh -NoProfile -File scripts/testar-inspecao-arena.ps1 -Inventario` usa o Visual Studio para verificar o armazenamento em memória, saves e Clássico. Registro em `build/qa-p2/inventario/resultado.log`.
-- `pwsh -NoProfile -File scripts/unreal/Testar-Inventario.ps1` usa o módulo atualizado do editor UE 5.8. Aceita `-Engine` e abre duas sessões sem janela em um perfil exclusivo em `build/qa-p2/inventario/<id>`. Antes de abrir o editor, compara os catálogos com as cópias locais e verifica IDs, velocidade e cobertura dos atributos clássicos. Confere os registros de equipar e reabrir, o bônus, a ausência de gravação cruzada e a apresentação de um conjunto e uma arma com dados de teste em memória. Não gera pacote. Ambos retornam 0 em sucesso e código diferente de zero em falha.
+- `pwsh -NoProfile -File scripts/unreal/Testar-Inventario.ps1` usa o módulo atualizado do editor UE 5.8. Aceita `-Engine` e abre duas sessões sem janela em um perfil exclusivo em `build/qa-p2/inventario/<id>`. Antes de abrir o editor, compara os catálogos com as cópias locais e verifica IDs, velocidade e cobertura dos atributos clássicos. Confere os vínculos de cinco personagens nos dois modos do Atlas, a ausência de ficha padrão de Jackky, os registros de equipar e reabrir, o bônus, a ausência de gravação cruzada e a apresentação de um conjunto e uma arma com dados de teste em memória. Não gera pacote. Ambos retornam 0 em sucesso e código diferente de zero em falha.

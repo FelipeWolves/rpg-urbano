@@ -48,8 +48,8 @@
     {
       "sigla": "SIS",
       "nome": "Sistemas",
-      "agora": "Contratos e recompensa do piloto integrados.",
-      "ajustes": "P2-04, efeito no inventário."
+      "agora": "Inventários separados, prévia do Selo e fichas por modo.",
+      "ajustes": "P2-04B/C/F, conferir persistência, atributos e separação entre modos."
     },
     {
       "sigla": "ESC",
@@ -163,7 +163,7 @@
       "esforco": "Grande",
       "dependencia": "Usar o Selo da Tempestade e o save atual. A economia final depende de definição.",
       "aceite": "Mostrar origem e efeito, equipar e remover. Reabrir com 31 PV máximos quando equipado e um único selo após repetir 1-2.",
-      "evidencia": "[Ponte local](#p2-04a--obsidian) · [Persistência](#p2-04b--inventários-por-modo) · [Atributos](#p2-04c--equipamentos-e-atributos)"
+      "evidencia": "[Ponte local](#p2-04a--obsidian) · [Persistência](#p2-04b--inventários-por-modo) · [Atributos](#p2-04c--equipamentos-e-atributos) · [Simulação](#p2-04d--simulação-de-combate) · [Evolução](#p2-04e--orçamento-por-evolução) · [Fichas](#p2-04f--identidade-entre-modos) · [Terminal](#p2-04g--hub-e-terminal)"
     },
     {
       "id": "P2-05",

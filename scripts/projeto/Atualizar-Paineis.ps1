@@ -94,6 +94,58 @@ $focus=if(!$active.Count -and $validating.Count -gt 1){
     $suffix=if($next.estado -eq 'Planejado'){''}else{" ($($next.estado))"}
     "$($next.id) · $($next.entrega)$suffix"
 }else{'Conferir validações e bloqueios'}
+# Derive open checks from the device lists without changing acceptance marks.
+$checksPath="$project/VALIDACOES-P1-P2.md"
+$topics=[ordered]@{}
+$devices='PC','Pixel','S23'
+$totals=@(0,0,0)
+$topic=$null
+foreach($line in (Read-LoboFile $checksPath).Split("`n")){
+    if($line -match '^## Como conferir cada ponto'){break}
+    if($line -match '^#'){ $topic=$null }
+    if($line -match '^#### (PC|Pixel|S23) · (.+)$'){
+        $device=$Matches[1]
+        $topic=$Matches[2]
+        $index=[array]::IndexOf($devices,$device)
+        if(!$topics.Contains($topic)){$topics[$topic]=@($null,$null,$null)}
+        if($null -ne $topics[$topic][$index]){throw "Assunto duplicado em $device / $topic"}
+        $topics[$topic][$index]=0
+    }
+    if($line -match '^- \[ \] '){
+        if(!$topic){throw "Verificação sem tópico em $checksPath"}
+        $topics[$topic][$index]++
+        $totals[$index]++
+    }
+}
+if(!$topics.Count){throw 'Lista de validações sem tópicos'}
+$matrix=@('| Tópico | Windows | Android virtual | S23 Ultra |','|---|---:|---:|---:|')
+foreach($name in $topics.Keys){
+    $cells=for($i=0;$i -lt 3;$i++){
+        $value=$topics[$name][$i]
+        if($null -eq $value){'—';continue}
+        $anchor=($devices[$i]+' · '+$name).ToLowerInvariant().Replace('·','').Replace(' ','-')
+        "[$value](#$anchor)"
+    }
+    $matrix+="| $name | $($cells -join ' | ') |"
+}
+$matrix+="| **Total em aberto** | **$($totals[0])** | **$($totals[1])** | **$($totals[2])** |"
+$openChecks=($totals | Measure-Object -Sum).Sum
+$matrix+="`n**$openChecks verificações pendentes** nos três ambientes."
+Set-LoboSection $checksPath 'validacoes' ($matrix -join "`n")
+
+$planned=@($queue | Where-Object estado -eq 'Planejado')
+$summaryLines=@("**P2** · $($planned.Count) planejadas, $($active.Count) em curso, $($validating.Count) em validação, $(@($queue | Where-Object estado -eq 'Bloqueado').Count) bloqueadas e $done concluídas.")
+if($planned.Count){
+    $summaryLines+="`n**Próxima implementação planejada** · $($planned[0].id) · $($planned[0].entrega) ($($planned[0].esforco))."
+    $summaryLines+="`n| Esforço das frentes planejadas | Quantidade | Entregas |"
+    $summaryLines+='|---|---:|---|'
+    foreach($size in 'Médio','Grande','Muito grande','Por cena'){
+        $group=@($planned | Where-Object esforco -eq $size)
+        if($group.Count){$summaryLines+="| $size | $($group.Count) | $(($group | ForEach-Object {"$($_.id) · $($_.entrega)"}) -join ' / ') |"}
+    }
+    if(@($planned | Where-Object esforco -notin @('Médio','Grande','Muito grande','Por cena')).Count){throw 'Revisar categorias de esforço da P2'}
+}
+Set-LoboSection "$project/PLANO-PRIORIDADES.md" 'esforco' ($summaryLines -join "`n")
 $sections=@('README.md','docs/README.md',"$project/ESTADO.md","$project/PRIORIDADE-1.md","$project/PRIORIDADE-2.md",
     "$project/TAREFAS.md","$project/PENDENCIAS.md","$project/2026-11-29_fila-tecnica-por-blocos_v01.md",
     "$project/MAPA-FAMILIAS-E-PRIORIDADES.md","$project/PLANO-PRIORIDADES.md","$project/FILA-DESENVOLVIMENTO-INDEPENDENTE.md",
@@ -112,9 +164,9 @@ foreach($file in $sections){
     )
     if($file.EndsWith('/TAREFAS.md')){
         $lines+="`n## Acompanhamento da P2`n"
-        $lines+='| ID | Bloco | Entrega | Estado |'
-        $lines+='|---|---|---|---|'
-        $lines+=@($queue|ForEach-Object {"| $($_.id) | $($_.bloco) | $($_.entrega) | $($_.estado) |"})
+        $lines+='| ID | Bloco | Entrega | Estado | Esforço |'
+        $lines+='|---|---|---|---|---|'
+        $lines+=@($queue|ForEach-Object {"| $($_.id) | $($_.bloco) | $($_.entrega) | $($_.estado) | $($_.esforco) |"})
     }
     Set-LoboSection $file 'resumo' ($lines -join "`n")
 }

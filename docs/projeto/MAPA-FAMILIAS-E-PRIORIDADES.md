@@ -18,7 +18,7 @@ As famílias compartilham trabalho. A numeração aponta para a fila da P2. Some
 | WAVE | Ondas | Coordenador e laboratório disponíveis. | P2-06, transição e resultados. |
 | CIC | Ciclo e persistência | Duas fases, selo único e retorno com 31 PV máximos aprovados. | P2-04 e 11, manter o save. |
 | HAB | Habilidades | A1 de Felipe confirmada. | P2-02, consulta, passivas e recargas. |
-| SIS | Sistemas | Contratos e recompensa do piloto integrados. | P2-04, efeito no inventário. |
+| SIS | Sistemas | Inventários separados, prévia do Selo e fichas por modo. | P2-04B/C/F, conferir persistência, atributos e separação entre modos. |
 | ESC | Escudos | Regras Standard e Silver preservadas. | P2-01, camadas, leitura e duração. |
 | REG | Regras de combate | Contratos comuns de defesa e resolução já fechados. | Manutenção sob demanda, sem reabrir por motivo visual. |
 | SEQ | Equipes sequenciais | Laboratório de equipe aceito no recorte anterior. | P2-07, equipe ativa e troca. |

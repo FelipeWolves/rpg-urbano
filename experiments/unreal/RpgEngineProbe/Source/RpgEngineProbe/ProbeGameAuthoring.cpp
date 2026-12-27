@@ -344,6 +344,42 @@ void AProbeArenaHUD::DrawGameAuthoring()
 #if WITH_EDITOR
 bool AProbeArenaHUD::RunGameAuthoringSmoke(bool reopen)
 {
+    if(FParse::Param(FCommandLine::Get(),TEXT("TerminalFlowSmoke"))){
+        const auto frame=plan_hub_frame({static_cast<uint32>(Canvas->SizeX),static_cast<uint32>(Canvas->SizeY)},0,HubInsets);
+        if(!frame || !Hub3DEnabled || !Flow.open_location()){return false;}
+        const Rect safe=frame->safe;
+        const bool portrait=safe.height>safe.width;
+        HubView=portrait?HubView::Focused:HubView::Panoramic;
+        HubPanelRoute=HubRoute::Terminal;
+        const auto tap=[&](double x,double y){
+            Input={};Input.tap=true;
+            Input.x=Input.origin_x=x;Input.y=Input.origin_y=y;
+            DrawHub();
+            Input={};
+        };
+        const double width=FMath::Min(680.0,safe.width-20);
+        const double x=portrait?safe.x+safe.width*1382/1675:safe.x+(safe.width+width)*.5-75;
+        const double y=portrait?safe.y+(safe.height-52)*600/2545:safe.y+110;
+        HubReducedMotion=false;
+        tap(x,y);
+        if(!Hub3DCamera || TerminalArtChecked || TerminalNav.labs_open()){return false;}
+        // Skip elapsed time, then use the actual ticket and lab buttons.
+        Hub3DApproach=1;
+        tap(x,y);
+        if(!TerminalNav.labs_open()){return false;}
+        tap(safe.x+12+FMath::Min(400.0,safe.width-24)*.75,frame->header.y+344);
+        if(TerminalNav.labs_open()){return false;}
+        const double left=portrait?safe.x:safe.x+(safe.width-width)*.5;
+        tap(left+24,safe.y+safe.height-24);
+        if(Flow.screen()!=UiScreen::Hub){return false;}
+        Hub3DApproach=0;
+        HubReducedMotion=true;
+        if(!Flow.open_location()){return false;}
+        tap(x,y);
+        if(!TerminalNav.labs_open() || Hub3DApproach!=1){return false;}
+        UE_LOG(LogTemp,Display,TEXT("TERMINAL_FLOW_OK w=%d h=%d"),Canvas->SizeX,Canvas->SizeY);
+        return true;
+    }
     if(FParse::Param(FCommandLine::Get(),TEXT("PriorityOneSmoke"))){
         const auto frame=plan_hub_frame({static_cast<uint32>(Canvas->SizeX),static_cast<uint32>(Canvas->SizeY)},0,HubInsets);
         FProbeBossVisual official;

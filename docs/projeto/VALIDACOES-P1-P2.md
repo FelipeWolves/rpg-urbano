@@ -1,20 +1,61 @@
-# Validações do jogador · P1 e P2 até a P2-04C
+# Validações do jogador · P1 e P2 até a P2-04G
 
-**Corte de 21/12/2026.** A prévia do editor no Windows já permite começar. A r18 (`versionCode 18`) é anterior aos ajustes. Para testar as mudanças em EXE ou APK, aguarde um pacote interno autorizado que inclua a revisão correspondente. Registre a versão de cada teste, sem transferir o aceite entre aparelhos ou entre editor e pacote.
+**Corte da P2-04G.** A prévia do editor no Windows já permite começar. A r18 (`versionCode 18`) é anterior aos ajustes. Para testar as mudanças em EXE ou APK, aguarde um pacote interno autorizado que inclua a revisão correspondente. Registre a versão de cada teste, sem transferir o aceite entre aparelhos ou entre editor e pacote.
+
+## Consulta por tópico
+
+Escolha um assunto na tabela ou vá direto ao [Windows](#windows), ao [Android virtual](#android-virtual--pixel-7) ou ao [S23 Ultra](#samsung-galaxy-s23-ultra). Cada número indica quantas caixas continuam abertas. Uma mesma entrega pode exigir conferência nos três ambientes. O traço indica que não há uma caixa específica para aquele aparelho.
+
+<!-- LOBO:validacoes -->
+| Tópico | Windows | Android virtual | S23 Ultra |
+|---|---:|---:|---:|
+| Combate | [4](#pc--combate) | [4](#pixel--combate) | [4](#s23--combate) |
+| Atlas e fichas | [2](#pc--atlas-e-fichas) | [2](#pixel--atlas-e-fichas) | [2](#s23--atlas-e-fichas) |
+| Inventário e equipamentos | [2](#pc--inventário-e-equipamentos) | [2](#pixel--inventário-e-equipamentos) | [2](#s23--inventário-e-equipamentos) |
+| Hub e Terminal | [1](#pc--hub-e-terminal) | [2](#pixel--hub-e-terminal) | [2](#s23--hub-e-terminal) |
+| Vitrine e áudio | [2](#pc--vitrine-e-áudio) | [2](#pixel--vitrine-e-áudio) | [2](#s23--vitrine-e-áudio) |
+| Pacote Windows | [1](#pc--pacote-windows) | — | — |
+| Decisão da r18 | — | — | [1](#s23--decisão-da-r18) |
+| **Total em aberto** | **12** | **12** | **13** |
+
+**37 verificações pendentes** nos três ambientes.
+<!-- /LOBO:validacoes -->
+
+[Critérios de teste](#como-conferir-cada-ponto) · [Registrar resultado](#registro-do-retorno) · [Fila por esforço](PLANO-PRIORIDADES.md#plano-de-execução)
+
+P2-04D e P2-04E são ensaios automatizados de laboratório. Não exigem um novo teste no celular. Antes de trocar de versão, confira a [política de preservação do perfil](POLITICA-VERSIONAMENTO.md).
 
 ## Windows
 
 **Agora, na prévia do editor.** Use mouse em paisagem e repita a leitura dos controles no modo focado em retrato.
 
+#### PC · Combate
+
 - [ ] **P1-01 · Clássico** — Conferir as quatro câmeras com o elenco atualizado, a seleção e a volta ao ponto de origem. Testar pausa, término, nova tentativa, abandono e retorno ao Lab-Exp.
-- [ ] **P1-02 a 05 · Atlas** — Observar principalmente a mão esquerda de Jackky e Gib em repouso e na transição. Conferir os quatro modelos na mesma sessão e indicar as referências de cor aprovadas para comparação no Android.
-- [ ] **P1 · Vitrine** — Reabrir o rascunho no mesmo perfil e conferir a configuração oficial em perfil existente e novo, na prévia e na vitrine comum. Usar um perfil de teste separado, sem apagar o save.
-- [ ] **P1 · Áudio** — Comparar o efeito de teste com o impacto em combate e conferir os controles de música e efeitos.
 - [ ] **P2-01 · Escudos** — Conferir as camadas e o painel nos dois formatos com [Abrir-Inspecao.cmd](../../Abrir-Inspecao.cmd). Verificar também a equipe no Clássico e a barra superior do chefe em combate jogável quando houver proteção.
 - [ ] **P2-02 · Habilidades** — Usar [Abrir-Piloto-Felipe.cmd](../../Abrir-Piloto-Felipe.cmd) para conferir a Vigília, os alvos e a ação direta. Usar o laboratório para habilidades condicionais e outros estados disponíveis.
 - [ ] **P2-03 · Formações** — Conferir os seis primeiros casos da inspeção, trocar o tamanho da janela e testar o Clássico pelo Lab-Exp. Alternar contraste e Movimento Reduzido.
+
+#### PC · Atlas e fichas
+
+- [ ] **P1-02 a 05 · Atlas** — Observar principalmente a mão esquerda de Jackky e Gib em repouso e na transição. Conferir os quatro modelos na mesma sessão e indicar as referências de cor aprovadas para comparação no Android.
+- [ ] **P2-04F · Fichas por modo** — Alternar Padrão e Clássico no Atlas e conferir os dois inventários.
+
+#### PC · Inventário e equipamentos
+
 - [ ] **P2-04B · Inventários** — Testar na prévia do editor. Conferir o Selo e a mochila conforme o roteiro abaixo.
 - [ ] **P2-04C · Equipamentos** — Conferir modo, leitura dos atributos e prévia do Selo conforme o roteiro abaixo.
+
+#### PC · Hub e Terminal
+
+- [ ] **P2-04G · Terminal** — Conferir aproximação, embarque e retorno conforme o roteiro abaixo.
+
+#### PC · Vitrine e áudio
+
+- [ ] **P1 · Vitrine** — Reabrir o rascunho no mesmo perfil e conferir a configuração oficial em perfil existente e novo, na prévia e na vitrine comum. Usar um perfil de teste separado, sem apagar o save.
+- [ ] **P1 · Áudio** — Comparar o efeito de teste com o impacto em combate e conferir os controles de música e efeitos.
+
+#### PC · Pacote Windows
 
 - [ ] **Depois, no EXE atualizado.** Registrar à parte os resultados dos fluxos acima acessíveis no pacote, com atenção ao elenco, aos comandos e à persistência. Os atalhos do editor não validam o EXE.
 
@@ -22,35 +63,69 @@
 
 **Próximo APK interno com os ajustes.** Usar o emulador como referência de fluidez e comparar com a mesma versão no S23.
 
-- [ ] **P1-06 · Hub** — Comparar transições pelos botões e pelo arrasto nas bordas. Observar vento, folhas, nuvens e Movimento Reduzido nas três alas, em Foco e Panorama.
-- [ ] **P1-02 a 05 · Atlas** — Conferir os quatro modelos ao toque, no giro e em repouso. Observar sumiços, cor e travadas ao alternar versões, especialmente Jackky Smart.
+#### Pixel · Combate
+
 - [ ] **P1-01 · Clássico** — Verificar entrada, câmeras, alvo, comandos por toque, pausa e saída em retrato.
-- [ ] **P1 · Vitrine** — Conferir a revisão oficial após atualização e a velocidade da luz que sobe pelo dragão, antes muito lenta no virtual.
-- [ ] **P1 · Áudio** — Ouvir o impacto com a música ligada, testar cada canal e a retomada após interrupção.
 - [ ] **P2-01 · Escudos** — Observar faixa, ícones e abertura do painel por toque, inclusive em barras curtas, no Clássico e em chefe quando disponíveis.
 - [ ] **P2-02 · Habilidades** — Ensaiar toque curto, pressão longa, troca e recusa de alvo, consulta e retomada. Conferir a leitura e paginação com a tela em retrato.
 - [ ] **P2-03 · Formações** — Conferir se o toque acerta os alvos vizinhos e os botões da borda após mudar o formato. Verificar as margens do recorte e da barra de gestos.
+
+#### Pixel · Atlas e fichas
+
+- [ ] **P1-02 a 05 · Atlas** — Conferir os quatro modelos ao toque, no giro e em repouso. Observar sumiços, cor e travadas ao alternar versões, especialmente Jackky Smart.
+- [ ] **P2-04F · Fichas por modo** — Alternar Padrão e Clássico no Atlas e conferir os dois inventários.
+
+#### Pixel · Inventário e equipamentos
+
 - [ ] **P2-04B · Inventários** — Testar no próximo APK autorizado. Conferir o Selo e a mochila conforme o roteiro abaixo.
 - [ ] **P2-04C · Equipamentos** — Conferir modo, leitura dos atributos e prévia do Selo conforme o roteiro abaixo.
+
+#### Pixel · Hub e Terminal
+
+- [ ] **P1-06 · Hub** — Comparar transições pelos botões e pelo arrasto nas bordas. Observar vento, folhas, nuvens e Movimento Reduzido nas três alas, em Foco e Panorama.
+- [ ] **P2-04G · Terminal** — Conferir aproximação, embarque e retorno conforme o roteiro abaixo.
+
+#### Pixel · Vitrine e áudio
+
+- [ ] **P1 · Vitrine** — Conferir a revisão oficial após atualização e a velocidade da luz que sobe pelo dragão, antes muito lenta no virtual.
+- [ ] **P1 · Áudio** — Ouvir o impacto com a música ligada, testar cada canal e a retomada após interrupção.
 
 ## Samsung Galaxy S23 Ultra
 
 ### Aceite da r18
 
+#### S23 · Decisão da r18
+
 - [ ] **Decisão final sobre a candidata instalada** — Registrar se aprova a r18 ou se algum problema ainda impede o aceite. Abertura, navegação, horários, chuva, escoamento e A1 já foram confirmados. A Rota Dourada 1-1 e 1-2, o save após reabrir e o selo equipado já estão aprovados. Não é preciso refazer esses percursos para dar essa decisão.
 
 ### Próximo APK interno com P1 e P2
 
-- [ ] **P1-06 · Hub** — Priorizar os flashes brancos e engasgos no deslize normal e rápido perto das bordas, as nuvens irregulares e o vento fraco. Conferir Foco, Panorama e Movimento Reduzido.
-- [ ] **P1-02 a 05 · Atlas** — Comparar cores e estabilidade com o Windows. Conferir as mãos de Jackky e Gib, toque e textura do Igor, giro e enquadramento do Jovem Lobo. Verificar se Jackky e Gib permanecem visíveis.
+#### S23 · Combate
+
 - [ ] **P1-01 · Clássico** — Conferir as quatro perspectivas no aparelho, leitura de aliados e inimigos, alvo, área útil, toque e retorno ao Lab-Exp.
-- [ ] **P1 · Vitrine** — Conferir o perfil atualizado e a fluidez da passagem vertical do holograma em comparação com o virtual. Preservar o enquadramento já aceito.
-- [ ] **P1 · Áudio** — Verificar se os impactos antes inaudíveis se destacam e se a redução da música é perceptível. Conferir silêncio e retomada.
 - [ ] **P2-01 · Escudos** — Confirmar legibilidade real das camadas, valores e duração, e a remoção do ícone ao zerar. Observar também escudos na equipe do Clássico e no chefe quando disponíveis.
 - [ ] **P2-02 · Habilidades** — Conferir com personagens reais se tocar, segurar, soltar e trocar de alvo funcionam sem disparo indevido. Verificar passiva, recarga, silêncio, condição e paginação quando houver mais de uma página.
 - [ ] **P2-03 · Formações** — No próximo APK, conferir as mãos, asas e pés junto ao HUD e o tamanho e precisão dos toques. Comparar contraste e Movimento Reduzido com a configuração normal.
+
+#### S23 · Atlas e fichas
+
+- [ ] **P1-02 a 05 · Atlas** — Comparar cores e estabilidade com o Windows. Conferir as mãos de Jackky e Gib, toque e textura do Igor, giro e enquadramento do Jovem Lobo. Verificar se Jackky e Gib permanecem visíveis.
+- [ ] **P2-04F · Fichas por modo** — Alternar Padrão e Clássico no Atlas e conferir os dois inventários.
+
+#### S23 · Inventário e equipamentos
+
 - [ ] **P2-04B · Inventários** — Testar após atualizar o APK autorizado preservando os dados. Conferir o Selo e a mochila conforme o roteiro abaixo.
 - [ ] **P2-04C · Equipamentos** — Conferir modo, leitura dos atributos e prévia do Selo conforme o roteiro abaixo.
+
+#### S23 · Hub e Terminal
+
+- [ ] **P1-06 · Hub** — Priorizar os flashes brancos e engasgos no deslize normal e rápido perto das bordas, as nuvens irregulares e o vento fraco. Conferir Foco, Panorama e Movimento Reduzido.
+- [ ] **P2-04G · Terminal** — Conferir aproximação, embarque e retorno conforme o roteiro abaixo.
+
+#### S23 · Vitrine e áudio
+
+- [ ] **P1 · Vitrine** — Conferir o perfil atualizado e a fluidez da passagem vertical do holograma em comparação com o virtual. Preservar o enquadramento já aceito.
+- [ ] **P1 · Áudio** — Verificar se os impactos antes inaudíveis se destacam e se a redução da música é perceptível. Conferir silêncio e retomada.
 
 ## Como conferir cada ponto
 
@@ -72,6 +147,10 @@
 - **P2-04B** · Equipar o Selo no Padrão e reabrir. Conferir 31 PV e só um Selo após repetir 1-2. Em Lab-Exp → Clássico → Itens, confirmar que o Selo não aparece. Voltar ao Padrão, remover o Selo e reabrir para conferir o retorno a 30 PV e a posse preservada.
 
 - **P2-04C** · Em Equipe / Save → Inventário, conferir a previsão de 30 PV sem Selo e 31 com ele. No Atlas, conferir a indicação do Padrão e o Selo de Felipe. Em desenvolvimento, alternar os catálogos e comparar Passo da Garoa (4 peças, Velocidade +25 pontos) com Garras do Asfalto Noturno (Ataque +28, Magia +10, Velocidade +2 e Chance crítica +5%). Conferir quebra de linhas e nomes locais. A consulta não deve conceder itens.
+
+- **P2-04F** · No Atlas, girar Felipe e alternar os modos mantendo modelo e orientação. Conferir Tutorial e Piloto no Padrão, PV, ATQ, velocidade e SP do Lab-Exp no Clássico. Trocar de versão e de personagem sem perder o modo. Conferir Gib, Igor, Michel e Jackky, cuja ficha padrão ainda está em preparação. A seleção é só para consulta. Conferir a identificação no inventário, na mochila de batalha e nos catálogos, sem cortes ou sobreposição em retrato e paisagem. Verificar que o Selo do Padrão permanece inalterado após a consulta.
+
+- **P2-04G** · No Hub 3D, testar Terminal em panorama e foco. Conferir aproximação sem cortes, bilhetes 2D e ausência de toque involuntário. Abrir Monotrilho → laboratórios e voltar aos bilhetes e ao Hub. Conferir também Trem Regional → História e Ônibus → chefes. Repetir com Movimento Reduzido e pelo Hub 2D, ambos sem aproximação. Em celular verificar recortes, tamanho físico dos toques (48 × 48 dp), fluidez entre alas e retorno ao enquadramento original.
 
 ## Registro do retorno
 

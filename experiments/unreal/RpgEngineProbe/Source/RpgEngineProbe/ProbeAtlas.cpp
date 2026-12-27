@@ -1,5 +1,6 @@
 #include "ProbeArena.h"
 #include "ProbeCastModels.h"
+#include "ProbeInventory.h"
 #include "ProbeSceneArt.h"
 #include "Engine/Canvas.h"
 #include "Engine/Texture2D.h"
@@ -498,19 +499,26 @@ void AProbeArenaHUD::DrawAtlasGallery(const Rect& safe)
     AtlasGalleryVariant=FMath::Clamp(AtlasGalleryVariant,0,variants.Num()-1);
     const auto& character=*variants[AtlasGalleryVariant];
     const bool adultFelipe=&character==&AtlasCharacters[0];
-    label(FString(TEXT("Padrão · "))+character.Name,{safe.x+124,safe.y+21,safe.width-136,38},FColor::White,1.15f);
     if(safe.width<236 || safe.height<340){return;}
+    const double modeWidth=(safe.width-136)/2;
+    const bool standardTab=button(TEXT("Modo Padrão"),{safe.x+118,safe.y+8,modeWidth,48},!AtlasGalleryClassic);
+    const bool classicTab=button(TEXT("Modo Clássico"),{safe.x+124+modeWidth,safe.y+8,modeWidth,48},AtlasGalleryClassic);
+    if(standardTab || classicTab){
+        AtlasGalleryClassic=classicTab;
+        Pointer.cancel_until_release();
+    }
 
-    const bool compact=safe.width<700 || safe.height>safe.width;
+    const bool compact=safe.height>safe.width || (safe.width<700 && safe.height>=430);
+    const bool inlineStats=compact || safe.height<430;
     const double contentTop=safe.y+(variants.Num()>1?114:64);
     const double trayY=safe.y+safe.height-78;
     const double contentWidth=safe.width-margin*2;
     const double stageWidth=compact?contentWidth:contentWidth*0.61;
-    const double modelSpace=compact?trayY-contentTop-153:trayY-contentTop-24;
+    const double modelSpace=compact?trayY-contentTop-173:trayY-contentTop-24;
     const double size=FMath::Min(stageWidth,FMath::Max(64.0,modelSpace));
     const Rect modelRect{safe.x+margin+(stageWidth-size)*0.5,contentTop+(compact?0:(modelSpace-size)*0.5),size,size};
     const double panelX=compact?safe.x+margin:safe.x+margin+stageWidth+16;
-    const double panelY=compact?modelRect.y+size+24:contentTop+24;
+    const double panelY=compact?modelRect.y+size+24:contentTop+(inlineStats?0:24);
     const double panelWidth=safe.x+safe.width-margin-panelX;
 
     const double gap=6;
@@ -709,29 +717,44 @@ void AProbeArenaHUD::DrawAtlasGallery(const Rect& safe)
     }else{
         DrawText(TEXT("Modelo 3D indisponível"),FColor::White,modelRect.x,modelRect.y+10,HubBodyFont,0.8f);
     }
-    if(!adultFelipe){
-        DrawText(TEXT("Ficha em preparação"),FColor::Cyan,panelX,panelY,HubBodyFont,0.82f);
+    const bool classic=AtlasGalleryClassic;
+    const auto* stats=ProbeAtlasStats(family,classic);
+    const FColor accent=classic?FColor(255,210,131):FColor::Cyan;
+    const FString title=FString(character.Name)+
+        (classic?TEXT(" · Memória · Lab-Exp"):TEXT(" · Coleção · Padrão"));
+    label(title,{panelX,panelY,panelWidth,21},accent,0.86f);
+    if(!stats){
+        label(TEXT("Atributos em preparação para este modo"),{panelX,panelY+26,panelWidth,22},FColor::White);
         return;
     }
-    const double optionWidth=FMath::Min(150.0,(panelWidth-8)*0.5);
-    if(button(TEXT("Mínimo"),{panelX,panelY,optionWidth,48},!AtlasGalleryMaximum)){AtlasGalleryMaximum=false;}
-    if(button(TEXT("Máximo"),{panelX+optionWidth+8,panelY,optionWidth,48},AtlasGalleryMaximum)){AtlasGalleryMaximum=true;}
-    static const auto minimum=standard_tutorial_definition().stage.squad.front();
-    static const auto maximum=rpg::felipe_pilot_setup().roster.front();
-    const auto& stats=AtlasGalleryMaximum?maximum:minimum;
-    const double statWidth=panelWidth/(compact?3.0:1.0);
+    double row=panelY+25;
+    const bool wolf=!classic && family==0;
+    if(wolf){
+        const double optionWidth=FMath::Min(150.0,(panelWidth-8)*0.5);
+        if(button(TEXT("Tutorial · Mín."),{panelX,row,optionWidth,48},!AtlasGalleryMaximum)){AtlasGalleryMaximum=false;}
+        if(button(TEXT("Piloto · Máx."),{panelX+optionWidth+8,row,optionWidth,48},AtlasGalleryMaximum)){AtlasGalleryMaximum=true;}
+        static const auto tutorial=standard_tutorial_definition().stage.squad.front();
+        if(!AtlasGalleryMaximum){stats=&tutorial;}
+        row+=52;
+    }
+    const double statWidth=panelWidth/(inlineStats?(classic?4.0:3.0):1.0);
     const auto stat=[&](const TCHAR* name,long long value,int32 index){
-        const double x=panelX+(compact?index*statWidth:0);
-        const double y=panelY+54+(compact?0:index*23);
-        label(FString::Printf(TEXT("%s  %lld"),name,value),{x,y,statWidth-6,22},FColor::White,0.83f);
+        const double x=panelX+(inlineStats?index*statWidth:0);
+        const double y=row+(inlineStats?0:index*23);
+        label(FString::Printf(TEXT("%s  %lld"),name,value),{x,y,statWidth-5,22},FColor::White,0.83f);
     };
-    stat(TEXT("PV"),stats.max_health,0);
-    stat(TEXT("Ataque"),stats.attack,1);
-    stat(TEXT("Vel."),stats.speed,2);
-    const double equipmentY=panelY+(compact?81:137);
-    label(TEXT("SELO · A BOLA PERDIDA 1-2"),{panelX,equipmentY,panelWidth,20},FColor::Cyan,0.75f);
-    label(TutorialCompleted.standard && StormSealEquipped?TEXT("Selo da Tempestade · equipado"):TEXT("Selo · espaço livre"),
-        {panelX,equipmentY+21,panelWidth,20},FColor::White,0.79f);
+    stat(TEXT("PV"),stats->max_health,0);
+    stat(TEXT("ATQ"),stats->attack,1);
+    stat(TEXT("Vel."),stats->speed,2);
+    if(classic){stat(TEXT("SP"),stats->classic_max_sp,3);}
+    const double detail=row+(inlineStats?24:(classic?96:73));
+    label(classic?TEXT("Escala de treino · Equipamento fixo"):
+          wolf && !AtlasGalleryMaximum?TEXT("PV base · A Bola Perdida 1-2"):TEXT("Escala de teste · Relíquias e conjuntos"),
+          {panelX,detail,panelWidth,20},accent,0.75f);
+    if(wolf && !AtlasGalleryMaximum){
+        label(TutorialCompleted.standard && StormSealEquipped?TEXT("Selo equipado · +5% de PV na fase"):TEXT("Selo · espaço livre"),
+              {panelX,detail+20,panelWidth,20},FColor::White,0.79f);
+    }
 }
 
 void AProbeArenaHUD::RestoreInteriorCamera()

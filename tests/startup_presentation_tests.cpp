@@ -1,4 +1,5 @@
 #include "rpg/startup_presentation.hpp"
+#include "rpg/terminal_view.hpp"
 #include "rpg/hunt_qa.hpp"
 #include <cmath>
 #include <iostream>
@@ -19,6 +20,27 @@ void assets(){Variants v;check(!select_variant(v,Device::Mobile));v.desktop=Asse
 void paths(){for(const auto path:{"../x.png","C:/x.mp4","https://host/x","/x.png","assets//x.png","assets/../x.png","assets\\x.png","assets/x?.png","assets/a./x.png"}){check(!valid_asset_path(path));}check(valid_asset_path("assets/hub/panorama.png"));invalid([]{validate_asset({"x","../x",{1,1}});});}
 void configuration(){validate_display({{1280,720},WindowMode::Windowed});validate_display({{1920,1080},WindowMode::Fullscreen});invalid([]{validate_display({{0,720},WindowMode::Windowed});});invalid([]{auto p=contain({0,1},{1,1});(void)p;});invalid([]{auto p=plan_hub({1,1},{1,1},Device::Desktop,HubArea::Center,HubView::Auto,std::numeric_limits<double>::quiet_NaN());(void)p;});}
 void terminal_navigation(){
+    for (int fps : {15,30,60,120}) {
+        double progress=0;
+        for (int i=0;i<fps;++i) {
+            const double next=terminal_progress(progress,1.0/fps,true,false);
+            check(next>=progress && next<=1);
+            if (next<1) check(terminal_view(true,next,false)==TerminalView::Approach);
+            progress=next;
+        }
+        check(progress==1 && terminal_view(true,progress,false)==TerminalView::Tickets);
+        for (int i=0;i<fps;++i) progress=terminal_progress(progress,1.0/fps,false,false);
+        check(progress==0);
+    }
+    check(terminal_progress(0,0,true,true)==1 && terminal_progress(1,0,false,true)==0);
+    check(terminal_view(false,0,false)==TerminalView::Tickets && terminal_view(true,0,true)==TerminalView::Labs);
+    check(terminal_progress(0,1,true,false)<0.2);
+    for (int width : {260,320,360,450,680}) {
+        const auto back=terminal_back_rect({12,650,double(width),48});
+        check(back.width>=48 && back.height>=48 && back.x>=12 && back.x+back.width<=12+width);
+    }
+    check(terminal_art_fits({0,0,320,500}) && !terminal_art_fits({0,0,270,500}) &&
+          !terminal_art_fits({0,0,720,260}));
     const auto& tickets=terminal_tickets();
     const std::array expected{TerminalDestination::LocalLabs,TerminalDestination::Story,
         TerminalDestination::EquipmentBosses,TerminalDestination::ResourcesAndTower,

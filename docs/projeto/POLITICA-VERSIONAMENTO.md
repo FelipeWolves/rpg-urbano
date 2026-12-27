@@ -1,3 +1,12 @@
+## Compatibilidade dos saves e retorno de versão
+
+A partir da P2-04B, o retorno direto a uma versão anterior usando o perfil atualizado **não tem suporte**. O leitor antigo pode exibir o Selo equipado após a remoção na versão nova. Risco identificado em revisão de código, sem ocorrência confirmada em aparelho.
+
+- Antes de atualizar, com o jogo fechado, preserve uma cópia completa do perfil da versão anterior, com versão e aparelho identificados. Inclua o progresso da história e a pasta Tutorials inteira. O jogo não cria essa cópia automaticamente.
+- No Padrão, `inventory-standard-v1.txt` prevalece. Só na ausência dele a versão nova consulta `equipment-v1.txt`. Um arquivo novo inválido bloqueia a gravação. A conclusão do tutorial determina a posse. A mochila clássica é independente.
+- O arquivo antigo permanece intacto e pode estar desatualizado. Não apague o novo para forçar a leitura do antigo. Não misture arquivos de épocas diferentes.
+- Se precisar retornar, preserve primeiro o perfil atual em separado. Use a versão antiga com um perfil isolado restaurado integralmente da cópia anterior à atualização. Sem cópia compatível, use um perfil novo isolado ou permaneça na versão atual. Alterações posteriores ao backup não acompanham a restauração. Para retomar a versão nova, use a cópia completa correspondente.
+
 ## Governança de IA, Direitos Autorais e Publicação em Plataformas
 
 1. **Autoria e fontes.** Preservar as fontes disponíveis em `entregas/`. Exigir transformação humana substancial documentada dos ativos assistidos por IA antes da inclusão na build, ressalvado o ensaio interno controlado de personagens descrito abaixo. Para distribuição, exigir a aprovação da versão exata.

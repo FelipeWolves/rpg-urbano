@@ -25,6 +25,20 @@ try {
     $files=@(Invoke-LoboGit diff --cached --name-only)
     if(!$files.Count){throw 'Nada preparado. Use git add -- com os caminhos escolhidos.'}
     if($files -match '(^|/)privado/'){throw 'Arquivo de pasta privada no índice. Revise a seleção.'}
+    $panelArgs=@('-NoProfile','-File',"$root/scripts/projeto/Atualizar-Paineis.ps1",'-ParaCommit')
+    if($Gravar){$panelArgs+='-Gravar'}
+    $report=@(& pwsh @panelArgs 2>&1)
+    if($LASTEXITCODE){throw (($report | Select-Object -First 6) -join ' ')}
+    if($Gravar){
+        if($tree -ne (Invoke-LoboGit write-tree)){throw 'A seleção mudou durante a revisão.'}
+        $outputs=@($report | ConvertFrom-Json -ErrorAction Stop)
+        if($outputs.Count){
+            $null=Invoke-LoboGit add -u -- @outputs
+            $tree=Invoke-LoboGit write-tree
+            $files=@(Invoke-LoboGit diff --cached --name-only)
+            "Painéis sincronizados: $($outputs.Count)"
+        }
+    }
     $paths=@(& pwsh -NoProfile -File "$root/scripts/Central.ps1" Caminhos 2>&1)
     if($LASTEXITCODE){throw (($paths | Select-Object -First 4) -join ' ')}
     Invoke-LoboGit diff --cached --check

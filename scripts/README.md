@@ -110,12 +110,20 @@ Consulte o resumo correspondente à tarefa e à revisão. Reutilize-o somente se
 
 ## Commit local econômico
 
+### Revisão documental antes do commit
+
+1. Conferir a seleção existente e o resumo das alterações. Associar cada mudança às frentes afetadas e ler somente os trechos pertinentes.
+2. Para entregas e correções, atualizar os registros vivos de prioridade, estado e pendências em `docs/projeto/`. Registrar testes, limites e aceites por ambiente em `VALIDACOES-P1-P2.md` quando aplicável. Separar implementação, validação técnica e aceite do jogador.
+3. Se mudar o uso, atualizar instruções, exemplos e automações. Se mudar conteúdo, regra ou ativo, conferir diretrizes, inventários, procedência e registros regulatórios pertinentes. Preservar relatórios históricos e documentos recebidos. Manter evidências privadas fora do Git.
+4. Rever `medicao.csv` e `ciclo.json` somente com novas evidências de avanço ou versão. Nunca elevar a nota ou alterar o estágio só porque houve commit.
+5. Incluir na seleção os documentos revisados. Reutilizar verificações válidas. Se não houver impacto documental, evitar alterações artificiais.
+
 Selecione somente o escopo revisado com `git add -- caminho1 caminho2`. Verifique antes se já existe uma seleção de outra tarefa. As caixas marcadas no GitHub Desktop podem não estar no índice do Git.
 
 - Conferir sem criar commit — `pwsh -NoProfile -File scripts/git/Commit.ps1`
 - Conferir e gravar em uma chamada — `pwsh -NoProfile -File scripts/git/Commit.ps1 -Mensagem "Resumo da alteração" -Gravar`
 
-O atalho verifica caminhos e espaços no índice, mantém os hooks do Git e resume a saída. Não inclui arquivos por conta própria, não faz push nem solicita builds. Retorno 0 indica sucesso e 1 pede revisão. A checagem não substitui a revisão de conteúdo, segredos, licenças ou testes da tarefa.
+A consulta é somente leitura e sinaliza painéis divergentes. Com `-Gravar`, o atalho sincroniza os painéis antes do commit e acrescenta apenas as saídas automáticas necessárias. Se uma saída a regenerar tiver edição fora da seleção, a rotina para antes da escrita para preservar essa edição. O atalho usa as fontes do índice, mantém os hooks, confere caminhos e espaços e não executa push ou builds. Retorno 0 indica sucesso e 1 pede revisão. A checagem não substitui a revisão de conteúdo, segredos, licenças ou testes da tarefa.
 
 ## Caminhos portáveis no Windows
 

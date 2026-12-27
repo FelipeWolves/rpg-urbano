@@ -1,6 +1,6 @@
 #requires -Version 7.3
 [CmdletBinding()]
-param([switch]$Gravar)
+param([switch]$Gravar,[switch]$ParaCommit)
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
 $root=[IO.Path]::GetFullPath("$PSScriptRoot/../..")
@@ -8,8 +8,20 @@ $project='docs/projeto'
 $reports='docs/relatorios/atuais'
 $locale=[Globalization.CultureInfo]::GetCultureInfo('pt-BR')
 $changes=[ordered]@{}
+$outside=@{}
+if($ParaCommit){
+    $paths=@(& git -C $root diff --name-only --no-renames)
+    if($LASTEXITCODE){throw 'Falha ao conferir edições fora do índice.'}
+    foreach($path in $paths){$outside[$path]=$true}
+}
 
 function Read-LoboFile([string]$relative) {
+    if($ParaCommit -and $outside.ContainsKey($relative)){
+        # Ler a parte selecionada sem incorporar rascunhos da árvore de trabalho.
+        $lines=@(& git -C $root show ":$relative")
+        if($LASTEXITCODE){throw "Falha ao ler $relative no índice."}
+        return ($lines -join "`n")+"`n"
+    }
     $file=Join-Path $root $relative
     $item=Get-Item -Force -LiteralPath $file
     while($item.FullName -ne $root){
@@ -194,10 +206,24 @@ Set-LoboOutput "$reports/MAPA-FAMILIAS.json" ($map|ConvertTo-Json -Depth 6)
 Set-LoboOutput "$reports/PROGRESSO-AREAS.csv" (($areas|ForEach-Object {[pscustomobject]$_}|ConvertTo-Csv) -join "`n")
 
 # Validar todos os documentos antes de escrever. Nenhum caminho vem dos dados.
+if($ParaCommit){
+    foreach($file in $changes.Keys){
+        if($outside.ContainsKey($file)){throw "Painel com edição não selecionada: $file. Preserve a seleção e revise."}
+    }
+    if($Gravar -and $changes.Count){
+        $outputs=@($changes.Keys)
+        & git -C $root diff --quiet -- @outputs
+        if($LASTEXITCODE){throw 'Saídas alteradas durante a revisão.'}
+    }
+}
 if($Gravar){
     foreach($file in $changes.Keys){
         [IO.File]::WriteAllText((Join-Path $root $file),$changes[$file],[Text.UTF8Encoding]::new($false))
     }
+}
+if($ParaCommit -and $Gravar){
+    ConvertTo-Json -InputObject @($changes.Keys) -Compress
+    exit 0
 }
 "Demo $percent ($change) | 14 áreas | 20 famílias | P1 6/6 local | P2 $done/13 | $focus"
 if($changes.Count -gt 0 -and !$Gravar){

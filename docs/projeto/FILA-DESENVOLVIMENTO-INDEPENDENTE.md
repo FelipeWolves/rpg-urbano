@@ -2,7 +2,7 @@
 
 <!-- LOBO:resumo -->
 > **21/12/2026 · Demo estimada em [58,02%](PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
-> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **P2-04 · Inventário, equipamento e progressão (Em curso)**.
+> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **Em validação · P2-01, P2-02, P2-03, P2-04**.
 <!-- /LOBO:resumo -->
 
 Antes de abrir cada item, conferir o [quadro técnico](2026-11-29_fila-tecnica-por-blocos_v01.md). As quatro primeiras frentes têm evidências locais. A próxima implementação planejada é P2-05, condicionada à conferência do modelo e da autorização de teste. Consulte a [ordem e o esforço](TAREFAS.md#acompanhamento-da-p2) e as [validações por assunto](VALIDACOES-P1-P2.md#consulta-por-tópico). Em paralelo, o jogador pode preparar as cenas 03–10 e recompensas. Registrar bloqueios na P2. Os planos datados abaixo conservam o contexto da época.

@@ -2,7 +2,7 @@
 
 <!-- LOBO:resumo -->
 > **21/12/2026 · Demo estimada em [58,02%](PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
-> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **P2-04 · Inventário, equipamento e progressão (Em curso)**.
+> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **Em validação · P2-01, P2-02, P2-03, P2-04**.
 <!-- /LOBO:resumo -->
 
 [Validações do jogador](VALIDACOES-P1-P2.md) · [Windows](VALIDACOES-P1-P2.md#windows) · [Android virtual](VALIDACOES-P1-P2.md#android-virtual--pixel-7) · [S23 Ultra](VALIDACOES-P1-P2.md#samsung-galaxy-s23-ultra)
@@ -20,7 +20,7 @@ A fila abaixo é a fonte da ordem de execução. Cada linha exige evidência vin
 | P2-01 | VIS / ESC | Escudos e efeitos | Em validação | Médio | Reusar Standard e Silver e o painel existente. Não mudar fórmulas. | Aplicar, consumir, renovar e expirar. Conferir camadas, duração, valores, ícone em zero e leitura em retrato e paisagem. | [Ensaio no editor](#p2-01--escudos-e-efeitos) |
 | P2-02 | VIS / HAB | Habilidades e alvos | Em validação | Médio | Aproveitar a inspeção da P2-01 e os kits atuais. | Conferir passivas, recargas, silêncio, troca de alvo, recusa de alvo inválido e consulta sem disparo. No Padrão preservar a ação direta. | [Ensaio no editor](#p2-02--habilidades-e-alvos) |
 | P2-03 | VIS / ENG | Formações e acessibilidade | Em validação | Médio | Partir das quatro vistas e pontos fixos da P1. | Conferir duelo, grupo cheio e chefe, aliados, inimigos e alvo sem cortes. Testar áreas seguras, toque de 48×48 dp, contraste e Movimento Reduzido. | [Ensaio no editor](#p2-03--formações-e-acessibilidade) |
-| P2-04 | SIS / CIC | Inventário, equipamento e progressão | Em curso | Grande | Usar o Selo da Tempestade e o save atual. A economia final depende de definição. | Mostrar origem e efeito, equipar e remover. Reabrir com 31 PV máximos quando equipado e um único selo após repetir 1-2. | [Ponte local](#p2-04a--obsidian) · [Persistência](#p2-04b--inventários-por-modo) · [Atributos](#p2-04c--equipamentos-e-atributos) · [Simulação](#p2-04d--simulação-de-combate) · [Evolução](#p2-04e--orçamento-por-evolução) · [Fichas](#p2-04f--identidade-entre-modos) · [Terminal](#p2-04g--hub-e-terminal) |
+| P2-04 | SIS / CIC | Inventário, equipamento e progressão | Em validação | Grande | Usar o Selo da Tempestade e o save atual. A economia final depende de definição. | Mostrar origem e efeito, equipar e remover. Reabrir com 31 PV máximos quando equipado e um único selo após repetir 1-2. | [Ponte local](#p2-04a--obsidian) · [Persistência](#p2-04b--inventários-por-modo) · [Atributos](#p2-04c--equipamentos-e-atributos) · [Simulação](#p2-04d--simulação-de-combate) · [Evolução](#p2-04e--orçamento-por-evolução) · [Fichas](#p2-04f--identidade-entre-modos) · [Terminal](#p2-04g--hub-e-terminal) |
 | P2-05 | PvE / ART | Primeiro ataque do Kouryshuu | Planejado | Grande | Conferir fonte editável e permissão de ensaio. Preservar a vitrine aprovada. | Articular cabeça, asas e cauda. Mostrar preparação, contato e retorno ao repouso sem alterar o instante de resolução do golpe. | — |
 | P2-06 | LAB-PVE / WAVE | Ondas, resultados e recompensas | Planejado | Médio | Laboratórios 01–06 existentes. Usar dados de teste até definir recompensas finais. | Conferir transições, contadores, 12 ações do chefe, resultado, recibo sem duplicação e retorno ao Terminal. | — |
 | P2-07 | SEQ / PAR | Equipes e frentes | Planejado | Grande | Reusar Ritual, equipes e três frentes locais já testadas. Fazer SEQ antes de PAR. | Identificar equipe ativa, troca, frente escolhida, PV global, efeito local ou global e resultado. Preservar os contadores. | — |
@@ -134,7 +134,9 @@ Atlas → personagem → Modo Padrão ou Modo Clássico. A escolha é de consult
 - O Hub 3D é a entrada principal. O Hub 2D fica como referência de arte e contingência, acessível por “Ver Hub 2D” ou `-Hub2D`. A opção de voltar ao 3D continua disponível. Panorama e foco são controles de câmera distintos. Manter a alternativa até validar a fluidez no S23 Ultra.
 - No 3D a câmera se aproxima do Terminal antes de liberar os bilhetes 2D. A aproximação leva cerca de 0,74 s em condições normais. Movimento Reduzido e o Hub 2D abrem a lista imediatamente. O laboratório independe da posição da câmera. A arena compartilhada e as regras dos modos permanecem intactas.
 - Os controles ativos dos bilhetes, de paginação e de retorno usam no mínimo 48 unidades de tela por eixo nos formatos ensaiados. Quando a arte não comporta os alvos de toque, o Terminal usa a lista adaptável.
-- [Ensaios locais](../../scripts/README.md#hub-e-terminal) aprovados em 13 grupos nativos e duas sessões do editor sem janela. A passagem de tempo foi simulada. Ainda faltam [aceite visual e verificação física](VALIDACOES-P1-P2.md#p2). A P2-04 permanece em curso até a validação do conjunto.
+- [Ensaios locais](../../scripts/README.md#hub-e-terminal) aprovados em 13 grupos nativos e duas sessões do editor sem janela. A passagem de tempo foi simulada. Ainda faltam [aceite visual e verificação física](VALIDACOES-P1-P2.md#p2). A P2-04 está em validação nos três ambientes.
+
+**Evolução posterior** · A aquisição e o uso dos demais equipamentos, a economia definitiva, a adoção das curvas de balanceamento e os atributos faltantes dos personagens seguem pendentes em escopo separado do aceite do Selo.
 
 ## Evidências e limites
 

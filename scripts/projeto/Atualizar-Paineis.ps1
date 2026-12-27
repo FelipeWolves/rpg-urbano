@@ -34,7 +34,8 @@ function Get-LoboTable([string]$name,[string]$header,[int]$width) {
 }
 function Format-LoboNumber([decimal]$number){$number.ToString('0.00',$locale)}
 function Set-LoboSection($file,$key,$text) {
-    $source=Read-LoboFile $file
+    # Preserve earlier sections updated in this same pass.
+    $source=if($changes.Contains($file)){$changes[$file]}else{Read-LoboFile $file}
     $open="<!-- LOBO:$key -->"
     $close="<!-- /LOBO:$key -->"
     if($source.IndexOf($open) -lt 0 -or $source.IndexOf($close) -lt $source.IndexOf($open) -or

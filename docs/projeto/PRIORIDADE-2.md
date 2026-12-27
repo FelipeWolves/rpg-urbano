@@ -2,7 +2,7 @@
 
 <!-- LOBO:resumo -->
 > **21/12/2026 · Demo estimada em [58,02%](PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
-> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **Em validação · P2-01, P2-02, P2-03, P2-04**.
+> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **Em validação · P2-01, P2-02, P2-03, P2-04, P2-05**.
 <!-- /LOBO:resumo -->
 
 [Validações do jogador](VALIDACOES-P1-P2.md) · [Windows](VALIDACOES-P1-P2.md#windows) · [Android virtual](VALIDACOES-P1-P2.md#android-virtual--pixel-7) · [S23 Ultra](VALIDACOES-P1-P2.md#samsung-galaxy-s23-ultra)
@@ -21,7 +21,7 @@ A fila abaixo é a fonte da ordem de execução. Cada linha exige evidência vin
 | P2-02 | VIS / HAB | Habilidades e alvos | Em validação | Médio | Aproveitar a inspeção da P2-01 e os kits atuais. | Conferir passivas, recargas, silêncio, troca de alvo, recusa de alvo inválido e consulta sem disparo. No Padrão preservar a ação direta. | [Ensaio no editor](#p2-02--habilidades-e-alvos) |
 | P2-03 | VIS / ENG | Formações e acessibilidade | Em validação | Médio | Partir das quatro vistas e pontos fixos da P1. | Conferir duelo, grupo cheio e chefe, aliados, inimigos e alvo sem cortes. Testar áreas seguras, toque de 48×48 dp, contraste e Movimento Reduzido. | [Ensaio no editor](#p2-03--formações-e-acessibilidade) |
 | P2-04 | SIS / CIC | Inventário, equipamento e progressão | Em validação | Grande | Usar o Selo da Tempestade e o save atual. A economia final depende de definição. | Mostrar origem e efeito, equipar e remover. Reabrir com 31 PV máximos quando equipado e um único selo após repetir 1-2. | [Ponte local](#p2-04a--obsidian) · [Persistência](#p2-04b--inventários-por-modo) · [Atributos](#p2-04c--equipamentos-e-atributos) · [Simulação](#p2-04d--simulação-de-combate) · [Evolução](#p2-04e--orçamento-por-evolução) · [Fichas](#p2-04f--identidade-entre-modos) · [Terminal](#p2-04g--hub-e-terminal) |
-| P2-05 | PvE / ART | Primeiro ataque do Kouryshuu | Planejado | Grande | Conferir fonte editável e permissão de ensaio. Preservar a vitrine aprovada. | Articular cabeça, asas e cauda. Mostrar preparação, contato e retorno ao repouso sem alterar o instante de resolução do golpe. | — |
+| P2-05 | PvE / ART | Primeiro ataque do Kouryshuu | Em validação | Grande | Conferir fonte editável e permissão de ensaio. Preservar a vitrine aprovada. | Articular cabeça, asas e cauda. Mostrar preparação, contato e retorno ao repouso sem alterar o instante de resolução do golpe. | [Diagnóstico](#p2-05a--diagnóstico-do-kouryshuu) |
 | P2-06 | LAB-PVE / WAVE | Ondas, resultados e recompensas | Planejado | Médio | Laboratórios 01–06 existentes. Usar dados de teste até definir recompensas finais. | Conferir transições, contadores, 12 ações do chefe, resultado, recibo sem duplicação e retorno ao Terminal. | — |
 | P2-07 | SEQ / PAR | Equipes e frentes | Planejado | Grande | Reusar Ritual, equipes e três frentes locais já testadas. Fazer SEQ antes de PAR. | Identificar equipe ativa, troca, frente escolhida, PV global, efeito local ou global e resultado. Preservar os contadores. | — |
 | P2-08 | ART / AUT-13 | Movimentos compartilhados e personagens | Planejado | Grande | Mapear esqueletos compatíveis e preservar ajustes na reimportação. | Ensaiar corrida em outro rig, verificar pés, pulsos, roupa, apoio, retorno e enquadramento. Registrar exceções por personagem. | — |
@@ -137,6 +137,28 @@ Atlas → personagem → Modo Padrão ou Modo Clássico. A escolha é de consult
 - [Ensaios locais](../../scripts/README.md#hub-e-terminal) aprovados em 13 grupos nativos e duas sessões do editor sem janela. A passagem de tempo foi simulada. Ainda faltam [aceite visual e verificação física](VALIDACOES-P1-P2.md#p2). A P2-04 está em validação nos três ambientes.
 
 **Evolução posterior** · A aquisição e o uso dos demais equipamentos, a economia definitiva, a adoção das curvas de balanceamento e os atributos faltantes dos personagens seguem pendentes em escopo separado do aceite do Selo.
+
+## P2-05A · Diagnóstico do Kouryshuu
+
+**27/12/2026 · Ferramenta implementada, uma divergência de exportação.** [Executar o diagnóstico](../../scripts/README.md#diagnóstico-de-chefes). Inspeção técnica dos arquivos existentes, sem salvar a cena, gerar ativos ou iniciar animação. Não concede aceite de arte nem autorização de distribuição.
+
+| Fonte | Resultado |
+|---|---|
+| Blender 5.3.1 | Quatro malhas, 22.039 triângulos, dois mapas de cor 4096 × 4096, sem esqueleto ou ações. Cabeça integrada ao corpo. Asas e cauda independentes. |
+| Cópia anterior e FBX | As posições dos vértices da cauda no FBX correspondem à cópia anterior. O editável atual desloca a cauda em (+0,016604, −0,089271, +0,014622) nas coordenadas do Blender. As outras três peças não apresentaram divergência geométrica no ensaio. |
+| Unreal | Os limites espaciais das quatro peças são compatíveis com o editável atual. A cauda difere do FBX. Materiais atribuídos, perfil oficial da vitrine preservado com campo de visão de 19°. Sem validação visual de câmera ou animação nesta etapa. |
+
+**Fonte de trabalho** · Usar uma cópia de Kouryshuu_Asas_Cauda.blend. Preservar a pasta original. Evitar reimportar o FBX anterior. A próxima exportação deve ir para outra pasta e ser comparada com o editável antes de qualquer substituição. [Identificação das fontes](../regulatorio/AUTORIA.md#kouryshuu--comparação-das-fontes).
+
+| Passo | Estado | Critério para avançar |
+|---|---|---|
+| 05A · Diagnóstico | Executado com alerta | Manter o aviso enquanto o FBX divergir. A cena atual usa a posição ajustada. |
+| 05B · Rig | Ensaio local concluído com ressalva | Cópia v01 com 15 ossos e texturas incorporadas. Oito poses isoladas voltaram à base sem mover os pés. Conferir visualmente o vão entre espada e pata na 05C. |
+| 05C · Repouso | Ensaio local concluído | Ciclo de 4 s a 30 fps. Peito, cabeça, asas e cauda em movimento. Pés fixos, emenda contínua e zero contatos inferiores nos 120 quadros e na repetição. Cauda_4 em −3° ± 0,45°. Extremos conferidos no Blender. Aceite artístico e integração pendentes. |
+| 05D · Primeiro ataque | Ensaio local concluído | Garra livre, 18 ossos. Preparação no quadro 8, alcance máximo no 13 (0,4 s), retorno no 43. Repouso e ataque conferidos no mesmo editável após reabertura. [Repetir ensaio](../../scripts/README.md#primeiro-ataque-do-kouryshuu). Aceite visual pendente. |
+| 05E · Integração | Em validação | [Ensaio no Editor](../../scripts/README.md#ensaio-da-garra-na-unreal) realizado em paisagem e retrato. Aguardando aceite artístico. |
+
+**27/12/2026 · Windows, Editor 5.8.** A prévia do PvE por pontuação usa o rig apenas na batalha. Vitrine, Movimento Reduzido e pacotes permanecem estáticos. O ensaio descartou uma importação com escala incorreta. A versão atual mantém o nó de escala e duas cópias dos materiais com uso esquelético. Em 960 × 540 e 450 × 800 foram capturados repouso, preparação, impacto e retorno. A garra avançou 73,5 cm no eixo Y e retornou à posição inicial medida. Três rastros ligam a mão ao alvo real à distância. O quadro 13 acompanha a ação aceita sem controlar dano ou turno. Evidências locais em `build/qa-p2/rig/arena-419a123d` e `arena-7f1a8a71`. Sem aceite de aparelho ou distribuição.
 
 ## Evidências e limites
 

@@ -853,8 +853,56 @@ void AProbeArenaHUD::ChallengeGalleryKouryshuu(){
     UE_LOG(LogTemp,Display,TEXT("BOSS_GALLERY_CHALLENGE entered=%d"),BossGalleryBattle?1:0);
 }
 
+void AProbeArenaHUD::UpdateScoreDragon(double now,bool upcoming,bool hit)
+{
+    auto* body=ScoreDragon.Get();
+    if(!body || !DragonIdle || !DragonClaw){return;}
+    constexpr double contact=12.0/30.0;
+    const bool prepare=upcoming && NextAutomatic-now<=contact && !HubReducedMotion;
+    if(hit && !HubReducedMotion){DragonImpact=now;}
+    const bool recovering=DragonImpact>=0 && now-DragonImpact<DragonClaw->GetPlayLength()-contact;
+#if WITH_EDITOR
+    // Instância de prévia isolada. Fotografa a pose avaliada no tick anterior.
+    static FString folder;
+    static const bool capture=FParse::Value(FCommandLine::Get(),TEXT("DragonCapture="),folder);
+    if(capture){
+        static int32 stage=0;
+        static double start=now;
+        const TCHAR* shot=nullptr;
+        if(stage==0 && now-start>=.05){shot=TEXT("base");}
+        else if(stage==1 && prepare && NextAutomatic-now<=.17){shot=TEXT("preparo");}
+        else if(stage==2 && recovering && !hit){shot=TEXT("impacto");}
+        else if(stage==3 && !recovering && !DragonPreparing){shot=TEXT("retorno");}
+        if(shot){
+            const auto claw=body->GetBoneLocation(TEXT("garra_E"));
+            UE_LOG(LogTemp,Display,TEXT("DRAGON_PHASE %s claw=%s"),shot,*claw.ToString());
+            FScreenshotRequest::RequestScreenshot(FPaths::Combine(folder,FString(shot)+TEXT(".png")),false,false);
+            ++stage;
+        }
+        if(stage==4 && !FScreenshotRequest::IsScreenshotRequested()){FPlatformMisc::RequestExit(false);}
+    }
+#endif
+    if((prepare || recovering) && !HubReducedMotion){
+        if(!DragonPreparing){
+            body->PlayAnimation(DragonClaw,false);
+            body->SetPlayRate(0.f);
+            DragonPreparing=true;
+        }
+        const double pos=recovering?contact+now-DragonImpact:FMath::Clamp(contact+now-NextAutomatic,0.,contact);
+        body->SetPosition(static_cast<float>(pos),false);
+    }else if(DragonPreparing){
+        body->PlayAnimation(DragonIdle,true);
+        body->SetPlayRate(HubReducedMotion?0.f:1.f);
+        DragonPreparing=false;
+        DragonImpact=-1;
+    }
+}
+
 void AProbeArenaHUD::RefreshArenaActors()
 {
+    ScoreDragon.Reset();
+    DragonImpact=-1;
+    DragonPreparing=false;
     EndLoboAttack();DestroyTargetMarker();const auto layout=SelectedLayout();if(!layout){return;}
     for(TActorIterator<AStaticMeshActor> it(GetWorld());it;++it){if(it->Tags.Contains(FName(TEXT("RpgPrototypeActor")))){it->Tags.Empty();it->SetActorHiddenInGame(true);it->SetActorEnableCollision(false);it->Destroy();}}
     std::vector<rpg::Definition> roster;
@@ -926,7 +974,33 @@ void AProbeArenaHUD::RefreshArenaActors()
             }
 #endif
             if(IsKouryshuuScore() && placement.fighter_id=="ECO-1"){
-                ShowKouryshuu(*sphere);
+#if WITH_EDITOR
+                if(!HubReducedMotion){
+                    constexpr FAtlasCharacter dragon{TEXT("Kouryshuu"),TEXT("Kouryshuu"),TEXT(""),
+                        TEXT("/Game/Characters/Ensaios/Kouryshuu/SK_Kouryshuu.SK_Kouryshuu"),
+                        TEXT("/Game/Characters/Ensaios/Kouryshuu/AN_Repouso.AN_Repouso")};
+                    DragonIdle=LoadObject<UAnimSequence>(nullptr,dragon.Animation);
+                    DragonClaw=LoadObject<UAnimSequence>(nullptr,TEXT("/Game/Characters/Ensaios/Kouryshuu/AN_Garra.AN_Garra"));
+                    if(DragonIdle && DragonClaw){
+                        ShowBattleModel(*sphere,dragon,385.,false,-45.);
+                        if(auto* body=sphere->FindComponentByClass<USkeletalMeshComponent>()){
+                            // The FBX importer can drop slot assignments when it builds the skeleton.
+                            for(int32 i=0;i<body->GetSkeletalMeshAsset()->GetMaterials().Num();++i){
+                                const bool torso=body->GetSkeletalMeshAsset()->GetMaterials()[i].MaterialSlotName.ToString().StartsWith(TEXT("Corpo"));
+                                auto* material=LoadObject<UMaterialInterface>(nullptr,torso?
+                                    TEXT("/Game/Characters/Ensaios/Kouryshuu/M_Kouryshuu_Corpo.M_Kouryshuu_Corpo"):
+                                    TEXT("/Game/Characters/Ensaios/Kouryshuu/M_Kouryshuu_Asas_Cauda.M_Kouryshuu_Asas_Cauda"));
+                                if(material){body->SetMaterial(i,material);material->EnsureIsComplete();}
+                            }
+                            ScoreDragon=body;
+                            body->SetPlayRate(1.f);
+                            sphere->Tags.Add(KouryshuuVisualTag);
+                            UE_LOG(LogTemp,Display,TEXT("DRAGON_READY height=%.2f"),2*body->Bounds.BoxExtent.Z);
+                        }
+                    }
+                }
+#endif
+                if(!ScoreDragon.IsValid()){ShowKouryshuu(*sphere);}
             }else if(BallStoryBattleActive && placement.fighter_id=="ELEMENTAL_VENTO"){
                 if(!BallStoryElementalArt){
                     BallStoryElementalArt=LoadObject<UTexture2D>(nullptr,TEXT("/Game/Characters/Lobo/Jovem/T_ElementalVento.T_ElementalVento"));
@@ -1907,6 +1981,9 @@ void AProbeArenaHUD::DrawHUD()
     };
     if(auto held=Gesture.hold(now,view.revision)){inspectAbility(*held);}
     const bool abilityRelease=Gesture.active() && released;
+    const bool bossTurn=IsKouryshuuScore() && view.automatic && !view.stopped &&
+        view.combat.battle.current_actor==std::optional<std::string>("ECO-1");
+    if(ScoreDragon.IsValid()){UpdateScoreDragon(now,bossTurn,false);}
     const auto shortSlot=released?Gesture.release(now,view.revision):std::optional<std::uint32_t>{};
     const bool clicked=Input.tap && !abilityRelease;
     const auto inside=[&](float x,float y,float w,float h){return mx>=x && mx<x+w && my>=y && my<y+h;};
@@ -1920,6 +1997,10 @@ void AProbeArenaHUD::DrawHUD()
                 std::ranges::count_if(roster,aliveAlly)==1 && StartLoboAttack("ECO-1","FELIPE",view.revision,true)){return;}
         }
         const auto result=StepActiveBattle();
+        if(bossTurn && result.accepted() && result.action.action_context &&
+           result.action.action_context->actor=="ECO-1" && !result.action.action_context->target.empty()){
+            UpdateScoreDragon(now,false,true);
+        }
         ShowActionFeedback(result);
         NextAutomatic=now+0.5;SelectedSlot=0;SelectedTarget.Empty();view=ActiveState();
     }
@@ -2321,6 +2402,39 @@ void AProbeArenaHUD::DrawHUD()
             }
         }
     }
+#if WITH_EDITOR
+    // A ranged claw trace joins the evaluated hand to the actual PvE cue target.
+    const double traceAge=now-DragonImpact;
+    if(ScoreDragon.IsValid() && DragonImpact>=0 && traceAge>=0 && traceAge<.28 &&
+       !HubReducedMotion && CombatCueActor=="ECO-1" && CombatCueTargets.Num()){
+        for(TActorIterator<AStaticMeshActor> it(GetWorld());it;++it){
+            if(!it->ActorHasTag(TEXT("RpgPrototypeActor")) ||
+               !it->ActorHasTag(FName(*Label(CombatCueTargets[0])))){continue;}
+            FVector2D a,b;
+            const auto* victim=it->FindComponentByClass<USkeletalMeshComponent>();
+            if(!PlayerOwner->ProjectWorldLocationToScreen(ScoreDragon->GetBoneLocation(TEXT("garra_E")),a) ||
+               !PlayerOwner->ProjectWorldLocationToScreen(victim?victim->Bounds.Origin:it->GetActorLocation(),b)){break;}
+            const auto start=rpg::presentation::viewport_to_canvas(a.X,a.Y,CanvasCoordinates);
+            const auto end=rpg::presentation::viewport_to_canvas(b.X,b.Y,CanvasCoordinates);
+            if(!start || !end){break;}
+            const FVector2D from(start->x,start->y),to(end->x,end->y);
+            const auto dir=(to-from).GetSafeNormal();
+            const FVector2D side(-dir.Y,dir.X);
+            const float fade=1.f-static_cast<float>(traceAge/.28);
+            for(int32 claw=-1;claw<=1;++claw){
+                FVector2D last=from;
+                for(int32 j=1;j<=16;++j){
+                    const float t=j/16.f,curve=FMath::Sin(PI*t);
+                    const auto point=from+(to-from)*t+side*(curve*(18+claw*9)+t*claw*5);
+                    DrawLine(last.X,last.Y,point.X,point.Y,FLinearColor(1,.08,.015,.29f*fade),(3.2f*curve+.6f)*fade);
+                    DrawLine(last.X,last.Y,point.X,point.Y,FLinearColor(1,.76,.32,fade),(1.4f*curve+.3f)*fade);
+                    last=point;
+                }
+            }
+            break;
+        }
+    }
+#endif
     if(LoboAttack.ImpactTime>=0 && !LoboAttack.DamageLabel.IsEmpty()){
         FVector2D hitPoint;
         if(PlayerOwner->ProjectWorldLocationToScreen(LoboAttack.ImpactAnchor,hitPoint)){

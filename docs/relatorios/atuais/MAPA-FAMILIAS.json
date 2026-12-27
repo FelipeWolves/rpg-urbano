@@ -169,11 +169,11 @@
       "id": "P2-05",
       "bloco": "PvE / ART",
       "entrega": "Primeiro ataque do Kouryshuu",
-      "estado": "Planejado",
+      "estado": "Em validação",
       "esforco": "Grande",
       "dependencia": "Conferir fonte editável e permissão de ensaio. Preservar a vitrine aprovada.",
       "aceite": "Articular cabeça, asas e cauda. Mostrar preparação, contato e retorno ao repouso sem alterar o instante de resolução do golpe.",
-      "evidencia": "—"
+      "evidencia": "[Diagnóstico](#p2-05a--diagnóstico-do-kouryshuu)"
     },
     {
       "id": "P2-06",

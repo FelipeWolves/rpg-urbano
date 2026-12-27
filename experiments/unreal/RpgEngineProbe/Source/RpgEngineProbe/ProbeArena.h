@@ -515,6 +515,12 @@ private:
     void UpdateLoboAttack();
     void EndLoboAttack();
 
+    TWeakObjectPtr<class USkeletalMeshComponent> ScoreDragon;
+    UPROPERTY(Transient) TObjectPtr<class UAnimSequence> DragonIdle;
+    UPROPERTY(Transient) TObjectPtr<class UAnimSequence> DragonClaw;
+    double DragonImpact=-1;
+    bool DragonPreparing=false;
+    void UpdateScoreDragon(double now,bool upcoming,bool hit);
     double CombatCueTime=-1;
     bool CombatCueImpact=false,CombatCueEnded=false;
     std::string CombatCueActor;

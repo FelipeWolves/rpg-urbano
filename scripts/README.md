@@ -155,6 +155,58 @@ Com `-Gravar`, substitui apenas `build/qa-p2/obsidian/itens.json` após validar 
 
 O comando `pwsh -NoProfile -File scripts/Central.ps1 Paineis` verifica a fila, os tamanhos planejados e o índice de testes. Edite os estados e o esforço na tabela da P2. Marque cada aceite apenas na lista do aparelho correspondente em [Validações](../docs/projeto/VALIDACOES-P1-P2.md). Use títulos de quarto nível com PC, Pixel ou S23, seguidos de ponto médio e assunto. Execute novamente com `-Gravar` para recalcular os totais e atalhos. Nenhum aceite é marcado pela rotina.
 
+## Diagnóstico de chefes
+
+Na raiz, use PowerShell 7.3 ou superior com Blender instalado. O perfil disponível é [Kouryshuu](unreal/chefes/Kouryshuu.json). Para outro chefe, cadastrar um perfil com as partes e os mapas esperados. A rotina pressupõe os nomes de peças estáticas e a estrutura de pastas do projeto.
+
+```powershell
+pwsh -NoProfile -File scripts/unreal/Validar-Chefe.ps1 -Personagem Kouryshuu -Unreal
+```
+
+- Sem opções adicionais, o Blender executa em segundo plano com inicialização limpa, acesso online e execução automática de scripts da cena desativados. Usar somente arquivos do projeto de origem verificada. Conferir versão e permissões antes de novos ensaios. O script inspeciona as fontes, verifica os arquivos de conteúdo contra a r18 e confere os parâmetros da vitrine.
+- `-Unreal` acrescenta leitura de limites e materiais pelo editor sem janela. Usar `-Blender` para informar o executável e `-Engine` para a pasta da Unreal. Os originais não são salvos. O editor pode atualizar caches locais. Sem importação, pacote ou serviço externo.
+- Para economizar tempo, remova `-Unreal` e use `-Referencia "caminho/do/relatorio.json"` de uma execução local com o editor. O script reaproveita as medidas apenas se os hashes dos ativos coincidirem. Se mudarem, execute novamente com `-Unreal`. A referência não é sobrescrita.
+- Saída em `build/qa-p2/chefes/<personagem>/<execução>/`, com resumo, JSON e logs. Código 0 significa que o recorte não apresentou divergências, 1 indica falha e 2 pede revisão. Para a [P2-05A](../docs/projeto/PRIORIDADE-2.md#p2-05a--diagnóstico-do-kouryshuu), espera-se 2 enquanto a cauda do FBX anterior divergir do Blender.
+- O diagnóstico compara posições de vértices em ambos os sentidos, contagem de triângulos, vínculos de imagem, UVs colapsadas e presença de ossos e ações. Na Unreal compara limites das peças sob uma transformação de eixos comum. Não certifica topologia idêntica, aparência, deformações durante ataques, autoria ou permissão de distribuição.
+
+### Rig de ensaio do Kouryshuu
+
+Na raiz, com Blender 5.3 e permissão interna registrada para a versão de origem, repetir a conferência da v01 sem salvar alterações.
+
+```powershell
+& 'D:/Games_Steam/steamapps/common/Blender/blender.exe' -b --factory-startup --disable-autoexec --offline-mode --python-exit-code 1 --python scripts/unreal/preparar-rig-chefe.py -- 1
+```
+
+Sem o sufixo `-- 1`, gera a próxima cópia em `Kouryshuu-pve/Rig/`. Registrar cada derivado antes de usá-lo. A automação verifica a assinatura da fonte, os pesos na geração, o retorno à base, os pés e a deformação em poses isoladas. Abaixo de Z 0,35 há 12 faces da cauda em contato com o corpo original. O ensaio de −2° em X local de cauda_4 elimina esses contatos sem alterar o repouso salvo. Conferir o ciclo completo na 05C.
+
+### Repouso do Kouryshuu
+
+Revalidar a cópia de ensaio em `Kouryshuu-pve/Rig/Kouryshuu_Repouso_v01.blend` sem gravar.
+
+```powershell
+& 'D:/Games_Steam/steamapps/common/Blender/blender.exe' -b --factory-startup --disable-autoexec --offline-mode --python-exit-code 1 --python scripts/unreal/repouso-chefe.py
+```
+
+Para reconstruir a partir do rig v01 autorizado, acrescentar `-- gravar`. Recusa sobrescrita. A análise mede pés, arestas, interseções da região inferior da cauda com o corpo e continuidade de 1 a 121. Reproduzir apenas 1 a 120 para evitar duplicar a pose inicial. Uso interno, sem exportação.
+
+### Primeiro ataque do Kouryshuu
+
+Na raiz, validar o arquivo interno `Kouryshuu-pve/Rig/Kouryshuu_Ataque_v01.blend` e gerar o vídeo de conferência em `build/qa-p2/rig/ataque/Kouryshuu-Garra.mp4`. A segunda vista reproduz o golpe a meia velocidade. As câmeras são temporárias.
+
+```powershell
+& 'D:/Games_Steam/steamapps/common/Blender/blender.exe' -b --factory-startup --disable-autoexec --offline-mode --python-exit-code 1 --python scripts/unreal/ataque-chefe.py -- previa
+```
+
+Omitir `-- previa` para validar sem renderizar. Usar `-- ensaio` para reconstruir em memória a partir do Repouso_v01 autorizado ou `-- gravar` para criar a cópia se ainda não existir. A rotina acrescenta os ossos do braço livre, ajusta pesos e mede os dois movimentos. Confere a região inferior da cauda, os pés, a deformação das arestas, a garra contra a região central, o alcance e a volta à pose inicial. A animação dura 1,4 s entre os quadros 1 e 43 a 30 fps. A sincronização com o alvo depende da integração na Unreal.
+
+### Ensaio da garra na Unreal
+
+A P2-05E usa o Editor de desenvolvimento em Windows, sem empacotar. Os seis arquivos de `Content/Characters/Ensaios/Kouryshuu/` são exclusivos do ensaio. A vitrine, o modo com movimento reduzido e os executáveis independentes continuam com as peças estáticas.
+
+- Com o módulo do Editor atualizado e as versões conferidas na REG-IA-09, rodar `pwsh -NoProfile -File scripts/unreal/Testar-Chefe.ps1`. Repetir com `-Retrato` para 450 × 800. A execução exige quatro PNGs por vista em `build/qa-p2/rig/arena-*/`. Inspecionar orientação, alcance e retorno. Retrato no PC não valida o Android.
+- Apenas para reconstrução sem ativos instalados, `pwsh -NoProfile -File scripts/unreal/Importar-Chefe.ps1` verifica o destino. Com `-Gravar`, exporta o Ataque_v01 autorizado, importa malha, esqueleto e duas sequências, usando duas cópias dos materiais da vitrine para malha esquelética. Registrar os novos hashes antes de testar. Nunca substituir importações existentes automaticamente.
+- O ponto de contato da garra usa 0,4 s do clipe no instante da ação aceita. A verificação visual não substitui o aceite humano ou autoriza distribuição.
+
 ## Hub e Terminal
 
 - `pwsh -NoProfile -File scripts/testar-apresentacao-inicial.ps1 -Terminal` executa só os 13 grupos nativos de apresentação, incluindo aproximação e retorno a 15, 30, 60 e 120 quadros/s simulados, contingência 2D, laboratório e limites dos botões. Registra em `build/qa-p2/terminal/resultado.log` e preserva os relatórios históricos.

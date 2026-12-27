@@ -1,0 +1,13 @@
+{
+  "pasta": "07-cenarios3d-personagens-animacoes/recebidos/Kouryshuu-pve/Kouryshuu-Asas-Cauda",
+  "base": "Kouryshuu_Asas_Cauda",
+  "partes": ["Corpo", "Asa_E", "Asa_D", "Cauda"],
+  "texturas": ["Kouryshuu_Corpo_BaseColor.jpg", "Kouryshuu_Asas_Cauda_BaseColor.jpg"],
+  "mapas": {
+    "Kouryshuu_Corpo": "Kouryshuu_Corpo_BaseColor.jpg",
+    "Kouryshuu_Asa_E": "Kouryshuu_Asas_Cauda_BaseColor.jpg",
+    "Kouryshuu_Asa_D": "Kouryshuu_Asas_Cauda_BaseColor.jpg",
+    "Kouryshuu_Cauda": "Kouryshuu_Asas_Cauda_BaseColor.jpg"
+  },
+  "vitrine": "1|1|12|20|0.82|0.70|19|0.25|0.75|2"
+}

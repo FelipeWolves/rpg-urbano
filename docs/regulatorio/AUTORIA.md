@@ -20,7 +20,7 @@ O último commit por caminho indica histórico, sem provar autoria ou igualdade 
 
 ## Ordem da revisão
 
-1. **Kouryshuu.** O autor do projeto relatou ter alinhado manualmente a cauda ao corpo, entre a espada e a pata. Comparar Kouryshuu_Asas_Cauda.blend e a exportação FBX com as versões anteriores. Confirmar arquivo, data e evidência antes de atribuir a intervenção. Registrar a composição de asas e cauda separadamente.
+1. **Kouryshuu.** [Comparação técnica concluída](#kouryshuu--comparação-das-fontes). Preservar o relato de alinhamento manual da cauda entre espada e pata. Confirmar autoria e evidências da composição das asas e da cauda separadamente.
 2. **Lobo e Hub.** Vincular as fontes aos modelos gerados, documentando separadamente direção de arte, operações de scripts, trabalho manual e exportação. O aceite visual, o rig automatizado e a presença de um editável são evidências distintas.
 3. **Demais modelos.** Verificar origem, responsáveis e derivados. Classificar ajustes de caminhos e referências de textura como manutenção técnica. Incluir depois os demais formatos e pastas do projeto.
 
@@ -31,3 +31,17 @@ O último commit por caminho indica histórico, sem provar autoria ou igualdade 
 - O revisor registra seu identificador e as datas de intervenção e revisão em AAAA-MM-DD. Use Documentada somente após conferir as evidências. O verificador valida estrutura, vínculo e cronologia. A avaliação da intervenção substancial, dos direitos e da distribuição permanece humana.
 - Uma mudança no caminho ou no SHA-256 exige nova ficha. Verifique fichas sem correspondência no relatório privado, inclusive após renomeações. Preserve as anteriores e relacione-as na evidência. O retorno 2 também sinaliza histórico sem correspondência, mesmo após revisão das fichas atuais.
 - Após mudanças, inclua as fichas na próxima [cópia privada](RECUPERACAO.md). A cópia anterior ao REG-IA-06 preserva apenas o escopo anterior.
+
+## Kouryshuu · Comparação das fontes
+
+Em 27/12/2026, a [P2-05A](../projeto/PRIORIDADE-2.md#p2-05a--diagnóstico-do-kouryshuu) conferiu os arquivos de 03/12/2026 em `entregas/07-cenarios3d-personagens-animacoes/recebidos/Kouryshuu-pve/Kouryshuu-Asas-Cauda/`. As datas são do sistema de arquivos local.
+
+| Fonte | SHA-256 |
+|---|---|
+| Kouryshuu_Asas_Cauda.blend | 9F2DF832CDEE652A6A8BF98EB03D0C760AECD7DA3EE27D3BF3908F5059D8F504 |
+| Kouryshuu_Asas_Cauda.blend1 | DAF43D5B8ED7D390979499912FBD09DFD515ED00F71BC37DAAD91443616D998C |
+| Kouryshuu_Asas_Cauda.fbx | BC8503CEC102B7A6678C0FFF5DA76EF944064CD755A0E24DFA175282A8BC81BC |
+
+A diferença de posição da cauda é compatível com o relato do autor. Após descontar a translação, o maior desvio entre pontos mais próximos ficou abaixo de 0,000001 unidade. A medição identifica a alteração, sem comprovar por si só quem a executou ou a extensão da contribuição criativa. Os ativos existentes conferem com a referência r18. Uma nova versão de ensaio exige registro próprio na REG-IA-09.
+
+P2-05B · Kouryshuu_Rig_v01.blend · Somente teste interno. Derivado automatizado do editável acima, mantido para acabamento. Entrada, permissão e resultado no registro privado kouryshuu-rig-01. Sem aprovação para distribuição ou alteração do inventário da Unreal.

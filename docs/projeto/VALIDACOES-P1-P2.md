@@ -1,6 +1,6 @@
-# Validações do jogador · P1 e P2 até a P2-04G
+# Validações do jogador · P1 e P2 até a P2-05E
 
-**Corte da P2-04G.** A prévia do editor no Windows já permite começar. A r18 (`versionCode 18`) é anterior aos ajustes. Para testar as mudanças em EXE ou APK, aguarde um pacote interno autorizado que inclua a revisão correspondente. Registre a versão de cada teste, sem transferir o aceite entre aparelhos ou entre editor e pacote.
+**Corte da P2-05E.** A prévia do editor no Windows já permite começar. A r18 (`versionCode 18`) é anterior aos ajustes. Para testar as mudanças em EXE ou APK, aguarde um pacote interno autorizado que inclua a revisão correspondente. Registre a versão de cada teste, sem transferir o aceite entre aparelhos ou entre editor e pacote.
 
 ## Consulta por tópico
 
@@ -9,16 +9,16 @@ Escolha um assunto na tabela ou vá direto ao [Windows](#windows), ao [Android v
 <!-- LOBO:validacoes -->
 | Tópico | Windows | Android virtual | S23 Ultra |
 |---|---:|---:|---:|
-| Combate | [4](#pc--combate) | [4](#pixel--combate) | [4](#s23--combate) |
+| Combate | [5](#pc--combate) | [4](#pixel--combate) | [4](#s23--combate) |
 | Atlas e fichas | [2](#pc--atlas-e-fichas) | [2](#pixel--atlas-e-fichas) | [2](#s23--atlas-e-fichas) |
 | Inventário e equipamentos | [2](#pc--inventário-e-equipamentos) | [2](#pixel--inventário-e-equipamentos) | [2](#s23--inventário-e-equipamentos) |
 | Hub e Terminal | [1](#pc--hub-e-terminal) | [2](#pixel--hub-e-terminal) | [2](#s23--hub-e-terminal) |
 | Vitrine e áudio | [2](#pc--vitrine-e-áudio) | [2](#pixel--vitrine-e-áudio) | [2](#s23--vitrine-e-áudio) |
 | Pacote Windows | [1](#pc--pacote-windows) | — | — |
 | Decisão da r18 | — | — | [1](#s23--decisão-da-r18) |
-| **Total em aberto** | **12** | **12** | **13** |
+| **Total em aberto** | **13** | **12** | **13** |
 
-**37 verificações pendentes** nos três ambientes.
+**38 verificações pendentes** nos três ambientes.
 <!-- /LOBO:validacoes -->
 
 [Critérios de teste](#como-conferir-cada-ponto) · [Registrar resultado](#registro-do-retorno) · [Fila por esforço](PLANO-PRIORIDADES.md#plano-de-execução)
@@ -30,6 +30,8 @@ P2-04D e P2-04E são ensaios automatizados de laboratório. Não exigem um novo 
 **Agora, na prévia do editor.** Use mouse em paisagem e repita a leitura dos controles no modo focado em retrato.
 
 #### PC · Combate
+
+- [ ] **P2-05E · Windows, somente no Editor** — Terminal → Ônibus → Kouryshuu → Desafiar. Com Movimento Reduzido desligado, conferir cores, repouso, preparação do braço, três rastros até o alvo e retorno. Conferir também a vitrine original e a versão estática com Movimento Reduzido. Não procurar o movimento no EXE ou no APK atual.
 
 - [ ] **P1-01 · Clássico** — Conferir as quatro câmeras com o elenco atualizado, a seleção e a volta ao ponto de origem. Testar pausa, término, nova tentativa, abandono e retorno ao Lab-Exp.
 - [ ] **P2-01 · Escudos** — Conferir as camadas e o painel nos dois formatos com [Abrir-Inspecao.cmd](../../Abrir-Inspecao.cmd). Verificar também a equipe no Clássico e a barra superior do chefe em combate jogável quando houver proteção.

@@ -4,6 +4,10 @@
 
 ## Situação atual
 
+**27/12/2026 · P2-05E.** A Central conferiu 14 avisos e 308 entradas. Há 28 versões experimentais aguardando resultado, incluindo o aceite visual das seis versões de Kouryshuu após o ensaio técnico em `Content/Characters/Ensaios/Kouryshuu/` (malha, esqueleto, repouso, garra e dois materiais). Somente teste interno. Três revisões separadas continuam pendentes antes do empacotamento, os dois materiais de árvore abaixo e `Content/Presentation/data/presentation/catalogo_equipamentos_padrao.json`. Distribuição externa bloqueada.
+
+### Histórico da prévia anterior
+
 **21/12/2026 · Prévia local em `cee2a4f`.** A Central conferiu 14 referências de avisos e 302 entradas. Há 22 versões experimentais aguardando registro de resultado e decisão individual e duas entradas com revisão pendente. Verificar a origem e a alteração dos materiais `Content/Hub/SceneArt/M_HubArvoreCasca.uasset` e `Content/Hub/SceneArt/M_HubArvoreFolhas.uasset` por caminho e SHA-256 antes da próxima compilação. O aceite visual do vento não resolve a revisão. Após registrar a decisão, repetir `pwsh -NoProfile -File scripts/Central.ps1 Entradas`. Distribuição externa bloqueada.
 
 ## Referência de 15/12/2026

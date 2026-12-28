@@ -2,7 +2,7 @@
 
 <!-- LOBO:resumo -->
 > **21/12/2026 · Demo estimada em [58,02%](PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
-> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **Em validação · P2-01, P2-02, P2-03, P2-04, P2-05, P2-06, P2-07**.
+> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **P2-08 · Movimentos compartilhados e personagens (Em curso)**.
 <!-- /LOBO:resumo -->
 
 Antes de abrir cada item, conferir o [quadro técnico](2026-11-29_fila-tecnica-por-blocos_v01.md). As seis primeiras frentes têm evidências locais. [Kouryshuu](PRIORIDADE-2.md#p2-05a--diagnóstico-do-kouryshuu) em validação no Editor. P2-06 em validação e P2-07 iniciada por SEQ. Consulte a [ordem e o esforço](TAREFAS.md#acompanhamento-da-p2) e as [validações por assunto](VALIDACOES-P1-P2.md#consulta-por-tópico). Em paralelo, o jogador pode preparar as cenas 03–10 e recompensas. Registrar bloqueios na P2. Os planos datados abaixo conservam o contexto da época.

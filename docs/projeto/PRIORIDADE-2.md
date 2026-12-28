@@ -2,7 +2,7 @@
 
 <!-- LOBO:resumo -->
 > **21/12/2026 · Demo estimada em [58,02%](PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
-> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **Em validação · P2-01, P2-02, P2-03, P2-04, P2-05, P2-06, P2-07**.
+> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **P2-08 · Movimentos compartilhados e personagens (Em curso)**.
 <!-- /LOBO:resumo -->
 
 [Validações do jogador](VALIDACOES-P1-P2.md) · [Windows](VALIDACOES-P1-P2.md#windows) · [Android virtual](VALIDACOES-P1-P2.md#android-virtual--pixel-7) · [S23 Ultra](VALIDACOES-P1-P2.md#samsung-galaxy-s23-ultra)
@@ -24,7 +24,7 @@ A fila abaixo é a fonte da ordem de execução. Cada linha exige evidência vin
 | P2-05 | PvE / ART | Primeiro ataque do Kouryshuu | Em validação | Grande | Conferir fonte editável e permissão de ensaio. Preservar a vitrine aprovada. | Articular cabeça, asas e cauda. Mostrar preparação, contato e retorno ao repouso sem alterar o instante de resolução do golpe. | [Diagnóstico](#p2-05a--diagnóstico-do-kouryshuu) |
 | P2-06 | LAB-PVE / WAVE | Ondas, resultados e recompensas | Em validação | Médio | Laboratórios 01–06 existentes. Usar dados de teste até definir recompensas finais. | Conferir transições, contadores, 12 ações aceitas no encontro de pontuação, resultado, recibo sem duplicação e retorno ao Terminal. | [Automação](#p2-06a--laboratórios) |
 | P2-07 | SEQ / PAR | Equipes e frentes | Em validação | Grande | Conferir a troca de equipe e os pulsos das três frentes no Monotrilho. | Identificar equipe ativa, troca, frente escolhida, PV global, efeito local ou global e resultado. Preservar os contadores. | [SEQ](#p2-07b--equipes-sequenciais) · [PAR](#p2-07c--três-frentes) |
-| P2-08 | ART / AUT-13 | Movimentos compartilhados e personagens | Planejado | Grande | Mapear esqueletos compatíveis e preservar ajustes na reimportação. | Ensaiar corrida em outro rig, verificar pés, pulsos, roupa, apoio, retorno e enquadramento. Registrar exceções por personagem. | — |
+| P2-08 | ART / AUT-13 | Movimentos compartilhados e personagens | Em curso | Grande | Mapear esqueletos compatíveis e preservar ajustes na reimportação. | Ensaiar corrida em outro rig, verificar pés, pulsos, roupa, apoio, retorno e enquadramento. Registrar exceções por personagem. | — |
 | P2-09 | HUB / VIS | Cidade, materiais e iluminação | Planejado | Muito grande | Seguir as seis frentes do Hub com os recursos existentes. Manter Terminal 2D. | Comparar arquitetura, profundidade, materiais, cor, vida urbana e sinalização em Foco e Panorama, de dia e à noite. Medir fluidez por perfil. | — |
 | P2-10 | HUB / ENG | Exploração e câmeras | Planejado | Muito grande | HUB-MOB-01 e HUB-PC-01 a 03. Panorama inicial elevado e mirante móvel ficam para o futuro. | Testar aproximação suave por toque, exploração com Felipe no PC, vistas manuais, minimapa, seleção e retorno sem perder o destino. | — |
 | P2-11 | EXP / CIC | A Bola Perdida, cenas 03–10 | Planejado | Por cena | O jogador define roteiro, nós, artes e recompensas por cena. Publicação de teste não fecha conteúdo autoral. | Conferir diálogo, entrada por toque, batalha quando prevista, conclusão, desbloqueio e retomada após reabrir sem regredir 1-1 e 1-2. | — |
@@ -194,6 +194,60 @@ O HUD identifica equipe e integrante, destaca a troca e separa as ações da equ
 A arena identifica quem age e a frente aliada da vez, o último pulso do chefe e o próximo alvo local. Os PV são compartilhados. O resultado discrimina ações por frente, ações do chefe e quantas delas foram globais. Cada pulso global conta uma vez e mantém a ordem local.
 
 [Ensaio do Editor](../../scripts/unreal/Testar-Frentes.ps1) em paisagem com ataques locais e retrato com especial global. Nos dois casos houve vitória em 67 ações (53 + 5 + 5 das frentes, 4 do chefe), abertura do resultado e retorno à terceira página do Monotrilho. Os dois pulsos globais no retrato preservaram a rotação local. Entrada direta na arena. A navegação manual e a validação em aparelhos permanecem na [lista de aceite](VALIDACOES-P1-P2.md). A regressão de 07A antecede as mudanças no HUD e precisa ser renovada antes de ser reutilizada.
+
+## P2-08A · Mapa de esqueletos
+
+[Leitura no Editor](../../scripts/unreal/Mapear-Rigs.ps1) de 28/12/2026 sobre 13 malhas e 18 clipes SK/AN de Characters. Só o Jovem Lobo usa diretamente o esqueleto da corrida compartilhada. Comparação por nomes sem distinção de caixa e vínculo de cada osso com seu pai.
+
+| Malhas | Ossos | Decisão para a corrida |
+| --- | ---: | --- |
+| Jovem Lobo | 80 | Referência. Preservar a corrida estacionária do Atlas. |
+| Jackky Smart e Igor Mestiço original | 80 | Mesmos nomes e pais, esqueletos distintos. Priorizar cópia de Jackky Smart para ensaio. Conferir pose, proporções, punhos, mãos, casaco e cauda. |
+| IgorLivre | 6 | Versão da saudação no Atlas. Não substituir pelo Igor de 80 ossos. Requer novo rig para corrida completa. |
+| Gib V2 e Jackky original | 65 | Mapear nomes antes de transferir. Preservar a passada e braços de Gib V2. |
+| Gib original, Igor dálmata e Michel | 24 | Adaptação por cadeia. Igor e Michel já têm corrida própria. |
+| Lobo Base, Piloto e Refino06 | 30 | Manter versões separadas e preservar corrida e ataque do Felipe. |
+| Kouryshuu | 19 | Fora da transferência humanoide. |
+
+## P2-08B · Ensaio isolado do Jackky Smart
+
+[Ensaio no Blender](../../scripts/unreal/ensaiar-corrida.py) com LOD0 exportado do Editor e AN_LoboJovem_Run. A referência do Jackky tem antebraço dobrado. A adaptação parte do início de Agree, mantém os comprimentos do Jackky, ajusta braços, fixa a corrida no lugar e suaviza os pesos inferiores só na cópia. Nenhuma alteração nos ativos do jogo.
+
+A primeira triagem da P1 não detectou a inversão de braço e mão apontada pelo usuário. A revisão distribui o giro pelo braço direito e verifica, dos dois lados, flexão do cotovelo, direção do indicador e polegar em relação ao mínimo e oposição entre braço e perna. As 33 amostras passaram na nova triagem e nas medidas de pele, punhos e mangas. Pico de alongamento de arestas de 4,19 cm na revisão. Pés alternados com altura corrigida pelo pé inferior em cada quadro. Margem estimada de 14,27 px pelo modelo de projeção da P1 em 512 px. O fechamento do ciclo é imposto e não comprova transição para repouso.
+
+Na prancha, a barra do casaco acompanha demais as coxas e abre em ponta. Próximo passo é desacoplar a barra, revisar cauda e contato com as pernas, avaliar fluidez e retorno ao repouso antes de testar um clipe esquelético na Unreal. Prévia interna sem aceite visual ou liberação.
+
+## P2-08C · Triagem de personagens
+
+[Central · Personagens](../../scripts/README.md#movimentos-compartilhados) em 28/12/2026. Catálogo de 13 malhas, 5 perfis com 8 clipes e 566 poses, incluindo a corrida experimental do Jackky. Oito malhas têm só conferência estrutural. Controles sintéticos de inversão, passada, interseção e separação passaram. Resultado 2, revisão humana necessária.
+
+- IgorLivre · saudação sem alerta entre mãos e corpo. Conferir acabamento dos bolsos separadamente.
+- Gib V2 e Jackky Smart · contatos da mão esquerda na referência, ausentes nos quadros medidos. Kouryshuu · 36 pares na referência da cauda distal, nenhum durante garra e repouso. Preservar o alinhamento manual e verificar junto da espada, pata e acessórios.
+- Jovem Lobo · inspecionar mão direita contra corpo no quadro 0 e orientação do polegar direito no 25. A projeção lateral isolada não comprova inversão.
+- Nenhum triângulo de ligação ou peso misto pelos critérios das regiões medidas. Identificar bolsos, barra, corpo e acessórios fundidos com os mesmos pesos requer mapeamento adicional. Havendo união indevida, separar no editável, corrigir pesos, recompor faces e UVs e repetir a triagem. Não cortar costuras ou raízes intencionais.
+
+Os alertas não revogam aceites anteriores nem autorizam integração. Seguem pendentes a revisão visual, a barra do Jackky e o retorno ao repouso.
+
+### Investigação dos contatos da P2-08C
+
+[Ensaio local](../../scripts/unreal/investigar-contatos.py) sobre os alertas de 28/12. Os nomes indicam ossos dominantes, não a identidade do material.
+
+- Jovem Lobo · 56 pares de triângulos no quadro 0 entre base do polegar direito e região da coxa direita. Abertura de 3,5° isolada falhou na emenda simulada. A candidata de 6,5° no ombro, com queda suave em três amostras de cada ponta, passou nas 33 poses e em 49 interpolações locais de diagnóstico. O original apresentou contato em sete delas. A simulação interpola poses em espaço global e não reproduz necessariamente o playback da Unreal. Pendente aplicar numa cópia esquelética, conferir continuidade e margem no Atlas antes de integrar.
+- Quadro 25 · projeção lateral normalizada do polegar de +0,039 para −0,010 e +0,056. Indicador continua positivo e a direção do polegar varia 7,6° na entrada e 9° na saída. Suspeita de projeção, sem comprovação de inversão. Manter alerta para revisão.
+- Gib V2 · dedos esquerdos contra braço direito e tronco. Jackky Smart · pontas do médio e anelar esquerdos contra região das coxas. Kouryshuu · segmentos 5 a 7 contra região controlada por root, sem identificação inequívoca da peça. Contatos na malha de referência, ausentes nas poses amostradas dos clipes. Preservar fontes e alinhamento manual. Não separar ilhas com base nisso.
+
+## P2-08D · Corrida e casaco
+
+28/12/2026 · Editor Windows compilado. O Atlas e a arena usam a cópia AN_LoboJovem_Run_Ombro no Editor. Fora dele o caminho original foi preservado. 13 malhas e 19 clipes no levantamento atualizado. O relatório da P2-08C continua medindo a versão original.
+
+- Jovem Lobo · ombro direito com afastamento máximo de 6,5° na emenda e segundo ajuste de 3° em torno de 24,5% da duração. Após recarregar a cópia, 257 poses avaliadas sem contato das mãos contra o restante do corpo nas regiões testadas. Margem projetada de 17,43 px. Persiste o sinal lateral do polegar nas amostras 195–201. Rever visualmente a emenda e o polegar no Editor. Revisão de entrada pendente.
+- Jackky · ensaio Blender de corrida com barra curva, menor influência das coxas, cauda vinculada à pelve e antebraços afastados. Nas 33 amostras, a soma dos pares de triângulos em contato entre barra e regiões mapeadas das pernas e botas passou de 5.236 para zero. Sem contatos da barra com a cauda ou alertas nos pulsos em movimento. Na referência do ensaio há 81 pares mão/corpo. A curva é própria da corrida. Conferir fluidez, transição para repouso, textura e conversão para rig antes de integrar. Preservar gestos e modelo do Atlas.
+
+### Próximas automações propostas · ainda não executadas
+
+1. P2-08E · Medir continuidade, fluidez e apoio dos pés nos mesmos quadros. Distinguir corrida estacionária de deslocamento. Esforço médio.
+2. Comparar ativos antes e depois de reimportar e preservar ajustes aprovados. Esforço médio.
+3. Transferir movimentos entre esqueletos candidatos e repetir a triagem. Esforço alto para hierarquias diferentes.
 
 ## Evidências e limites
 

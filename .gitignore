@@ -94,3 +94,6 @@ Thumbs.db
 /entregas/07-cenarios3d-personagens-animacoes/Personagens/Felipe Lobo/Referencias Lobo V1/*.png
 /entregas/07-cenarios3d-personagens-animacoes/Personagens/Felipe Lobo/Referencias Lobo V1/*.jpg
 /entregas/11-distribuicao-servicos-e-direitos/privado/
+
+# Cache das automações do Blender e Unreal
+/scripts/unreal/__pycache__/

@@ -10,15 +10,15 @@ Escolha um assunto na tabela ou vá direto ao [Windows](#windows), ao [Android v
 | Tópico | Windows | Android virtual | S23 Ultra |
 |---|---:|---:|---:|
 | Combate | [8](#pc--combate) | [4](#pixel--combate) | [4](#s23--combate) |
-| Atlas e fichas | [2](#pc--atlas-e-fichas) | [2](#pixel--atlas-e-fichas) | [2](#s23--atlas-e-fichas) |
+| Atlas e fichas | [4](#pc--atlas-e-fichas) | [2](#pixel--atlas-e-fichas) | [2](#s23--atlas-e-fichas) |
 | Inventário e equipamentos | [2](#pc--inventário-e-equipamentos) | [2](#pixel--inventário-e-equipamentos) | [2](#s23--inventário-e-equipamentos) |
 | Hub e Terminal | [1](#pc--hub-e-terminal) | [2](#pixel--hub-e-terminal) | [2](#s23--hub-e-terminal) |
 | Vitrine e áudio | [2](#pc--vitrine-e-áudio) | [2](#pixel--vitrine-e-áudio) | [2](#s23--vitrine-e-áudio) |
 | Pacote Windows | [1](#pc--pacote-windows) | — | — |
 | Decisão da r18 | — | — | [1](#s23--decisão-da-r18) |
-| **Total em aberto** | **16** | **12** | **13** |
+| **Total em aberto** | **18** | **12** | **13** |
 
-**41 verificações pendentes** nos três ambientes.
+**43 verificações pendentes** nos três ambientes.
 <!-- /LOBO:validacoes -->
 
 [Critérios de teste](#como-conferir-cada-ponto) · [Registrar resultado](#registro-do-retorno) · [Fila por esforço](PLANO-PRIORIDADES.md#plano-de-execução)
@@ -45,6 +45,9 @@ P2-04D e P2-04E são ensaios automatizados de laboratório. Não exigem um novo 
 - [ ] **P2-03 · Formações** — Conferir os seis primeiros casos da inspeção, trocar o tamanho da janela e testar o Clássico pelo Lab-Exp. Alternar contraste e Movimento Reduzido.
 
 #### PC · Atlas e fichas
+
+- [ ] **P2-08D · Editor Windows** — Conferir a mão direita do Jovem Lobo ao iniciar a corrida, na emenda e perto de um quarto da passada. Girar o modelo e observar o polegar. Conferir também o retorno ao repouso. A cópia corrigida está restrita ao Editor.
+- [ ] **P2-08D · Blender** — Rever a barra do casaco do Jackky em relação às botas, à cauda e às mãos em `build/qa-p2/pve08/Jackky-Barra.blend`. A corrida experimental ainda não está no Atlas.
 
 - [ ] **P1-02 a 05 · Atlas** — Observar principalmente a mão esquerda de Jackky e Gib em repouso e na transição. Conferir os quatro modelos na mesma sessão e indicar as referências de cor aprovadas para comparação no Android.
 - [ ] **P2-04F · Fichas por modo** — Alternar Padrão e Clássico no Atlas e conferir os dois inventários.

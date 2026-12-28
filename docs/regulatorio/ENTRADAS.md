@@ -4,6 +4,8 @@
 
 ## Situação atual
 
+**28/12/2026 · P2-08D · Somente teste interno.** A Central apontou 309 entradas, 4 revisões pendentes e 28 experimentais aguardando resultado. Às três pendências da P2-05E soma-se `Content/Characters/Lobo/Jovem/AN_LoboJovem_Run_Ombro.uasset` (SHA-256 `7411588AD81F2E66EC8C3D3B8401BC38413BBB3E7DC99ED6630D68C8A5CAC356`). Derivação automática local de AN_LoboJovem_Run do Tripo já registrado, sem novo envio. Ensaio de afastamento da mão realizado por Codex para o responsável do projeto. [Resultado e limites](../projeto/PRIORIDADE-2.md#p2-08d--corrida-e-casaco). Manter para acabamento interno e revisão de entrada. Sem aprovação de distribuição. A variante do Jackky permanece em build local.
+
 **27/12/2026 · P2-05E.** A Central conferiu 14 avisos e 308 entradas. Há 28 versões experimentais aguardando resultado, incluindo o aceite visual das seis versões de Kouryshuu após o ensaio técnico em `Content/Characters/Ensaios/Kouryshuu/` (malha, esqueleto, repouso, garra e dois materiais). Somente teste interno. Três revisões separadas continuam pendentes antes do empacotamento, os dois materiais de árvore abaixo e `Content/Presentation/data/presentation/catalogo_equipamentos_padrao.json`. Distribuição externa bloqueada.
 
 ### Histórico da prévia anterior

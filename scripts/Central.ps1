@@ -1,7 +1,7 @@
 #requires -Version 7.3
 [CmdletBinding()]
 param(
-    [ValidateSet('Ajuda','Catalogo','Paineis','Evidencias','Caminhos','Prevencao','Autoria','Midia','Visual','Entradas','Distribuicao','Backup','Geracoes','Avisos','Comparar','Auditar')][string]$Acao='Ajuda',
+    [ValidateSet('Ajuda','Catalogo','Personagens','Paineis','Evidencias','Caminhos','Prevencao','Autoria','Midia','Visual','Entradas','Distribuicao','Backup','Geracoes','Avisos','Comparar','Auditar')][string]$Acao='Ajuda',
     [ValidatePattern('^[\p{L}\d._ -]+$')][string]$Filtro,
     [ValidatePattern('^REG-IA-02-\d{8}-\d{6}-\d{3}$')][string]$Inventario,
     [ValidatePattern('^[0-9][a-z0-9._-]+$')][string]$Versao,
@@ -16,6 +16,7 @@ switch($Acao){
     'Ajuda' {
         'LOBO | PowerShell 7.3+ | scripts/README.md'
         'Catalogo [-Filtro palavra]  Lista arquivos sem executá-los.'
+        'Personagens                Examina poses já exportadas no Blender e gera pranchas.'
         'Paineis [-Gravar]           Confere ou sincroniza progresso, filas e relatórios.'
         'Evidencias                  Compara os insumos dos ensaios da P1 sem abrir o jogo.'
         'Caminhos                    Confere caminhos do Git e das entregas locais.'
@@ -30,6 +31,10 @@ switch($Acao){
         'Avisos                      Verifica referências locais da interface.'
         'Comparar -Inventario ID [-Gravar]  Compara inventário existente com r18.'
         'Auditar -Versao V           Gera inventário e relatório local em build/regulatorio.'
+    }
+    'Personagens' {
+        & pwsh -NoProfile -File "$PSScriptRoot/unreal/Triagem-Personagens.ps1"
+        exit $LASTEXITCODE
     }
     'Catalogo' {
         $items=@(Get-ChildItem -LiteralPath $PSScriptRoot -File -Recurse

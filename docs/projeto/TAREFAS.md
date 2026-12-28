@@ -2,7 +2,7 @@
 
 <!-- LOBO:resumo -->
 > **21/12/2026 · Demo estimada em [58,02%](PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
-> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **Em validação · P2-01, P2-02, P2-03, P2-04, P2-05, P2-06, P2-07**.
+> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **P2-08 · Movimentos compartilhados e personagens (Em curso)**.
 
 ## Acompanhamento da P2
 
@@ -15,7 +15,7 @@
 | P2-05 | PvE / ART | Primeiro ataque do Kouryshuu | Em validação | Grande |
 | P2-06 | LAB-PVE / WAVE | Ondas, resultados e recompensas | Em validação | Médio |
 | P2-07 | SEQ / PAR | Equipes e frentes | Em validação | Grande |
-| P2-08 | ART / AUT-13 | Movimentos compartilhados e personagens | Planejado | Grande |
+| P2-08 | ART / AUT-13 | Movimentos compartilhados e personagens | Em curso | Grande |
 | P2-09 | HUB / VIS | Cidade, materiais e iluminação | Planejado | Muito grande |
 | P2-10 | HUB / ENG | Exploração e câmeras | Planejado | Muito grande |
 | P2-11 | EXP / CIC | A Bola Perdida, cenas 03–10 | Planejado | Por cena |

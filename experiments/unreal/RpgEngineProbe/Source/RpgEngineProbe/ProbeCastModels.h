@@ -15,7 +15,11 @@ struct FAtlasCharacter {
 };
 inline constexpr FAtlasCharacter BallStoryWolf{TEXT("Jovem Lobo"),TEXT("Lobo"),TEXT("CHAR_FELIPE_JOVEM"),
     TEXT("/Game/Characters/Lobo/Jovem/SK_LoboJovem.SK_LoboJovem"),TEXT("")};
+#if WITH_EDITOR
+inline constexpr const TCHAR* BallStoryWolfRun=TEXT("/Game/Characters/Lobo/Jovem/AN_LoboJovem_Run_Ombro.AN_LoboJovem_Run_Ombro");
+#else
 inline constexpr const TCHAR* BallStoryWolfRun=TEXT("/Game/Characters/Lobo/Jovem/AN_LoboJovem_Run.AN_LoboJovem_Run");
+#endif
 inline constexpr FAtlasCharacter AtlasCharacters[]={
     {TEXT("Felipe / Lobo"),TEXT("Felipe"),TEXT("FELIPE"),
      TEXT("/Game/Characters/Lobo/Base/SK_Lobo_Base.SK_Lobo_Base"),TEXT("/Game/Characters/Lobo/Base/AN_Lobo_Base.AN_Lobo_Base"),nullptr,TEXT(""),TEXT(""),TEXT("Adulto"),0},

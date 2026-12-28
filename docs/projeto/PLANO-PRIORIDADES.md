@@ -1,19 +1,19 @@
 <!-- LOBO:resumo -->
 > **21/12/2026 · Demo estimada em [58,02%](PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
-> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **Em validação · P2-01, P2-02, P2-03, P2-04, P2-05, P2-06, P2-07**.
+> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **P2-08 · Movimentos compartilhados e personagens (Em curso)**.
 <!-- /LOBO:resumo -->
 
 ## Plano de execução
 
 <!-- LOBO:esforco -->
-**P2** · 6 planejadas, 0 em curso, 7 em validação, 0 bloqueadas e 0 concluídas.
+**P2** · 5 planejadas, 1 em curso, 7 em validação, 0 bloqueadas e 0 concluídas.
 
-**Próxima implementação planejada** · P2-08 · Movimentos compartilhados e personagens (Grande).
+**Próxima implementação planejada** · P2-09 · Cidade, materiais e iluminação (Muito grande).
 
 | Esforço das frentes planejadas | Quantidade | Entregas |
 |---|---:|---|
 | Médio | 1 | P2-13 · Abertura e mixagem |
-| Grande | 2 | P2-08 · Movimentos compartilhados e personagens / P2-12 · Editores de fases, personagens e chefes |
+| Grande | 1 | P2-12 · Editores de fases, personagens e chefes |
 | Muito grande | 2 | P2-09 · Cidade, materiais e iluminação / P2-10 · Exploração e câmeras |
 | Por cena | 1 | P2-11 · A Bola Perdida, cenas 03–10 |
 <!-- /LOBO:esforco -->
@@ -23,7 +23,7 @@ A medida de esforço é relativa. Uma frente grande pode exigir várias entregas
 - **P1** · Seis ajustes locais entregues. Conferir pacotes e aparelhos conforme o [roteiro por tópico](VALIDACOES-P1-P2.md#consulta-por-tópico).
 - **P2-01 a 03** · Validar escudos, habilidades e formações. Reabrir implementação se surgir uma falha reproduzível.
 - **P2-04** · A a C cobrem dados e equipamento, D e E são simulações e F e G tratam das fichas e do Terminal. Faltam os aceites por ambiente. Os valores experimentais ainda não estão liberados para o jogo.
-- **P2-05** · [Garra do Kouryshuu](PRIORIDADE-2.md#p2-05a--diagnóstico-do-kouryshuu) em validação no Editor. Vitrine preservada. P2-06 e P2-07 em validação. A próxima implementação é a P2-08.
+- **P2-05** · [Garra do Kouryshuu](PRIORIDADE-2.md#p2-05a--diagnóstico-do-kouryshuu) em validação no Editor. Vitrine preservada. P2-06 e P2-07 em validação. P2-08 em curso com o mapa de esqueletos concluído.
 
 [Ordem completa com esforço](TAREFAS.md#acompanhamento-da-p2) · [Dependências e critérios](PRIORIDADE-2.md#fila-de-execução)
 

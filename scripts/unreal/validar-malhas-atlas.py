@@ -258,7 +258,8 @@ def audit_young_wolf():
         margin_px=(1-peak)*256,warnings=['Risco de corte no Atlas'] if peak>=1 else [])
 
 report={}
-audit_young_wolf()
-for t in ['GibV02','JackkySmart']:audit(t)
-(root/'malha.json').write_text(json.dumps(report,indent=2))
-if any(r['warnings'] for r in report.values()): raise RuntimeError('Rever malha.json')
+if __name__ == '__main__':
+    audit_young_wolf()
+    for t in ['GibV02','JackkySmart']:audit(t)
+    (root/'malha.json').write_text(json.dumps(report,indent=2))
+    if any(r['warnings'] for r in report.values()): raise RuntimeError('Rever malha.json')

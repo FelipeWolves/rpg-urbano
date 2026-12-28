@@ -243,11 +243,51 @@ Os alertas não revogam aceites anteriores nem autorizam integração. Seguem pe
 - Jovem Lobo · ombro direito com afastamento máximo de 6,5° na emenda e segundo ajuste de 3° em torno de 24,5% da duração. Após recarregar a cópia, 257 poses avaliadas sem contato das mãos contra o restante do corpo nas regiões testadas. Margem projetada de 17,43 px. Persiste o sinal lateral do polegar nas amostras 195–201. Rever visualmente a emenda e o polegar no Editor. Revisão de entrada pendente.
 - Jackky · ensaio Blender de corrida com barra curva, menor influência das coxas, cauda vinculada à pelve e antebraços afastados. Nas 33 amostras, a soma dos pares de triângulos em contato entre barra e regiões mapeadas das pernas e botas passou de 5.236 para zero. Sem contatos da barra com a cauda ou alertas nos pulsos em movimento. Na referência do ensaio há 81 pares mão/corpo. A curva é própria da corrida. Conferir fluidez, transição para repouso, textura e conversão para rig antes de integrar. Preservar gestos e modelo do Atlas.
 
-### Próximas automações propostas · ainda não executadas
+## P2-08E · Continuidade e apoio nas corridas
 
-1. P2-08E · Medir continuidade, fluidez e apoio dos pés nos mesmos quadros. Distinguir corrida estacionária de deslocamento. Esforço médio.
-2. Comparar ativos antes e depois de reimportar e preservar ajustes aprovados. Esforço médio.
-3. Transferir movimentos entre esqueletos candidatos e repetir a triagem. Esforço alto para hierarquias diferentes.
+Triagem local executada com `scripts/Central.ps1 Movimento`. As 33 poses por ciclo permitem comparar as duas versões do Jovem Lobo. A leitura de 257 poses da cópia do Editor é complementar.
+
+- Gib V2 passou sem alerta nesse recorte.
+- Jovem Lobo original e cópia do Editor apresentam 18 sinais cada. Na emenda, a mão esquerda varia 17,6 cm e o pé esquerdo 9 cm. Rever a repetição do ciclo antes de atribuir a causa ao ajuste do ombro. Os picos de aceleração na amostragem densa exigem conferir a interpolação.
+- Jackky em ensaio local tem três alertas de velocidade na emenda e dois de apoio esquerdo, com resíduos de 23,2 e 13,3 cm. Conferir a passada em movimento antes da transferência. O ensaio não substitui a animação do Atlas.
+
+## P2-08F · Proteção de reimportação
+
+[Rotina local](../../scripts/README.md#proteção-antes-de-reimportar-personagens) implementada. Referência local `212e7158e3dae46c6bbe9f12` com 106 arquivos de Characters, zero divergências no projeto. Ensaio em duplicata detectou movimento alterado, textura ausente e arquivo novo. Controle sintético rejeitou cópia corrompida.
+
+A conferência compara arquivos e preserva uma cópia. Uma reimportação real ainda exige conferir as diferenças e repetir a triagem visual e de movimento antes de promover a variante. Nenhum ativo modificado no projeto.
+
+## P2-08G · Corrida entre hierarquias diferentes
+
+[Ensaio interno reproduzível](../../scripts/README.md#transferência-de-corrida-entre-esqueletos) de Gib V2 (65 ossos) para Jovem Lobo (80). Preserva a referência do destino, transfere a direção dos segmentos, a flexão dos cotovelos e a passada, mantendo a pelve no ponto horizontal. A corrida existente do destino é descartada apenas na cópia em memória. Perfil específico desse par.
+
+- Antes do ajuste, 53 pares de triângulos da mão esquerda contra o corpo em cada uma das poses 7 e 23. Com abertura de 5° no ombro esquerdo, nenhum contato nas regiões mapeadas das duas mãos em 33 poses e 96 interpolações locais. Sem alerta de orientação dos braços e dedos, alternância, emenda ou apoio nas 33 poses. Resíduo máximo estimado no apoio de 1,17 cm e margem projetada de 14,26 px em 512 px.
+- Manter como ensaio isolado. A prancha cobre frente, perfil e costas nas poses 0, 4, 7 e 12. Rever em movimento o retorno ao repouso, o contato com o piso, a roupa e a leitura das asas antes de decidir sobre qualquer integração. Não há novo clipe no jogo. Os alertas da P2-08E nas outras versões seguem abertos.
+- IgorLivre continua sem cadeia de pernas para essa transferência.
+
+## P2-08H · Apoio e frenagem do Jackky
+
+[Ensaio reproduzível](../../scripts/README.md#parada-do-jackky) em cópia da P2-08D. A corrida usa uma passada repetida com emenda local e fase de voo. Nas 33 poses, os cinco alertas da P2-08E caíram para zero e o maior resíduo estimado do antepé durante apoio caiu de 23,20 para 4,51 cm. O arquivo de origem da P2-08E permanece intacto.
+
+- Parada de 24 intervalos (0,9375 s), a partir da emenda do ciclo até a pose inicial da concordância. Ajuste das pernas por cinemática inversa. Avanço acumulado com sola abaixo de 1 cm inferior a 0,04 cm por lado. Diferença final entre solas de 0,13 cm. A medida não exclui movimento lateral ou recuo.
+- Sem alerta de pele, punhos e mangas ou contato nas regiões medidas entre mãos e corpo, barra e pernas ou barra e cauda nas poses animadas. Permanecem os 81 pares na referência da mão esquerda. A barra da corrida continua elevada quando o personagem para.
+- O caimento de repouso foi tratado na cópia P2-08I. Rever a fluidez durante a reprodução e outras fases de saída. Validar o repouso real na Unreal. Sem alteração no Atlas ou aceite visual.
+
+## P2-08I · Postura e caimento do Jackky
+
+[Central · Postura](../../scripts/README.md#postura-e-casaco-do-jackky). Somente teste interno. A referência usada para parar deixava a palma direita invertida. A nova cópia orienta os dois braços pelo plano de flexão da corrida, preserva a cadeia dos dedos e distribui 15° no braço direito. O menor determinante de deformação local do cotovelo direito passou de 0,375 para 0,479, acima do limite de 0,40. A barra abre com o movimento e desce ao parar.
+
+- 168 poses, incluindo extremos compartilhados, em repouso, corrida, caminhada e quatro transições. Sem alertas nas medidas de postura, punhos, mangas e contatos mapeados de mãos, pernas, barra e cauda. Nas oito emendas a diferença máxima de posição dos vértices foi inferior a 0,001 cm. Prévia Blender reaberta em lote e conferida em 11 quadros, incluindo ambos os retornos.
+- Controles de palma invertida, giro abrupto, desvio do punho e membro preso. A posição global do personagem não deve mudar a avaliação. O teste original da mão direita continua como controle de regressão.
+- A triagem geral de corrida sinalizou giros rápidos das mãos e orientação do polegar direito nas duas versões do Jovem Lobo. Rever os quadros no relatório Movimento, sem assumir inversão pela projeção. Gib V2 sem sinais adicionais.
+- A P2-08J trata o apoio da caminhada e os pontos médios da prévia. Pendentes o aceite visual e a conversão do tecido e da animação para a Unreal. O Atlas e os dois gestos continuam preservados.
+
+## P2-08J · Apoio e poses intermediárias
+
+- Jackky · [Central Postura](../../scripts/README.md#postura-e-casaco-do-jackky). A marcha usa cinemática inversa com apoios alternados, elevação do pé livre e abertura do painel esquerdo em função do avanço do joelho. O resíduo máximo estimado no ciclo regular caiu de 13,73 para 3,80 cm segundo o mesmo critério da P2-08E. A estimativa desconta a progressão longitudinal da caminhada no lugar.
+- A prévia foi verificada nas 168 poses e em 161 pontos médios lineares. Sem interseções nas superfícies medidas de mãos, corpo, barra, pernas e cauda. Na marcha, a maior distância da sola de apoio ao chão no meio do intervalo foi de 0,112 cm. A medição intermediária não cobre o intervalo contínuo nem a interpolação da Unreal.
+- Jovem Lobo · a Central Movimento mede o giro da mão em relação ao antebraço. Na amostragem de 33 poses do original, a mão direita atinge 1.013°/s na arena e 325°/s em relação ao antebraço. Na cópia com 257 poses, os picos são 1.142°/s e 603°/s. Picos em instantes e frequências diferentes não são diretamente comparáveis. A orientação da palma permaneceu positiva. Há sinais de projeção do polegar e giros rápidos para rever visualmente, sem inversão confirmada. Preservar o clipe atual.
+- Manter o ensaio do Jackky separado até o aceite visual e a validação na Unreal. A referência P2-08I permanece na pasta anterior para comparação.
 
 ## Evidências e limites
 

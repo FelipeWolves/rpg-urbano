@@ -1,21 +1,29 @@
 #requires -Version 7.3
 [CmdletBinding()]
 param(
-    [ValidateSet('Ajuda','Catalogo','Personagens','Paineis','Evidencias','Caminhos','Prevencao','Autoria','Midia','Visual','Entradas','Distribuicao','Backup','Geracoes','Avisos','Comparar','Auditar')][string]$Acao='Ajuda',
+    [ValidateSet('Ajuda','Catalogo','Personagens','Movimento','Transferir','Repouso','Postura','Reimportacao','Paineis','Evidencias','Caminhos','Prevencao','Autoria','Midia','Visual','Entradas','Distribuicao','Backup','Geracoes','Avisos','Comparar','Auditar')][string]$Acao='Ajuda',
     [ValidatePattern('^[\p{L}\d._ -]+$')][string]$Filtro,
     [ValidatePattern('^REG-IA-02-\d{8}-\d{6}-\d{3}$')][string]$Inventario,
     [ValidatePattern('^[0-9][a-z0-9._-]+$')][string]$Versao,
     [ValidatePattern('^[a-zA-Z0-9][a-zA-Z0-9_-]{0,59}\.txt$')][string]$Rascunho,
+    [ValidatePattern('^[a-f0-9]{24}$')][string]$Referencia,
+    [string]$Candidato,
     [switch]$Gravar
 )
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
+if(($Referencia -or $Candidato) -and $Acao -ne 'Reimportacao'){throw 'Use Reimportacao.'}
 if(($Rascunho -and $Acao -ne 'Prevencao') -or ($Filtro -and $Acao -ne 'Catalogo') -or ($Inventario -and $Acao -ne 'Comparar') -or
-    ($Versao -and $Acao -notin 'Auditar','Visual','Distribuicao') -or ($Gravar -and $Acao -notin 'Paineis','Comparar','Geracoes','Backup','Prevencao','Autoria','Midia','Visual','Entradas','Distribuicao')){throw 'Parâmetros incompatíveis. Consulte a ajuda.'}
+    ($Versao -and $Acao -notin 'Auditar','Visual','Distribuicao') -or ($Gravar -and $Acao -notin 'Reimportacao','Paineis','Comparar','Geracoes','Backup','Prevencao','Autoria','Midia','Visual','Entradas','Distribuicao')){throw 'Parâmetros incompatíveis. Consulte a ajuda.'}
 switch($Acao){
     'Ajuda' {
         'LOBO | PowerShell 7.3+ | scripts/README.md'
         'Catalogo [-Filtro palavra]  Lista arquivos sem executá-los.'
+        'Reimportacao               -Gravar antes ou -Referencia ID depois. Aceita -Candidato pasta.'
+        'Postura                    Postura, locomoção e casaco do Jackky.'
+        'Repouso                    Ensaio de apoio e parada do Jackky.'
+        'Transferir                 Ensaio local Gib V2 para Jovem Lobo, sem importar.'
+        'Movimento                  Mede continuidade e apoio nas corridas exportadas.'
         'Personagens                Examina poses já exportadas no Blender e gera pranchas.'
         'Paineis [-Gravar]           Confere ou sincroniza progresso, filas e relatórios.'
         'Evidencias                  Compara os insumos dos ensaios da P1 sem abrir o jogo.'
@@ -31,6 +39,33 @@ switch($Acao){
         'Avisos                      Verifica referências locais da interface.'
         'Comparar -Inventario ID [-Gravar]  Compara inventário existente com r18.'
         'Auditar -Versao V           Gera inventário e relatório local em build/regulatorio.'
+    }
+    'Reimportacao' {
+        $python='D:/Unreal Engine/UE_5.8/Engine/Binaries/ThirdParty/Python3/Win64/python.exe'
+        if(!(Test-Path -LiteralPath $python)){$python='python'}
+        if($Gravar -and !$Referencia -and !$Candidato){$opcoes=@('--gravar')}
+        elseif($Referencia -and !$Gravar){
+            $opcoes=@('--referencia',$Referencia)
+            if($Candidato){$opcoes+=@('--candidato',(Resolve-Path -LiteralPath $Candidato).Path)}
+        }else{throw 'Use -Gravar ou -Referencia ID.'}
+        & $python -B -X utf8 "$PSScriptRoot/unreal/reimportacao.py" @opcoes
+        exit $LASTEXITCODE
+    }
+    'Postura' {
+        & pwsh -NoProfile -File "$PSScriptRoot/unreal/Transferir.ps1" -Postura
+        exit $LASTEXITCODE
+    }
+    'Repouso' {
+        & pwsh -NoProfile -File "$PSScriptRoot/unreal/Transferir.ps1" -Repouso
+        exit $LASTEXITCODE
+    }
+    'Transferir' {
+        & pwsh -NoProfile -File "$PSScriptRoot/unreal/Transferir.ps1"
+        exit $LASTEXITCODE
+    }
+    'Movimento' {
+        & pwsh -NoProfile -File "$PSScriptRoot/unreal/Movimento.ps1"
+        exit $LASTEXITCODE
     }
     'Personagens' {
         & pwsh -NoProfile -File "$PSScriptRoot/unreal/Triagem-Personagens.ps1"

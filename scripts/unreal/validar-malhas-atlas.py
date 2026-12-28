@@ -8,7 +8,7 @@ def mat(p):
     t,q,s=p
     return np.array(Matrix.LocRotScale(Vector(t),Quaternion((q[3],*q[:3])),Vector(s)))
 root=Path(__file__).resolve().parents[2]/'build/qa-p1'
-def audit(tag):
+def audit(tag,clouds=None):
     d=json.loads((root/(tag+'.json')).read_text())
     v=np.array(d['verts']);tri=np.array(d['tris'])
     n=len(d['weights'])
@@ -164,7 +164,7 @@ def audit(tag):
             digits=[ids[finger+'_01_r'] for finger in ('thumb','index','middle','ring','pinky')]
         for i,frame in enumerate(frames):
             m=np.array(list(map(mat,frame)))@inv
-            x=deform(m)
+            x=deform(m) if clouds is None else clouds[clip][i]
             if not np.isfinite(x).all():raise ValueError('Coordenadas inválidas '+clip)
             delta=lengths(x)-rest
             edge=edges[delta.argmax()]
@@ -213,9 +213,62 @@ def audit(tag):
                                    max_cuff_contacts=int(c.max()))
             report[clip]['wrists']=summary
         print('QA',clip,round(peak,2),len(findings),findings[:1])
-def audit_young_wolf():
+def sheet(data, frames, chosen, path, clouds=None):
+    import bpy
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    scene = bpy.context.scene
+    n = len(data["weights"])
+    verts = np.array(data["verts"])
+    lut = {tuple(x): i for i,x in enumerate(verts[:n])}
+    tri = np.array(list(range(n))+[lut[tuple(x)] for x in verts[n:]])[np.array(data["tris"])]
+    verts = np.column_stack((verts[:n],np.ones(n)))
+    names = data["names"]
+    weights = np.zeros((n,len(names)))
+    for i,row in enumerate(data["weights"]):
+        for k,w in row.items():
+            weights[i,names.index(k)] = w
+    inv = np.linalg.inv(np.array(list(map(mat,data["ref"]))))
+    size = 0.
+    objects = []
+    for i in chosen:
+        if clouds is not None:
+            xyz = clouds[i]
+        else:
+            bones = np.array(list(map(mat,frames[i])))
+            m = weights @ (bones@inv)[:,:3].reshape(len(names),12)
+            xyz = np.einsum("nij,nj->ni",m.reshape(-1,3,4),verts)
+        size = max(size,float(np.ptp(xyz,axis=0).max()))
+        geo = bpy.data.meshes.new("LOD0")
+        geo.from_pydata((xyz-(xyz.min(0)+xyz.max(0))/2).tolist(),[],tri.tolist())
+        objects.append(geo)
+    for col,geo in enumerate(objects):
+        for row,angle in enumerate((np.pi,np.pi/2,0)):
+            obj = bpy.data.objects.new("pose",geo)
+            scene.collection.objects.link(obj)
+            obj.location = ((col-(len(chosen)-1)/2)*size,0,(1-row)*size)
+            obj.rotation_euler.z = angle
+    camera = bpy.data.cameras.new("Leitura")
+    camera.type="ORTHO"
+    camera.ortho_scale=size*max(len(chosen),3)*1.04
+    scene.camera=bpy.data.objects.new("Leitura",camera)
+    scene.collection.objects.link(scene.camera)
+    scene.camera.location=(0,-size*3,0)
+    camera.clip_end=size*6
+    scene.camera.rotation_euler.x=np.pi/2
+    scene.render.engine="BLENDER_WORKBENCH"
+    scene.display.shading.show_cavity=True
+    scene.display.shading.color_type="SINGLE"
+    scene.render.resolution_x=240*len(chosen)
+    scene.render.resolution_y=720
+    scene.render.resolution_percentage=100
+    scene.render.filepath=str(path)
+    bpy.ops.render.render(write_still=True)
+
+
+def audit_young_wolf(data=None,clip="AN_LoboJovem_Run"):
     """Simula o pivô da vitrine e o pior enquadramento ao girar o LOD0."""
-    data=json.loads((root/'LoboJovem.json').read_text())
+    if data is None:
+        data=json.loads((root/'LoboJovem.json').read_text())
     names=data['names']
     pelvis=names.index('pelvis')
     bind=np.array(list(map(mat,data['ref'])))
@@ -245,7 +298,7 @@ def audit_young_wolf():
         return float(np.max([horizontal,*vertical])/tangent)
     peak=projected(v[:,:3])
     drift=0.
-    frames=data['clips']['AN_LoboJovem_Run'][1]
+    frames=data['clips'][clip][1]
     for frame in frames:
         bones=np.array(list(map(mat,frame)))
         transforms=weights@((bones@inv)[:,:3].reshape(len(names),12))
@@ -254,7 +307,7 @@ def audit_young_wolf():
         drift=max(drift,float(np.linalg.norm(offset)))
         xyz[:,:2]-=offset
         peak=max(peak,projected(xyz))
-    report['AN_LoboJovem_Run']=dict(frames=len(frames),peak=drift,
+    report[clip]=dict(frames=len(frames),peak=drift,
         margin_px=(1-peak)*256,warnings=['Risco de corte no Atlas'] if peak>=1 else [])
 
 report={}

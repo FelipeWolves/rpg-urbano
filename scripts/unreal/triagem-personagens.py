@@ -32,54 +32,6 @@ if any(p.stat().st_mtime>(p2/"rigs.json").stat().st_mtime for p in assets):
     raise RuntimeError("Renovar Mapear-Rigs.ps1")
 
 
-def sheet(data, frames, chosen, path):
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    scene = bpy.context.scene
-    n = len(data["weights"])
-    verts = np.array(data["verts"])
-    lut = {tuple(x): i for i,x in enumerate(verts[:n])}
-    tri = np.array(list(range(n))+[lut[tuple(x)] for x in verts[n:]])[np.array(data["tris"])]
-    verts = np.column_stack((verts[:n],np.ones(n)))
-    names = data["names"]
-    weights = np.zeros((n,len(names)))
-    for i,row in enumerate(data["weights"]):
-        for k,w in row.items():
-            weights[i,names.index(k)] = w
-    inv = np.linalg.inv(np.array(list(map(skin.mat,data["ref"]))))
-    size = 0.
-    objects = []
-    for i in chosen:
-        bones = np.array(list(map(skin.mat,frames[i])))
-        m = weights @ (bones@inv)[:,:3].reshape(len(names),12)
-        xyz = np.einsum("nij,nj->ni",m.reshape(-1,3,4),verts)
-        size = max(size,float(np.ptp(xyz,axis=0).max()))
-        geo = bpy.data.meshes.new("LOD0")
-        geo.from_pydata((xyz-(xyz.min(0)+xyz.max(0))/2).tolist(),[],tri.tolist())
-        objects.append(geo)
-    for col,geo in enumerate(objects):
-        for row,angle in enumerate((np.pi,np.pi/2,0)):
-            obj = bpy.data.objects.new("pose",geo)
-            scene.collection.objects.link(obj)
-            obj.location = ((col-(len(chosen)-1)/2)*size,0,(1-row)*size)
-            obj.rotation_euler.z = angle
-    camera = bpy.data.cameras.new("Leitura")
-    camera.type="ORTHO"
-    camera.ortho_scale=size*max(len(chosen),3)*1.04
-    scene.camera=bpy.data.objects.new("Leitura",camera)
-    scene.collection.objects.link(scene.camera)
-    scene.camera.location=(0,-size*3,0)
-    camera.clip_end=size*6
-    scene.camera.rotation_euler.x=np.pi/2
-    scene.render.engine="BLENDER_WORKBENCH"
-    scene.display.shading.show_cavity=True
-    scene.display.shading.color_type="SINGLE"
-    scene.render.resolution_x=240*len(chosen)
-    scene.render.resolution_y=720
-    scene.render.resolution_percentage=100
-    scene.render.filepath=str(path)
-    bpy.ops.render.render(write_still=True)
-
-
 self_test()
 contatos_malha.self_test()
 summary = {}
@@ -154,7 +106,7 @@ for key,rig in catalog["rigs"].items():
             for side,metrics in info.get("anatomy",{}).items():
                 for kind,indices in metrics["issues"].items():
                     lines.append(f"  - {side} · {kind} · {indices}")
-            sheet(data,frames,chosen,out/(clip+".png"))
+            skin.sheet(data,frames,chosen,out/(clip+".png"))
     lines.append("")
 (out/"relatorio.json").write_text(json.dumps(summary,indent=2,ensure_ascii=False,allow_nan=False),encoding="utf8")
 (out/"relatorio.md").write_text("\n".join(lines),encoding="utf8")

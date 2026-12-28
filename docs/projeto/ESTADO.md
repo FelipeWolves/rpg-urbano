@@ -5,6 +5,8 @@
 > [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **P2-08 · Movimentos compartilhados e personagens (Em curso)**.
 <!-- /LOBO:resumo -->
 
+**P2-08E a J** · Triagem de movimento, proteção de reimportação e transferência entre esqueletos disponíveis na Central. [Jackky no Blender](PRIORIDADE-2.md#p2-08j--apoio-e-poses-intermediárias) passou na conferência local de 168 poses e 161 pontos médios. Aceite visual e integração na Unreal pendentes. Os 106 arquivos de Characters permanecem iguais à referência.
+
 ## Revisão local de 21/12/2026
 
 - **Prévia do editor** até `cee2a4f`. Clássico pelo Lab-Exp, quatro ajustes de personagens e vento nas três alas integrados. Escopo de cada aceite no [fechamento da P1](PRIORIDADE-1.md#fechamento-da-implementação).

@@ -179,21 +179,21 @@
       "id": "P2-06",
       "bloco": "LAB-PVE / WAVE",
       "entrega": "Ondas, resultados e recompensas",
-      "estado": "Planejado",
+      "estado": "Em validação",
       "esforco": "Médio",
       "dependencia": "Laboratórios 01–06 existentes. Usar dados de teste até definir recompensas finais.",
-      "aceite": "Conferir transições, contadores, 12 ações do chefe, resultado, recibo sem duplicação e retorno ao Terminal.",
-      "evidencia": "—"
+      "aceite": "Conferir transições, contadores, 12 ações aceitas no encontro de pontuação, resultado, recibo sem duplicação e retorno ao Terminal.",
+      "evidencia": "[Automação](#p2-06a--laboratórios)"
     },
     {
       "id": "P2-07",
       "bloco": "SEQ / PAR",
       "entrega": "Equipes e frentes",
-      "estado": "Planejado",
+      "estado": "Em validação",
       "esforco": "Grande",
-      "dependencia": "Reusar Ritual, equipes e três frentes locais já testadas. Fazer SEQ antes de PAR.",
+      "dependencia": "Conferir a troca de equipe e os pulsos das três frentes no Monotrilho.",
       "aceite": "Identificar equipe ativa, troca, frente escolhida, PV global, efeito local ou global e resultado. Preservar os contadores.",
-      "evidencia": "—"
+      "evidencia": "[SEQ](#p2-07b--equipes-sequenciais) · [PAR](#p2-07c--três-frentes)"
     },
     {
       "id": "P2-08",

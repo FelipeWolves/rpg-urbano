@@ -646,8 +646,39 @@ void AProbeArenaHUD::BeginPlay()
             }
         }
     }
+#if WITH_EDITOR
+    if(!startInHub && FParse::Param(FCommandLine::Get(),TEXT("FrontsQA"))){
+        HubPanelRoute=rpg::presentation::HubRoute::Terminal;
+        TerminalNav.embark(rpg::presentation::TerminalRoute::Monorail);
+        TerminalNav.advance_lab_page();
+        TerminalNav.advance_lab_page();
+        SharedGlobalSpecial=FParse::Param(FCommandLine::Get(),TEXT("GlobalPulseQA"));
+        SharedLabs[SharedGlobalSpecial?1:0]=std::make_unique<rpg::presentation::SharedVisualSession>(
+            rpg::presentation::shared_lab_definition(SharedGlobalSpecial));
+        SharedActive=true;
+    }
+    if(!startInHub && FParse::Param(FCommandLine::Get(),TEXT("SequenceQA"))){
+        HubPanelRoute=rpg::presentation::HubRoute::Terminal;
+        TerminalNav.embark(rpg::presentation::TerminalRoute::Monorail);
+        TerminalNav.advance_lab_page();
+        SequencePhased=!FParse::Param(FCommandLine::Get(),TEXT("FixedKitQA"));
+        SequenceLabs[SequencePhased?1:0]=std::make_unique<rpg::presentation::SequentialVisualSession>(
+            rpg::presentation::sequential_lab_definition(SequencePhased));
+        SequenceActive=true;
+    }
+#endif
     if(!WavesActive && !InspectionMode && !startInHub && FParse::Param(FCommandLine::Get(),TEXT("KouryshuuQA"))){
         SelectedPveLab=rpg::presentation::PveLabKind::Score;
+#if WITH_EDITOR
+        if(FParse::Param(FCommandLine::Get(),TEXT("PveResultQA"))){
+            HubPanelRoute=rpg::presentation::HubRoute::Terminal;
+            TerminalNav.embark(rpg::presentation::TerminalRoute::Monorail);
+            TerminalNav.advance_lab_page();
+            if(FParse::Param(FCommandLine::Get(),TEXT("SurvivalQA"))){
+                SelectedPveLab=rpg::presentation::PveLabKind::Survival;
+            }
+        }
+#endif
         auto& session=PveLabs[static_cast<std::size_t>(SelectedPveLab)];
         session=std::make_unique<rpg::presentation::PveVisualSession>(rpg::presentation::pve_lab_definition(SelectedPveLab));
         PveActive=true;
@@ -925,6 +956,9 @@ void AProbeArenaHUD::RefreshArenaActors()
 #if WITH_EDITOR
     ClassicTestHeights.Reset();
 #endif
+    // The viewport can still be uninitialized on direct arena startup.
+    // Use a safe spacing for the three single-member fronts in either orientation.
+    const bool compactFronts=SharedActive && numAllies==3;
     int32 allySlot=0,enemySlot=0;
     for(const auto& placement:placements){
         const bool ally=placement.side==rpg::Team::A;
@@ -934,7 +968,7 @@ void AProbeArenaHUD::RefreshArenaActors()
         });
         const FTransform* anchor=slots.Find(fighter!=snapshot.fighters.end() && fighter->definition.is_boss?
             FName(TEXT("Boss_01")):slot);
-        FVector position(placement.x,placement.y,placement.z);
+        FVector position(compactFronts && ally?placement.x*.69f:placement.x,placement.y,placement.z);
         FRotator facing(0,placement.facing_yaw,0);
         const bool large=classicView && fighter!=snapshot.fighters.end() && fighter->definition.is_boss;
         const auto* training=classicView && ClassicLab && !large?ClassicTrainingModel(placement.fighter_id):nullptr;
@@ -1608,6 +1642,33 @@ void AProbeArenaHUD::DrawHUD()
     }
     if(Flow.in_hub()){CombatCueTime=-1;}
     if(!InspectionMode && !LoboAttack.IsActive() && ActiveFinished()){Flow.finish();}
+#if WITH_EDITOR
+    bool inspectResult=false;
+    if(FParse::Param(FCommandLine::Get(),TEXT("PveResultQA")) && PveActive && ActiveFinished()){
+        static int32 resultFrame=0;
+        ++resultFrame;
+        inspectResult=resultFrame==2 || resultFrame==10;
+        if(resultFrame==5){
+            FScreenshotRequest::RequestScreenshot(FPaths::Combine(FPaths::ProjectSavedDir(),TEXT("resultado.png")),true,false);
+        }
+        if(resultFrame==6 || resultFrame==14){
+            const auto receipt=ActivePve()->receipt();
+            const bool visible=receipt && PopupLines.Contains(Label("Recibo: "+receipt->attempt_id));
+            UE_LOG(LogTemp,Display,TEXT("PVE_RESULT visible=%d receipts=%d"),visible?1:0,int32(ActivePve()->receipt_count()));
+            if(!visible || ActivePve()->receipt_count()!=1){FPlatformMisc::RequestExitWithStatus(false,1);return;}
+            PopupLines.Empty();
+        }
+        if(resultFrame==18){
+            ReturnToHub();
+            const bool ok=Flow.screen()==rpg::presentation::UiScreen::Location &&
+                HubPanelRoute==rpg::presentation::HubRoute::Terminal && TerminalNav.labs_open() && TerminalNav.lab_page()==1;
+            UE_LOG(LogTemp,Display,TEXT("PVE_RETURN terminal=%d"),ok?1:0);
+            FPlatformMisc::RequestExitWithStatus(false,ok?0:1);return;
+        }
+    }
+#else
+    constexpr bool inspectResult=false;
+#endif
     UpdateKouryshuuMusic();
     if(BossGalleryWidget){
         if(AuthoringPanel!=EAuthoringPanel::Dragon && PlayerOwner->WasInputKeyJustPressed(EKeys::Escape)){CloseBossGallery();return;}
@@ -2053,7 +2114,72 @@ void AProbeArenaHUD::DrawHUD()
         FPlatformMisc::RequestExit(false);
     }
     const bool castAttackQA=CastBattleQAActive && FParse::Param(FCommandLine::Get(),TEXT("CastAttackQA"));
-    const bool kouryshuuAudioQA=IsKouryshuuScore() && FParse::Param(FCommandLine::Get(),TEXT("KouryshuuAudioQA"));
+    const bool kouryshuuAudioQA=(IsKouryshuuScore() && FParse::Param(FCommandLine::Get(),TEXT("KouryshuuAudioQA"))) ||
+        (PveActive && FParse::Param(FCommandLine::Get(),TEXT("PveResultQA")));
+    if(SharedActive && FParse::Param(FCommandLine::Get(),TEXT("FrontsQA"))){
+        static int32 frames=0,priorBoss=-1;
+        const auto par=ActiveShared()->hud();
+        const int32 step=par.finished?-2:int32(par.boss_actions);
+        if(step!=priorBoss){
+            priorBoss=step;frames=0;
+            UE_LOG(LogTemp,Display,TEXT("PAR_CHECK boss=%d pulses=%d global=%d next=%s local=%s total=%d hp=%d fronts=%d,%d,%d won=%d"),
+                int32(par.boss_actions),int32(par.global_pulses),int32(par.last_boss_global),
+                *Label(par.next_local_front.value_or("-")),*Label(par.last_local_front.value_or("-")),
+                int32(par.global_actions),int32(par.boss_health),int32(par.fronts[0].allied_actions),
+                int32(par.fronts[1].allied_actions),int32(par.fronts[2].allied_actions),int32(par.objective_met));
+        }
+        ++frames;
+        if(frames==2 && step>=0 && step<=2){
+            FScreenshotRequest::RequestScreenshot(FPaths::Combine(FPaths::ProjectSavedDir(),FString::Printf(TEXT("par-%d.png"),step)),true,false);
+        }
+        if(par.finished && frames==3){inspectResult=true;}
+        if(par.finished && frames==6){
+            FScreenshotRequest::RequestScreenshot(FPaths::Combine(FPaths::ProjectSavedDir(),TEXT("final.png")),true,false);
+        }
+        if(par.finished && frames==10){
+            const bool result=!PopupLines.IsEmpty();
+            ReturnToHub();
+            const bool ok=result && Flow.screen()==rpg::presentation::UiScreen::Location &&
+                TerminalNav.labs_open() && TerminalNav.lab_page()==2;
+            UE_LOG(LogTemp,Display,TEXT("PAR_RETURN ok=%d"),ok?1:0);
+            FPlatformMisc::RequestExitWithStatus(false,ok?0:1);return;
+        }
+        if(manual && frames>3){
+            const auto result=SubmitActiveSlot(view.revision,1,par.boss_id);
+            if(!result.accepted()){FPlatformMisc::RequestExitWithStatus(false,1);return;}
+            ShowActionFeedback(result);NextAutomatic=now+.25;return;
+        }
+    }
+    if(SequenceActive && FParse::Param(FCommandLine::Get(),TEXT("SequenceQA"))){
+        static int32 frames=0,previous=-1;
+        const auto seq=ActiveSequence()->hud();
+        const int32 step=seq.finished?4:static_cast<int32>(seq.squad_number);
+        if(step!=previous){previous=step;frames=0;}
+        ++frames;
+        if(frames==3){
+            UE_LOG(LogTemp,Display,TEXT("SEQ_CHECK step=%d local=%llu total=%llu hp=%lld"),step,
+                static_cast<unsigned long long>(seq.local_actions),static_cast<unsigned long long>(seq.global_actions),
+                static_cast<long long>(seq.boss_health));
+            FScreenshotRequest::RequestScreenshot(FPaths::Combine(FPaths::ProjectSavedDir(),FString::Printf(TEXT("seq-%d.png"),step)),true,false);
+        }
+        if(seq.finished && frames==6){inspectResult=true;}
+        if(seq.finished && frames==9){
+            FScreenshotRequest::RequestScreenshot(FPaths::Combine(FPaths::ProjectSavedDir(),TEXT("final.png")),true,false);
+        }
+        if(seq.finished && frames==13){
+            const bool result=!PopupLines.IsEmpty();
+            ReturnToHub();
+            const bool ok=result && Flow.screen()==rpg::presentation::UiScreen::Location &&
+                TerminalNav.labs_open() && TerminalNav.lab_page()==1;
+            UE_LOG(LogTemp,Display,TEXT("SEQ_RETURN ok=%d"),ok?1:0);
+            FPlatformMisc::RequestExitWithStatus(false,ok?0:1);return;
+        }
+        if(manual && frames>6){
+            const auto result=SubmitActiveSlot(view.revision,1,seq.boss_id);
+            if(!result.accepted()){FPlatformMisc::RequestExitWithStatus(false,1);return;}
+            ShowActionFeedback(result);NextAutomatic=now+.5;return;
+        }
+    }
     if(manual && (castAttackQA || kouryshuuAudioQA || (!HasActionFeedback && FParse::Param(FCommandLine::Get(),TEXT("LoboAttackQA"))))){
         const auto targets=ActiveTargets(view,1);
         if(!targets.empty()){
@@ -2146,7 +2272,7 @@ void AProbeArenaHUD::DrawHUD()
     };
     const auto pveHud=PveActive?std::optional<rpg::presentation::PveHud>{rpg::presentation::pve_hud(ActivePve()->observation())}:std::nullopt;
     const auto sharedHud=SharedActive?std::optional<rpg::presentation::SharedHud>{ActiveShared()->hud()}:std::nullopt;
-    const FString sceneTitle=BallStoryBattleActive?FString(TEXT("A Bola Perdida · 1-2")):SharedActive?FString(TEXT("3 FRENTES LOCAIS / HP unico")):SequenceActive?FString(TEXT("EQUIPES SEQUENCIAIS / 3 times")):WavesActive?(DraftTitle.IsEmpty()?FString(TEXT("ONDAS LOCAIS / Felipe")):DraftTitle):PveActive?Label(pveHud->mode_label)+TEXT(" / Felipe e ecos"):classic?FString(TEXT("RPG URBANO / Classic lateral arena")):FString(TEXT("Arena · Modo Padrão"));
+    const FString sceneTitle=BallStoryBattleActive?FString(TEXT("A Bola Perdida · 1-2")):SharedActive?FString(TEXT("Três frentes · chefe compartilhado")):SequenceActive?FString(TEXT("Equipes sequenciais")):WavesActive?(DraftTitle.IsEmpty()?FString(TEXT("ONDAS LOCAIS / Felipe")):DraftTitle):PveActive?Label(pveHud->mode_label)+TEXT(" / Felipe e ecos"):classic?FString(TEXT("RPG URBANO / Classic lateral arena")):FString(TEXT("Arena · Modo Padrão"));
     const double cueAge=now-CombatCueTime;
     const bool showCue=CombatCueTime>=0 && cueAge>=0 && cueAge<0.72;
     const bool headerCue=showCue && !classicView && !CombatCueActor.empty();
@@ -2157,7 +2283,7 @@ void AProbeArenaHUD::DrawHUD()
         const float reserved=classicHeader?310.f:narrowHeader?(classicRules && !InspectionMode?162.f:40.f):350.f;
         fittedText(classicRules && !InspectionMode?FString(TEXT("Modo Clássico")):sceneTitle,FColor::White,20,headerOffset+15.f,Canvas->SizeX-reserved,1.f);
     }
-    if(!BallStoryBattleActive && (!classicRules || InspectionMode)){fittedText(FString::Printf(TEXT("Vez de %s · Rodada %llu · Turno %llu · Ações %llu"),*actor,
+    if(!SequenceActive && !SharedActive && !BallStoryBattleActive && (!classicRules || InspectionMode)){fittedText(FString::Printf(TEXT("Vez de %s · Rodada %llu · Turno %llu · Ações %llu"),*actor,
         static_cast<unsigned long long>(view.combat.battle.round),static_cast<unsigned long long>(view.combat.battle.turn_id),static_cast<unsigned long long>(view.combat.battle.accepted_actions)),FColor::White,20,headerOffset+38.f,Canvas->SizeX-(IsKouryshuuScore()?130.f:40.f),0.88f);}
     if(!headerCue && !BallStoryBattleActive && !narrowHeader && (!classicRules || InspectionMode)){DrawText(classicRules?TEXT("Rules: Classic / Attack + Defense"):TEXT("Equipe · Habilidades"),FColor::Cyan,Canvas->SizeX-320.f,headerOffset+15.f);}
     if(PveActive){
@@ -2185,20 +2311,45 @@ void AProbeArenaHUD::DrawHUD()
         DrawText(Label(hud.status),hud.finished?FColor::Yellow:FColor::White,20,headerOffset+102.f,nullptr,0.8f);
         if(hud.previous_wave){DrawText(TEXT("Transicao de ")+Label(*hud.previous_wave)+TEXT(" — detalhes abaixo"),FColor::Orange,20,headerOffset+122.f,nullptr,0.7f);}
     }
-        if(SequenceActive){
-        const auto hud=ActiveSequence()->hud();
-        DrawText(FString::Printf(TEXT("Equipe %llu/%llu — %s"),static_cast<unsigned long long>(hud.squad_number),static_cast<unsigned long long>(hud.squad_count),*Label(hud.squad_id)),FColor::Cyan,20,headerOffset+62.f,nullptr,0.85f);
-        DrawText(FString::Printf(TEXT("Chefe PV %lld/%lld | Janela %llu/%llu acoes"),static_cast<long long>(hud.boss_health),static_cast<long long>(hud.boss_max_health),static_cast<unsigned long long>(hud.local_actions),static_cast<unsigned long long>(hud.local_goal.value_or(0))),FColor::White,20,headerOffset+82.f,nullptr,0.7f);
-        DrawText(FString::Printf(TEXT("Globais %llu/%llu | Fase %s"),static_cast<unsigned long long>(hud.global_actions),static_cast<unsigned long long>(hud.global_goal.value_or(0)),*Label(hud.boss_phase)),FColor::White,20,headerOffset+102.f,nullptr,0.7f);
-        DrawText(Label(hud.status),hud.finished?FColor::Yellow:FColor::Orange,20,headerOffset+122.f,nullptr,0.75f);
+        if(SequenceActive && PopupLines.IsEmpty()){
+            const auto hud=ActiveSequence()->hud();
+            const auto ally=std::ranges::find_if(fighters,[](const auto& f){return f.definition.team==rpg::Team::A;});
+            const FString member=ally==fighters.end()?Label(hud.squad_id):BattleFighterName(ally->definition.id);
+            const auto counter=[&](uint64 used,const std::optional<std::uint64_t>& limit){
+                return Label(std::to_string(used)+(limit?"/"+std::to_string(*limit):""));
+            };
+            const float w=FMath::Min(340.f,Canvas->SizeX-32.f),y=headerOffset+38.f;
+            DrawRect(FLinearColor(.015f,.035f,.07f,Preferences.high_contrast?.96f:.74f),12,y,w,88);
+            DrawRect(FLinearColor(.12f,.84f,.85f),12,y,3,88);
+            fittedText(FString::Printf(TEXT("Equipe %d/%d  ·  %s"),int32(hud.squad_number),int32(hud.squad_count),*member),
+                FColor::Cyan,22,y+3,w-18,.86f);
+            fittedText(TEXT("Ações da equipe ")+counter(hud.local_actions,hud.local_goal)+TEXT("  ·  Total ")+
+                counter(hud.global_actions,hud.global_goal),FColor::White,22,y+25,w-18,.75f);
+            fittedText(TEXT("PV do chefe ")+counter(hud.boss_health,hud.boss_max_health)+
+                (SequencePhased?TEXT("  ·  ")+Label(hud.boss_phase):FString()),FColor::White,22,y+45,w-18,.72f);
+            const FString state=hud.finished?Label(hud.status):
+                hud.previous_squad && hud.local_actions==0?FString::Printf(TEXT("Troca da equipe %d para %d  ·  PV mantidos"),int32(hud.squad_number)-1,int32(hud.squad_number)):
+                TEXT("Vez de ")+actor+(hud.next_squad?FString::Printf(TEXT("  ·  Próxima equipe %d"),int32(hud.squad_number)+1):FString(TEXT("  ·  Última equipe")));
+            fittedText(state,FColor::Yellow,22,y+65,w-18,.72f);
     }
-        if(SharedActive){
+    if(sharedHud && PopupLines.IsEmpty()){
         const auto& hud=*sharedHud;
-        DrawText(FString::Printf(TEXT("Chefe PV %lld/%lld"),static_cast<long long>(hud.boss_health),static_cast<long long>(hud.boss_max_health)),FColor::Cyan,20,headerOffset+62.f,nullptr,0.85f);
-        DrawText(FString::Printf(TEXT("Acoes globais %llu/%llu | Chefe %llu"),static_cast<unsigned long long>(hud.global_actions),static_cast<unsigned long long>(hud.global_goal.value_or(0)),static_cast<unsigned long long>(hud.boss_actions)),FColor::White,20,headerOffset+82.f,nullptr,0.7f);
-        DrawText(TEXT("Frente atuando: ")+Label(hud.actor_front.value_or("Chefe")),FColor::White,20,headerOffset+102.f,nullptr,0.7f);
-        DrawText(TEXT("Proximo ataque local: ")+Label(hud.next_local_front.value_or("nenhuma")),FColor::Orange,20,headerOffset+122.f,nullptr,0.7f);
-        DrawText(Label(hud.status),hud.finished?FColor::Yellow:FColor::White,20,headerOffset+142.f,nullptr,0.75f);
+        const float w=FMath::Min(355.f,Canvas->SizeX-32.f),y=headerOffset+38.f;
+        DrawRect(FLinearColor(.015f,.035f,.07f,Preferences.high_contrast?.96f:.78f),12,y,w,88);
+        DrawRect(FLinearColor(.12f,.84f,.85f),12,y,3,88);
+        const FString turn=hud.finished?Label(hud.status):TEXT("Vez de ")+actor+
+            (hud.actor_front?TEXT("  ·  ")+Label(*hud.actor_front):FString());
+        fittedText(turn,FColor::Cyan,22,y+3,w-18,.84f);
+        fittedText(FString::Printf(TEXT("PV únicos %lld/%lld  ·  Ações %llu"),
+            static_cast<long long>(hud.boss_health),static_cast<long long>(hud.boss_max_health),
+            static_cast<unsigned long long>(hud.global_actions))+
+            (hud.global_goal?TEXT("/")+Label(std::to_string(*hud.global_goal)):FString()),FColor::White,22,y+25,w-18,.72f);
+        const FString last=hud.last_boss_global?FString(TEXT("Pulso global · todas as frentes vivas")):
+            hud.last_local_front?TEXT("Pulso local · ")+Label(*hud.last_local_front):
+            FString(SharedGlobalSpecial?TEXT("Especial global habilitado"):TEXT("Pulsos locais alternados"));
+        fittedText(last,hud.last_boss_global?FColor::Yellow:FColor::Orange,22,y+45,w-18,.73f);
+        fittedText((hud.finished?FString(TEXT("Encerrado")):TEXT("Próximo local: ")+Label(hud.next_local_front.value_or("-")))+
+            TEXT("  ·  Ações do chefe: ")+Label(std::to_string(hud.boss_actions)),FColor::White,22,y+65,w-18,.71f);
     }
     if(bossPanel){
         const float width=FMath::Min(600.f,Canvas->SizeX-24.f);
@@ -2754,7 +2905,7 @@ void AProbeArenaHUD::DrawHUD()
         Pointer.cancel_until_release();
         return;
     }
-    if(HubEnabled && PopupLines.IsEmpty() && button(classicRules?Canvas->SizeX-150.f:20.f,classicRules?12.f:bottom-52,130,48.f,running?TEXT("Pausar / Voltar"):PubQaBattle?TEXT("Voltar ao Pub"):StoryQaBattle?TEXT("Voltar à trilha"):BallStoryBattleActive?TEXT("Voltar ao mapa"):ClassicLab?TEXT("Voltar ao Lab-Exp"):TerminalNav.labs_open()?TEXT("Voltar ao Terminal"):TEXT("Voltar ao hub"),true)){if(running){HandleBack();}else{Flow.finish();ReturnToHub();}return;}
+    if(HubEnabled && PopupLines.IsEmpty() && button(classicRules?Canvas->SizeX-150.f:20.f,classicRules?12.f:bottom-52,130,48.f,running?TEXT("Pausar / Voltar"):PubQaBattle?TEXT("Voltar ao Pub"):StoryQaBattle?TEXT("Voltar à trilha"):BallStoryBattleActive?TEXT("Voltar ao mapa"):ClassicLab?TEXT("Voltar ao Lab-Exp"):BossGalleryBattle?TEXT("Voltar à vitrine"):TerminalNav.labs_open()?TEXT("Voltar ao Terminal"):TEXT("Voltar ao hub"),true)){if(running){HandleBack();}else{Flow.finish();ReturnToHub();}return;}
     if(IsKouryshuuScore() && running && PopupLines.IsEmpty() &&
        (PlayerOwner->WasInputKeyJustPressed(EKeys::F8) || button(Canvas->SizeX-100.f,48.f,80.f,48.f,TEXT("Áudio"),true))){
         CombatAudioOptions=true;
@@ -2779,14 +2930,30 @@ void AProbeArenaHUD::DrawHUD()
         else{lines.push_back("Nenhuma tentativa de acao registrada nesta sessao de tela.");}
         OpenInfo(TEXT("Mensagem / ultima acao"),lines);return;
     }
-    if((PveActive || WavesActive || SequenceActive || SharedActive || TutorialActive) && PopupLines.IsEmpty() && button(160,bottom-52,FMath::Max(48.f,FMath::Min(210.f,Canvas->SizeX-180.f)),48,running?TEXT("Detalhes do encontro"):TEXT("Resultado do encontro"),true)){
+    if((PveActive || WavesActive || SequenceActive || SharedActive || TutorialActive) && PopupLines.IsEmpty() && (inspectResult || button(160,bottom-52,FMath::Max(48.f,FMath::Min(210.f,Canvas->SizeX-180.f)),48,running?TEXT("Detalhes do encontro"):TEXT("Resultado do encontro"),true))){
         std::vector<std::string> lines;
-        if(SharedActive){const auto hud=ActiveShared()->hud();lines={hud.status,"Chefe unico: "+hud.boss_id+" | PV "+std::to_string(hud.boss_health)+"/"+std::to_string(hud.boss_max_health),"Acoes globais: "+std::to_string(hud.global_actions),"Acoes do chefe: "+std::to_string(hud.boss_actions),"Proximo ataque local: "+hud.next_local_front.value_or("nenhuma"),"Ultimo ataque local: "+hud.last_local_front.value_or("nenhum")};
-            for(std::size_t i=0;i<hud.fronts.size();++i){const auto& front=hud.fronts[i];lines.push_back("F"+std::to_string(i+1)+" = "+front.id+(front.active?" | ativa":" | sem sobreviventes")+" | acoes aliadas "+std::to_string(front.allied_actions));}
-            lines.push_back(SharedGlobalSpecial?"Especial global declarado; nao avanca a rotacao dos ataques locais.":"Ataques comuns alternam entre frentes vivas.");
-            lines.push_back("Sem limite local novo por frente; HP/AP/recargas do chefe sao globais. Simulacao local, sem servidor.");
-        }else if(SequenceActive){const auto hud=ActiveSequence()->hud();lines={hud.status,"Equipe "+std::to_string(hud.squad_number)+"/"+std::to_string(hud.squad_count)+": "+hud.squad_id,"Chefe: "+hud.boss_id+" | PV "+std::to_string(hud.boss_health)+"/"+std::to_string(hud.boss_max_health),"Fase: "+hud.boss_phase,"Acoes globais: "+std::to_string(hud.global_actions),"Acoes da janela local (ambos os lados): "+std::to_string(hud.local_actions),"HP do chefe continuo; politica de estados/recargas V2 do coordenador."};
-            if(hud.next_squad){lines.push_back("Proxima equipe: "+*hud.next_squad);}if(hud.previous_squad){lines.push_back("Transicao anterior: "+*hud.previous_squad+" -> "+hud.squad_id);}if(hud.previous_phase){lines.push_back("Fase anterior: "+*hud.previous_phase);}
+        if(SharedActive){
+            const auto& hud=*sharedHud;
+            lines={hud.status,"PV compartilhados: "+std::to_string(hud.boss_health)+"/"+std::to_string(hud.boss_max_health),
+                "Total de ações: "+std::to_string(hud.global_actions)+" (chefe: "+std::to_string(hud.boss_actions)+")",
+                "Pulsos globais: "+std::to_string(hud.global_pulses)};
+            for(const auto& front:hud.fronts){
+                lines.push_back(front.id+(front.active?" · ativa":" · eliminada")+" · ações: "+std::to_string(front.allied_actions));
+            }
+            if(hud.last_local_front){lines.push_back("Último alvo local: "+*hud.last_local_front);}
+            if(!hud.finished && hud.next_local_front){lines.push_back("Próximo alvo local: "+*hud.next_local_front);}
+            if(SharedGlobalSpecial){lines.push_back("O pulso global mantém a ordem dos alvos locais.");}
+        }else if(SequenceActive){
+            const auto hud=ActiveSequence()->hud();
+            lines={hud.status,"Equipe "+std::to_string(hud.squad_number)+"/"+std::to_string(hud.squad_count),
+                "PV do chefe: "+std::to_string(hud.boss_health)+"/"+std::to_string(hud.boss_max_health),
+                "Ações da equipe (ambos os lados): "+std::to_string(hud.local_actions),
+                "Total do encontro: "+std::to_string(hud.global_actions)+" ações",
+                "Os PV do chefe passam de uma equipe para a próxima."};
+            if(SequencePhased){lines.push_back("Fase: "+hud.boss_phase);}
+            if(!hud.finished && hud.next_squad){lines.push_back("Próxima equipe: "+std::to_string(hud.squad_number+1));}
+            if(hud.previous_squad){lines.push_back("Equipe anterior: "+std::to_string(hud.squad_number-1));}
+            if(SequencePhased && hud.previous_phase){lines.push_back("Fase anterior: "+*hud.previous_phase);}
         }else if(BallStoryBattleActive){
             const auto hud=Tutorial->hud();
             lines={"A Bola Perdida — Etapa 1-2","Jovem Lobo contra Elemental do Vento","Ações: "+std::to_string(hud.global_actions)};
@@ -2797,13 +2964,19 @@ void AProbeArenaHUD::DrawHUD()
         }else{const auto hud=rpg::presentation::pve_hud(ActivePve()->observation());lines={hud.status_label,"Objetivo: "+hud.objective_label,"Chefe: "+std::string(IsKouryshuuScore()?"Kouryshuu":hud.boss_id),"Acoes: "+std::to_string(hud.actions.completed)};
             for(const auto& phase:ActivePve()->phase_events()){lines.push_back("Transicao aplicada: "+phase.id);}
             if(hud.boss_turns.goal){lines.push_back("Turnos naturais do chefe: "+std::to_string(hud.boss_turns.completed)+"/"+std::to_string(*hud.boss_turns.goal));}
-            if(hud.score){lines.push_back("Score observado: "+std::to_string(*hud.score));const auto receipt=ActivePve()->receipt();
-                if(receipt){lines.push_back("Recibo: "+receipt->attempt_id);lines.push_back("Score consolidado: "+std::to_string(receipt->score));lines.push_back(receipt->survived?"Equipe sobreviveu: sim":"Equipe sobreviveu: nao");lines.push_back("Faixa: "+receipt->reward_tier.value_or("nao configurada"));lines.push_back("Consulta de recibo; nenhum ganho e concedido novamente.");}
-                else{lines.push_back("Tentativa ainda sem recibo consolidado.");}
+            if(hud.remaining_actions){lines.push_back("Ações restantes: "+std::to_string(*hud.remaining_actions));}
+            if(const auto receipt=ActivePve()->receipt()){
+                lines.push_back("Recibo: "+receipt->attempt_id);
+                lines.push_back("Pontuação final: "+std::to_string(receipt->score));
+                lines.push_back(receipt->survived?"Equipe sobreviveu":"Equipe não sobreviveu");
+                lines.push_back(receipt->reward_tier?"Faixa de teste: "+*receipt->reward_tier:"Sem faixa de recompensa definida");
+            }else if(hud.score){
+                lines.push_back("Pontuação parcial: "+std::to_string(*hud.score));
+                lines.push_back("Sem recibo nesta tentativa.");
             }
         }
-        if(!BallStoryBattleActive){lines.push_back("Teste local; sem recompensa ou alteracao nos saves dos outros laboratorios.");}
-        OpenInfo(BallStoryBattleActive?TEXT("A Bola Perdida"):TEXT("Encontro local"),lines);return;
+        if(!BallStoryBattleActive){lines.push_back("Teste local · Consultar não concede itens ou créditos.");}
+        OpenInfo(BallStoryBattleActive?TEXT("A Bola Perdida"):running?TEXT("Encontro local"):TEXT("Resultado do encontro"),lines);return;
     }    if(!running && !view.progress.completions.empty()){
         const auto& result=view.progress.completions.back();
         if(PopupLines.IsEmpty() && button(20,88,190,48,TEXT("Detalhes do resultado"),true)){

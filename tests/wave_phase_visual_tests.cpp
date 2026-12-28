@@ -13,7 +13,28 @@ void completion(){WaveVisualSession s(fast());check(s.submit(0,1,"ECO-1").accept
 void core_carry(){auto d=fast();d.stage.squad[0].max_health=20000;auto expected=d.stage;for(auto& e:expected.encounters){e.rules.guard_enabled=false;}Stage core(expected);WaveVisualSession view(d);check(core.apply({"FELIPE",ActionType::Skill,"ECO-1","FELIPE-A3"}).action.accepted()&&view.submit(0,3,"ECO-1").accepted(),"matching transition action");const auto state=view.observation();const auto& actual=unit(state.battle,"FELIPE");const auto* baseline=core.battle().find("FELIPE");check(actual.health==baseline->health&&actual.cooldowns==baseline->cooldowns&&actual.vigil_charges==baseline->vigil_charges&&actual.statuses==baseline->statuses,"carry remains core responsibility");check(view.transition_events().size()==1&&view.transition_events()[0].status_kind==EffectKind::Heal,"one authoritative wave heal event");}
 void global_limit(){auto d=wave_lab_definition();d.stage.global_budget=ActionBudget{1,LimitOutcome::Draw};WaveVisualSession s(d);check(s.submit(0,1,"ECO-1").accepted(),"limit action");check(s.finished()&&!s.hud().objective_met&&s.hud().global_remaining==0&&s.observation().end_reason==StageEndReason::GlobalActionLimit,"global limit not success");}
 void restart(){WaveVisualSession s(fast());check(s.submit(0,1,"ECO-1").accepted(),"reach wave two");s.abandon();const auto before=s.observation();check(s.submit(1,1,"ECO-2").error==VisualError::SafetyStop&&s.observation()==before,"abandon inert");s.reset();check(s.hud().wave_number==1&&s.state().progress.attempt==2&&!s.hud().previous_wave&&s.transition_events().empty(),"reset clears transition feedback");check(s.submit(0,1,"ECO-1").error==VisualError::StaleCommand,"reset invalidates input");}
-void full_waves(){WaveVisualSession s;for(int i=0;i<220&&!s.finished();++i){const auto v=s.state();if(v.automatic){check(s.step_automatic().accepted(),"wave enemy");}else{const auto enemies=target_candidates(v,1);check(!enemies.empty()&&s.submit(v.revision,1,enemies[0]).accepted(),"wave player");}}check(s.finished()&&s.hud().objective_met,"full waves playable");}
+void full_waves(){
+ WaveVisualSession s;
+ int transitions=0;
+ for(int i=0;i<220&&!s.finished();++i){
+  const auto before=s.hud();
+  const auto v=s.state();
+  if(v.automatic){check(s.step_automatic().accepted(),"wave enemy");}
+  else{
+   const auto enemies=target_candidates(v,1);
+   check(!enemies.empty()&&s.submit(v.revision,1,enemies[0]).accepted(),"wave player");
+  }
+  const auto after=s.hud();
+  check(after.global_actions==before.global_actions+1&&after.global_remaining==200-after.global_actions,"one global action per command");
+  if(after.wave_number==before.wave_number){
+   check(after.local_actions==before.local_actions+1,"one local action per command");
+  }else{
+   ++transitions;
+   check(after.wave_number==before.wave_number+1&&after.local_actions==0&&!after.finished,"new wave starts clean");
+  }
+ }
+ check(transitions==1&&s.finished()&&s.hud().objective_met,"full waves playable");
+}
 void no_kit_change(){PveVisualSession s(phased_ritual_lab_definition());const auto before=s.observation().battle.rules.skills;check(s.submit(0,1,"ECO-1").accepted(),"phase A1");check(s.observation().phase_id=="Vigilia-90"&&s.observation().battle.rules.skills==before&&s.phase_events().size()==1,"phase without changed skills");}
 void changed_kit(){PveVisualSession s(phased_ritual_lab_definition());check(s.submit(0,3,"ECO-1").accepted(),"phase A3");const auto o=s.observation();const auto skill=std::ranges::find(o.battle.rules.skills,std::string("ECO-1-A1"),&SkillDefinition::id);check(o.phase_id=="Furia-60"&&s.phase_events().size()==2&&s.phase_events()[0].id=="Vigilia-90"&&s.phase_events()[1].id=="Furia-60","ordered phase feedback");check(skill!=o.battle.rules.skills.end()&&skill->effects[0].power_ratio==15000,"same skill identity with new strength");const auto enemy_before=unit(o.battle,"FELIPE").health;check(s.step_automatic().accepted(),"new boss kit automatic");check(unit(s.observation().battle,"FELIPE").health<enemy_before,"new kit executes");}
 void phase_reset(){PveVisualSession s(phased_ritual_lab_definition());check(s.submit(0,3,"ECO-1").accepted(),"trigger phases");const auto snapshot=s.observation();const auto events=s.phase_events().size();for(int i=0;i<20;++i){static_cast<void>(pve_hud(s.observation()));}check(s.observation()==snapshot&&s.phase_events().size()==events,"feedback not replayed by read");s.reset();check(s.phase_events().empty()&&!s.observation().phase_id,"phase reset");}

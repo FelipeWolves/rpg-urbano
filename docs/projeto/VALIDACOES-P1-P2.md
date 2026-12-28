@@ -9,16 +9,16 @@ Escolha um assunto na tabela ou vá direto ao [Windows](#windows), ao [Android v
 <!-- LOBO:validacoes -->
 | Tópico | Windows | Android virtual | S23 Ultra |
 |---|---:|---:|---:|
-| Combate | [5](#pc--combate) | [4](#pixel--combate) | [4](#s23--combate) |
+| Combate | [8](#pc--combate) | [4](#pixel--combate) | [4](#s23--combate) |
 | Atlas e fichas | [2](#pc--atlas-e-fichas) | [2](#pixel--atlas-e-fichas) | [2](#s23--atlas-e-fichas) |
 | Inventário e equipamentos | [2](#pc--inventário-e-equipamentos) | [2](#pixel--inventário-e-equipamentos) | [2](#s23--inventário-e-equipamentos) |
 | Hub e Terminal | [1](#pc--hub-e-terminal) | [2](#pixel--hub-e-terminal) | [2](#s23--hub-e-terminal) |
 | Vitrine e áudio | [2](#pc--vitrine-e-áudio) | [2](#pixel--vitrine-e-áudio) | [2](#s23--vitrine-e-áudio) |
 | Pacote Windows | [1](#pc--pacote-windows) | — | — |
 | Decisão da r18 | — | — | [1](#s23--decisão-da-r18) |
-| **Total em aberto** | **13** | **12** | **13** |
+| **Total em aberto** | **16** | **12** | **13** |
 
-**38 verificações pendentes** nos três ambientes.
+**41 verificações pendentes** nos três ambientes.
 <!-- /LOBO:validacoes -->
 
 [Critérios de teste](#como-conferir-cada-ponto) · [Registrar resultado](#registro-do-retorno) · [Fila por esforço](PLANO-PRIORIDADES.md#plano-de-execução)
@@ -30,6 +30,12 @@ P2-04D e P2-04E são ensaios automatizados de laboratório. Não exigem um novo 
 **Agora, na prévia do editor.** Use mouse em paisagem e repita a leitura dos controles no modo focado em retrato.
 
 #### PC · Combate
+
+- [ ] **P2-07C · Três frentes** — Terminal → Monotrilho → terceira página. Nas duas variantes, conferir frente do atacante, PV únicos, último pulso e próximo alvo local. O especial deve atingir as frentes vivas sem avançar a rotação. Somar as ações de cada frente e do chefe, comparar com o resultado e voltar à terceira página.
+
+- [ ] **P2-07B · Equipes sequenciais** — Terminal → Monotrilho → segunda página. Jogar com fases e com kit fixo. Conferir equipe e integrante, aviso das duas trocas e continuidade dos PV do chefe. A contagem da equipe reinicia e o total segue. Abrir o resultado, comparar com a arena e voltar à segunda página.
+
+- [ ] **P2-06 · Laboratórios** — No Terminal, embarcar no Monotrilho. Conferir a troca de onda e os contadores. Em Pontuação e Sobrevivência, abrir o resultado duas vezes, comparar o recibo e voltar à página de origem. Verificar também a nova tentativa. As faixas são experimentais, sem entrega de itens.
 
 - [ ] **P2-05E · Windows, somente no Editor** — Terminal → Ônibus → Kouryshuu → Desafiar. Com Movimento Reduzido desligado, conferir cores, repouso, preparação do braço, três rastros até o alvo e retorno. Conferir também a vitrine original e a versão estática com Movimento Reduzido. Não procurar o movimento no EXE ou no APK atual.
 

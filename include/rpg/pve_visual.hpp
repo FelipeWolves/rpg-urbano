@@ -134,6 +134,8 @@ struct SharedHud {
  std::optional<std::uint64_t> global_goal,global_remaining;
  std::vector<SharedFrontHud> fronts;
  std::optional<std::string> actor_front,next_local_front,last_local_front;
+ std::uint64_t global_pulses;
+ bool last_boss_global;
  bool finished,objective_met;
 };
 class SharedVisualSession {
@@ -156,7 +158,8 @@ private:
  VisualEventQueue cues_;
  std::vector<std::uint64_t> front_actions_;
  std::optional<std::string> last_local_front_;
- std::uint64_t revision_=0,attempt_=1,boss_actions_=0;
+ std::uint64_t revision_=0,attempt_=1,boss_actions_=0,global_pulses_=0;
+ bool last_boss_global_=false;
  std::uint32_t automatic_count_=0;
  bool stopped_=false;
  void check_capacity()const;

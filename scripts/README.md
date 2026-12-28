@@ -215,6 +215,22 @@ A P2-05E usa o Editor de desenvolvimento em Windows, sem empacotar. Os seis arqu
 - Apenas para reconstrução sem ativos instalados, `pwsh -NoProfile -File scripts/unreal/Importar-Chefe.ps1` verifica o destino. Com `-Gravar`, exporta o Ataque_v01 autorizado, importa malha, esqueleto e duas sequências, usando duas cópias dos materiais da vitrine para malha esquelética. Registrar os novos hashes antes de testar. Nunca substituir importações existentes automaticamente.
 - O ponto de contato da garra usa 0,4 s do clipe no instante da ação aceita. A verificação visual não substitui o aceite humano ou autoriza distribuição.
 
+### Regressão P2-06
+
+`pwsh -NoProfile -File scripts/testar-integracao-tutoriais.ps1 -Pve06 -Sintaxe` verifica cinco suítes em C++20 sem gerar executáveis. Para executar os seis laboratórios quando autorizada a compilação dos testes, retirar `-Sintaxe`. O núcleo é compilado uma vez e os resultados ficam em `build/qa-p2/pve06/`, separados do relatório de tutoriais. O retorno visual ao Terminal exige verificação na Unreal.
+
+### Resultado e retorno dos laboratórios
+
+Com o módulo do Editor atualizado, `pwsh -NoProfile -File scripts/unreal/Testar-Resultados.ps1` simula a origem na página 2 do Terminal. Executa Pontuação em paisagem e Sobrevivência em retrato, consulta duas vezes o painel de resultado e exige um único recibo da tentativa e retorno à mesma página. Inspecionar `Saved/resultado.png` em cada pasta de `build/qa-p2/pve06/`. Os comandos são simulados. A verificação não cobre toque físico nem a navegação de ida.
+
+### Equipes e frentes
+
+`pwsh -NoProfile -File scripts/unreal/Testar-Frentes.ps1` executa a P2-07C com o módulo atualizado do Editor do Windows, em pastas isoladas de `build/qa-p2/pve07/`. Compara a rotação local em paisagem e o especial global em retrato, a soma das ações, vitória e retorno à página 3. O roteiro usa a primeira habilidade e espera três frentes sobreviventes. As capturas exigem leitura visual e não substituem o aceite em aparelho.
+
+`pwsh -NoProfile -File scripts/unreal/Testar-Equipes.ps1` usa o módulo atualizado do Editor no Windows. Inicia diretamente a arena em pastas isoladas, sem janela, em paisagem com fases e retrato com kit fixo. Executa a primeira habilidade, compara os PV e as ações nas duas trocas e na vitória, abre o resultado e verifica o retorno à segunda página do Monotrilho. Imagens e logs ficam em `build/qa-p2/pve07/`. Ler as capturas para avaliar a apresentação. O ensaio não cobre a entrada manual nem o Android.
+
+`pwsh -NoProfile -File scripts/conferir-equipes.ps1` consulta o relatório da P2-06 na ordem SEQ e PAR. Compara datas locais das fontes, testes, binários e relatório e confere os totais declarados. A triagem por data não garante identidade após cópia ou restauração. Em caso de dúvida, renovar a regressão com autorização. Não compila nem executa testes.
+
 ## Hub e Terminal
 
 - `pwsh -NoProfile -File scripts/testar-apresentacao-inicial.ps1 -Terminal` executa só os 13 grupos nativos de apresentação, incluindo aproximação e retorno a 15, 30, 60 e 120 quadros/s simulados, contingência 2D, laboratório e limites dos botões. Registra em `build/qa-p2/terminal/resultado.log` e preserva os relatórios históricos.

@@ -2,7 +2,7 @@
 
 <!-- LOBO:resumo -->
 > **21/12/2026 · Demo estimada em [58,02%](PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
-> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **Em validação · P2-01, P2-02, P2-03, P2-04, P2-05**.
+> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **Em validação · P2-01, P2-02, P2-03, P2-04, P2-05, P2-06, P2-07**.
 <!-- /LOBO:resumo -->
 
 [Validações do jogador](VALIDACOES-P1-P2.md) · [Windows](VALIDACOES-P1-P2.md#windows) · [Android virtual](VALIDACOES-P1-P2.md#android-virtual--pixel-7) · [S23 Ultra](VALIDACOES-P1-P2.md#samsung-galaxy-s23-ultra)
@@ -22,8 +22,8 @@ A fila abaixo é a fonte da ordem de execução. Cada linha exige evidência vin
 | P2-03 | VIS / ENG | Formações e acessibilidade | Em validação | Médio | Partir das quatro vistas e pontos fixos da P1. | Conferir duelo, grupo cheio e chefe, aliados, inimigos e alvo sem cortes. Testar áreas seguras, toque de 48×48 dp, contraste e Movimento Reduzido. | [Ensaio no editor](#p2-03--formações-e-acessibilidade) |
 | P2-04 | SIS / CIC | Inventário, equipamento e progressão | Em validação | Grande | Usar o Selo da Tempestade e o save atual. A economia final depende de definição. | Mostrar origem e efeito, equipar e remover. Reabrir com 31 PV máximos quando equipado e um único selo após repetir 1-2. | [Ponte local](#p2-04a--obsidian) · [Persistência](#p2-04b--inventários-por-modo) · [Atributos](#p2-04c--equipamentos-e-atributos) · [Simulação](#p2-04d--simulação-de-combate) · [Evolução](#p2-04e--orçamento-por-evolução) · [Fichas](#p2-04f--identidade-entre-modos) · [Terminal](#p2-04g--hub-e-terminal) |
 | P2-05 | PvE / ART | Primeiro ataque do Kouryshuu | Em validação | Grande | Conferir fonte editável e permissão de ensaio. Preservar a vitrine aprovada. | Articular cabeça, asas e cauda. Mostrar preparação, contato e retorno ao repouso sem alterar o instante de resolução do golpe. | [Diagnóstico](#p2-05a--diagnóstico-do-kouryshuu) |
-| P2-06 | LAB-PVE / WAVE | Ondas, resultados e recompensas | Planejado | Médio | Laboratórios 01–06 existentes. Usar dados de teste até definir recompensas finais. | Conferir transições, contadores, 12 ações do chefe, resultado, recibo sem duplicação e retorno ao Terminal. | — |
-| P2-07 | SEQ / PAR | Equipes e frentes | Planejado | Grande | Reusar Ritual, equipes e três frentes locais já testadas. Fazer SEQ antes de PAR. | Identificar equipe ativa, troca, frente escolhida, PV global, efeito local ou global e resultado. Preservar os contadores. | — |
+| P2-06 | LAB-PVE / WAVE | Ondas, resultados e recompensas | Em validação | Médio | Laboratórios 01–06 existentes. Usar dados de teste até definir recompensas finais. | Conferir transições, contadores, 12 ações aceitas no encontro de pontuação, resultado, recibo sem duplicação e retorno ao Terminal. | [Automação](#p2-06a--laboratórios) |
+| P2-07 | SEQ / PAR | Equipes e frentes | Em validação | Grande | Conferir a troca de equipe e os pulsos das três frentes no Monotrilho. | Identificar equipe ativa, troca, frente escolhida, PV global, efeito local ou global e resultado. Preservar os contadores. | [SEQ](#p2-07b--equipes-sequenciais) · [PAR](#p2-07c--três-frentes) |
 | P2-08 | ART / AUT-13 | Movimentos compartilhados e personagens | Planejado | Grande | Mapear esqueletos compatíveis e preservar ajustes na reimportação. | Ensaiar corrida em outro rig, verificar pés, pulsos, roupa, apoio, retorno e enquadramento. Registrar exceções por personagem. | — |
 | P2-09 | HUB / VIS | Cidade, materiais e iluminação | Planejado | Muito grande | Seguir as seis frentes do Hub com os recursos existentes. Manter Terminal 2D. | Comparar arquitetura, profundidade, materiais, cor, vida urbana e sinalização em Foco e Panorama, de dia e à noite. Medir fluidez por perfil. | — |
 | P2-10 | HUB / ENG | Exploração e câmeras | Planejado | Muito grande | HUB-MOB-01 e HUB-PC-01 a 03. Panorama inicial elevado e mirante móvel ficam para o futuro. | Testar aproximação suave por toque, exploração com Felipe no PC, vistas manuais, minimapa, seleção e retorno sem perder o destino. | — |
@@ -159,6 +159,41 @@ Atlas → personagem → Modo Padrão ou Modo Clássico. A escolha é de consult
 | 05E · Integração | Em validação | [Ensaio no Editor](../../scripts/README.md#ensaio-da-garra-na-unreal) realizado em paisagem e retrato. Aguardando aceite artístico. |
 
 **27/12/2026 · Windows, Editor 5.8.** A prévia do PvE por pontuação usa o rig apenas na batalha. Vitrine, Movimento Reduzido e pacotes permanecem estáticos. O ensaio descartou uma importação com escala incorreta. A versão atual mantém o nó de escala e duas cópias dos materiais com uso esquelético. Em 960 × 540 e 450 × 800 foram capturados repouso, preparação, impacto e retorno. A garra avançou 73,5 cm no eixo Y e retornou à posição inicial medida. Três rastros ligam a mão ao alvo real à distância. O quadro 13 acompanha a ação aceita sem controlar dano ou turno. Evidências locais em `build/qa-p2/rig/arena-419a123d` e `arena-7f1a8a71`. Sem aceite de aparelho ou distribuição.
+
+## P2-06A · Laboratórios
+
+A [rotina de regressão](../../scripts/README.md#regressão-p2-06) reúne Ritual, Ondas, Pontuação, Sobrevivência, Equipes Sequenciais e Três Frentes. Em 27/12/2026, os 65 grupos passaram nas cinco suítes locais. Ritual 12/12, Ondas e transições 13/13, Pontuação e Sobrevivência 13/13, Equipes Sequenciais 13/13 e Três Frentes 14/14. Evidência local em `build/qa-p2/pve06/resultado.json`.
+
+Na Pontuação, `score_lab_definition` em `src/pve_visual.cpp` e `window` em `tests/scored_visual_tests.cpp` usam 12 ações aceitas no total, incluindo as do jogador. A regra permanece inalterada. Recompensas definitivas continuam fora do ensaio.
+
+## P2-06B · Contadores e encerramento
+
+Em `wave_phase_visual_tests.cpp`, a partida completa agora confere o consumo do orçamento de 200 ações a cada comando aceito e a única troca de onda, com reinício apenas do contador local. Em `scored_visual_tests.cpp`, a janela de 12 ações inclui os dois lados e proíbe recibo antecipado. Os dois casos ampliam grupos existentes. Os dois casos passaram na execução local, assim como as leituras repetidas sem duplicação de recibo e a nova tentativa. O ensaio de interface está registrado na P2-06C.
+
+## P2-06C · Resultado e retorno
+
+Em 27/12/2026, o [ensaio no Editor](../../scripts/README.md#resultado-e-retorno-dos-laboratórios) confirmou duas consultas com o mesmo recibo único por tentativa e o retorno à página 2 do Terminal. Pontuação em 960 × 540 encerrou com 12 ações e 13.750 pontos. Sobrevivência em 450 × 800 encerrou com três turnos naturais do chefe, oito ações e 11.000 pontos. As telas couberam em uma página. As faixas de itens continuam sem definição. Nenhum prêmio real é entregue.
+
+Capturas locais em `build/qa-p2/pve06/Score-d664afb5/Saved/resultado.png` e `build/qa-p2/pve06/Survival-b27855b5/Saved/resultado.png`. A origem foi simulada e o comando de retorno foi chamado pelo ensaio. Restam navegação manual, conferência das demais modalidades no Editor e validação nos aparelhos após pacote autorizado.
+
+## P2-07A · Equipes e frentes
+
+A [conferência de evidências](../../scripts/README.md#equipes-e-frentes) reutilizou a regressão de 27/12/2026. Nenhum novo aceite visual.
+
+- **SEQ · 13/13** — Trocas, esgotamento, vitória antecipada, fases, limites e reinício. A arena mostra equipe, janela local e ações globais. A troca anterior está nos detalhes. Ensaio de apresentação registrado na P2-07B.
+- **PAR · 14/14** — PV compartilhados, rotação, frente eliminada, escopos e isolamento. Após SEQ, conferir na arena a distinção entre frente atuante, alvo local e especial global, além do resultado das três frentes.
+
+## P2-07B · Equipes sequenciais
+
+O HUD identifica equipe e integrante, destaca a troca e separa as ações da equipe do total do encontro. Os PV do chefe seguem entre equipes. O resultado informa o total e a última equipe, com fase apenas na variante correspondente.
+
+[Ensaio do Editor](../../scripts/unreal/Testar-Equipes.ps1) no Windows aprovado em 960×540 com fases e 450×800 com kit fixo. Usando a primeira habilidade, os PV foram de 12.500 para 1.500, 500 e zero. Ações locais 0/0/0/1 e totais 0/4/8/9. Vitória antecipada, resultado e retorno à página 2 do Monotrilho. A automação entra direto na arena com modelos provisórios. Entrada manual, pacotes e aparelhos seguem pendentes.
+
+## P2-07C · Três frentes
+
+A arena identifica quem age e a frente aliada da vez, o último pulso do chefe e o próximo alvo local. Os PV são compartilhados. O resultado discrimina ações por frente, ações do chefe e quantas delas foram globais. Cada pulso global conta uma vez e mantém a ordem local.
+
+[Ensaio do Editor](../../scripts/unreal/Testar-Frentes.ps1) em paisagem com ataques locais e retrato com especial global. Nos dois casos houve vitória em 67 ações (53 + 5 + 5 das frentes, 4 do chefe), abertura do resultado e retorno à terceira página do Monotrilho. Os dois pulsos globais no retrato preservaram a rotação local. Entrada direta na arena. A navegação manual e a validação em aparelhos permanecem na [lista de aceite](VALIDACOES-P1-P2.md). A regressão de 07A antecede as mudanças no HUD e precisa ser renovada antes de ser reutilizada.
 
 ## Evidências e limites
 

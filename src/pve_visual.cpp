@@ -214,7 +214,7 @@ SharedHud SharedVisualSession::hud()const{
  std::vector<SharedFrontHud> fronts;for(std::size_t i=0;i<s.squad_ids.size();++i){fronts.push_back({s.squad_ids[i],s.active_squads[i],front_actions_[i],s.members[i]});}
  const auto index=s.battle.current_actor?shared_front_of(s,*s.battle.current_actor):std::nullopt;const auto actor_front=index?std::optional<std::string>{s.squad_ids[*index]}:std::nullopt;
  const auto goal=s.battle.rules.action_budget?std::optional<std::uint64_t>{static_cast<std::uint64_t>(s.battle.rules.action_budget->max_actions)}:std::nullopt;
- return {s.stage_id,s.boss_id,std::move(status),boss->health,boss->definition.max_health,s.battle.accepted_actions,boss_actions_,goal,encounter_.battle().remaining_actions(),std::move(fronts),actor_front,s.next_boss_front,last_local_front_,finished(),objective};
+ return {s.stage_id,s.boss_id,std::move(status),boss->health,boss->definition.max_health,s.battle.accepted_actions,boss_actions_,goal,encounter_.battle().remaining_actions(),std::move(fronts),actor_front,s.next_boss_front,last_local_front_,global_pulses_,last_boss_global_,finished(),objective};
 }
 std::vector<std::string> SharedVisualSession::targets(std::uint32_t position)const{
  auto candidates=target_candidates(state(),position);const auto s=encounter_.snapshot();if(!s.battle.current_actor){return {};}
@@ -231,7 +231,14 @@ VisualResult SharedVisualSession::preflight(std::uint64_t revision,bool automati
 VisualResult SharedVisualSession::accept(SharedBossActionResult result,bool automatic){
  if(!result.accepted()){if(result.error==SharedBossError::WrongFront){result.action.error=ActionError::InvalidSkillTarget;}return {VisualError::CoreRejected,std::move(result.action)};}
  const auto s=encounter_.snapshot();const auto actor=result.action.action_context?result.action.action_context->actor:std::string{};const auto front=shared_front_of(s,actor);
- if(front){++front_actions_[*front];}else if(actor==s.boss_id){++boss_actions_;if(result.squad_id){last_local_front_=result.squad_id;}}
+ if(front){++front_actions_[*front];}else if(actor==s.boss_id){
+  ++boss_actions_;
+  const auto& scopes=definition_.encounter.skill_scopes;
+  const auto scope=std::ranges::find(scopes,result.action.action_context->skill,&SharedSkillScope::skill_id);
+  last_boss_global_=scope!=scopes.end() && scope->target==SharedSkillTarget::AllFronts;
+  if(last_boss_global_){++global_pulses_;}
+  if(result.squad_id){last_local_front_=result.squad_id;}
+ }
  ++revision_;automatic_count_=automatic?automatic_count_+1:0;static_cast<void>(cues_.observe(revision_,result.action));return {VisualError::None,std::move(result.action)};
 }
 VisualResult SharedVisualSession::submit(std::uint64_t revision,std::uint32_t slot,std::string target){
@@ -246,4 +253,4 @@ VisualResult SharedVisualSession::step_automatic(){
  if(scope!=definition_.encounter.skill_scopes.end()&&scope->target==SharedSkillTarget::RotatingFront){const auto routed=encounter_.choose_basic_action();if(!routed){stopped_=true;return {VisualError::SafetyStop,{}};}action->target=routed->target;}
  auto result=accept(encounter_.apply(*action),true);if(!result.accepted()){stopped_=true;}return result;
 }
-void SharedVisualSession::reset(){check_capacity();if(attempt_==std::numeric_limits<std::uint64_t>::max()){throw std::overflow_error("Shared attempt exhausted");}encounter_.reset();++revision_;++attempt_;boss_actions_=0;automatic_count_=0;stopped_=false;cues_.clear();front_actions_.assign(3,0);last_local_front_.reset();}}
+void SharedVisualSession::reset(){check_capacity();if(attempt_==std::numeric_limits<std::uint64_t>::max()){throw std::overflow_error("Shared attempt exhausted");}encounter_.reset();++revision_;++attempt_;boss_actions_=0;global_pulses_=0;last_boss_global_=false;automatic_count_=0;stopped_=false;cues_.clear();front_actions_.assign(3,0);last_local_front_.reset();}}

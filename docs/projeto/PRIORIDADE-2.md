@@ -280,7 +280,7 @@ A conferência compara arquivos e preserva uma cópia. Uma reimportação real a
 - 168 poses, incluindo extremos compartilhados, em repouso, corrida, caminhada e quatro transições. Sem alertas nas medidas de postura, punhos, mangas e contatos mapeados de mãos, pernas, barra e cauda. Nas oito emendas a diferença máxima de posição dos vértices foi inferior a 0,001 cm. Prévia Blender reaberta em lote e conferida em 11 quadros, incluindo ambos os retornos.
 - Controles de palma invertida, giro abrupto, desvio do punho e membro preso. A posição global do personagem não deve mudar a avaliação. O teste original da mão direita continua como controle de regressão.
 - A triagem geral de corrida sinalizou giros rápidos das mãos e orientação do polegar direito nas duas versões do Jovem Lobo. Rever os quadros no relatório Movimento, sem assumir inversão pela projeção. Gib V2 sem sinais adicionais.
-- A P2-08J trata o apoio da caminhada e os pontos médios da prévia. Pendentes o aceite visual e a conversão do tecido e da animação para a Unreal. O Atlas e os dois gestos continuam preservados.
+- A P2-08J trata o apoio da caminhada e os pontos médios da prévia. A conversão e o ensaio na Unreal estão em K e L. Aceite visual pendente. O Atlas e os dois gestos continuam preservados.
 
 ## P2-08J · Apoio e poses intermediárias
 
@@ -288,6 +288,36 @@ A conferência compara arquivos e preserva uma cópia. Uma reimportação real a
 - A prévia foi verificada nas 168 poses e em 161 pontos médios lineares. Sem interseções nas superfícies medidas de mãos, corpo, barra, pernas e cauda. Na marcha, a maior distância da sola de apoio ao chão no meio do intervalo foi de 0,112 cm. A medição intermediária não cobre o intervalo contínuo nem a interpolação da Unreal.
 - Jovem Lobo · a Central Movimento mede o giro da mão em relação ao antebraço. Na amostragem de 33 poses do original, a mão direita atinge 1.013°/s na arena e 325°/s em relação ao antebraço. Na cópia com 257 poses, os picos são 1.142°/s e 603°/s. Picos em instantes e frequências diferentes não são diretamente comparáveis. A orientação da palma permaneceu positiva. Há sinais de projeção do polegar e giros rápidos para rever visualmente, sem inversão confirmada. Preservar o clipe atual.
 - Manter o ensaio do Jackky separado até o aceite visual e a validação na Unreal. A referência P2-08I permanece na pasta anterior para comparação.
+
+## P2-08K · Conversão local do Jackky
+
+[Central Clipes](../../scripts/README.md#clipes-locais-do-jackky) separa os movimentos dos 80 ossos e o tecido em cinco formas com curvas normalizadas para 494 vértices. Sete clipes da prévia J, incluindo repouso, caminhada, corrida e respectivas entradas e saídas. Reconstrução do JSON em 168 poses, comparando os 27.370 vértices por pose com as chaves da prévia Blender. Diferença máxima de 0,000518 cm na malha e 0,000315 cm nas posições dos ossos.
+
+O resultado mede fidelidade da conversão nos quadros amostrados. A etapa L confere a cópia no Editor. O aceite visual da prévia J segue pendente. Nenhuma substituição no Atlas.
+
+## P2-08L · Jackky em projeto isolado
+
+[Central Laboratorio](../../scripts/README.md#laboratório-do-jackky-na-unreal) cria um projeto temporário na UE 5.8 com cópias locais. A importação compara topologia, ordem dos vértices e pesos de origem. Aplica os pesos do ensaio, uma forma constante para a base e cinco formas animadas. Só a cópia usa limite de 0,00001 cm para preservar a menor forma. A taxa nativa da animação é mantida e Rate Scale preserva a duração efetiva, evitando reamostragem fracionária.
+
+Em uma segunda sessão, a conferência verifica os 27.370 conjuntos de pesos, o material e a referência à textura, as seis formas e suas curvas, a duração efetiva e os 80 ossos, incluindo a escala da raiz. Nos sete clipes, compara 168 poses no espaço do componente e 161 pontos médios por interpolação local. Os limites técnicos e os valores máximos ficam em `retorno.json`. A comparação dos pontos médios usa a média das translações e escalas e a média normalizada de quaterniões de mesmo hemisfério.
+
+Ensaio de 28/12/2026 aprovado nos limites técnicos. Pacote de clipes `d2db8686aa4c7ecc8d709a7dfb8c19a9d85d793c45ddded1f8de81e9c3aa91bc`. Na reabertura, desvios máximos de 0,00111 cm e 0,00164° nas poses, 0,000025 nos pesos e menos de 0,000001 nas curvas. A referência de reimportação `212e7158e3dae46c6bbe9f12` cobre 106 originais.
+
+Pendente o aceite visual de mãos, pulsos, passada, retorno e tecido na prévia. A conferência sem renderização não mede a superfície final desenhada nem as transições entre clipes no jogo. Atlas, gestos e pacotes de distribuição permanecem intactos. Uso restrito a teste interno.
+
+## P2-08M · Revisão visual do Jackky
+
+Em 28/12/2026, [Central Marcha](../../scripts/README.md#pranchas-da-marcha-do-jackky) gerou 165 capturas de sete clipes em três ângulos no laboratório L. Na primeira tentativa havia imagens diferentes com a mesma postura. A rotina passou a reinicializar a animação na posição pedida e conferir o deslocamento dos ossos das mãos e pés e a silhueta. A cópia do material precisou de suporte a morph targets para exibir a textura.
+
+As amostras mostram avanço alternado dos braços e pernas, elevação da barra na corrida e retorno ao repouso. Rever a faixa clara na dobra da manga direita do Jackky, à esquerda da imagem frontal, especialmente em Idle e Walk. Conferir a abertura dos dedos na corrida e o caimento lateral ao parar. As imagens não comprovam ausência de interpenetrações nem fluidez contínua. Aceite visual pendente antes de qualquer integração ao Atlas.
+
+## P2-08N · Manga e dedos do Jackky
+
+28/12/2026 · Somente teste interno. Mesmas fontes da M. [Postura](../../scripts/README.md#postura-e-casaco-do-jackky) redistribui os pesos perto da dobra direita, ajusta a rotação do braço em repouso e flexiona gradualmente os quatro dedos de cada mão na corrida e em menor grau ao andar. Polegares preservados. O primeiro ensaio reprovou a compressão do cotovelo (0,392 abaixo de 0,40). O ajuste de rotação elevou o indicador a 0,426 em repouso.
+
+- Na região amostrada, o pico de sinais de inversão caiu de 23 para 6 faces em repouso e de 21 para 5 na corrida em relação à M. Restam sinais locais para inspeção. As 168 poses passaram nos controles e os 161 pontos intermediários não acusaram contatos nos pares monitorados. Clipes reconstruídos e reabertos na Unreal.
+- A comparação sem iluminação mostrou cor contínua. A dobra refletia a luz. No laboratório, o material reduz o reflexo nos tons escuros usando o canal vermelho da textura. Essa aproximação pode atingir outros detalhes escuros. Na janela fixa de 22 × 21 pixels em repouso, a contagem de pixels com todos os canais acima de 110 caiu de 97 para 72 com a geometria e para 8 com o material.
+- [Marcha e comparação](../../scripts/README.md#pranchas-da-marcha-do-jackky) produziram 165 capturas de movimento e duas de diagnóstico. A visualização contínua dos pulsos, dedos, tecido e emendas aguarda aceite. Preservar a versão anterior e os dois gestos. Atlas, arena e pacotes sem alteração.
 
 ## Evidências e limites
 

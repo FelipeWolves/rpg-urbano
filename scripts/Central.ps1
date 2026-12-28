@@ -1,12 +1,13 @@
 #requires -Version 7.3
 [CmdletBinding()]
 param(
-    [ValidateSet('Ajuda','Catalogo','Personagens','Movimento','Transferir','Repouso','Postura','Reimportacao','Paineis','Evidencias','Caminhos','Prevencao','Autoria','Midia','Visual','Entradas','Distribuicao','Backup','Geracoes','Avisos','Comparar','Auditar')][string]$Acao='Ajuda',
+    [ValidateSet('Ajuda','Catalogo','Personagens','Movimento','Transferir','Repouso','Postura','Clipes','Laboratorio','Marcha','Reimportacao','Paineis','Evidencias','Caminhos','Prevencao','Autoria','Midia','Visual','Entradas','Distribuicao','Backup','Geracoes','Avisos','Comparar','Auditar')][string]$Acao='Ajuda',
     [ValidatePattern('^[\p{L}\d._ -]+$')][string]$Filtro,
     [ValidatePattern('^REG-IA-02-\d{8}-\d{6}-\d{3}$')][string]$Inventario,
     [ValidatePattern('^[0-9][a-z0-9._-]+$')][string]$Versao,
     [ValidatePattern('^[a-zA-Z0-9][a-zA-Z0-9_-]{0,59}\.txt$')][string]$Rascunho,
     [ValidatePattern('^[a-f0-9]{24}$')][string]$Referencia,
+    [ValidatePattern('^lab-\d{8}-\d{6}$')][string]$Lab,
     [string]$Candidato,
     [switch]$Gravar
 )
@@ -20,6 +21,9 @@ switch($Acao){
         'LOBO | PowerShell 7.3+ | scripts/README.md'
         'Catalogo [-Filtro palavra]  Lista arquivos sem executá-los.'
         'Reimportacao               -Gravar antes ou -Referencia ID depois. Aceita -Candidato pasta.'
+        'Marcha                     -Lab lab-AAAAMMDD-HHMMSS. Captura a prévia da Unreal.'
+        'Laboratorio                Importa e confere Jackky em projeto isolado da Unreal.'
+        'Clipes                     Converte e reconstrói a prévia do Jackky sem importar.'
         'Postura                    Postura, locomoção e casaco do Jackky.'
         'Repouso                    Ensaio de apoio e parada do Jackky.'
         'Transferir                 Ensaio local Gib V2 para Jovem Lobo, sem importar.'
@@ -49,6 +53,19 @@ switch($Acao){
             if($Candidato){$opcoes+=@('--candidato',(Resolve-Path -LiteralPath $Candidato).Path)}
         }else{throw 'Use -Gravar ou -Referencia ID.'}
         & $python -B -X utf8 "$PSScriptRoot/unreal/reimportacao.py" @opcoes
+        exit $LASTEXITCODE
+    }
+    'Marcha' {
+        if(!$Lab){throw 'Informe -Lab lab-AAAAMMDD-HHMMSS'}
+        & pwsh -NoProfile -File "$PSScriptRoot/unreal/Marcha.ps1" -Lab $Lab
+        exit $LASTEXITCODE
+    }
+    'Laboratorio' {
+        & pwsh -NoProfile -File "$PSScriptRoot/unreal/Laboratorio.ps1"
+        exit $LASTEXITCODE
+    }
+    'Clipes' {
+        & pwsh -NoProfile -File "$PSScriptRoot/unreal/Clipes.ps1"
         exit $LASTEXITCODE
     }
     'Postura' {

@@ -2,6 +2,14 @@
 
 **15/12/2026 · Controle integrado ao [gerador](../../scripts/builds/README.md).** [Governança](GOVERNANCA-IA.md) · [Política](../projeto/POLITICA-VERSIONAMENTO.md) · [Central](../../scripts/README.md)
 
+**P2-08K · Somente teste interno.** Conversão local do ensaio P2-08J por Codex para o responsável do projeto. Mesmas fontes, sem envio. [Reconstrução verificada](../projeto/PRIORIDADE-2.md#p2-08k--conversão-local-do-jackky). Preservar o intermediário para teste no Editor, fora da distribuição.
+
+**P2-08L · Somente teste interno.** Codex para o responsável do projeto, mesmas fontes da P2-08K. [Ensaio de importação na Unreal](../projeto/PRIORIDADE-2.md#p2-08l--jackky-em-projeto-isolado) em cópia local do Jackky Smart, identificada pelo hash do pacote de clipes no relatório. Preservar para revisão, sem envio, integração no Atlas ou liberação para distribuição.
+
+**P2-08M · Somente teste interno.** Capturas locais por Codex para o responsável do projeto, a partir da cópia P2-08L. [Resultado da triagem](../projeto/PRIORIDADE-2.md#p2-08m--revisão-visual-do-jackky). Manter a cópia com material compatível para revisão, sem envio ou liberação.
+
+**P2-08N · Somente teste interno.** Codex para o responsável do projeto, fontes da P2-08M. Cópia Smart com ajuste automatizado de manga, material e dedos para estudar postura, contatos e reflexos. Clipes SHA-256 `300443fe64fb2fac8cfcb01d436735780dcd2e77fa601d49d0cbcf3991b7a847`, laboratório local `lab-20261228-144821`. [Resultados e ressalvas](../projeto/PRIORIDADE-2.md#p2-08n--manga-e-dedos-do-jackky). Preservar para revisão sem envio nem distribuição.
+
 ## Situação atual
 
 **P2-08J · Somente teste interno.** Mesmas fontes da P2-08I para a marcha do Jackky. Diagnóstico do Jovem Lobo nas cópias da P2-08E. Ensaio geométrico local por Codex para o responsável do projeto. [Medições e decisão](../projeto/PRIORIDADE-2.md#p2-08j--apoio-e-poses-intermediárias). Preservar para revisão interna sem envio ou distribuição.

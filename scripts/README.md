@@ -237,7 +237,33 @@ Execute `pwsh -NoProfile -File scripts/Central.ps1 Transferir` para o ensaio int
 
 Grava apenas em `build/qa-p2/pve08`. Consulte `gib-jovem/relatorio.json`, `poses.json` (transformações globais em cm, quaternions XYZW, escala) e `poses.png`. Retorno 0 sem alerta no recorte medido, 2 para revisão, 1 para falha com descarte da rodada. O relatório compara contatos antes e depois da abertura do ombro. A prancha centraliza cada pose. O enquadramento é estimado separadamente. Sem importação no Atlas, autorização de distribuição ou aprovação artística automática.
 
+### Pranchas da marcha do Jackky
+
+Depois de Laboratorio, use `pwsh -NoProfile -File scripts/Central.ps1 Marcha -Lab lab-AAAAMMDD-HHMMSS` com o nome da pasta gerada. Para outra instalação use `scripts/unreal/Marcha.ps1 -Lab <nome> -Engine <pasta da UE 5.8>`. A Unreal usa a GPU em segundo plano. A primeira compilação de materiais pode levar alguns minutos.
+
+Em `marcha/` dentro do laboratório, as pranchas `vista-0.png`, `vista-1.png` e `vista-2.png` comparam frente e dois ângulos laterais. Uma amostra do repouso e nove por movimento, de 0 a 100% do tempo de cada clipe. O retorno 0 confirma arquivos novos e pelo menos três poses distintas de mãos e pés por clipe móvel, com variação da silhueta em cada vista. A rotina habilita e salva o suporte a formas animadas no material apenas da cópia isolada. Diferenças de pixels podem vir da iluminação. Conferir manualmente se a pose muda, se as mãos estão livres e se o tecido acompanha a marcha. Em caso de erro, desconsidere as pranchas anteriores e consulte `marcha.log`. Repetir substitui as imagens do laboratório selecionado.
+
+### Laboratório do Jackky na Unreal
+
+Após `Central.ps1 Clipes`, execute `pwsh -NoProfile -File scripts/Central.ps1 Laboratorio` (ou `scripts/unreal/Laboratorio.ps1 -Engine <pasta da UE 5.8>`). Requer a exportação original em `build/qa-p1/JackkySmart.json`, a prévia J e os clipes K correspondentes. Cria uma pasta nova em `build/qa-p2/pve08/lab-AAAAMMDD-HHMMSS` e copia apenas a malha Smart, esqueleto, material, textura e sequência de referência. Usa duas sessões da Unreal em segundo plano, sem renderizar ou empacotar.
+
+- Saída 0 após importar e reabrir. Consulte `retorno.json` para tempos, erros máximos e tolerâncias. Em caso de erro, descarte o ensaio incompleto e consulte `importar.log` e `conferir.log` na mesma pasta. Cada execução preserva ensaios anteriores.
+- Para revisão visual abra o `JackkyLab.uproject` indicado no fim da execução. Em `Content/Ensaio`, abra as sequências `AN_Jackky_*` com a malha `SK_Jackky_Ensaio`. Compare Idle → Start → Run → Stop e Idle → WalkStart → Walk → WalkStop. Confira mãos, pulsos, apoios e barra do casaco. As sequências são independentes. A malha sem animação não aplica a curva constante BarraBase.
+- Somente teste interno. A duração efetiva é a duração bruta dividida por Rate Scale. Preservar a taxa nativa do modelo de animação evita problemas de reamostragem. Não migrar a cópia para o jogo nem substituir o esqueleto original.
+
+Para comparar duas rodadas, use `pwsh -NoProfile -File scripts/unreal/Comparar-Marcha.ps1 -Antes lab-AAAAMMDD-HHMMSS -Depois lab-AAAAMMDD-HHMMSS` com os nomes de dois laboratórios aprovados pela conferência L e capturados pela Marcha. A prancha `marcha/comparacao.png` no segundo laboratório mostra repouso, caminhada, corrida e frenagem, nessa ordem. Compare com o mesmo enquadramento.
+
+A P2-08N também gera cor e normais em repouso. A comparação avisa se aumentou a quantidade de pixels claros na área do cotovelo direito (câmera frontal fixa de 640 × 640, X 261–282 e Y 256–276, canais acima de 110). Recalibre se mudar o modelo, a luz ou a câmera. Laboratorio ajusta o brilho dos tons escuros apenas no material da cópia. O identificador do pacote de clipes não inclui o material.
+
+### Clipes locais do Jackky
+
+Após a prévia J passar na Central Postura, use `pwsh -NoProfile -File scripts/Central.ps1 Clipes` ou `scripts/unreal/Clipes.ps1 -Blender <caminho>`. Reabre o Blender em lote sem executar scripts embutidos. Saída 0 para reconstrução conferida, 1 para erro (descartar resultados anteriores). Gera `clipes.json` e `relatorio.json` em `build/qa-p2/pve08/jackky-clipes`. Somente teste interno.
+
+O pacote intermediário depende do JackkySmart.json de jackky-passos identificado pelo hash. Usar os primeiros vértices correspondentes à quantidade de pesos, na mesma ordem do LOD0 exportado. Somar base_offset e as formas ponderadas por cloth nos índices vertices antes da deformação pelos ossos. Transformações locais em cm, quaterniões XYZW e escala preservada. O índice de pai da raiz é -1. Os tempos das amostras são uniformes entre zero e seconds, inclusive. Não importar diretamente no jogo. Conferir índices, escala, curvas e interpolação em cópia no Editor antes de integrar.
+
 ### Postura e casaco do Jackky
+
+Desde a P2-08N, Postura inclui o perfil local de manga e dedos em `manga.py`. A chave `sleeve` do relatório compara o pico e a soma de sinais de inversão da superfície antes e depois da redistribuição de pesos na mesma postura. É uma triagem local. Um sinal isolado exige inspeção visual e não prova que exista um furo. As verificações de volume, punhos, contatos e emendas seguem independentes. O ensaio bloqueia flexão adicional para fora da palma. O perfil usa índices específicos da malha Smart verificada por hash.
 
 Execute `pwsh -NoProfile -File scripts/Central.ps1 Postura` com as entradas de Repouso. Para outro Blender use `scripts/unreal/Transferir.ps1 -Postura -Blender <caminho>`. A P2-08J grava em `build/qa-p2/pve08/jackky-passos` e preserva a prévia anterior. A rotina gera poses, relatório e prancha. Com retorno 0 gera também `Jackky-Postura.blend`, prévia geométrica para tocar com Espaço. A Central reabre a prévia em lote e mede os retornos. Para repetir só essa etapa use `pwsh -NoProfile -File scripts/unreal/Conferir-Postura.ps1` (0 sucesso, 1 erro, logs ao lado da prévia). Salve edições em outra pasta antes de repetir. Retorno 2 exige revisão. Em caso de erro ou revisão descarte prévias antigas. Nenhum arquivo do jogo é substituído.
 

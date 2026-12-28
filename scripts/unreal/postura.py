@@ -11,6 +11,7 @@ sys.dont_write_bytecode=True
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 import repouso as h
 import postura_corpo as body
+import manga
 
 out=h.motion.out/"jackky-passos"
 out.mkdir(exist_ok=True)
@@ -46,7 +47,7 @@ def neutral():
             swing=np.array(Matrix.Rotation(theta,3,"X"))
             rot=h.tr.align(swing@axis,direction)@swing
             if suffix=="_r" and k.startswith("upperarm"):
-                rot=np.array(Matrix.Rotation(np.deg2rad(15),3,Vector(u)))@rot
+                rot=np.array(Matrix.Rotation(np.deg2rad(27),3,Vector(u)))@rot
             pose[0]=(new+rot@(src[0]-old)).tolist()
             q=Matrix(rot@skin.mat(src)[:3,:3]).to_quaternion()
             pose[1]=[q.x,q.y,q.z,q.w]
@@ -141,6 +142,9 @@ def transition(steps,reverse):
 clips={"Idle":[dt,[rest,rest]],"Start":[dt,transition(run,True)],"Run":[dt,run],
        "Stop":[dt,[run[-1]]+stop],"WalkStart":[dt*1.5,transition(walk,True)],
        "Walk":[dt*1.5,walk],"WalkStop":[dt*1.5,transition(walk,False)]}
+sleeve=manga.sleeve(h,clips)
+print("MANGA",sleeve,flush=True)
+manga.fingers(h,clips)
 modes={"Idle":"repouso","Run":"correr","Walk":"andar"}
 checks={}
 for k,(interval,frames) in clips.items():
@@ -281,8 +285,8 @@ timeline=["Idle","Start","Run","Stop","Idle","WalkStart","Walk","WalkStop","Idle
 for a,b in zip(timeline,timeline[1:]):
     joins[a+"_"+b]=float(np.linalg.norm(ranges[a][-1]-ranges[b][0],axis=1).max())
 print("EMENDAS",joins,flush=True)
-review=bool(mid["contacts"] or mid["walk_gap_cm"]>.3 or gait["issues"] or any(r["gap_cm"]>.1 or max(r["advance"].values())>1 for r in support.values()) or max(joins.values())>.01 or hits or warnings or any(r["issues"] for pair in checks.values() for r in pair.values()))
-report=dict(mid=mid,gait=gait,support=support,joins_cm=joins,status="REVER" if review else "Sem alerta",frames=len(clouds),before=before,
+review=bool(any(v["total"][1]>=v["total"][0] for v in sleeve.values()) or mid["contacts"] or mid["walk_gap_cm"]>.3 or gait["issues"] or any(r["gap_cm"]>.1 or max(r["advance"].values())>1 for r in support.values()) or max(joins.values())>.01 or hits or warnings or any(r["issues"] for pair in checks.values() for r in pair.values()))
+report=dict(sleeve=sleeve,mid=mid,gait=gait,support=support,joins_cm=joins,status="REVER" if review else "Sem alerta",frames=len(clouds),before=before,
             checks=checks,contacts=hits,skin=skin.report,hem_curve=levels)
 (out/"relatorio.json").write_text(json.dumps(report,allow_nan=False,indent=2),encoding="utf8")
 (out/"poses.json").write_text(json.dumps(dict(clips=h.data["clips"],hem_curve=levels),allow_nan=False),encoding="utf8")

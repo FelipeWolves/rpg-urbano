@@ -59,3 +59,10 @@ Os [scripts de geração de versões](../../scripts/builds/README.md) usam `prin
 A [REG-IA-09](../regulatorio/ENTRADAS.md) controla entradas no gerador interno. A [REG-IA-10](../regulatorio/DISTRIBUICAO.md) exige conferência e aprovação por pacote, público, território e canal antes de qualquer envio externo, inclusive gratuito. A revisão das regras foi concluída. A distribuição continua bloqueada.
 
 O nome de distribuição local, o número interno do APK e a estimativa ponderada da demo têm registros próprios. O script salva metadados, notas, hashes e logs da geração para apoiar a atualização da documentação após cada entrega.
+
+## Fontes sem camadas e conteúdo provisório
+
+- Se o fluxo não produziu camadas, conservar os originais disponíveis, as referências efetivamente enviadas, o resultado, as ferramentas e a descrição das escolhas humanas. Registrar a ausência de editável nessa etapa. Encerrar a coleta da etapa quando o autor confirmar a versão final. Não pedir reconstruções fictícias nem classificar recortes como edição substancial. A aprovação da composição completa continua sujeita aos critérios de intervenção e editável aplicáveis.
+- Quando dados provisórios nascerem no projeto, registrar o arquivo de trabalho versionado, a revisão Git, o hash integrado, a origem dos textos e a finalidade. Não exigir notas externas que não participaram da criação. A identidade entre fonte e pacote comprova a versão, sem comprovar autoria. Se faltarem evidências de contribuição humana, manter em revisão.
+- Em materiais alterados por automação, distinguir a origem da base, a alteração técnica e a participação humana. Preservar o script e conferir o resultado por versão. A aprovação visual do efeito não comprova autoria.
+- Essas regras tratam da documentação. Não ampliam a exceção de personagens nem autorizam distribuição. Ver [conferência de fontes](../regulatorio/ENTRADAS.md#fontes-complementares-da-migração-59).

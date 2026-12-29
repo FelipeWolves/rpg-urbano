@@ -1,5 +1,7 @@
 #requires -Version 7.3
 # REG-IA-09. Apenas Development interno. Os dados de revisão nunca são executados.
+. "$PSScriptRoot/Fonte-Padrao.ps1"
+. "$PSScriptRoot/Fontes-UE59.ps1"
 function Assert-LoboDestino($Config){
     $prop=$Config.PSObject.Properties['Destino']
     if(($prop -and ($prop.Value -isnot [string] -or $prop.Value -cne 'Interno')) -or
@@ -28,8 +30,8 @@ function Test-LoboEntrada($Raiz,$Ficha,$Arquivo,$Hash){
     if($Ficha.Prova -cnotlike 'entregas/11-distribuicao-servicos-e-direitos/privado/evidencias/*' -or
         !(Test-LoboProva $Raiz $Ficha.Prova $Ficha.ProvaSHA256)){return $false}
     if($Ficha.IA -ceq 'Sim'){
-        if(!$Ficha.Intervencao.Trim() -or $Ficha.Substancial -cne 'Sim' -or $Ficha.Editavel -notmatch '\.(blend|psd|kra|xcf|ora|afphoto|ai|svg|uasset|umap)$' -or
-            !(Test-LoboProva $Raiz $Ficha.Editavel $Ficha.EditavelSHA256)){return $false}
+        if(!$Ficha.Intervencao.Trim() -or $Ficha.Substancial -cne 'Sim' -or
+            !(Test-LoboEditavel $Raiz $Ficha)){return $false}
     }
     return $true
 }
@@ -71,6 +73,8 @@ function Get-LoboEntradas($Raiz,$Arquivos){
     foreach($f in ($ref|ConvertFrom-Csv)){$old.Add($f.Path,$f.SHA256)}
     $private='entregas/11-distribuicao-servicos-e-direitos/privado'
     $table="$Raiz/$private/entradas.csv"
+    $sources="$Raiz/$private/fontes-ue59.csv"
+    $links=if(Test-Path -LiteralPath $sources){Import-Csv -LiteralPath $sources}
     $reviews=@{}
     $tests="$Raiz/$private/testes-personagens.csv"
     $trial=@{}
@@ -113,7 +117,25 @@ function Get-LoboEntradas($Raiz,$Arquivos){
             }
         }else{
             if($old[$path] -eq $f.SHA256 -and !$reviews.ContainsKey($key) -and !$trialPaths.ContainsKey($path)){continue}
-            if(Test-LoboEntrada $Raiz $reviews[$key] $path $f.SHA256){continue}
+            if(!(Test-LoboFontes59 $Raiz $path $f.SHA256 $links)){
+                $reason="Fontes complementares ausentes ou divergentes"
+            }elseif(Test-LoboEntrada $Raiz $reviews[$key] $path $f.SHA256){continue}
+            # Não exportar textos ou caminhos privados das fichas para o relatório.
+            $record=$reviews[$key]
+            if($record -and $reason -eq "Revisão de entrada pendente"){
+                if($record.Prova -cnotlike 'entregas/11-distribuicao-servicos-e-direitos/privado/evidencias/*' -or
+                   !(Test-LoboProva $Raiz $record.Prova $record.ProvaSHA256)){
+                    $reason='Prova ausente ou alterada'
+                }elseif($record.IA -cnotin 'Sim','Nao'){
+                    $reason='Confirmar classificação de uso de IA'
+                }elseif($record.IA -ceq 'Sim' -and (!$record.Intervencao -or $record.Substancial -cne 'Sim')){
+                    $reason='Revisar intervenção humana e fonte editável'
+                }elseif($record.IA -ceq 'Sim' -and !(Test-LoboEditavel $Raiz $record)){
+                    $reason='Editável ausente ou alterado'
+                }else{
+                    $reason='Rever campos e decisão humana'
+                }
+            }
         }
         [pscustomobject]@{Arquivo=$path;SHA256=$f.SHA256;Origem='';IA='';Intervencao='';Substancial='';Editavel='';EditavelSHA256='';Prova='';ProvaSHA256='';Revisor='';Data='';Decisao='Revisar';Motivo=$reason}
     })

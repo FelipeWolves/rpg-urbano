@@ -30,6 +30,37 @@ try{
     Verify-Count 1
     $row=(Get-LoboEntradas $dir $files).Entradas[0]
     $row.Prova="$private/evidencias/registro.txt"
+    # Notas sintéticas, sem acesso ao cofre real.
+    New-Item -ItemType Directory "$dir/data/presentation" | Out-Null
+    $cat="$dir/data/presentation/catalogo_equipamentos_padrao.json"
+    '{"sets4Piece":[{"setId":"SET_STD_A"}],"sets2Piece":[{"setId":"SET_STD_B"}]}' | Set-Content $cat
+    "$private/" | Set-Content "$dir/.gitignore"
+    $catalogPath='Content/Presentation/data/presentation/catalogo_equipamentos_padrao.json'
+    $catalogHash=(Get-FileHash $cat).Hash
+    $link=[pscustomobject]@{Arquivo=$catalogPath;SHA256=$catalogHash;Fonte='data/presentation/catalogo_equipamentos_padrao.json';FonteSHA256=$catalogHash}
+    if(!(Test-LoboFontes59 $dir $catalogPath $catalogHash @($link))){throw 'JSON de trabalho recusado'}
+    if((Test-LoboFontes59 $dir $catalogPath $catalogHash @()) -or
+       (Test-LoboFontes59 $dir $catalogPath $catalogHash @($link,$link)) -or
+       (Test-LoboFontes59 $dir $catalogPath ('0'*64) @($link))){throw 'Vínculo ausente, repetido ou de outra versão aceito'}
+    if(Test-LoboFontes59 $dir 'Content/Presentation/assets/runtime/hub/logo-lobo.png' $catalogHash @($link)){throw 'Ícone sem fontes aceito'}
+    $link.FonteSHA256='0'*64
+    if(Test-LoboFontes59 $dir $catalogPath $catalogHash @($link)){throw 'Fonte divergente aceita'}
+    $notes=@(foreach($id in 'SET_STD_A','SET_STD_B'){
+        @('---',"id_item: $id",'modo: ambos','---','Texto de teste') | Set-Content "$dir/$id.md"
+        @{arquivo="$id.md";id_item=$id;modo='ambos';catalogado=$true;sha256=(Get-FileHash "$dir/$id.md").Hash}
+    })
+    Expect-Block {Export-LoboFontePadrao $dir $dir @($notes[0])} 'sem vínculo'
+    Export-LoboFontePadrao $dir $dir $notes
+    $source=Get-ChildItem "$dir/$private/evidencias/notas-*.md"
+    $sample=[pscustomobject]@{Arquivo='Content/Presentation/data/presentation/catalogo_equipamentos_padrao.json';SHA256=(Get-FileHash $cat).Hash;Editavel="$private/evidencias/$($source.Name)";EditavelSHA256=(Get-FileHash $source.FullName).Hash}
+    if(!(Test-LoboEditavel $dir $sample)){throw 'Fonte textual recusada'}
+    $sample.Arquivo='Content/logo.png'
+    if(Test-LoboEditavel $dir $sample){throw 'Nota aceita para imagem'}
+    $sample.Arquivo='Content/Presentation/data/presentation/catalogo_equipamentos_padrao.json'
+    Add-Content $source.FullName 'mudança'
+    if(Test-LoboEditavel $dir $sample){throw 'Nota alterada aceita'}
+    $sample.EditavelSHA256=(Get-FileHash $source.FullName).Hash
+    if(Test-LoboEditavel $dir $sample){throw 'Hash interno divergente aceito'}
     $row.Editavel='entregas/07/teste.blend'
     $row.IA='Sim'
     $row.Revisor='Teste'
@@ -46,6 +77,14 @@ try{
     $row.EditavelSHA256=(Get-FileHash "$dir/$($row.Editavel)").Hash
     $row|Export-Csv "$dir/$private/entradas.csv"
     Verify-Count 0
+    $row.Decisao='Revisar'
+    $row.Motivo='nota privada de exemplo'
+    $row|Export-Csv "$dir/$private/entradas.csv"
+    Verify-Count 1
+    $draft=(Get-LoboEntradas $dir $files).Entradas[0]
+    if($draft.Motivo -ne 'Rever campos e decisão humana' -or $draft.Prova){throw 'Registro pendente exposto ou classificado incorretamente'}
+    $row.Decisao='TesteInterno'
+    $row|Export-Csv "$dir/$private/entradas.csv"
     $files[-1].SHA256='B'*64
     Verify-Count 1
     $files[-1].SHA256=$row.SHA256

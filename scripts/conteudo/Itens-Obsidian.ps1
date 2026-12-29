@@ -1,6 +1,6 @@
 #requires -Version 7.3
 [CmdletBinding()]
-param([Parameter(Mandatory)][string]$Cofre,[switch]$Gravar)
+param([string]$Cofre="G:/Lobo",[switch]$FontePadrao,[switch]$Legado,[switch]$Gravar)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent | Split-Path -Parent
 $chars=Join-Path $Cofre 'Livros/Personagens'
@@ -9,6 +9,14 @@ if(!(Test-Path -LiteralPath $chars -PathType Container)){throw 'Cofre sem Livros
 $names=@{}
 foreach($file in Get-ChildItem -LiteralPath $chars -Filter '*.md' -File){
     $names[$file.BaseName]=[bool](Select-String -LiteralPath $file.FullName -Pattern '^##\s+(?:\d+\.\s*)?(?:Vestimentas.*acessórios|Acessórios e equipamentos)\s*$' -Quiet)
+}
+$classic=Get-Content "$root/data/presentation/catalogo_equipamentos_classico.json" -Raw | ConvertFrom-Json
+$standard=Get-Content "$root/data/presentation/catalogo_equipamentos_padrao.json" -Raw | ConvertFrom-Json
+$bank=Join-Path $Cofre 'Jogo/Banco de Itens, Habilidades e Equipamentos'
+if($FontePadrao -and ($Legado -or !(Test-Path -LiteralPath $bank -PathType Container))){throw "Fonte exige banco atual."}
+if(!$Legado -and (Test-Path -LiteralPath $bank -PathType Container)){
+    . "$PSScriptRoot/Ler-Banco.ps1"
+    exit $LASTEXITCODE
 }
 if(!(Test-Path -LiteralPath $items -PathType Container)){
     Write-Host "$($names.Count) fichas. Falta Jogo/Itens. Nenhuma exportação."
@@ -30,8 +38,6 @@ function Read-ItemNote($file){
     }
     throw 'Feche o cabeçalho em até 32 linhas.'
 }
-$classic=Get-Content "$root/data/presentation/catalogo_equipamentos_classico.json" -Raw | ConvertFrom-Json
-$standard=Get-Content "$root/data/presentation/catalogo_equipamentos_padrao.json" -Raw | ConvertFrom-Json
 $ids=@{}
 $records=@(foreach($note in Get-ChildItem -LiteralPath $items -File -Filter '*.md' | Sort-Object Name){
     try{

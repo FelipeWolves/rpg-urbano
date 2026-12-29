@@ -2,6 +2,19 @@
 
 **15/12/2026 · Controle integrado ao [gerador](../../scripts/builds/README.md).** [Governança](GOVERNANCA-IA.md) · [Política](../projeto/POLITICA-VERSIONAMENTO.md) · [Central](../../scripts/README.md)
 
+**29/12/2026 · Triagem das cinco entradas da migração.** O registro privado contém uma ficha em TesteInterno e quatro em Revisar, com versões e pareceres conferidos por SHA-256. A Central apresenta motivos resumidos, sem publicar o conteúdo privado. Resultado de 309 entradas, quatro pendências e 29 experimentais internos aguardando decisão.
+
+- Casca e folhas. O arquivo Blender da árvore confere com a ficha de autoria. Os dois materiais conferem individualmente com cee2a4f e contêm PlazaWind. O responsável confirmou que apenas orientou e observou, sem edição manual dos materiais. Falta identificar o processo técnico e o uso de IA em cada um.
+- Abertura. A alteração em startup.json aponta para o novo PNG e ajusta formato e origem. Conferidos os três campos de Identidade.ps1 (sourcePath, format e origin) e o PNG de 132 × 132. Classificação técnica sem geração de conteúdo por IA nesta alteração. O ícone tem ficha própria. Em 29/12/2026 o responsável aprovou somente os metadados da versão 6BFA556B para teste interno. A aprovação não abrange o ícone ou a distribuição.
+- Ícone. O desenho manual original em PNG foi preservado em registro privado e vinculado por SHA-256 ao ícone e à abertura. O autor confirmou o uso interno e informou estilização posterior com Gemini e ChatGPT. O autor identificou falhas e selecionou os símbolos de Serpentário e Cão Maior, integrados no ChatGPT. O autor confirmou o uso de [Ophiuchus.svg](https://commons.wikimedia.org/wiki/File:Ophiuchus.svg), classificado como domínio público pelo Commons. Os dois recortes finais revisados pelo autor e a prancha de origem do glifo mitológico de Cão Maior foram preservados com SHA-256. O autor enviou os recortes diretamente ao ChatGPT, sem retoque ou arquivo em camadas nessa etapa. A revisão dos recortes está encerrada. A composição completa permanece em revisão conforme a REG-IA-09.
+- Catálogo. Os 25 conjuntos provisórios foram elaborados no projeto a partir dos textos do autor. Já constavam em 2fd5d94. O JSON de trabalho em data/presentation/catalogo_equipamentos_padrao.json corresponde a e373bf2. Uso interno informado. Revisar a contribuição humana e a evidência de edição antes da decisão. A ausência de IDs no [Obsidian](../../scripts/README.md#itens-do-obsidian) é uma questão editorial, sem obrigação de recriar notas para esta versão.
+
+O teste de regressão confirmou que uma ficha em Revisar com prova íntegra continua bloqueada. Nenhuma autorização de distribuição.
+
+**28/12/2026 · Base Unreal 5.9 · Revisão incremental.** A corrida de ombro do Jovem Lobo está vinculada à fonte e à autorização interna já verificadas, como ensaio específico da migração. A versão de origem coincide com a referência r18. Manter separada a decisão de acabamento da P2-08D.
+
+Os cinco pareceres técnicos privados `ue59-*` identificam por hash o ícone, seus metadados de abertura, o catálogo padrão e os materiais da casca e folhas. O autor confirmou uso interno do ícone (arte própria, Gemini e ChatGPT) e dos textos do catálogo (Obsidian com Codex). Vincular o original da arte, as notas editáveis e a revisão manual. O controle de editáveis visuais não contempla notas de texto. Verificar uma regra documental própria antes de aceitar esse tipo de fonte. Os materiais correspondem ao ajuste de vento em `cee2a4f`, com predecessores idênticos à r18. Confirmar autoria e processo de edição. Pendências mantidas antes do empacotamento. Sem autorização para distribuição.
+
 **P2-08K · Somente teste interno.** Conversão local do ensaio P2-08J por Codex para o responsável do projeto. Mesmas fontes, sem envio. [Reconstrução verificada](../projeto/PRIORIDADE-2.md#p2-08k--conversão-local-do-jackky). Preservar o intermediário para teste no Editor, fora da distribuição.
 
 **P2-08L · Somente teste interno.** Codex para o responsável do projeto, mesmas fontes da P2-08K. [Ensaio de importação na Unreal](../projeto/PRIORIDADE-2.md#p2-08l--jackky-em-projeto-isolado) em cópia local do Jackky Smart, identificada pelo hash do pacote de clipes no relatório. Preservar para revisão, sem envio, integração no Atlas ou liberação para distribuição.
@@ -60,6 +73,16 @@ A [política](../projeto/POLITICA-VERSIONAMENTO.md) permite testar antes do acab
 5. Antes de entregar a convidados, apoiadores ou outras pessoas externas, conferir o [pacote final](../../entregas/11-distribuicao-servicos-e-direitos/CONFERENCIA-PACOTE.md) por plataforma. O gerador interno nunca libera distribuição. Nenhuma versão experimental pode permanecer na lista final.
 
 A revisão de 15/12/2026 considerou as declarações do responsável sobre o uso das referências, as [condições do Tripo](https://www.tripo3d.ai/terms) e os [termos da OpenAI](https://openai.com/pt-BR/policies/terms-of-use/). O escopo da conferência foi o ensaio interno. A verificação das autorizações para distribuir, das versões contratuais na criação, dos planos comerciais, dos prompts e das atribuições segue separada. O registro privado descreve a natureza das evidências. O script confere dados, datas e hashes. A avaliação do conteúdo dos documentos é humana.
+
+## Fontes complementares da migração 5.9
+
+A Central confere oito vínculos privados para quatro versões. Em privado/fontes-ue59.csv registrar Arquivo e SHA256 da entrada, Fonte relativa ao projeto e FonteSHA256. Cada par de versão e fonte deve ser único. Preservar registros anteriores ao criar nova versão. Uma cópia ausente, alterada ou duplicada bloqueia a revisão automática. Conferir com pwsh -NoProfile -File scripts/Central.ps1 Entradas. A saída 2 indica pendências.
+
+- Casca e folhas. O script trees.py de Saved/WindQA foi preservado como texto privado. Ele acrescenta TreePhase por instância e substitui o cálculo do vento no deslocamento dos vértices. A fórmula coincide com ambos os materiais em cee2a4f. A verificação lê os bytes sem executar o script. Isso identifica a alteração técnica, sem estabelecer autoria do material anterior ou do script.
+- Ícone. Conferir desenho manual, dois recortes, prancha e PNG composto. O conjunto documenta a produção sem camadas. A revisão dos recortes permanece encerrada.
+- Catálogo. Comparar o JSON de trabalho com o integrado. O histórico Git documenta a evolução dos conjuntos. Para futuras versões realmente derivadas das notas, o comando pwsh -NoProfile -File scripts/conteudo/Itens-Obsidian.ps1 -FontePadrao preserva as notas vinculadas em Markdown privado. Não executar para reconstruir retroativamente a autoria da versão atual.
+
+Aplicar a [política de fontes](../projeto/POLITICA-VERSIONAMENTO.md#fontes-sem-camadas-e-conteúdo-provisório). Nenhum vínculo substitui a decisão humana.
 
 ## Registrar uma análise humana fora da exceção
 

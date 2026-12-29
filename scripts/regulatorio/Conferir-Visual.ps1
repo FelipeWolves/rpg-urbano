@@ -56,7 +56,7 @@ foreach($manifest in 'ui-assets-2026-11-22','ui-runtime'){
     $previous=$logo.Path
 }
 if((Local-Hash "$root/$previous") -ne (Local-Hash "$root/$ue/Content/Presentation/$previous")){throw 'Logo de interface divergente'}
-if((Local-Hash "$root/assets/sources/logo-lobo-site.png") -ne (Local-Hash "$art/hub/logo-lobo.png")){throw 'Logo do Hub divergente'}
+if(((Get-Content "$root/data/presentation/hub-resources.json" -Raw | ConvertFrom-Json).Resources | Where-Object Path -eq "assets/runtime/hub/logo-lobo.png").SHA256 -ne (Local-Hash "$art/hub/logo-lobo.png")){throw 'Logo do Hub divergente'}
 if($catalog.Count -lt 6){throw 'Catálogo do Hub incompleto'}
 $zip=[IO.Compression.ZipFile]::OpenRead($path)
 $obb=$null

@@ -1,19 +1,45 @@
 # Central de automações do LOBO
 
-Para uma conferência local, abra **[Central.cmd](Central.cmd)** no Windows. O menu oferece catálogo, verificação de avisos e controle histórico da r18. Nenhuma dessas opções escreve relatórios. A terceira exige o inventário local original e serve apenas para conferir a referência. Use PowerShell 7.3 ou superior.
+Abra [Central.cmd](Central.cmd) no Windows com PowerShell 7.3 ou superior. A opção 3 usa o inventário histórico da r18.
 
 ## Escudos da arena · P2-01
 
 Na raiz, use PowerShell 7.3 ou posterior. Os dois comandos retornam 0 ao completar e falham com código diferente de zero se faltar uma dependência ou um resultado. Nenhum deles gera pacotes do jogo.
 
 - `pwsh -NoProfile -File scripts/testar-inspecao-arena.ps1 -Escudos` usa as ferramentas C++ do Visual Studio. Compila e executa sete suítes locais e grava o resultado em `build/qa-p2/escudos/resultado.log`. Mantenha a opção `-Escudos` para preservar os relatórios antigos.
-- `pwsh -NoProfile -File scripts/unreal/Capturar-Escudos.ps1` usa o módulo já compilado do editor. Grava arena e detalhes em `Saved/ShieldQA/<rodada>/<formato>` no projeto Unreal, sem usar a tela. O padrão é `ShieldLayers` nos dois formatos. Escolha `-Caso ShieldSilver`, `ShieldRenewed`, `ShieldSilverExpired` ou outro cenário de escudo da inspeção. Use `-Formato Retrato` ou `-Formato Paisagem` para limitar a execução e `-Engine` para indicar a pasta da UE 5.8. A rotina verifica a existência e a resolução das capturas. O aceite visual e o teste em hardware são separados.
+- `pwsh -NoProfile -File scripts/unreal/Capturar-Escudos.ps1` usa o módulo já compilado do editor. Grava arena e detalhes em `Saved/ShieldQA/<rodada>/<formato>` no projeto Unreal, sem usar a tela. O padrão é `ShieldLayers` nos dois formatos. Escolha `-Caso ShieldSilver`, `ShieldRenewed`, `ShieldSilverExpired` ou outro cenário de escudo da inspeção. Use `-Formato Retrato` ou `-Formato Paisagem` para limitar a execução e `-Engine` para indicar a pasta da UE 5.9. A rotina verifica a existência e a resolução das capturas. O aceite visual e o teste em hardware são separados.
 
 ## Habilidades e alvos · P2-02
 
 - `pwsh -NoProfile -File scripts/testar-inspecao-arena.ps1 -Habilidades` compila e executa dez suítes C++ locais com o Visual Studio. Consulte `build/qa-p2/habilidades/resultado.log`. Use um modo de teste por vez.
-- `pwsh -NoProfile -File scripts/unreal/Capturar-Arena.ps1 -Caso Habilidades` requer o módulo atualizado do editor e abre a arena fora da tela. Um perfil isolado da UE 5.8 recebe gestos simulados a 40 quadros por segundo. O teste usa as regiões de toque desenhadas pelo HUD e confere seleção, ações aceitas, pausa e retomada. Grava sete imagens e um registro por formato em `Saved/AbilityQA/<rodada>/<formato>`. Para limitar a captura, escolha `-Formato Retrato` ou `-Formato Paisagem`. A opção `-Engine` indica a pasta da Unreal.
+- `pwsh -NoProfile -File scripts/unreal/Capturar-Arena.ps1 -Caso Habilidades` requer o módulo atualizado do editor e abre a arena fora da tela. Um perfil isolado da UE 5.9 recebe gestos simulados a 40 quadros por segundo. O teste usa as regiões de toque desenhadas pelo HUD e confere seleção, ações aceitas, pausa e retomada. Grava sete imagens e um registro por formato em `Saved/AbilityQA/<rodada>/<formato>`. Para limitar a captura, escolha `-Formato Retrato` ou `-Formato Paisagem`. A opção `-Engine` indica a pasta da Unreal.
 - Os comandos retornam 0 em sucesso e falham com código diferente de zero se uma verificação não passar. Não empacotam o jogo. O comando antigo de escudos continua disponível e encaminha os argumentos ao script da arena.
+
+## Impacto incremental
+
+Na opção X de Central.cmd ou com `pwsh -NoProfile -File scripts/Central.ps1 Impacto`, conferir diferenças locais desde HEAD. Use `-Base SHA` para outro commit. A triagem rápida considera arquivos novos, modificados, renomeados e removidos. O Git sozinho não identifica recursos ignorados ou binários. Essa consulta não grava arquivos.
+
+Para acompanhar um teste no Editor, use PowerShell 7 na raiz do projeto. Aguarde a compilação terminar, confira a revisão realmente carregada e mantenha os arquivos estáveis. A Central usa o Python da Unreal instalada, sem abrir o Editor.
+
+```powershell
+pwsh -NoProfile -File scripts/Central.ps1 Impacto -Gravar
+# Guarde o ID de 24 caracteres. Em outra revisão, compare com ele
+pwsh -NoProfile -File scripts/Central.ps1 Impacto -Referencia ID
+pwsh -NoProfile -File scripts/Central.ps1 Impacto -Historico -Ambiente Editor
+```
+
+Para registrar um teste real já feito, substitua os campos do exemplo. Guarde a data da execução com a evidência se registrar depois. O histórico mostra o resultado registrado mais recentemente por ambiente, área, tipo e caso, inclusive falhas. Registros anteriores continuam preservados.
+
+```powershell
+pwsh -NoProfile -File scripts/Central.ps1 Impacto -Referencia ID -Ambiente Editor -Area Atlas -Caso "Gib V2 corrida" -Tipo Visual -Resultado Parcial -Responsavel "IDENTIFICAÇÃO" -Evidencia "DATA E REFERÊNCIA DA EVIDÊNCIA"
+```
+
+- Tipos Visual, Funcional e Tecnico. Resultados Aprovado, Parcial e Falhou. Áreas Abertura, Hub, Terminal, Atlas, Historia, Combate, Classico, PvE, Inventario, Vitrine, Audio, Games e Save.
+- Editor é o padrão. Ao capturar ou comparar pacote existente, passe `-Ambiente Windows -Pacote caminho.exe -Versao V` ou `-Ambiente Virtual -Pacote caminho.apk -Versao V -VersionCode N`. Para aparelho físico, substitua Virtual por S23. Informe os valores reais. Ao registrar um resultado, passe apenas o ambiente, a referência e os campos do teste.
+- A captura com -Gravar ou a comparação com -Referencia calcula hashes dos arquivos do Git e novos, incluindo recursos locais ignorados em assets/runtime, data e nas pastas Content, Source, Plugins, Build e Config da Unreal, exceto logs ignorados. No Editor identifica a DLL em disco e Build.version. Para pacotes, mede o arquivo informado. Não verifica instalação, conteúdo externo do EXE ou APK, Live Coding, memória, aparelho ou correspondência entre pacote e fontes. Confirme esses vínculos separadamente.
+- -Gravar cria uma referência e um relatório com causas por área em build/impacto, fora do Git. Pode ser combinado com -Referencia para comparar e guardar nova captura. -Resultado cria um registro local separado. Não incluir segredos ou textos privados. Preserve o diretório antes de limpar build. Nenhum desses comandos publica dados ou marca as caixas de aceite.
+- Retestar significa impacto provável. Revisar indica incerteza, inclusive caminho desconhecido. Sem impacto mapeado exige conferir dependências antes de reaproveitar uma evidência. A tabela de dependências em [impacto.py](projeto/impacto.py) é conservadora, sem inspeção interna dos grafos da Unreal. O retorno 2 pede revisão ou reteste mesmo quando a captura foi salva. 0 indica consulta sem alerta ou registro concluído. Erro operacional retorna 1. Parâmetros inválidos também podem produzir erro do interpretador.
+- Regressão isolada com `python -B scripts/projeto/testar_impacto.py` usando Python 3.13 e Git em pasta temporária. Os casos sintéticos não gravam resultados no histórico do projeto.
 
 ## Painéis e evidências
 
@@ -138,11 +164,23 @@ Use a opção **4** do menu ou `pwsh -NoProfile -File scripts/Central.ps1 Caminh
 ## Formações e acessibilidade · P2-03
 
 - \`pwsh -NoProfile -File scripts/testar-inspecao-arena.ps1 -Formacoes\` usa o Visual Studio e roda oito suítes locais. Confere a escala, a projeção, o toque e o espaço de uma a cinco linhas com e sem Especial. O registro fica em \`build/qa-p2/formacoes/resultado.log\`. Escolha uma única opção por execução para preservar os relatórios anteriores.
-- \`pwsh -NoProfile -File scripts/unreal/Capturar-Arena.ps1 -Caso Formacoes\` usa o editor UE 5.8 atualizado em perfil isolado, com alto contraste e Movimento Reduzido. Gera imagens e logs em \`Saved/FormationQA/<rodada>/<formato>\` no projeto da Unreal. Verifica contagem, limites dos alvos e toque simulado no centro de cada marcador. A opção \`-Formato Retrato\` inclui 450 × 800 e 360 × 772. A opção \`-Formato Paisagem\` usa 1024 × 576. Por padrão executa os três tamanhos.
+- \`pwsh -NoProfile -File scripts/unreal/Capturar-Arena.ps1 -Caso Formacoes\` usa o editor UE 5.9 atualizado em perfil isolado, com alto contraste e Movimento Reduzido. Gera imagens e logs em \`Saved/FormationQA/<rodada>/<formato>\` no projeto da Unreal. Verifica contagem, limites dos alvos e toque simulado no centro de cada marcador. A opção \`-Formato Retrato\` inclui 450 × 800 e 360 × 772. A opção \`-Formato Paisagem\` usa 1024 × 576. Por padrão executa os três tamanhos.
 - \`pwsh -NoProfile -File scripts/unreal/Testar-Lab-P1.ps1 -Visoes -RetratoAlto\` confere a projeção e a abertura de Itens no Clássico com movimento normal. Acrescente `-Acessibilidade` para testar alto contraste, margens simuladas e ausência de avanço com Movimento Reduzido. Consulte \`build/qa-p1/teste-*/ensaio.log\` e as capturas. Use \`-Engine\` para indicar outra instalação da mesma Unreal nos dois ensaios do editor.
 - Os ensaios retornam erro se uma medida sair dos limites. Revise a imagem indicada. As medidas usam aproximações do corpo e o centro de cada alvo. A legibilidade e a área física do toque ainda exigem conferência no aparelho. Nenhum comando empacota o jogo.
 
 ## Itens do Obsidian
+
+Para preparar a fonte editável da REG-IA-09, execute somente quando quiser copiar os textos vinculados com `pwsh -NoProfile -File scripts/conteudo/Itens-Obsidian.ps1 -FontePadrao`. O comando exige um `id_item` único para cada `setId` padrão em notas de modo ambos ou padrao. Confirme antes que cada nota é fonte da versão integrada e pode ser arquivada integralmente. A cópia Markdown fica em privado/evidencias, fora do Git. Confira os valores Editavel e EditavelSHA256 antes de registrar na ficha privada. A auditoria verifica a cópia congelada, sem depender do cofre. Mudanças exigem nova conferência. Permanecem obrigatórias a avaliação da contribuição humana e a decisão do revisor. O comando não altera notas, fichas ou o jogo.
+
+Opção O na Central ou `pwsh -NoProfile -File scripts/Central.ps1 Obsidian -Gravar`. Sem `-Gravar`, apenas compara. O cofre padrão é G:/Lobo. Para outro local, passe `-Cofre` diretamente a Itens-Obsidian.ps1.
+
+A leitura percorre Modo Ambos, Modo Classico e Modo Padrão em Jogo/Banco de Itens, Habilidades e Equipamentos. Lê tipo, modo, origem, personagem, lista livros e id_item opcional. Geral dispensa ficha. Vínculos apontam para nomes de fichas em Livros/Personagens. Coincidência de título é só sugestão. IDs são comparados literalmente com os catálogos de equipamentos. Uma habilidade sem ID de equipamento não implica defeito.
+
+O relatório privado `build/qa-p2/obsidian/banco.json` registra caminhos relativos e hashes. A primeira gravação cria a referência. As próximas comparam com a última gravação e a substituem. Renomear aparece como ausência e inclusão. Retorno 2 pede revisão, 1 indica falha e 0 indica conferência limpa. Não importa dados, não concede aceite regulatório e não altera o cofre.
+
+### Formato anterior
+
+Use `-Legado` para selecionar Jogo/Itens se as duas estruturas coexistirem.
 
 `pwsh -NoProfile -File scripts/conteudo/Itens-Obsidian.ps1 -Cofre "CAMINHO_DO_COFRE"` valida os arquivos Markdown diretamente em `Jogo/Itens`. Use uma nota por ID, com os quatro campos simples abaixo no início. Exemplo fictício para copiar, com uma ficha fictícia em `Livros/Personagens/Teste.md` contendo a seção `## Acessórios e Equipamentos`. Títulos anteriores de vestimentas e acessórios são aceitos.
 
@@ -239,13 +277,13 @@ Grava apenas em `build/qa-p2/pve08`. Consulte `gib-jovem/relatorio.json`, `poses
 
 ### Pranchas da marcha do Jackky
 
-Depois de Laboratorio, use `pwsh -NoProfile -File scripts/Central.ps1 Marcha -Lab lab-AAAAMMDD-HHMMSS` com o nome da pasta gerada. Para outra instalação use `scripts/unreal/Marcha.ps1 -Lab <nome> -Engine <pasta da UE 5.8>`. A Unreal usa a GPU em segundo plano. A primeira compilação de materiais pode levar alguns minutos.
+Depois de Laboratorio, use `pwsh -NoProfile -File scripts/Central.ps1 Marcha -Lab lab-AAAAMMDD-HHMMSS` com o nome da pasta gerada. Para outra instalação use `scripts/unreal/Marcha.ps1 -Lab <nome> -Engine <pasta da UE 5.9>`. A Unreal usa a GPU em segundo plano. A primeira compilação de materiais pode levar alguns minutos.
 
 Em `marcha/` dentro do laboratório, as pranchas `vista-0.png`, `vista-1.png` e `vista-2.png` comparam frente e dois ângulos laterais. Uma amostra do repouso e nove por movimento, de 0 a 100% do tempo de cada clipe. O retorno 0 confirma arquivos novos e pelo menos três poses distintas de mãos e pés por clipe móvel, com variação da silhueta em cada vista. A rotina habilita e salva o suporte a formas animadas no material apenas da cópia isolada. Diferenças de pixels podem vir da iluminação. Conferir manualmente se a pose muda, se as mãos estão livres e se o tecido acompanha a marcha. Em caso de erro, desconsidere as pranchas anteriores e consulte `marcha.log`. Repetir substitui as imagens do laboratório selecionado.
 
 ### Laboratório do Jackky na Unreal
 
-Após `Central.ps1 Clipes`, execute `pwsh -NoProfile -File scripts/Central.ps1 Laboratorio` (ou `scripts/unreal/Laboratorio.ps1 -Engine <pasta da UE 5.8>`). Requer a exportação original em `build/qa-p1/JackkySmart.json`, a prévia J e os clipes K correspondentes. Cria uma pasta nova em `build/qa-p2/pve08/lab-AAAAMMDD-HHMMSS` e copia apenas a malha Smart, esqueleto, material, textura e sequência de referência. Usa duas sessões da Unreal em segundo plano, sem renderizar ou empacotar.
+Após `Central.ps1 Clipes`, execute `pwsh -NoProfile -File scripts/Central.ps1 Laboratorio` (ou `scripts/unreal/Laboratorio.ps1 -Engine <pasta da UE 5.9>`). Requer a exportação original em `build/qa-p1/JackkySmart.json`, a prévia J e os clipes K correspondentes. Cria uma pasta nova em `build/qa-p2/pve08/lab-AAAAMMDD-HHMMSS` e copia apenas a malha Smart, esqueleto, material, textura e sequência de referência. Usa duas sessões da Unreal em segundo plano, sem renderizar ou empacotar.
 
 - Saída 0 após importar e reabrir. Consulte `retorno.json` para tempos, erros máximos e tolerâncias. Em caso de erro, descarte o ensaio incompleto e consulte `importar.log` e `conferir.log` na mesma pasta. Cada execução preserva ensaios anteriores.
 - Para revisão visual abra o `JackkyLab.uproject` indicado no fim da execução. Em `Content/Ensaio`, abra as sequências `AN_Jackky_*` com a malha `SK_Jackky_Ensaio`. Compare Idle → Start → Run → Stop e Idle → WalkStart → Walk → WalkStop. Confira mãos, pulsos, apoios e barra do casaco. As sequências são independentes. A malha sem animação não aplica a curva constante BarraBase.
@@ -320,4 +358,36 @@ Em `progressao.csv`, campos `_bp` usam pontos-base (10.000 equivalem a 100%) e f
 ## Inventários por modo
 
 - `pwsh -NoProfile -File scripts/testar-inspecao-arena.ps1 -Inventario` usa o Visual Studio para verificar o armazenamento em memória, saves e Clássico. Registro em `build/qa-p2/inventario/resultado.log`.
-- `pwsh -NoProfile -File scripts/unreal/Testar-Inventario.ps1` usa o módulo atualizado do editor UE 5.8. Aceita `-Engine` e abre duas sessões sem janela em um perfil exclusivo em `build/qa-p2/inventario/<id>`. Antes de abrir o editor, compara os catálogos com as cópias locais e verifica IDs, velocidade e cobertura dos atributos clássicos. Confere os vínculos de cinco personagens nos dois modos do Atlas, a ausência de ficha padrão de Jackky, os registros de equipar e reabrir, o bônus, a ausência de gravação cruzada e a apresentação de um conjunto e uma arma com dados de teste em memória. Não gera pacote. Ambos retornam 0 em sucesso e código diferente de zero em falha.
+- `pwsh -NoProfile -File scripts/unreal/Testar-Inventario.ps1` usa o módulo atualizado do editor UE 5.9. Aceita `-Engine` e abre duas sessões sem janela em um perfil exclusivo em `build/qa-p2/inventario/<id>`. Antes de abrir o editor, compara os catálogos com as cópias locais e verifica IDs, velocidade e cobertura dos atributos clássicos. Confere os vínculos de cinco personagens nos dois modos do Atlas, a ausência de ficha padrão de Jackky, os registros de equipar e reabrir, o bônus, a ausência de gravação cruzada e a apresentação de um conjunto e uma arma com dados de teste em memória. Não gera pacote. Ambos retornam 0 em sucesso e código diferente de zero em falha.
+
+## Diagnóstico local do projeto
+
+Abra [Central.cmd](Central.cmd) e escolha **I** para guardar o relatório em `build/diagnostico/` em TXT e JSON, com data e hora. Na raiz, `pwsh -NoProfile -File scripts/Central.ps1 Diagnostico` apenas exibe o resultado. Acrescente `-Gravar` para salvar. Use antes de revisar uma migração, depois de fechar o Editor ou antes de decidir se vale empacotar.
+
+O diagnóstico compara a instalação indicada por `scripts/builds/versao.json`, o módulo, a identidade, as ferramentas Android, os mapas, os atalhos, os recursos do Hub e a sintaxe de JSON e PowerShell. Reutiliza as rotinas de caminhos, painéis, evidências da P1, avisos e entradas REG-IA-09. Mudanças desde um ensaio indicam o que revisar. Não invalidam o aceite por si só.
+
+A leitura seleciona o registro mais recente entre `build/ue*-abertura.log` e `Saved/Logs/RpgEngineProbe*.log` do projeto, excluindo backups. Para escolher outro, use `pwsh -NoProfile -File scripts/projeto/Diagnostico.ps1 -Log "caminho.log"`. O relatório distingue erros de inicialização, verificação do mapa e encerramento. Uma sessão sem renderização não comprova qualidade gráfica.
+
+Código 0 indica verificações automáticas sem alertas, 2 indica revisão e 1 indica falha. Itens manuais ficam à parte. O diagnóstico não abre a Unreal, não gera pacotes, não muda aceites e não autoriza distribuição. Mantenha os relatórios locais, pois podem citar caminhos internos.
+
+### Repetição dos ensaios técnicos no Windows
+
+Execute separadamente quando necessário. Os comandos abaixo abrem processos de teste da engine em segundo plano e não geram pacotes. A leitura normal de Diagnostico não inicia esses processos.
+
+- `pwsh -NoProfile -File scripts/unreal/Testar-Abertura.ps1` verifica o EditableHub sem renderização com a cultura en usada no atalho. Usa QUIT_EDITOR, verifica o código de saída e preserva o log em build. Use `-Cultura pt-BR` para investigar a diferença de idioma. Não confundir o teste do atalho com o teste da interface em português.
+- `pwsh -NoProfile -File scripts/projeto/Conferir-Evidencias.ps1 -Ensaiar Lab` verifica a projeção, a mochila e a inicialização de seis árvores, seis fontes de folhas e seis fases nas três proporções. A preparação inicial dos shaders pode levar vários minutos. O limite é de quinze minutos por janela.
+- `pwsh -NoProfile -File scripts/projeto/Conferir-Evidencias.ps1 -Ensaiar Atlas` usa a Unreal e o Blender. Verifica os gestos, as malhas e as duas variantes de corrida do Jovem Lobo.
+
+A Central mantém as referências originais da P1. Para arquivos alterados, também aceita evidência técnica local em `build/qa-p1` quando o ensaio terminou com sucesso e os hashes do log e dos insumos monitorados continuam iguais. Mudanças no módulo ou nas fontes monitoradas exigem nova conferência. Permanecem manuais a aparência dos personagens, a intensidade do vento em Foco, Panorama e Movimento Reduzido e o aceite nos aparelhos.
+
+## Localização da Unreal e atalhos
+
+Na pasta acima de rpg-urbano ficam os atalhos locais Jogar - Windows, Jogar - Retrato, Abrir - Editor, Abrir - Central e Abrir - Versoes. Eles acompanham a mudança da pasta inteira. Em outro clone, use os comandos .cmd da raiz do repositório. Acrescente `-Conferir` aos atalhos da Unreal para imprimir o destino sem abrir o jogo.
+
+`scripts/unreal/Localizar.ps1` verifica a versão do projeto e o executável. A variável LOBO_UNREAL tem prioridade sobre o campo Unreal de scripts/builds/versao.json. Com Auto, procura o registro local da Epic, as pastas UE da instalação vizinha e o local padrão do Windows. Um caminho explícito inválido interrompe a execução. O APK anterior pode ser informado por caminho absoluto ou relativo à raiz do repositório. A comparação histórica de material externo exige uma pasta própria via -source ou LOBO_REFERENCIA_EXTERNA.
+
+## Base Unreal e identidade
+
+Na raiz, execute `pwsh -File scripts/unreal/Verificar-Base.ps1 -Editor` para conferir instalação, alvos, módulo e identidade sem abrir o Editor. O gerador de versões executa a mesma verificação sem exigir o módulo local. Isso não testa SDKs móveis nem gera pacotes.
+
+Para regenerar ícones e logo, use `pwsh -File scripts/unreal/Identidade.ps1 -Gravar` após restaurar os recursos locais e o PNG quadrado de pelo menos 1024 px em `entregas/05-hub-identidade-e-arte2d/recebidos/Icone - Jogo.png`. Sem a opção de gravação, apenas confere. Preserve a fonte local e revise os direitos antes de distribuir.

@@ -20,7 +20,7 @@ for folder,name,tex in [('Elenco/GibV02','GibV02','GibV02_Mobile_Cor'),('Elenco/
                     or not settings.get_editor_property('use_full_precision_u_vs') or color.blueprint_get_size_x()<2048):
         raise RuntimeError('Textura ou UV divergente '+name)
     print('QA textura',name,color.blueprint_get_size_x())
-for tag,anims in [('GibV02',['GibV02/AN_GibV02_Run']),('JackkySmart',['Movimentos/AN_Jackky_Agree','Movimentos/AN_Jackky_Bow']),('LoboJovem',['Lobo/Jovem/AN_LoboJovem_Run'])]:
+for tag,anims in [('GibV02',['GibV02/AN_GibV02_Run']),('JackkySmart',['Movimentos/AN_Jackky_Agree','Movimentos/AN_Jackky_Bow']),('LoboJovem',['Lobo/Jovem/AN_LoboJovem_Run','Lobo/Jovem/AN_LoboJovem_Run_Ombro'])]:
     base='/Game/Characters/Elenco/'
     if tag=='LoboJovem':
         base='/Game/Characters/'

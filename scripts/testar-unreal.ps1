@@ -6,7 +6,7 @@ $buildRoot=Join-Path $projectRoot 'build/engine-eval'
 $stage=Join-Path $buildRoot 'RpgEngineProbe'
 if(![IO.Path]::GetFullPath($stage).StartsWith([IO.Path]::GetFullPath($projectRoot)+[IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase)){throw 'Stage outside project'}
 $version=Get-Content -LiteralPath (Join-Path $engine 'Engine/Build/Build.version') -Raw | ConvertFrom-Json
-if($version.MajorVersion -ne 5 -or $version.MinorVersion -ne 8 -or $version.PatchVersion -ne 4){throw 'This probe targets the inspected UE5.8.4 build'}
+if($version.MajorVersion -ne 5 -or $version.MinorVersion -ne 9 -or $version.PatchVersion -ne 0){throw 'This probe targets the inspected UE5.9.0 build'}
 $dotnet=Join-Path $engine 'Engine/Binaries/ThirdParty/DotNet/10.0/win-x64/dotnet.exe'
 $ubt=Join-Path $engine 'Engine/Binaries/DotNET/UnrealBuildTool/UnrealBuildTool.dll'
 foreach($file in @($dotnet,$ubt)){if(!(Test-Path -LiteralPath $file -PathType Leaf)){throw "Build component missing: $file"}}
@@ -75,7 +75,7 @@ try{
 }finally{foreach($name in $envNames){[Environment]::SetEnvironmentVariable($name,$old[$name],'Process')}}
 $messages | Set-Content -LiteralPath (Join-Path $buildRoot 'console.log') -Encoding utf8
 $binary=Join-Path $stage 'Binaries/Win64/UnrealEditor-RpgEngineProbe.dll'
-$report=[ordered]@{CheckedUtc=[DateTime]::UtcNow.ToString('o');Scope='Compile/link native core and bridge in Unreal module; bridge executed only in standalone baseline, not inside Unreal';EngineVersion="5.8.$($version.PatchVersion)";EngineChangelist=$version.Changelist;ProjectTemplate='experiments/unreal/RpgEngineProbe';Stage=$stage;ExitCode=$code;ModuleBinaryPresent=Test-Path -LiteralPath $binary;ToolchainLines=@($messages | Where-Object {$_ -match 'toolchain|Windows.*SDK|preferred|compiler|Result:'});EditorOpened=$false;EngineChangesAllowed=$false;DistributedExecutorsAllowed=$false;MaxParallelActions=2;SourceManifest=$manifest;Baseline=@{ExitCode=$baselineCode;Result=$expected};RuntimeProbeExecutedInUnreal=$false}
+$report=[ordered]@{CheckedUtc=[DateTime]::UtcNow.ToString('o');Scope='Compile/link native core and bridge in Unreal module; bridge executed only in standalone baseline, not inside Unreal';EngineVersion="5.9.$($version.PatchVersion)";EngineChangelist=$version.Changelist;ProjectTemplate='experiments/unreal/RpgEngineProbe';Stage=$stage;ExitCode=$code;ModuleBinaryPresent=Test-Path -LiteralPath $binary;ToolchainLines=@($messages | Where-Object {$_ -match 'toolchain|Windows.*SDK|preferred|compiler|Result:'});EditorOpened=$false;EngineChangesAllowed=$false;DistributedExecutorsAllowed=$false;MaxParallelActions=2;SourceManifest=$manifest;Baseline=@{ExitCode=$baselineCode;Result=$expected};RuntimeProbeExecutedInUnreal=$false}
 $report | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $projectRoot 'docs/relatorios/atuais/ENG-01-BUILD.json') -Encoding utf8
 if($code -ne 0 -or !$report.ModuleBinaryPresent){throw "Engine probe build failed ($code); inspect build/engine-eval/console.log"}
 Write-Output 'ENGINE_BUILD_OK target=RpgEngineProbeEditor platform=Win64 configuration=Development editor_opened=false'

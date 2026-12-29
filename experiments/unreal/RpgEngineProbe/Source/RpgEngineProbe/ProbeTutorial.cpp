@@ -26,7 +26,7 @@ void AProbeArenaHUD::LoadUiResources(){
   const int64 bytes=IFileManager::Get().FileSize(*full);if(bytes<1||bytes>4*1024*1024){continue;}auto* texture=FImageUtils::ImportFileAsTexture2D(full);if(texture&&texture->GetSizeX()==width&&texture->GetSizeY()==height){UiTextures.Add(id,texture);
    if(id.StartsWith(TEXT("halo_label_"))){double lw=0,lh=0,padding=0;if(item->TryGetNumberField(TEXT("LayoutWidth"),lw)&&item->TryGetNumberField(TEXT("LayoutHeight"),lh)&&item->TryGetNumberField(TEXT("Padding"),padding)&&lw>0&&lh>0&&padding>=0&&lw+2*padding==width&&lh+2*padding==height){FString label;if(item->TryGetStringField(TEXT("Text"),label)){LabelGlowGeometry.Add(id,FVector4(lw,lh,padding,padding));LabelGlowText.Add(id,label);}}}}
  }
- if(auto* logo=UiTexture(TEXT("logo-lobo-v01"))){HubLogo=logo;}
+
 }
 namespace {
 std::optional<rpg::presentation::BallStoryEncounter> LoadBallStoryEncounter(){

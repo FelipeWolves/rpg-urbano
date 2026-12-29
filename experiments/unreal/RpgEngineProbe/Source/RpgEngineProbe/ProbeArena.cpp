@@ -1778,7 +1778,7 @@ void AProbeArenaHUD::DrawHUD()
                 Input.y=Input.origin_y=surfaceQA.y+(items.y+items.height/2)*surfaceQA.scale;
             }
             if(stableFrames==62){
-                const bool bag=!PopupLines.IsEmpty() && PopupTitle==TEXT("Bolsa de batalha");
+                const bool bag=!PopupLines.IsEmpty() && PopupTitle==ProbeClassicBagTitle;
                 UE_LOG(LogTemp,Display,TEXT("CLASSIC_ITEMS opened=%d reduced=%d contrast=%d"),int(bag),int(HubReducedMotion),int(Preferences.high_contrast));
                 if(!bag){FPlatformMisc::RequestExitWithStatus(false,1);return;}
                 PopupLines.Empty();
@@ -2810,7 +2810,7 @@ void AProbeArenaHUD::DrawHUD()
                     if(shortSlot!=position){continue;}
                 }
                 if(position==3){OpenInfo(TEXT("Habilidades e magias"),rpg::presentation::ability_details(view,3));return;}
-                if(position==4){OpenInfo(TEXT("Modo Clássico · Mochila"),ProbeClassicInventoryLines());return;}
+                if(position==4){OpenInfo(ProbeClassicBagTitle,ProbeClassicInventoryLines());return;}
                 if(position==2){perform(rpg::ActionType::Guard);return;}
                 if(blocked){perform(rpg::ActionType::Skip);return;}
                 SelectedSlot=1;SelectionRevision=view.revision;SelectedTarget.Empty();

@@ -1,23 +1,60 @@
 #requires -Version 7.3
 [CmdletBinding()]
 param(
-    [ValidateSet('Ajuda','Catalogo','Personagens','Movimento','Transferir','Repouso','Postura','Clipes','Laboratorio','Marcha','Reimportacao','Paineis','Evidencias','Caminhos','Prevencao','Autoria','Midia','Visual','Entradas','Distribuicao','Backup','Geracoes','Avisos','Comparar','Auditar')][string]$Acao='Ajuda',
+    [ValidateSet('Ajuda','Impacto','Obsidian','Diagnostico','Catalogo','Personagens','Movimento','Transferir','Repouso','Postura','Clipes','Laboratorio','Marcha','Reimportacao','Paineis','Evidencias','Caminhos','Prevencao','Autoria','Midia','Visual','Entradas','Distribuicao','Backup','Geracoes','Avisos','Comparar','Auditar')][string]$Acao='Ajuda',
     [ValidatePattern('^[\p{L}\d._ -]+$')][string]$Filtro,
     [ValidatePattern('^REG-IA-02-\d{8}-\d{6}-\d{3}$')][string]$Inventario,
     [ValidatePattern('^[0-9][a-z0-9._-]+$')][string]$Versao,
     [ValidatePattern('^[a-zA-Z0-9][a-zA-Z0-9_-]{0,59}\.txt$')][string]$Rascunho,
     [ValidatePattern('^[a-f0-9]{24}$')][string]$Referencia,
     [ValidatePattern('^lab-\d{8}-\d{6}$')][string]$Lab,
+    [ValidateSet('Editor','Windows','Virtual','S23')][string]$Ambiente,
+    [ValidatePattern('^[a-f0-9]{7,40}$')][string]$Base,
+    [string]$Pacote,
+    [ValidateRange(1,2147483647)][int]$VersionCode,
+    [string]$Area,[string]$Caso,[string]$Tipo,[string]$Resultado,
+    [string]$Responsavel,[string]$Evidencia,[switch]$Historico,
     [string]$Candidato,
     [switch]$Gravar
 )
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
-if(($Referencia -or $Candidato) -and $Acao -ne 'Reimportacao'){throw 'Use Reimportacao.'}
+if(($Historico -or $Area -or $Caso -or $Tipo -or $Resultado -or $Responsavel -or $Evidencia -or $Ambiente -or $Base -or $Pacote -or $VersionCode) -and $Acao -ne 'Impacto'){throw 'Use Impacto.'}
+if((($Referencia -and $Acao -ne 'Impacto') -or $Candidato) -and $Acao -ne 'Reimportacao'){throw 'Use Reimportacao.'}
 if(($Rascunho -and $Acao -ne 'Prevencao') -or ($Filtro -and $Acao -ne 'Catalogo') -or ($Inventario -and $Acao -ne 'Comparar') -or
-    ($Versao -and $Acao -notin 'Auditar','Visual','Distribuicao') -or ($Gravar -and $Acao -notin 'Reimportacao','Paineis','Comparar','Geracoes','Backup','Prevencao','Autoria','Midia','Visual','Entradas','Distribuicao')){throw 'Parâmetros incompatíveis. Consulte a ajuda.'}
+    ($Versao -and $Acao -notin 'Auditar','Visual','Distribuicao','Impacto') -or ($Gravar -and $Acao -notin 'Impacto','Obsidian','Diagnostico','Reimportacao','Paineis','Comparar','Geracoes','Backup','Prevencao','Autoria','Midia','Visual','Entradas','Distribuicao')){throw 'Parâmetros incompatíveis. Consulte a ajuda.'}
 switch($Acao){
+    'Impacto' {
+        if($Base -and $Referencia){throw 'Escolha -Base ou -Referencia.'}
+        $python=Join-Path (& "$PSScriptRoot/unreal/Localizar.ps1") 'Engine/Binaries/ThirdParty/Python3/3.13/Win64/python.exe'
+        if(!(Test-Path -LiteralPath $python)){throw 'Python 3.13 da Unreal não encontrado.'}
+        $opt=@()
+        if($Historico){$opt+='--historico'}
+        foreach($field in 'Area','Caso','Tipo','Resultado','Responsavel','Evidencia'){
+            if($PSBoundParameters.ContainsKey($field)){$opt+="--$($field.ToLowerInvariant())=$($PSBoundParameters[$field])"}
+        }
+        if($Ambiente){$opt+="--ambiente=$Ambiente"}
+        if($Base){$opt+="--base=$Base"}
+        if($Referencia){$opt+="--referencia=$Referencia"}
+        if($Pacote){$opt+="--pacote=$Pacote"}
+        if($Versao){$opt+="--versao=$Versao"}
+        if($VersionCode){$opt+="--codigo=$VersionCode"}
+        if($Gravar){$opt+='--gravar'}
+        & $python -B -X utf8 "$PSScriptRoot/projeto/impacto.py" @opt
+        exit $LASTEXITCODE
+    }
+    'Obsidian' {
+        & pwsh -NoProfile -File "$PSScriptRoot/conteudo/Itens-Obsidian.ps1" -Gravar:$Gravar
+        exit $LASTEXITCODE
+    }
+    'Diagnostico' {
+        & pwsh -NoProfile -File "$PSScriptRoot/projeto/Diagnostico.ps1" -Gravar:$Gravar
+        exit $LASTEXITCODE
+    }
     'Ajuda' {
+        'Impacto [-Gravar]          Triagem por ambiente. Use -Base SHA ou -Referencia ID.'
+        'Obsidian [-Gravar]          Compara notas do banco com o inventário local.'
+        'Diagnostico [-Gravar]       Confere o projeto e opcionalmente salva o relatório local.'
         'LOBO | PowerShell 7.3+ | scripts/README.md'
         'Catalogo [-Filtro palavra]  Lista arquivos sem executá-los.'
         'Reimportacao               -Gravar antes ou -Referencia ID depois. Aceita -Candidato pasta.'
@@ -45,7 +82,7 @@ switch($Acao){
         'Auditar -Versao V           Gera inventário e relatório local em build/regulatorio.'
     }
     'Reimportacao' {
-        $python='D:/Unreal Engine/UE_5.8/Engine/Binaries/ThirdParty/Python3/Win64/python.exe'
+        $python=Join-Path (& "$PSScriptRoot/unreal/Localizar.ps1") 'Engine/Binaries/ThirdParty/Python3/3.13/Win64/python.exe'
         if(!(Test-Path -LiteralPath $python)){$python='python'}
         if($Gravar -and !$Referencia -and !$Candidato){$opcoes=@('--gravar')}
         elseif($Referencia -and !$Gravar){

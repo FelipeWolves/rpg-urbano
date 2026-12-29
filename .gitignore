@@ -97,3 +97,9 @@ Thumbs.db
 
 # Cache das automações do Blender e Unreal
 /scripts/unreal/__pycache__/
+
+# Derivados locais de scripts/unreal/Identidade.ps1
+/experiments/unreal/RpgEngineProbe/RpgEngineProbe.png
+/experiments/unreal/RpgEngineProbe/Build/Android/res/drawable*/icon.png
+/experiments/unreal/RpgEngineProbe/Build/IOS/Resources/Graphics/Icon*.png
+/experiments/unreal/RpgEngineProbe/Build/Windows/Application.ico

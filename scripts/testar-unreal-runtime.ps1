@@ -46,6 +46,6 @@ for($index=1;$index -le 2;$index++){
     if(!$passed){break}
 }
 $passed=$runs.Count -eq 2 -and @($runs | Where-Object {!$_.Passed}).Count -eq 0
-[ordered]@{CheckedUtc=[DateTime]::UtcNow.ToString('o');Scope='Own staged UE project, command-line editor, NullRHI; own commandlet runs the shared bridge; no editor interface';EngineVersion='5.8.4';EngineChangelist=$version.Changelist;StandaloneExpected=$expected;Passed=$passed;Runs=$runs;GraphicalEditorOpened=$false;EngineProcessExecuted=$true;PlayerSavesUsed=$false;TimeoutSecondsPerRun=180;SourceManifestVerified=$true;CaptureDirectory=$runRoot} |
+[ordered]@{CheckedUtc=[DateTime]::UtcNow.ToString('o');Scope='Own staged UE project, command-line editor, NullRHI; own commandlet runs the shared bridge; no editor interface';EngineVersion='5.9.0';EngineChangelist=$version.Changelist;StandaloneExpected=$expected;Passed=$passed;Runs=$runs;GraphicalEditorOpened=$false;EngineProcessExecuted=$true;PlayerSavesUsed=$false;TimeoutSecondsPerRun=180;SourceManifestVerified=$true;CaptureDirectory=$runRoot} |
     ConvertTo-Json -Depth 7 | Set-Content -LiteralPath (Join-Path $root 'docs/relatorios/atuais/ENG-01-RUNTIME.json') -Encoding utf8
 if(!$passed){throw 'Unreal runtime mismatch/failure; inspect build/engine-eval/runtime logs'}

@@ -174,3 +174,14 @@ Marque apenas o que foi observado naquele ambiente. Se uma situação não puder
 | — | — | — | — | — |
 
 [Entregas e aceites da P1](PRIORIDADE-1.md#fechamento-da-implementação) · [Acabamentos adiados](PRIORIDADE-1.md#acabamento-posterior) · [Ensaios da P2](PRIORIDADE-2.md#p2-01--escudos-e-efeitos) · [Pendências gerais](PENDENCIAS.md)
+
+## Registro durante o desenvolvimento
+
+Aplique a [validação incremental](POLITICA-VERSIONAMENTO.md#validação-incremental-por-impacto) também na prévia. Modelo para cada resultado:
+
+- Funcionalidade e tipo de teste | data e responsável | ambiente e aparelho | commit e diferenças locais | build ou pacote, se houver | resultado e evidência.
+- Revisão atual comparada | último teste efetivo | dependências examinadas | aplicável, revisar ou retestar | justificativa.
+
+Não marcar caixas de outros ambientes com base nessa comparação.
+
+Use a [Central de impacto](../../scripts/README.md#impacto-incremental) para capturar uma referência no momento do ensaio. Confirme a versão carregada e guarde o ID com o resultado. Consulte o último registro de cada caso com `pwsh -NoProfile -File scripts/Central.ps1 Impacto -Historico -Ambiente Editor`. Se o histórico estiver vazio, os aceites anteriores continuam nos registros originais. Não vincule retroativamente uma execução a uma captura posterior.

@@ -1,6 +1,6 @@
 #requires -Version 7.3
 # Apenas para reconstruir o ensaio autorizado em um projeto sem a importação.
-param([string]$Engine='D:/Unreal Engine/UE_5.8',
+param([string]$Engine=(& "$PSScriptRoot/Localizar.ps1"),
       [string]$Blender='D:/Games_Steam/steamapps/common/Blender/blender.exe',
       [switch]$Gravar)
 $ErrorActionPreference='Stop'

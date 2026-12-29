@@ -1,7 +1,9 @@
 #pragma once
+#include "CoreTypes.h"
 #include <string>
 #include <vector>
 
+inline constexpr TCHAR ProbeClassicBagTitle[] = TEXT("Modo Clássico · Mochila");
 std::vector<std::string> ProbeClassicInventoryLines();
 
 namespace rpg { struct Definition; }

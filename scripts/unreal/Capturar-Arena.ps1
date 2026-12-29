@@ -3,7 +3,7 @@ param(
     [ValidateSet('ShieldBefore','ShieldApplied','ShieldConsumed','ShieldReapplied','ShieldExhausted','ShieldExpired','ShieldDeath','ShieldLayers','ShieldSilver','ShieldRenewed','ShieldSilverExpired','Habilidades','Formacoes')]
     [string]$Caso='ShieldLayers',
     [ValidateSet('Ambos','Retrato','Paisagem')][string]$Formato='Ambos',
-    [string]$Engine='D:\Unreal Engine\UE_5.8'
+    [string]$Engine=(& "$PSScriptRoot/Localizar.ps1")
 )
 $ErrorActionPreference='Stop'
 $root=Split-Path (Split-Path $PSScriptRoot -Parent) -Parent

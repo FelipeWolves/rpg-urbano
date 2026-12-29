@@ -1,7 +1,7 @@
 #requires -Version 7.3
 [CmdletBinding()]
 param(
-    [string]$Engine='D:/Unreal Engine/UE_5.8',
+    [string]$Engine=(& "$PSScriptRoot/Localizar.ps1"),
     [string]$Blender='D:/Games_Steam/steamapps/common/Blender/blender.exe',
     [switch]$Capturas,
     [string]$Referencia
@@ -16,8 +16,9 @@ $lock=[IO.File]::Open("$work/atlas.lock",'OpenOrCreate','ReadWrite','None')
 function Invoke-LoboAtlasEditor($name,$flags){
     $file="$PSScriptRoot/$name.py".Replace('\','/')
     $log="$work/$name.log"
-    $argsLine='"{0}" -run=pythonscript -EnablePlugins=EditorScriptingUtilities,SkeletalMeshModelingTools -script="{1}" -abslog="{2}" -unattended -nop4 -nosplash {3}' -f $proj,$file,$log,$flags
-    $p=Start-Process "$Engine/Engine/Binaries/Win64/UnrealEditor-Cmd.exe" -ArgumentList $argsLine -WindowStyle Hidden -Wait -PassThru
+    $argsLine='"{0}" -run=pythonscript -EnablePlugins=EditorScriptingUtilities,SkeletalMeshModelingTools -script="{1}" -abslog="{2}" -unattended -culture=en -nop4 -nosplash {3}' -f $proj,$file,$log,$flags
+    $p=Start-Process "$Engine/Engine/Binaries/Win64/UnrealEditor-Cmd.exe" -ArgumentList $argsLine -WindowStyle Hidden -PassThru
+    if(!$p.WaitForExit(300000)){throw "Tempo excedido PID $($p.Id) em $log"}
     if($p.ExitCode -or !(Select-String -LiteralPath $log -Pattern 'QA concluido' -Quiet)){throw "Falha em $log"}
 }
 try{

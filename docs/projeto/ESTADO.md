@@ -97,3 +97,15 @@ O EXE e o APK r12 estão prontos para teste. A abertura chegou ao hub nas duas o
 O projeto editável tem as abas Editor de Fases e Personagens e Chefes. A abertura foi verificada em automação. Seguem pendentes o aceite de uma edição completa de fase e da persistência dos ajustes da vitrine, além do vínculo com capítulos. [Guia](EDITOR-FASES-UNREAL.md)
 
 [Progresso](PROGRESSO-GERAL.md) · [Tarefas](TAREFAS.md) · [Pendências](PENDENCIAS.md) · [Recebíveis](../../entregas/NECESSIDADES-ATUAIS.md) · [Base comum](BASE-COMUM-LABORATORIOS.md).
+
+## Ambiente de desenvolvimento
+
+A [Central de impacto](../../scripts/README.md#impacto-incremental) compara revisões locais e separa Editor, Windows empacotado, Android virtual e S23. A primeira comparação repetida da mesma captura do Editor retornou zero diferenças. Os dez testes da automação não contam como validação do jogo.
+
+Base do Editor em Unreal 5.9.0 e identidade local a partir de Icone - Jogo.png. [Verificação automatizada](../../scripts/README.md#base-unreal-e-identidade). A candidata r18 permanece como referência anterior. Conferir a aparência no Launcher e nos próximos pacotes autorizados de Windows e Android. iOS tem ícones preparados para validação futura.
+
+### 28/12/2026 · Diagnóstico de migração
+
+O Editor 5.9.0 compilou com Cascade e ACLPlugin habilitados. O teste automatizado de EditableHub com a cultura en do atalho terminou normalmente, sem renderização. Com a cultura padrão do sistema ocorreram 14 mensagens de condição falha também observadas nos logs da 5.8. Não considerar validada a abertura gráfica em português.
+
+A mochila do Clássico, o painel e a verificação usam a mesma identificação. O ensaio técnico mede o avanço em passos fixos de 1/60 s, sem alterar o relógio real do jogo. No Atlas, o teste da corrida considera tanto a original quanto a variante com ajuste no ombro. Os registros locais de ensaio são independentes do aceite visual e dos testes físicos. Consultar [ensaios](../../scripts/README.md#repetição-dos-ensaios-técnicos-no-windows) e [revisões para empacotamento](../regulatorio/ENTRADAS.md).

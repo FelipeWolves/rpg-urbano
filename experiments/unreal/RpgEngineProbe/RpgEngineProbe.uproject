@@ -1,10 +1,12 @@
 {
   "FileVersion": 3,
-  "EngineAssociation": "5.8",
+  "EngineAssociation": "5.9",
   "Category": "Games",
   "Description": "Original urban RPG prototype. Stable editor project; independent C++20 core in the repository.",
   "DisableEnginePluginsByDefault": true,
   "Plugins": [
+    { "Name": "Cascade", "Enabled": true },
+    { "Name": "ACLPlugin", "Enabled": true },
     { "Name": "ContentBrowserAssetDataSource", "Enabled": true, "TargetAllowList": ["Editor"] },
     { "Name": "PropertyAccessEditor", "Enabled": true, "TargetAllowList": ["Editor"] },
     { "Name": "AnimationData", "Enabled": true, "TargetAllowList": ["Editor"] },

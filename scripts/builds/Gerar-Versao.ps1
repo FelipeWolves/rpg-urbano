@@ -97,7 +97,9 @@ $folderName=switch($Plataforma){'Windows'{"$label-windows"}'Android'{"$label-and
 $buildRoot=Join-Path $root 'build'
 $releaseRoot=Join-Path $buildRoot 'versoes'
 $published=Join-Path $releaseRoot $folderName
-$engine=[IO.Path]::GetFullPath($cfg.Unreal)
+$engine=& "$PSScriptRoot/../unreal/Localizar.ps1" -Preferida $cfg.Unreal
+if($android){$cfg.Android.ApkDeReferencia=[IO.Path]::GetFullPath($cfg.Android.ApkDeReferencia,$root)}
+& "$root/scripts/unreal/Verificar-Base.ps1" -Engine $engine
 $uat=Join-Path $engine 'Engine/Build/BatchFiles/RunUAT.bat'
 Require-File $uat
 $ver=Get-Content -LiteralPath (Join-Path $engine 'Engine/Build/Build.version') -Raw | ConvertFrom-Json
@@ -169,6 +171,7 @@ try{
 
     Copy-Item -LiteralPath (Join-Path $sourceProject 'RpgEngineProbe.uproject') -Destination $targetProject
     foreach($name in 'Config','Content','Source'){Copy-Tree (Join-Path $sourceProject $name) (Join-Path $targetProject $name)}
+    Copy-Tree (Join-Path $sourceProject 'Build/Windows') (Join-Path $targetProject 'Build/Windows')
     if($android){Copy-Tree (Join-Path $sourceProject 'Build/Android') (Join-Path $targetProject 'Build/Android')}
     foreach($name in 'src','include'){Copy-Tree (Join-Path $root $name) (Join-Path $snapshot $name)}
     foreach($entry in @(& (Join-Path $root 'scripts/sincronizar-retratos-historia.ps1') -SomenteManifesto)){

@@ -1,5 +1,5 @@
 # Read-only validation: runtime copies, bounded dimensions, and Portuguese glyphs in the bundled label font.
-param([string]$EngineRoot='D:/Unreal Engine/UE_5.8')
+param([string]$EngineRoot=(& "$PSScriptRoot/unreal/Localizar.ps1"))
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName System.Drawing
 $root=Split-Path $PSScriptRoot -Parent

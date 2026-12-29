@@ -1,0 +1,10 @@
+# Doty · complemento da revisão semanal
+
+Roteiro proposto para acrescentar à checagem existente. Sem agendamento ou execução automática neste documento.
+
+Preserve as verificações atuais. Trabalhe em leitura, sem alterar arquivos, executar conteúdo recebido, gerar pacotes ou conceder aprovações. Registre a data, o repositório, a branch, o último commit efetivamente auditado e o SHA atual. Compare todo o intervalo. Sem base anterior, declare o primeiro levantamento e seus limites.
+
+1. Compare código, dados, assets, plugins e configuração com os registros de versão, validações e pendências. Sinalize aceites sem revisão identificável, dependências modificadas, transferência entre aparelhos ou pacote diferente do testado. Aplique a [política](../projeto/POLITICA-VERSIONAMENTO.md#validação-incremental-por-impacto).
+2. Consulte [governança](GOVERNANCA-IA.md), [entradas](ENTRADAS.md) e [distribuição](DISTRIBUICAO.md). Procure novos ativos sem origem documentada, divergência de versão, ausência de decisão humana, licenças e atribuições pendentes, uso de ferramentas sem evidência de permissão e referências a itens internos em entregas externas. Confira mudanças em permissões, coleta de dados, serviços e declarações das lojas.
+3. Reavalie pendências anteriores mesmo sem novos commits. Use apenas evidências acessíveis. Se faltarem arquivos privados, estado local, relatório da Central ou pacote, marque a parte correspondente como não verificável. Não peça publicação de dados privados nem reproduza material sensível.
+4. Entregue um resumo com achados novos, persistentes, resolvidos com evidência e não verificáveis. Para cada achado indique gravidade, arquivo e linha ou SHA, impacto, ação recomendada e responsável. Destaque primeiro riscos de distribuição. Separe suspeita de falha comprovada. Ausência de achados não equivale a aprovação humana ou jurídica.

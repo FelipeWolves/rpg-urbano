@@ -66,3 +66,13 @@ O nome de distribuição local, o número interno do APK e a estimativa ponderad
 - Quando dados provisórios nascerem no projeto, registrar o arquivo de trabalho versionado, a revisão Git, o hash integrado, a origem dos textos e a finalidade. Não exigir notas externas que não participaram da criação. A identidade entre fonte e pacote comprova a versão, sem comprovar autoria. Se faltarem evidências de contribuição humana, manter em revisão.
 - Em materiais alterados por automação, distinguir a origem da base, a alteração técnica e a participação humana. Preservar o script e conferir o resultado por versão. A aprovação visual do efeito não comprova autoria.
 - Essas regras tratam da documentação. Não ampliam a exceção de personagens nem autorizam distribuição. Ver [conferência de fontes](../regulatorio/ENTRADAS.md#fontes-complementares-da-migração-59).
+
+## Validação incremental por impacto
+
+O responsável escolhe quando validar durante o desenvolvimento. É possível testar pelo Editor antes de fechar uma versão. A referência para comparar mudanças é o estado atual, mas a evidência pertence ao que foi efetivamente executado. Um commit identifica código, sem provar que ele foi compilado ou testado.
+
+Registrar funcionalidade, tipo de teste, data, responsável, ambiente, revisão carregada, identificador da build quando houver, resultado e evidência. Para alterações locais, incluir o commit base e uma identificação das diferenças, inclusive assets e configurações. Sem identificação suficiente, registrar observação sem herdar aceite. Em pacote, incluir versão, hash e versionCode quando aplicável.
+
+Preservar o registro original. No mesmo ambiente e tipo de teste, registrar separadamente se o aceite anterior continua aplicável, com justificativa. Examinar dependências diretas e indiretas, engine, plugins, configurações e recursos. Mudança relevante exige reteste do escopo afetado. Impacto incerto exige revisão. Nunca marcar como executado um teste apenas herdado.
+
+Editor, Windows empacotado, emulador e aparelho físico mantêm evidências distintas. Permanecem os requisitos de passagem de estágio, aprovação humana por ativo e conferência do pacote exato antes de distribuir. A [revisão semanal](../regulatorio/REVISAO-SEMANAL.md) é consultiva. A [triagem incremental da Central](../../scripts/README.md#impacto-incremental) recomenda o escopo de reteste. O histórico local recebe resultados informados explicitamente e não comprova sozinho o que estava carregado.

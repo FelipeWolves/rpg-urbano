@@ -1,5 +1,5 @@
 # Generate blurred alpha masks of the actual label glyphs, locally; no source images altered.
-param([string]$EngineRoot='D:/Unreal Engine/UE_5.8',[switch]$Terminal)
+param([string]$EngineRoot=(& "$PSScriptRoot/unreal/Localizar.ps1"),[switch]$Terminal)
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName System.Drawing
 $root=Split-Path $PSScriptRoot -Parent

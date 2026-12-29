@@ -4,7 +4,7 @@ $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
 $engine=[IO.Path]::GetFullPath($EngineRoot)
 $version=Get-Content -LiteralPath (Join-Path $engine 'Engine/Build/Build.version') -Raw | ConvertFrom-Json
-if($version.MajorVersion -ne 5 -or $version.MinorVersion -ne 8 -or $version.PatchVersion -ne 4 -or $version.Changelist -ne 58902052){throw 'Preparation targets inspected UE5.8.4 CL58902052 only'}
+if($version.MajorVersion -ne 5 -or $version.MinorVersion -ne 9 -or $version.PatchVersion -ne 0 -or $version.Changelist -ne 61469031){throw 'Preparation targets inspected UE5.9.0 CL61469031 only'}
 $dotnet=Join-Path $engine 'Engine/Binaries/ThirdParty/DotNet/10.0/win-x64/dotnet.exe'
 $uat=Join-Path $engine 'Engine/Binaries/DotNET/AutomationTool/AutomationTool.dll'
 foreach($component in @($dotnet,$uat,(Join-Path $engine 'Engine/Binaries/Win64/UnrealEditor-Cmd.exe'),(Join-Path $engine 'Engine/Content/Maps/Templates/Template_Default.umap'))){if(!(Test-Path -LiteralPath $component -PathType Leaf)){throw "Missing installed component: $component"}}
@@ -160,5 +160,5 @@ $arguments=@($uat,('-ScriptsForProject='+$project),'BuildCookRun','-nocompile','
 $plan=[ordered]@{FileName=$dotnet;ArgumentList=$arguments;WorkingDirectory=(Join-Path $engine 'Engine');Environment=@{DOTNET_CLI_TELEMETRY_OPTOUT='1';DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1'};ExecutionAuthorized=$false;Note='Plan only. Review/authorize toolchain, child processes, cache writes and package launch separately. No network isolation.'}
 $planPath=Join-Path $run 'package-plan.json'
 $plan | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $planPath -Encoding utf8
-[ordered]@{CheckedUtc=[DateTime]::UtcNow.ToString('o');Status='prepared_not_built';EngineVersion='5.8.4';EngineChangelist=$version.Changelist;Stage=$stage;Archive=$archive;Plan=$planPath;Target='RpgEngineProbe';Platform='Win64';Configuration='Development';Map='/Game/PrototypeHub';SourceManifest=$manifest;BuildExecuted=$false;CookExecuted=$false;EditorOpened=$false;PackageValidated=$false;NetworkChanged=$false;ProductPortugueseLocalizationValidated=$false} | ConvertTo-Json -Depth 7 | Set-Content -LiteralPath (Join-Path $root 'docs/relatorios/atuais/ENG-01-PACOTE-PREPARACAO.json') -Encoding utf8
+[ordered]@{CheckedUtc=[DateTime]::UtcNow.ToString('o');Status='prepared_not_built';EngineVersion='5.9.0';EngineChangelist=$version.Changelist;Stage=$stage;Archive=$archive;Plan=$planPath;Target='RpgEngineProbe';Platform='Win64';Configuration='Development';Map='/Game/PrototypeHub';SourceManifest=$manifest;BuildExecuted=$false;CookExecuted=$false;EditorOpened=$false;PackageValidated=$false;NetworkChanged=$false;ProductPortugueseLocalizationValidated=$false} | ConvertTo-Json -Depth 7 | Set-Content -LiteralPath (Join-Path $root 'docs/relatorios/atuais/ENG-01-PACOTE-PREPARACAO.json') -Encoding utf8
 Write-Output "PACKAGE_PREPARED_ONLY inputs=$($manifest.Count) plan=$planPath"

@@ -166,13 +166,13 @@
         "secondaryPath": "assets/runtime/fonts/Lora.ttf"
       },
       "logo": {
-        "sourcePath": "assets/sources/logo-lobo-silhouette.webp",
+        "sourcePath": "entregas/05-hub-identidade-e-arte2d/recebidos/Icone - Jogo.png",
         "status": "LocalPngIntegrated",
-        "format": "WebP",
+        "format": "PNG",
         "width": 132,
         "height": 132,
         "runtimePath": "assets/runtime/hub/logo-lobo.png",
-        "origin": "Arquivo fornecido pelo usuario; URL de origem indicada no briefing"
+        "origin": "Icone - Jogo fornecido pelo autor do projeto"
       },
       "palette": {
         "magenta": "#D946EF",

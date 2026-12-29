@@ -1,6 +1,6 @@
 #requires -Version 7.3
 param([Parameter(Mandatory)][ValidatePattern('^lab-\d{8}-\d{6}$')][string]$Lab,
-      [string]$Engine='D:/Unreal Engine/UE_5.8')
+      [string]$Engine=(& "$PSScriptRoot/Localizar.ps1"))
 $ErrorActionPreference='Stop'
 $dir=(Resolve-Path "$PSScriptRoot/../../build/qa-p2/pve08/$Lab").Path.Replace('\','/')
 $file="$PSScriptRoot/capturar-marcha.py".Replace('\','/')

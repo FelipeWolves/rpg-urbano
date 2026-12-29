@@ -1,5 +1,5 @@
 #requires -Version 7.3
-param([string]$Engine='D:/Unreal Engine/UE_5.8',[switch]$Retrato)
+param([string]$Engine=(& "$PSScriptRoot/Localizar.ps1"),[switch]$Retrato)
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path "$PSScriptRoot/../..").Path.Replace('\','/')
 $project="$root/experiments/unreal/RpgEngineProbe/RpgEngineProbe.uproject"

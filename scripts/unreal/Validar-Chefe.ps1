@@ -4,7 +4,7 @@ param(
     [ValidatePattern('^[A-Za-z][A-Za-z0-9_]{0,39}$')][string]$Personagem='Kouryshuu',
     [string]$Blender='D:/Games_Steam/steamapps/common/Blender/blender.exe',
     [switch]$Unreal,
-    [string]$Engine='D:/Unreal Engine/UE_5.8',
+    [string]$Engine=(& "$PSScriptRoot/Localizar.ps1"),
     [string]$Referencia
 )
 $ErrorActionPreference='Stop'

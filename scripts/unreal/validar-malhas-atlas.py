@@ -313,6 +313,7 @@ def audit_young_wolf(data=None,clip="AN_LoboJovem_Run"):
 report={}
 if __name__ == '__main__':
     audit_young_wolf()
+    audit_young_wolf(clip="AN_LoboJovem_Run_Ombro")
     for t in ['GibV02','JackkySmart']:audit(t)
     (root/'malha.json').write_text(json.dumps(report,indent=2))
     if any(r['warnings'] for r in report.values()): raise RuntimeError('Rever malha.json')

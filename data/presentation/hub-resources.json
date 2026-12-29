@@ -30,10 +30,10 @@
       "Path": "assets/runtime/fonts/Lora-OFL.txt"
     },
     {
-      "License": "User selected reference; independent redistribution rights audit pending",
-      "Source": "https://contosdeumlobo.com.br/wp-content/uploads/2018/07/klemzo123_silhouette-wolf-2-e1534524681539.png",
-      "SHA256": "C17D0E93A760E1917110609E3D080CC3E67BFD931B7BD30F72EE2B7A47F402B9",
-      "Bytes": 3019,
+      "License": "Fornecido pelo projeto. Distribuição sujeita à revisão REG-IA.",
+      "Source": "entregas/05-hub-identidade-e-arte2d/recebidos/Icone - Jogo.png",
+      "SHA256": "E483AC5D093E7730644C82A5F0156F721465C93423A96AFA71A0F53B8636D56A",
+      "Bytes": 39592,
       "Path": "assets/runtime/hub/logo-lobo.png"
     },
     {

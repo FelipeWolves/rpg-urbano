@@ -722,7 +722,7 @@ int32 AProbeArenaHUD::DrawInfoPanel(const FString& title,const TArray<FString>& 
     const float textScale=Preferences.text_percent/100.f;
     const double step=std::max(22.0,static_cast<double>(th)*textScale+4);
     const bool classicDrawer=bUseVerticalStackedClassicView && Flow.screen()==UiScreen::Arena &&
-        (title==TEXT("Habilidades e magias") || title==TEXT("Bolsa de batalha"));
+        (title==TEXT("Habilidades e magias") || title==ProbeClassicBagTitle);
     auto panelSpace=frame->safe;
     if(classicDrawer){
         panelSpace.y+=panelSpace.height*0.22;

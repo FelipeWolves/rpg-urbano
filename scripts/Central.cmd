@@ -15,9 +15,15 @@ echo E. Conferir entradas antes de compilar
 echo D. Conferir distribuicao
 echo P. Conferir paineis e progresso
 echo T. Conferir insumos dos testes da P1
+echo I. Inspecionar o projeto e salvar diagnostico local
+echo O. Conferir Obsidian e salvar inventario local
+echo X. Conferir impacto local desde o ultimo commit
 echo 0. Sair
-choice /c 123456789VEDPT0 /n /m "Escolha uma opcao: "
-if errorlevel 15 exit /b 0
+choice /c 123456789VEDPTIOX0 /n /m "Escolha uma opcao: "
+if errorlevel 18 exit /b 0
+if errorlevel 17 goto impacto
+if errorlevel 16 goto obsidian
+if errorlevel 15 goto diagnostico
 if errorlevel 14 goto evidencias
 if errorlevel 13 goto paineis
 if errorlevel 12 goto distribuicao
@@ -33,6 +39,15 @@ if errorlevel 3 goto referencia
 if errorlevel 2 goto avisos
 if not errorlevel 1 exit /b 1
 pwsh -NoProfile -File "%~dp0Central.ps1" Catalogo
+goto fim
+:impacto
+pwsh -NoProfile -File "%~dp0Central.ps1" Impacto
+goto fim
+:obsidian
+pwsh -NoProfile -File "%~dp0Central.ps1" Obsidian -Gravar
+goto fim
+:diagnostico
+pwsh -NoProfile -File "%~dp0Central.ps1" Diagnostico -Gravar
 goto fim
 :paineis
 pwsh -NoProfile -File "%~dp0Central.ps1" Paineis

@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param(
     [string]$Versao='0.5.56-alfa-candidata-panorama-horizontal-e-noites-do-hub',
-    [string]$Unreal='D:/Unreal Engine/UE_5.8',
+    [string]$Unreal=(& "$PSScriptRoot/../unreal/Localizar.ps1"),
     [string]$GradleCache="$HOME/.gradle/caches/modules-2/files-2.1"
 )
 $ErrorActionPreference='Stop'

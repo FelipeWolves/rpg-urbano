@@ -1,10 +1,11 @@
+param([string]$source=$env:LOBO_REFERENCIA_EXTERNA)
 # Read-only source inspection. All outputs stay in this original project's docs.
 $ErrorActionPreference = 'Stop'
 $project = Split-Path $PSScriptRoot -Parent
 $analysis = Join-Path (Split-Path $project -Parent) 'analise-dislyte'
-$source = 'F:\Testes de jogos\Dislyte Local - Teste'
 $output = Join-Path $project 'docs\batalhas\comparacao-dislyte-2026-11-18'
 if (Test-Path -LiteralPath $output) { throw 'Relatório já existe; preservar a entrega anterior antes de planejar novo incremento.' }
+if(!$source -or !(Test-Path -LiteralPath $source -PathType Container)){throw 'Indique a pasta externa original com -source.'}
 $inventory = @(Import-Csv -LiteralPath (Join-Path $analysis 'inventario.csv'))
 $historical = Get-Content -LiteralPath (Join-Path $analysis 'resumo.json') -Raw | ConvertFrom-Json
 $combat = Get-Content -LiteralPath (Join-Path $project 'docs/relatorios/atuais/COMBATE.json') -Raw | ConvertFrom-Json

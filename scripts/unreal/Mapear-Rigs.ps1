@@ -1,5 +1,5 @@
 param(
-    [string]$Engine = 'D:/Unreal Engine/UE_5.8'
+    [string]$Engine = (& "$PSScriptRoot/Localizar.ps1")
 )
 
 $ErrorActionPreference = 'Stop'

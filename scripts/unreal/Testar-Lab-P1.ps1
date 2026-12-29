@@ -1,5 +1,5 @@
 #requires -Version 7.3
-param([string]$Engine='D:/Unreal Engine/UE_5.8',[switch]$Visoes,[switch]$RetratoAlto,[switch]$Acessibilidade)
+param([string]$Engine=(& "$PSScriptRoot/Localizar.ps1"),[switch]$Visoes,[switch]$RetratoAlto,[switch]$Acessibilidade)
 if($Acessibilidade -and !$Visoes){throw 'Use -Acessibilidade com -Visoes.'}
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path "$PSScriptRoot/../..").Path
@@ -11,12 +11,14 @@ foreach($size in $sizes){
     $folder="$root/build/qa-p1/teste-$size-"+(Get-Date -Format yyyyMMdd-HHmmss-fff)
     [void][IO.Directory]::CreateDirectory($folder)
     $log="$folder/ensaio.log"
-    $cmd='"{0}" -game -Hub -SkipStartupIntro -GameAuthoringSmoke -PriorityOneSmoke -UserDir="{1}" -abslog="{2}" -ResX={3} -ResY={4} -ForceRes -Windowed -RenderOffscreen -unattended -nop4 -NoSound -nosplash' -f $proj,$folder,$log,$x,$y
-    if($Visoes){$cmd+=' -ClassicLabViews -ClassicCamera=Diagonal'}
-    if($Acessibilidade){$cmd+=' -ReducedMotion -ArenaContrastQA -MeasureFormations -SafeTop=28 -SafeBottom=20 -SafeLeft=8 -SafeRight=8'}
+    $cmd='"{0}" -game -Hub -SkipStartupIntro -GameAuthoringSmoke -PriorityOneSmoke -UserDir="{1}" -abslog="{2}" -ResX={3} -ResY={4} -ForceRes -Windowed -RenderOffscreen -unattended -culture=en -nop4 -NoSound -nosplash' -f $proj,$folder,$log,$x,$y
+    if($Visoes){$cmd+=' -ClassicLabViews -ClassicCamera=Diagonal -MeasureFormations -UseFixedTimeStep -FPS=60'}
+    if($Acessibilidade){$cmd+=' -ReducedMotion -ArenaContrastQA -SafeTop=28 -SafeBottom=20 -SafeLeft=8 -SafeRight=8'}
     $p=Start-Process "$Engine/Engine/Binaries/Win64/UnrealEditor-Cmd.exe" -ArgumentList $cmd -PassThru -WindowStyle Hidden
-    if(!$p.WaitForExit(300000)){throw "Tempo excedido no processo $($p.Id). Consulte $log"}
+    if(!$p.WaitForExit(900000)){throw "Tempo excedido no processo $($p.Id). Consulte $log"}
     if($Visoes){
+        if(!(Select-String -LiteralPath $log -SimpleMatch 'LOBO_HUB_WIND trees=6 leafSources=6 phases=6' -Quiet)){throw "Conferir árvores em $log"}
+        Write-Host "Vento $size | 6 árvores e 6 fases inicializadas. Gesto e intensidade exigem inspeção visual."
         $expectedItems=if($Acessibilidade){'CLASSIC_ITEMS opened=1 reduced=1 contrast=1'}else{'CLASSIC_ITEMS opened=1'}
         if(!(Select-String -LiteralPath $log -SimpleMatch $expectedItems -Quiet)){throw "Rever Itens e preferências em $log"}
         $measurements=@(Select-String -LiteralPath $log -Pattern 'LAB_PROJECTION shot=(\S+) count=(\d+) tilt=([\d.]+) overlap=([\d.]+) clipped=(\d+)')

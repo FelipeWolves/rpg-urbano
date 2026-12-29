@@ -27,6 +27,6 @@ $arguments=@((Join-Path $stage 'RpgEngineProbe.uproject'),'/Engine/Maps/Template
     '-ini:Engine:[DevOptions.Shaders]:PercentageUnusedShaderCompilingThreads=75','-ExecCmds=t.MaxFPS 30',('-abslog='+$log))
 foreach($argument in $arguments){$info.ArgumentList.Add($argument)}
 $process=[Diagnostics.Process]::Start($info)
-[ordered]@{StartedUtc=[DateTime]::UtcNow.ToString('o');Scope='Graphical opening/inspection/closing only; built-in engine template map, no own arena';EngineRoot=$engine;EngineVersion='5.8.4';EngineChangelist=$version.Changelist;Stage=$stage;ProcessId=$process.Id;Log=$log;Passed=$false;Status='started_waiting_observation';GraphicalWindowObserved=$false;PlayerSavesUsed=$false;ShaderUnusedThreadsPercent=75;RequestedMaxFPS=30;SourceManifestVerified=$true} |
+[ordered]@{StartedUtc=[DateTime]::UtcNow.ToString('o');Scope='Graphical opening/inspection/closing only; built-in engine template map, no own arena';EngineRoot=$engine;EngineVersion='5.9.0';EngineChangelist=$version.Changelist;Stage=$stage;ProcessId=$process.Id;Log=$log;Passed=$false;Status='started_waiting_observation';GraphicalWindowObserved=$false;PlayerSavesUsed=$false;ShaderUnusedThreadsPercent=75;RequestedMaxFPS=30;SourceManifestVerified=$true} |
     ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $root 'docs/relatorios/atuais/ENG-01-GRAFICO.json') -Encoding utf8
 Write-Output "GRAPHICAL_STARTED pid=$($process.Id) log=$log"

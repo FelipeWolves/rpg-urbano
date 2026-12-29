@@ -4,7 +4,7 @@ $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
 $project=Join-Path $root 'experiments/unreal/RpgEngineProbe/RpgEngineProbe.uproject'
 $module=Join-Path (Split-Path $project -Parent) 'Binaries/Win64/UnrealEditor-RpgEngineProbe.dll'
-$executable='D:/Unreal Engine/UE_5.8/Engine/Binaries/Win64/UnrealEditor.exe'
+$executable=Join-Path (& "$PSScriptRoot/unreal/Localizar.ps1") 'Engine/Binaries/Win64/UnrealEditor.exe'
 foreach($file in @($project,$module,$executable)){if(!(Test-Path -LiteralPath $file -PathType Leaf)){throw "Missing local prerequisite: $file"}}
 $arguments=@($project,'-culture=en','-NoSplash')
 if($BattleArena -and $EditableHub){throw 'Selecione um mapa por vez.'}

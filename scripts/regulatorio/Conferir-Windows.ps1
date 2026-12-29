@@ -1,7 +1,7 @@
 #requires -Version 7.3
 param(
     [string]$Versao='0.5.56-alfa-candidata-panorama-horizontal-e-noites-do-hub',
-    [string]$Unreal='D:/Unreal Engine/UE_5.8'
+    [string]$Unreal=(& "$PSScriptRoot/../unreal/Localizar.ps1")
 )
 $ErrorActionPreference='Stop'
 if ($Versao -notmatch '^[0-9][a-z0-9._-]+$'){throw 'Versão inválida'}

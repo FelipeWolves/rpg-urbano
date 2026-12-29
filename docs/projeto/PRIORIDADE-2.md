@@ -7,6 +7,10 @@
 
 [Validações do jogador](VALIDACOES-P1-P2.md) · [Windows](VALIDACOES-P1-P2.md#windows) · [Android virtual](VALIDACOES-P1-P2.md#android-virtual--pixel-7) · [S23 Ultra](VALIDACOES-P1-P2.md#samsung-galaxy-s23-ultra)
 
+## Preparação transversal antes da retomada
+
+Primeira versão da [triagem incremental](../../scripts/README.md#impacto-incremental) disponível. Dez testes locais passaram, incluindo céu isolado, esqueleto compartilhado e troca de engine. Conferir a revisão realmente carregada em cada ensaio conforme a [política incremental](POLITICA-VERSIONAMENTO.md#validação-incremental-por-impacto). Exigir justificativa para reaproveitamento e revisão em caso de incerteza. Não alterar aceites automaticamente. A [checagem semanal do Doty](../regulatorio/REVISAO-SEMANAL.md) complementa a fila sem mudar a medição.
+
 ## Como iniciar
 
 Abrir uma frente por vez. Consultar o [plano por tamanho](PLANO-PRIORIDADES.md#plano-de-execução) e a [lista de validações por tópico](VALIDACOES-P1-P2.md#consulta-por-tópico). Registrar o cenário reproduzível e reaproveitar a evidência válida antes de desenvolver. Se a funcionalidade já existe, verificar a apresentação e corrigir apenas as lacunas. Ao depender de material externo, registrar o bloqueio e avançar para a próxima frente independente. As siglas indicam os responsáveis técnicos, não percentuais adicionais.
@@ -57,6 +61,9 @@ A fila abaixo é a fonte da ordem de execução. Cada linha exige evidência vin
 - **Falta o aceite do jogador** · [Lista por ambiente](VALIDACOES-P1-P2.md#p2). Conferir silhuetas, identificação das equipes, alvo, leitura, recortes e toque real de 48 × 48 dp. As caixas projetadas aproximam o corpo. Não verificam todos os pixels de asas, armas e roupas. A escala do Android usa a densidade informada pelo aparelho quando disponível e requer teste em pacote autorizado. A r18 é anterior a esta revisão.
 
 ## P2-04A · Obsidian
+
+**29/12/2026 · Atualização da ponte.** [Central, opção O](../../scripts/README.md#itens-do-obsidian). Primeiro inventário do banco atual com 77 notas, 64 em Ambos e 13 no Clássico. Há 54 registros gerais e 23 vínculos com oito personagens sem ficha de nome correspondente. Nenhuma nota traz id_item. Os 25 conjuntos padrão permanecem sem associação comprovada. Revisar editorialmente antes de integrar ao jogo. Sem mudança de aceite, distribuição ou progresso.
+
 
 Primeira etapa local após `23ead6c`. A [ponte de itens](../../scripts/README.md#itens-do-obsidian) valida as notas dedicadas, confere o vínculo com as fichas e identifica IDs existentes nos catálogos. Sete casos sintéticos passaram. A leitura do cofre encontrou seis fichas e nenhuma pasta Jogo/Itens. Falta conferir o primeiro item real, aprovar seu vínculo com o jogo e testar a leitura pelo inventário. O JSON de revisão não entra no pacote. Preservar o save e o efeito atual do Selo da Tempestade.
 

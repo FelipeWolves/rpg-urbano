@@ -33,7 +33,7 @@ Registrar a mesma ala e condição de luz antes e depois em retrato focado e Pan
 
 ## Prévia P2-09A
 
-[Resultados e pendências por frente](../../../docs/projeto/PRIORIDADE-2.md#p2-09a--identidade-das-alas) · [Como repetir](../../../scripts/README.md#comparação-do-hub). As imagens locais documentam o primeiro passe no Editor Windows em 450 × 800 e 1024 × 576. O comparativo cobre a mesma ala e período. Os instantes do trem e do vento podem variar. As prévias ainda exigem aceite e testes nos aparelhos. Eventos, rotinas dos NPCs e acabamento das superfícies continuam na fila.
+[Resultados e pendências por frente](../../../docs/projeto/PRIORIDADE-2.md#p2-09a--identidade-das-alas) · [Como repetir](../../../scripts/README.md#comparação-do-hub). As imagens locais documentam o primeiro passe no Editor Windows em 450 × 800 e 1024 × 576. O comparativo cobre a mesma ala e período. Os instantes do trem e do vento podem variar. As prévias ainda exigem aceite e testes nos aparelhos. O acabamento das superfícies e as [rotinas provisórias dos NPCs](../../../docs/projeto/PRIORIDADE-2.md#p2-09e--vida-urbana) avançaram nas etapas C a E. Acesso a Eventos e apresentação por plataforma seguem na fila.
 
 ## Câmera e exploração por plataforma
 

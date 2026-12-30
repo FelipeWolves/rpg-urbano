@@ -2,6 +2,7 @@
 #include "rpg/terminal_view.hpp"
 #include "ProbeSceneArt.h"
 #include "ProbeCastModels.h"
+#include "ProbeHubCouriers.h"
 #include "Components/PoseableMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/UserInterfaceSettings.h"
@@ -539,6 +540,18 @@ void BuildHubExteriorDetails(UWorld& world,TFunctionRef<UMaterialInterface*(FLin
             }
         }
     }
+    // Close the staggered end of the avenue at the retaining wall, short of the first step.
+    if(stonePavers && detail>0){
+        for(int row=-1;row<15;++row){
+            const double lastCenter=-1452.+18*106.+((row+2)%2)*35.;
+            const double start=lastCenter+55.;
+            constexpr double edge=611.;
+            const FVector trimScale=FVector(106.8,edge-start,3.6)/slabBounds.GetSize();
+            const FVector trimTop=slabTop/slabScale*trimScale;
+            put(stonePavers,FVector(-822.+row*111.,(start+edge)*.5,1.25)-trimTop,trimScale);
+            ++refinedTiles;
+        }
+    }
     // Trim the terrace without extending the upper floor over the Pub or the stairwell.
     put(iron,{-1006,-460,-12},{.52,21.9,.22});
     put(brass,{-990,-460,.4},{.043,21.9,.026});
@@ -550,6 +563,19 @@ void BuildHubExteriorDetails(UWorld& world,TFunctionRef<UMaterialInterface*(FLin
                 put(stonePavers,FVector(x,y,1.25)-slabTop,slabScale);
                 ++refinedTiles;
             }else{put(darkPavers,{x,y,-.5},{1.045,1.02,.035});}
+        }
+    }
+    // Fit the lower landing without bridging the stairwell or entering the Pub.
+    if(stonePavers && detail>0){
+        const FVector smallScale=FVector(84.,97.,3.6)/slabBounds.GetSize();
+        const FVector smallTop=slabTop/slabScale*smallScale;
+        for(int row=0;row<9;++row){
+            for(int col=0;col<8;++col){
+                const double x=-726.+row*87.,y=680.+col*100.;
+                if((col>=3 && row>=3) || (col>=1 && row>=6)){continue;}
+                put(stonePavers,FVector(x,y,-148.75)-smallTop,smallScale);
+                ++refinedTiles;
+            }
         }
     }
     for(int i=0;i<6;++i){
@@ -780,11 +806,31 @@ void BuildHubExteriorDetails(UWorld& world,TFunctionRef<UMaterialInterface*(FLin
         put(panel%2==0?wine:canvas,{-447,y,23},{0.66,0.215,0.07},FRotator(20,0,0));
         put(panel%2==0?wine:canvas,{-478,y,6},{0.045,0.212,0.14});
     }
+    // Warm panes remain readable even when the device budget disables local terrace lights.
+    UMaterialInstanceDynamic* pubGlow=nullptr;
+    if(auto* tint=LoadObject<UMaterialInterface>(nullptr,
+        TEXT("/Game/Hub/SceneArt/M_HubRainLight.M_HubRainLight"),nullptr,LOAD_NoWarn)){
+        pubGlow=UMaterialInstanceDynamic::Create(tint,details);
+        pubGlow->SetVectorParameterValue(TEXT("Tint"),FLinearColor(.95f,.42f,.095f));
+        pubGlow->SetScalarParameterValue(TEXT("Alpha"),.50f);
+    }
+    auto* amber=group(cube,{.93f,.46f,.10f},.23f,pubGlow);
+    amber->SetCastShadow(false);
     for(const double y:{1037.0,1263.0}){
         put(lampGlass,{-424,y,-57},{0.045,0.72,0.52});
+        put(amber,{-427,y,-57},{.012,.68,.49});
         put(iron,{-431,y,-57},{0.065,0.06,0.62});
         put(iron,{-432,y,-56},{0.065,0.73,0.051});
     }
+
+    for(double side:{-1.,1.}){
+        put(oak,{-431,1150.+side*42.,-75},{.12,.08,1.43});
+        put(brass,{-438,1150.+side*37.,-73},{.023,.021,1.36});
+        put(amber,{-432,1150.+side*15.,-43},{.018,.25,.35});
+    }
+    put(brass,{-436,1176,-82},{.086,.047,.17});
+    put(amber,{-453,1150,2},{.09,2.53,.045});
+    put(limestone,{-440,1150,-143},{.54,1.02,.12});
 
     // The stair-facing wall is visible before the front door on the right wing.
     put(oak,{-260,953,19},{3.06,.16,.30});
@@ -793,6 +839,7 @@ void BuildHubExteriorDetails(UWorld& world,TFunctionRef<UMaterialInterface*(FLin
     for(double x:{-360.,-260.,-160.}){
         put(oak,{x,954,-52},{.86,.14,.91});
         put(lampGlass,{x,945,-52},{.71,.055,.74});
+        put(amber,{x,941,-52},{.68,.012,.71});
         put(iron,{x,940,-52},{.048,.055,.80});
         put(iron,{x,940,-38},{.79,.055,.048});
         put(brass,{x,939,-95},{.91,.18,.06});
@@ -948,7 +995,9 @@ void BuildHubExteriorDetails(UWorld& world,TFunctionRef<UMaterialInterface*(FLin
     if(hasLamps){
         for(const auto& lamp:lamps){
             const bool terrace=lamp.Foot.Z < -100.;
-            practical(lamp.Foot+FVector(0,0,terrace?156.:219.),FLinearColor(1.f,0.61f,0.28f),terrace?490.f:315.f);
+            // Share one warm spill across the side and the threshold instead of adding a light.
+            const FVector spill=terrace?FVector(-65,12,150):FVector(0,0,219);
+            practical(lamp.Foot+spill,FLinearColor(1.f,0.61f,0.28f),terrace?525.f:315.f);
         }
     }else{
         for(const auto& lamp:lamps){
@@ -992,6 +1041,7 @@ void AProbeArenaHUD::CreateHubAmbientActors(TFunctionRef<UMaterialInterface*(FLi
     auto* root=NewObject<USceneComponent>(HubMonorail,TEXT("Trem"));
     HubMonorail->SetRootComponent(root);
     root->RegisterComponent();
+    HubCouriers::Create(*HubMonorail,PlazaOrigin,finish,HubUrbanSignal.Get());
     auto* body=finish({0.14f,0.23f,0.29f,1.f},0.38f);
     auto* glass=HubUrbanSignal?static_cast<UMaterialInterface*>(HubUrbanSignal.Get()):finish({0.20f,0.57f,0.68f,1.f},0.35f);
     const auto part=[&](FVector center,FVector size,UMaterialInterface* material){
@@ -1043,6 +1093,7 @@ void AProbeArenaHUD::UpdateHubAmbientActors(bool visible)
     if(HubMonorail){
         HubMonorail->SetActorHiddenInGame(!visible);
         if(visible){
+            HubCouriers::Update(*HubMonorail,t,HubReducedMotion,HubDetailLevel());
             constexpr int32 lastSegment=UE_ARRAY_COUNT(HubTrainTrack)-2;
             const double distance=(0.5-0.5*FMath::Cos(t*0.25))*(lastSegment+1);
             const int32 segment=FMath::Min(FMath::FloorToInt(distance),lastSegment);
@@ -1350,10 +1401,13 @@ void AProbeArenaHUD::UpdateHub3DAtmosphere()
     };
     const int32 timePeriod=ResolveHubTimePeriod();
     const auto& period=periods[timePeriod-1];
+    const float storm=FMath::SmoothStep(.55f,1.f,HubRainAmount);
     if(auto* fog=Hub3DCamera->FindComponentByClass<UExponentialHeightFogComponent>()){
         const FLinearColor haze=timePeriod==4?FLinearColor(.034f,.079f,.165f):
             (timePeriod==2?FLinearColor(.23f,.36f,.53f):FLinearColor(.30f,.235f,.28f));
-        fog->SetFogInscatteringColor(haze);
+        const FLinearColor stormHaze=timePeriod==4?FLinearColor(.048f,.086f,.142f):FLinearColor(.133f,.184f,.244f);
+        fog->SetFogInscatteringColor(FMath::Lerp(haze,stormHaze,storm));
+        fog->SetFogDensity(.18f+.085f*storm);
         fog->SetVisibility(true);
     }
 #if PLATFORM_ANDROID || PLATFORM_IOS
@@ -1379,7 +1433,18 @@ void AProbeArenaHUD::UpdateHub3DAtmosphere()
 
     const int32 quality=HubDetailLevel();
     static const float practicalLevels[]={0.46f,0.03f,0.74f,1.f};
-    const float practicalLevel=FMath::Max(practicalLevels[timePeriod-1],HubRainAmount*0.53f);
+    const float practicalLevel=FMath::Max(practicalLevels[timePeriod-1],HubRainAmount*.53f+storm*.29f);
+    // Shared sky tint for the pool and glazed stone. Alpha gates lamp streaks on low detail.
+    static const FLinearColor skyColors[]={
+        {.20f,.125f,.10f},{.16f,.245f,.34f},{.225f,.10f,.07f},{.026f,.064f,.135f}
+    };
+    FLinearColor skyTint=FMath::Lerp(skyColors[timePeriod-1],FLinearColor(.056f,.089f,.14f),HubRainAmount*.55f);
+    skyTint.A=quality>0 && HubUrbanLights.Num()>=4?practicalLevel:0.f;
+    if(HubPlazaStone){HubPlazaStone->SetVectorParameterValue(TEXT("PlazaSky"),skyTint);}
+    if(HubFountainWater){
+        HubFountainWater->SetVectorParameterValue(TEXT("PlazaSky"),skyTint);
+        HubFountainWater->SetScalarParameterValue(TEXT("Umidade"),HubRainAmount);
+    }
     if(HubUrbanSignal){
         const float pulse=HubReducedMotion?0.f:0.07f*FMath::Sin(HubAmbientElapsed*0.86f);
         HubUrbanSignal->SetScalarParameterValue(TEXT("Intensidade"),0.32f+practicalLevel*1.05f+pulse);
@@ -1451,15 +1516,15 @@ void AProbeArenaHUD::UpdateHub3DAtmosphere()
     atmosphere.BloomIntensity=timePeriod==4?0.18f:0.13f;
     atmosphere.bOverride_MotionBlurAmount=true;
     atmosphere.MotionBlurAmount=0.f;
-    atmosphere.AutoExposureBias=FMath::Lerp(atmosphere.AutoExposureBias,period.exposure-weather*0.47f,blend);
+    atmosphere.AutoExposureBias=FMath::Lerp(atmosphere.AutoExposureBias,period.exposure-weather*.47f+storm*.14f,blend);
     atmosphere.ColorSaturation.W=FMath::Lerp(atmosphere.ColorSaturation.W,
         double(period.saturation*(1.f-weather*0.33f)),double(blend));
 
     if(HubAtmosphereLight && HubAtmosphereLight->Mobility!=EComponentMobility::Static){
 #if PLATFORM_ANDROID || PLATFORM_IOS
-        const float target=HubAtmosphereBaseIntensity*mobileFill[timePeriod-1]*(1.f-weather*0.38f);
+        const float target=HubAtmosphereBaseIntensity*mobileFill[timePeriod-1]*(1.f-weather*.38f+storm*.10f);
 #else
-        const float target=HubAtmosphereBaseIntensity*period.fill*(1.f-weather*0.47f);
+        const float target=HubAtmosphereBaseIntensity*period.fill*(1.f-weather*.47f+storm*.19f);
 #endif
         const FLinearColor plazaFill=timePeriod==4?FLinearColor(0.64f,0.76f,1.f):FLinearColor(0.63f,0.79f,1.f);
         const auto color=HubAtmosphereBaseColor*FMath::Lerp(plazaFill,FLinearColor(0.56f,0.72f,1.f),weather*0.65f);

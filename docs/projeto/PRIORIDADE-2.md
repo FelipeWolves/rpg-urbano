@@ -352,6 +352,36 @@ Ainda em aberto nas [seis frentes](../../entregas/07-cenarios3d-personagens-anim
 
 Módulo do Editor `E8D924B0CFC6` (prefixo SHA-256). Comparação local de `Depois-20261229-200359-502` com `build/qa-p2/hub09/Depois-20261229-203632-696/comparar.html`. Oito vistas diurnas e noturnas com tempo limpo, detalhe 2, 129 amostras por vista. Medianas de 7,793 a 10,897 ms e P95 de 15,847 a 20,915 ms. A lateral iluminada aparece na ala direita e no Panorama. A entrada sob o toldo ainda está escura à noite. Conferir exposição em cada câmera, chuva, saída do Hub e perfis móveis. P2-09 segue em andamento, sem aceite do usuário ou pacote novo.
 
+## P2-09C · Pedra e água da praça
+
+29/12/2026 · O material das lajes varia o tom conforme os veios da textura e a peça. A umidade realça o brilho no aro da fonte e na drenagem, com atenuação na marquise. As luzes têm reflexos estilizados calculados conforme a câmera, o relevo e o horário, sem nova captura da cena. A fonte usa a máscara da bacia para receber a cor do céu e a ondulação da chuva. Movimento Reduzido mantém o tempo da água fixo. O perfil leve dispensa os reflexos dos postes e as lajes adicionais. O perfil alto usa 386 lajes, incluindo mais 36 no patamar do Pub e 16 na borda superior. Sem alterar a simulação do escoamento.
+
+**Editor Windows 5.9** · Módulo `6B8CA7B0BE91` (prefixo SHA-256). Em `build/qa-p2/hub09`, comparar as três alas e o Panorama de dia e à noite, 129 intervalos por vista, detalhe 2. As pranchas `comparar.html` de chuva e tempo limpo estão em `Depois-20261229-231922-998` e `Depois-20261229-232046-347`, respectivamente. Referências `Depois-20261229-230336-699` e `Depois-20261229-203632-696`. A [rotina de comparação](../../scripts/README.md#comparação-do-hub) rejeita pares com climas diferentes. [Revisão dos materiais](../regulatorio/ENTRADAS.md) em aberto.
+
+**Ao fim da P2-09C** · As poças existentes ainda têm contorno muito circular junto à escada. Ver entrada sob o toldo e iluminação de tempestade, acompanhar secagem, movimento da água e desempenho nos aparelhos. A P2-09 continua em curso, sem novo pacote ou aceite físico.
+
+## P2-09D · Poças, tempestade e entrada do Pub
+
+29/12/2026 · As poças usam uma película translúcida com borda irregular e mantêm o limite de 36 instâncias nas três alas. A água acumulada define o tamanho. O sentido do escoamento orienta a mancha, que respeita as bordas do patamar e dos degraus. Os trechos cobertos e os degraus continuam drenando sem receber a película. A chuva só abre anéis na bacia ou quando há espaço no interior de uma poça visível. O reflexo é uma aproximação de cor e ângulo de visão. Não houve mudança no cálculo de vazão ou na malha de colisão.
+
+A tempestade altera gradualmente a névoa distante, o preenchimento e o equilíbrio entre céu e luzes quentes, sem relâmpagos. A entrada ganhou vidros, batentes, soleira e iluminação sob o toldo. Uma luz já existente atende a lateral e a porta. Na primeira passagem a água ficou pálida e a lateral perdeu iluminação. A segunda passagem suavizou a borda e recuperou a luz da escada.
+
+**Evidência local** · Editor Windows 5.9, módulo `8772DF6DD5F5`, película `41AE6AC2C531` (prefixos SHA-256). Séries em `build/qa-p2/hub09`, com oito pares por clima no arquivo `comparar.html` de cada pasta final. As imagens usam os mesmos enquadramentos e horários. Trem, folhas e gotas podem estar em fases diferentes.
+
+| Clima | Referência | P2-09D |
+| --- | --- | --- |
+| Tempestade | `Depois-20261229-233411-938` | `Depois-20261229-234439-836` |
+| Chuva | `Depois-20261229-231922-998` | `Depois-20261229-234604-230` |
+| Tempo limpo | `Depois-20261229-232046-347` | `Depois-20261229-234726-741` |
+
+**Limites** · O perfil leve com Movimento Reduzido foi exercitado na vista direita em tempestade à noite (`Depois-20261229-234845-251`). Na vista leve as janelas permanecem visíveis, mas os degraus ficam escuros e o patamar usa o piso simples. Os registros de acúmulo e escoamento por ala são uma verificação da simulação. Ainda conferir naturalidade das poças em movimento, leitura das janelas, secagem e desempenho na [validação do responsável](VALIDACOES-P1-P2.md). Prévia do Editor sem aceite móvel. [Revisão humana do material](../regulatorio/ENTRADAS.md) pendente. A P2-09 permanece em curso.
+
+## P2-09E · Vida urbana
+
+29/12/2026 · Dois mensageiros mecânicos provisórios percorrem a ala da Biblioteca e a aproximação do Pub. Em detalhe leve fica apenas o do Pub. O [código dos mensageiros](../../experiments/unreal/RpgEngineProbe/Source/RpgEngineProbe/ProbeHubCouriers.h) monta formas básicas da Unreal em quatro grupos, sem colisão, navegação, interação, novos assets externos ou dependência do ensaio do Jackky. Passada e balanço seguem o deslocamento. O mensageiro desacelera, para, observa e volta. Movimento Reduzido usa pose fixa. Aparência e papel narrativo sem aceite definitivo.
+
+**Editor 5.9 Windows** · Módulo `766F3E5A56A1`. Em `build/qa-p2/hub09`, oito comparações diurnas e noturnas na prancha `Depois-20261229-235551-912/comparar.html`, referência `Depois-20261229-234726-741`. A [rotina de captura](../../scripts/README.md#comparação-do-hub) registrou dois instantes junto ao Pub em `Depois-20261229-235458-160` e a pose fixa na tempestade noturna em `Depois-20261229-235712-867`. No Panorama, o poste pode ocultar brevemente o mensageiro esquerdo. No perfil leve o mensageiro fica perto da borda da vista direita e tem pouco contraste à noite. Conferir o movimento contínuo, os toques, a saída e o retorno e o custo nos aparelhos. Sem aprovação móvel. P2-09 segue em curso.
+
 ## Evidências e limites
 
 - Para P2-01 a 03, comparar o [painel de combate](../batalhas/PAINEL-BLOCOS.md) e as evidências de [câmera da P1](PRIORIDADE-1.md#evidência-de-câmera--1912). REG-01 a 03 são contratos relacionados. Reabrir somente diante de divergência reproduzida ou mudança aprovada.

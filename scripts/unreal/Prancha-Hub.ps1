@@ -7,10 +7,13 @@ $root=(Resolve-Path "$PSScriptRoot/../../build/qa-p2/hub09").Path
 $first=Import-Csv "$root/$Antes/registro.csv"
 $last=Import-Csv "$root/$Depois/registro.csv"
 if($first.Count -ne 8 -or $last.Count -ne 8){throw 'Forneça duas séries completas.'}
+$clima=$first[0].Clima
+if($clima -notin '0','1','2' -or @(($first+$last)|Where-Object {$_.Clima -ne $clima}).Count){throw 'Compare séries do mesmo clima.'}
+$tempo=@('Tempo limpo','Chuva','Tempestade')[[int]$clima]
 $rows=foreach($wing in 'Panorama','Left','Center','Right'){
     $title=@{Panorama='Panorama';Left='Biblioteca';Center='Praça e Terminal';Right='Arena e Pub'}[$wing]
     foreach($period in 2,4){
-        $name="$wing-$period-0.png"
+        $name="$wing-$period-$clima.png"
         foreach($set in $Antes,$Depois){
             $data=if($set -eq $Antes){$first}else{$last}
             $row=@($data|Where-Object {$_.Ala -eq $wing -and $_.Periodo -eq $period})
@@ -26,7 +29,7 @@ $out="$root/$Depois/comparar.html"
 @"
 <!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>LOBO · Hub 3D</title>
 <style>body{background:#0c1525;color:#e5e9f0;font:16px system-ui;margin:3vw}h1,h2{text-align:center}h2{font-size:18px;margin:42px 0 10px}div{display:flex;gap:12px;justify-content:center}a{min-width:0;text-decoration:none;color:#83dfe9;text-align:center}img{max-width:100%;display:block;margin-top:8px}p{text-align:center;color:#b2bfd2}</style>
-<h1>LOBO · Hub 3D</h1><p>Editor Windows · P2-09 · $Antes → $Depois · Selecione uma imagem para ampliar.</p>
+<h1>LOBO · Hub 3D</h1><p>Editor Windows · P2-09 · $tempo · $Antes → $Depois · Selecione uma imagem para ampliar.</p>
 <p>O trem, o vento e as nuvens podem estar em fases diferentes do movimento.</p>
 $($rows -join [Environment]::NewLine)
 </html>

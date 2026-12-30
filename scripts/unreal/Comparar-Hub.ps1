@@ -3,7 +3,7 @@
 param([ValidateSet('Antes','Depois')][string]$Etapa='Depois',
     [ValidateSet('Panorama','Center','Left','Right')][string[]]$Alas=@('Panorama','Center','Left','Right'),
     [ValidateSet(2,4)][int[]]$Periodos=@(2,4),
-    [ValidateSet(0,1,2)][int]$Clima=0,[switch]$Reduzido,[switch]$SemPlacas,[switch]$Ombro,[ValidateRange(0,2)][int]$Detalhe=2)
+    [ValidateSet(0,1,2)][int]$Clima=0,[switch]$Reduzido,[switch]$SemPlacas,[switch]$Ombro,[switch]$Rotinas,[ValidateRange(0,2)][int]$Detalhe=2)
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path "$PSScriptRoot/../..").Path
 $project=(Resolve-Path "$root/experiments/unreal/RpgEngineProbe/RpgEngineProbe.uproject").Path
@@ -13,6 +13,14 @@ $dir
 if($Etapa -eq 'Antes' -and ($SemPlacas -or $Ombro -or $Detalhe -ne 2)){throw 'A referência inicial usa a vista normal.'}
 $module=Join-Path (Split-Path $project) 'Binaries/Win64/UnrealEditor-RpgEngineProbe.dll'
 $hash=(Get-FileHash $module).Hash
+$art=Join-Path (Split-Path $project) 'Content/Hub/SceneArt'
+function Get-HubMaterialHashes {
+    $paths=@("$art/M_HubPedraPraca.uasset","$art/M_HubFountain_Water.uasset")
+    if($Etapa -eq 'Depois'){$paths+="$art/M_HubPoca.uasset"}
+    (Get-FileHash -LiteralPath $paths).Hash -join '/'
+}
+$materials=Get-HubMaterialHashes
+if($Rotinas -and ($Etapa -ne 'Depois' -or $Alas.Count -ne 1 -or $Periodos.Count -ne 1)){throw 'Rotinas requer uma ala e um período da etapa Depois.'}
 $tour=$Etapa -eq 'Depois' -and !$PSBoundParameters.ContainsKey('Periodos') -and !$PSBoundParameters.ContainsKey('Alas')
 if($tour){$Periodos=@(2);$Alas=@('Panorama','Center')}
 foreach($period in $Periodos){
@@ -27,6 +35,7 @@ foreach($period in $Periodos){
         $base="$dir/$wing-$period-$Clima"
         $line='"{0}" -game -stdout -FullStdOutLogOutput -Hub -Hub3D -SkipStartupIntro -HubCapturePeriod={1} -HubCaptureWeather={2} {3} -HubCapture="{4}.png" -UserDir="{5}" -abslog="{4}.log" -ForceRes -Windowed -RenderOffscreen -unattended -culture=en -nop4 -NoSound -nosplash -NoScreenMessages -NoLiveCoding -benchmark -fps=40 -benchmarkseconds=5 -NoVSync' -f $project,$period,$Clima,$view,$base,$dir
         $shots=@("$wing-$period")
+        if($Rotinas){$line=$line.Replace('-benchmarkseconds=5','-benchmarkseconds=7')+' -HubCaptureLater="'+$base+'-depois.png"'}
         if($tour){
             $shots=if($pano){'Panorama-2','Panorama-4'}else{'Center-2','Left-2','Right-2','Center-4','Left-4','Right-4'}
             $line=$line.Replace('-HubCapturePeriod=2','-HubTour').Replace("$base.png",$dir).Replace('-benchmarkseconds=5',$(if($pano){'-benchmarkseconds=10'}else{'-benchmarkseconds=29'}))
@@ -35,8 +44,24 @@ foreach($period in $Periodos){
         $p=Start-Process -RedirectStandardOutput "$base.out" -RedirectStandardError "$base.err" $editor -ArgumentList $line -WindowStyle Hidden -PassThru
         if(!$p.WaitForExit(900000)){throw "Tempo excedido. Consulte $base.log"}
         if($p.ExitCode -or !(Test-Path "$base.png") -or (Select-String -LiteralPath "$base.log" -Pattern 'Fatal error|Assertion failed|Ensure condition failed|Log\w+: Error:' -Quiet)){throw "Rever $base.log saída $($p.ExitCode)"}
+        if((Get-HubMaterialHashes) -ne $materials){throw 'Materiais alterados durante a captura'}
         $log=Get-Content "$base.log" -Raw
+        if($log -match '(?m)^(?=.*(?:M_HubPedraPraca|M_HubFountain_Water|M_HubPoca)).*Failed to compile Material' -or
+            $log -match 'LogShaderCompilers: Error:'){throw "Rever materiais em $base"}
+        if($Etapa -eq 'Depois' -and $log -notmatch 'LOBO_HUB_PLAZA_STONE paving=[1-9]\d* ring=1 planter=1 grate=1'){throw "Rever piso em $base"}
         if($log -notmatch 'LOBO_HUB_WIND trees=6 leafSources=6' -or $log -notmatch 'HUB_TERMINAL_KIT_READY' -or $log -notmatch 'HUB_SCENE_ART_READY'){throw "Rever kit urbano $base"}
+        if($Etapa -eq 'Depois'){
+            $people=if($Detalhe -eq 0){1}else{2}
+            if($log -notmatch "LOBO_HUB_COURIERS count=$people reduced=$([int]$Reduzido.IsPresent)"){throw "Rever mensageiros em $base"}
+            if($Rotinas){
+                $later=(Get-FileHash -LiteralPath "$base-depois.png").Hash
+                if(!$Reduzido -and $later -eq (Get-FileHash -LiteralPath "$base.png").Hash){throw 'Imagens idênticas com animação ligada'}
+            }
+            if($log -notmatch 'LOBO_HUB_WATER film=1 capacity=36'){throw "Rever superfície de água em $base"}
+            if($Clima -gt 0 -and $log -notmatch 'LOBO_HUB_RUNOFF left=[1-9]\d*/[1-9]\d* center=[1-9]\d*/[1-9]\d* right=[1-9]\d*/[1-9]\d*'){
+                throw "Acúmulo ou escoamento ausente em uma das alas em $base"
+            }
+        }
         $metrics=[regex]::Matches($log,'LOBO_HUB_FRAMES n=129 median_ms=([0-9.]+) p95_ms=([0-9.]+) reduced=(\d)')
         if($Etapa -eq 'Depois' -and $metrics.Count -ne $shots.Count){throw "Amostragem incompleta $base"}
         for($i=0;$i -lt $shots.Count;$i++){
@@ -49,7 +74,7 @@ foreach($period in $Periodos){
             $median=$g[1].Value;$p95=$g[2].Value
             if([int]$g[3].Value -ne [int]$Reduzido.IsPresent){throw "Rever movimento $base"}
         }
-        [pscustomobject]@{Detalhe=$Detalhe;SemPlacas=$SemPlacas.IsPresent;Ombro=$Ombro.IsPresent;MedianaMs=$median;P95Ms=$p95;Modulo=$hash;Ala=$shot.Split("-")[0];Periodo=$shot.Split("-")[1];Clima=$Clima;Reduzido=$Reduzido.IsPresent;SegundosSessao=$watch.Elapsed.TotalSeconds;Imagem=(Get-FileHash -LiteralPath $image).Hash} |Export-Csv "$dir/registro.csv" -Append
+        [pscustomobject]@{Detalhe=$Detalhe;SemPlacas=$SemPlacas.IsPresent;Ombro=$Ombro.IsPresent;MedianaMs=$median;P95Ms=$p95;Rotinas=$Rotinas.IsPresent;Posterior=$later;Modulo=$hash;Materiais=$materials;Ala=$shot.Split("-")[0];Periodo=$shot.Split("-")[1];Clima=$Clima;Reduzido=$Reduzido.IsPresent;SegundosSessao=$watch.Elapsed.TotalSeconds;Imagem=(Get-FileHash -LiteralPath $image).Hash} |Export-Csv "$dir/registro.csv" -Append
         "$shot OK $median / $p95"
         }
     }

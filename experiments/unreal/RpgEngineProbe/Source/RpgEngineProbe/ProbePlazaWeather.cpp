@@ -410,10 +410,15 @@ void FProbePlazaWeather::Initialize(AActor& Plaza, UStaticMesh& Cube, UStaticMes
         };
         ApplyWaterLight(*Drops.Get(), {0.57f, 0.69f, 0.83f}, 0.59f);
         ApplyWaterLight(*Ripples.Get(), {0.27f, 0.55f, 0.68f}, 0.54f);
-        ApplyWaterLight(*Runoff.Get(), {0.36f, 0.56f, 0.65f}, 0.54f);
+        ApplyWaterLight(*Runoff.Get(), {0.18f, 0.32f, 0.42f}, 0.34f);
     }
 
-    Puddles = MakeGroup(Cylinder, {0.078f, 0.123f, 0.147f}, 0.14f, MaxPuddles);
+    // One instanced quad per pool. Fall back to the original geometry if either asset is missing.
+    auto* Plane = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane"));
+    auto* Film = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Hub/SceneArt/M_HubPoca.M_HubPoca"), nullptr, LOAD_NoWarn);
+    Puddles = MakeGroup(Plane && Film ? *Plane : Cylinder, {0.078f, 0.123f, 0.147f}, 0.14f, MaxPuddles);
+    if (Plane && Film) { Puddles->SetMaterial(0, Film); }
+    UE_LOG(LogTemp, Display, TEXT("LOBO_HUB_WATER film=%d capacity=%d"), Plane && Film, MaxPuddles);
     GroundLeaves = MakeGroup(LeafMesh, {0.39f, 0.26f, 0.068f}, 0.70f, MaxGroundLeaves);
     AirLeaves = MakeGroup(LeafMesh, {0.45f, 0.35f, 0.085f}, 0.70f, MaxAirLeaves);
     DropTransforms.Reserve(MaxDrops);
@@ -588,6 +593,8 @@ void FProbePlazaWeather::UpdateRain(float Rain, int32 Quality, bool bReducedMoti
     const auto* Camera = Controller ? Controller->GetViewTarget() : nullptr;
     const FVector LocalCamera = Camera ? Camera->GetActorLocation() - Plaza->GetActorLocation() : HiddenLocation;
     const FVector Velocity(Wind.X, Wind.Y, -FallSpeed);
+    struct FImpact { FVector Point; double Age; };
+    TArray<FImpact, TInlineAllocator<MaxDrops>> Impacts;
     const int32 FallingCount = FMath::RoundToInt(Rain * DropBudgets[Quality]);
     const double Lanes[] = {-1720.0, -560.0, 560.0, 1510.0};
     for (int32 Index = 0; Index < FallingCount; ++Index)
@@ -617,9 +624,9 @@ void FProbePlazaWeather::UpdateRain(float Rain, int32 Quality, bool bReducedMoti
         }
         else if (!bRoof)
         {
-            const int32 Cell = GroundIndex(Floor);
-            const bool bPooled = Cells.IsValidIndex(Cell) && Cells[Cell].Water > 0.75f;
-            if (bBasin || bPooled) { AddRing(Contact, (Phase - 0.86) * 1.55, bBasin ? 18.0 : 23.0, bBasin); }
+            const double Age = (Phase - 0.86) * 1.55;
+            if (bBasin) { AddRing(Contact, Age, 18., true); }
+            else { Impacts.Add({Contact, Age}); }
         }
     }
 
@@ -641,7 +648,9 @@ void FProbePlazaWeather::UpdateRain(float Rain, int32 Quality, bool bReducedMoti
         const int32 Across = FMath::Clamp(FMath::FloorToInt((Point.Y - From) * 4.0 / (To - From)), 0, 3);
         const int32 Depth = FMath::Clamp(FMath::FloorToInt((Point.X + 1030.0) / 940.0), 0, 2);
         const int32 Slot = Area * PuddlesPerArea + Across * 3 + Depth;
-        if (Pools[Slot] == INDEX_NONE || Cell.Water > Cells[Pools[Slot]].Water) { Pools[Slot] = Index; }
+        // Steps and covered cells can drain, but only open, level paving collects a visible pool.
+        if (!Cell.bCovered && (Cell.Height == Ground[0].Center.Z || Cell.Height == Ground[2].Center.Z) &&
+            (Pools[Slot] == INDEX_NONE || Cell.Water > Cells[Pools[Slot]].Water)) { Pools[Slot] = Index; }
         if (Cell.Flux > 0.11f)
         {
             ++FlowByArea[Area];
@@ -654,9 +663,45 @@ void FProbePlazaWeather::UpdateRain(float Rain, int32 Quality, bool bReducedMoti
         {
             const FGroundCell& Cell = Cells[Pools[Slot]];
             const FVector2D Point = GroundPoint(Pools[Slot]);
-            const double Spread = FMath::Clamp(0.32 + FMath::Sqrt(Cell.Water) * 0.34, 0.36, 1.20);
-            PuddleTransforms.Add(FTransform(FRotator(0, Scatter(Slot, 0.6180) * 180.0, 0),
-                FVector(Point.X, Point.Y, Cell.Height + 0.38), FVector(Spread, Spread * 0.64, 0.009)));
+            const double Depth = FMath::Max(0., double(Cell.Water) - .22);
+            double Radius = FMath::Min(78., 42. * FMath::Sqrt(Depth));
+            // Keep the water on its own landing, even beside a step or the terrace drop.
+            for (int32 Base = 0; Base < 3; ++Base)
+            {
+                const auto& Slab = Ground[Base];
+                if (Slab.Center.Z != Cell.Height || !Slab.Covers(Point)) { continue; }
+                const FVector2D D = Point - FVector2D(Slab.Center);
+                Radius = FMath::Min(Radius, FMath::Min(Slab.HalfExtent.X - FMath::Abs(D.X),
+                    Slab.HalfExtent.Y - FMath::Abs(D.Y)));
+                break;
+            }
+            if (Cell.Height == Ground[2].Center.Z)
+            {
+                for (int32 StepIndex = 3; StepIndex < Ground.Num(); ++StepIndex)
+                {
+                    const auto& Tread = Ground[StepIndex];
+                    const FVector2D D = Point - FVector2D(Tread.Center);
+                    const FVector2D Gap(FMath::Max(0., FMath::Abs(D.X) - Tread.HalfExtent.X),
+                        FMath::Max(0., FMath::Abs(D.Y) - Tread.HalfExtent.Y));
+                    Radius = FMath::Min(Radius, Gap.Size());
+                }
+            }
+            if (Radius > 3.)
+            {
+                const int32 Seed = Pools[Slot];
+                const FVector2D Slope = Cell.Outlet == INDEX_NONE ? FVector2D::ZeroVector : GroundPoint(Cell.Outlet) - Point;
+                const double Yaw = (Slope.IsNearlyZero() ? 0. : FMath::RadiansToDegrees(FMath::Atan2(Slope.Y, Slope.X)))
+                    + 52. * (Scatter(Seed, .61803) - .5);
+                const double Minor = Radius * (.53 + .32 * Scatter(Seed, .41421));
+                const FVector Center(Point.X, Point.Y, Cell.Height + .26);
+                PuddleTransforms.Add(FTransform(FRotator(0, Yaw, 0), Center, FVector(Radius / 50., Minor / 50., .009)));
+                for (const auto& Hit : Impacts)
+                {
+                    if (FMath::Abs(Hit.Point.Z - Cell.Height) > 1.) { continue; }
+                    const double Space = Minor * .48 - FVector::Dist2D(Hit.Point, Center);
+                    if (Space > 4.) { AddRing(Hit.Point, Hit.Age, FMath::Min(16., Space), false); }
+                }
+            }
         }
         if (Runnels[Slot] != INDEX_NONE)
         {
@@ -667,7 +712,7 @@ void FProbePlazaWeather::UpdateRain(float Rain, int32 Quality, bool bReducedMoti
             const FVector A(Start.X, Start.Y, Cells[From].Height + 0.52);
             const FVector B(End.X, End.Y, Cells[To].Height + 0.52);
             const double Phase = bReducedMotion ? 0.35 : WrapUnit(Time * 0.91 + Scatter(Slot, 0.414214));
-            const double Width = FMath::Clamp(1.3 + Cells[From].Flux * 2.2, 1.4, 7.5);
+            const double Width = FMath::Clamp(.9 + Cells[From].Flux * 1.3, 1., 4.);
             RunoffTransforms.Add(Segment(FMath::Lerp(A, B, Phase), FMath::Lerp(A, B, FMath::Min(1.0, Phase + 0.37)), Width));
         }
     }

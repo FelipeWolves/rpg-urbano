@@ -62,7 +62,7 @@ P2-04D e P2-04E são ensaios automatizados de laboratório. Não exigem um novo 
 
 #### PC · Hub e Terminal
 
-- [ ] **P2-09A/B · Cidade** — Comparar dia e noite nas três alas e no Panorama. Observar brasão e bandeiras, ferro e vidro do Terminal, arcos, trem, Arena e piso e janelas junto à escada do Pub. Conferir se a distância separa as torres sem velar a praça, o céu ou as telas após sair do Hub. Testar toque nas placas, Entrada da História, retorno, chuva e Movimento Reduzido.
+- [ ] **P2-09A–E · Cidade** — Comparar dia e noite nas três alas e no Panorama. Observar brasão e bandeiras, ferro e vidro do Terminal, arcos, trem, Arena, piso e janelas junto à escada do Pub. Alternar seco, chuva, tempestade e secagem. Observar as poças em movimento, inclusive as bordas junto aos degraus, a leitura da porta sob o toldo e a luz das janelas laterais. Conferir se o brilho acompanha o olhar e se a água da fonte reage à chuva sem animar a escultura. Conferir se a distância separa as torres sem velar a praça, o céu ou as telas após sair do Hub. Conferir passada, giro, pausa e retorno dos dois mensageiros. Ativar Movimento Reduzido, sair e voltar. Testar toque nas placas, Entrada da História, retorno, chuva e Movimento Reduzido.
 
 - [ ] **P2-04G · Terminal** — Conferir aproximação, embarque e retorno conforme o roteiro abaixo.
 
@@ -98,7 +98,7 @@ P2-04D e P2-04E são ensaios automatizados de laboratório. Não exigem um novo 
 
 #### Pixel · Hub e Terminal
 
-- [ ] **P2-09A/B · Cidade** — Quando houver pacote autorizado com P2-09, conferir contraste das torres ao fundo e da lateral do Pub à noite, silhuetas, vento, fluidez de transição e leitura das placas no perfil detectado.
+- [ ] **P2-09A–E · Cidade** — Quando houver pacote autorizado com P2-09, conferir contraste das torres ao fundo e da lateral do Pub à noite, silhuetas, um mensageiro no perfil leve, pose parada em Movimento Reduzido, legibilidade dos degraus escuros no perfil leve, poças sem discos opacos ou cortes na escada, piso sem material padrão, fonte em Movimento Reduzido, vento, fluidez de transição e leitura das placas no perfil detectado.
 
 - [ ] **P1-06 · Hub** — Comparar transições pelos botões e pelo arrasto nas bordas. Observar vento, folhas, nuvens e Movimento Reduzido nas três alas, em Foco e Panorama.
 - [ ] **P2-04G · Terminal** — Conferir aproximação, embarque e retorno conforme o roteiro abaixo.
@@ -137,7 +137,7 @@ P2-04D e P2-04E são ensaios automatizados de laboratório. Não exigem um novo 
 
 #### S23 · Hub e Terminal
 
-- [ ] **P2-09A/B · Cidade** — Quando houver pacote autorizado com P2-09, comparar profundidade da cidade, janelas do Pub à noite, materiais secos e molhados, reflexos e céu em Foco e Panorama. Registrar flashes, cortes e tempo de quadro no perfil detectado.
+- [ ] **P2-09A–E · Cidade** — Quando houver pacote autorizado com P2-09, comparar profundidade da cidade, janelas do Pub à noite, materiais secos e molhados, reflexos dos postes e da fonte, poças e escoamento perto do Pub, secagem junto à grelha e céu em Foco e Panorama. Verificar as rotas dos mensageiros junto à Biblioteca e ao Pub, toques e retorno ao Hub. Registrar flashes, cortes e tempo de quadro no perfil detectado.
 
 - [ ] **P1-06 · Hub** — Priorizar os flashes brancos e engasgos no deslize normal e rápido perto das bordas, as nuvens irregulares e o vento fraco. Conferir Foco, Panorama e Movimento Reduzido.
 - [ ] **P2-04G · Terminal** — Conferir aproximação, embarque e retorno conforme o roteiro abaixo.

@@ -5,6 +5,12 @@
 > [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **P2-09 · Cidade, materiais e iluminação (Em curso)**.
 <!-- /LOBO:resumo -->
 
+**P2-09E** · [Vida urbana](PRIORIDADE-2.md#p2-09e--vida-urbana) em prévia no Editor Windows. Dois mensageiros provisórios, um no perfil leve. Aceite visual, interação com os acessos e desempenho móvel pendentes.
+
+**P2-09D** · [Poças, tempestade e entrada do Pub](PRIORIDADE-2.md#p2-09d--poças-tempestade-e-entrada-do-pub) com 24 pares de imagens e uma captura adicional de detalhe leve no Editor Windows. Conferir degraus escuros no perfil leve, secagem e desempenho nos aparelhos. Revisão humana do novo material pendente.
+
+**P2-09C** · [Pedra e água da praça](PRIORIDADE-2.md#p2-09c--pedra-e-água-da-praça) com 16 comparações locais no Editor, tempo seco e chuva. Faltam aceite visual, testes móveis e revisão humana dos dois materiais alterados.
+
 **P2-09A e B** · O [Hub 3D](PRIORIDADE-2.md#p2-09b--profundidade-da-cidade-e-lateral-do-pub) ganhou fachadas, profundidade e iluminação lateral do Pub. Oito vistas comparadas no Editor Windows. A entrada sob o toldo ainda fica escura à noite. Aceite visual e testes móveis pendentes.
 
 **P2-08E a J** · Triagem de movimento, proteção de reimportação e transferência entre esqueletos disponíveis na Central. [Jackky no Blender](PRIORIDADE-2.md#p2-08j--apoio-e-poses-intermediárias) passou na conferência local de 168 poses e 161 pontos médios. A [P2-08O](PRIORIDADE-2.md#p2-08o--marcha-no-jogo) leva o ensaio N ao Atlas e ao treinamento clássico do Editor em pasta própria. Aceite visual pendente. Smart e seus dois gestos continuam disponíveis. Somente teste interno.

@@ -179,4 +179,4 @@ Não é necessário reenviar fórmulas fechadas, kit Felipe, vídeos ou panorama
 
 Engenharia posterior, nao pesquisa obrigatoria nova do usuario. Nao iniciar Android/MCP/classico/servidor por inferencia.
 
-**P2-10 · [Terminal](PRIORIDADE-2.md#ter-hd-01--terminal-e-praça).** Integrar exterior e vias na praça. Manter a navegação 2D até a entrega e validação do interior modular.
+**P2-10 · [Terminal](PRIORIDADE-2.md#ter-hd-01--terminal-e-praça).** Exterior e vias integrados no Editor Windows. Conferir [aceites por aparelho](VALIDACOES-P1-P2.md#ter-hd-01--exterior-do-terminal). Manter os bilhetes 2D durante a preparação do [interior modular](TERMINAL-MODULAR.md).

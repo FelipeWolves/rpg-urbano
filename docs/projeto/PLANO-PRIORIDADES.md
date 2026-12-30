@@ -30,7 +30,7 @@ Uma frente de implementação por vez. Acompanhar os retestes da [P1](PRIORIDADE
 
 1. P2-01 a 04 tornam proteção, habilidades, formação e equipamento visíveis.
 2. P2-05 a 08 tratam do chefe, resultados, equipes e movimentos.
-3. P2-09 e 10 concentram cenário e exploração. [BIB-HD-01](PRIORIDADE-2.md#bib-hd-01--biblioteca) com prévia HD no Editor e referência arquivada. Comparar antes de otimizar. Avaliar praça + um interior antes de ampliar bairros.
+3. P2-09 e 10 concentram cenário e exploração. [BIB-HD-01](PRIORIDADE-2.md#bib-hd-01--biblioteca) com prévia HD no Editor e referência arquivada. [Terminal HD](PRIORIDADE-2.md#ter-hd-01--terminal-e-praça) integrado no Editor com duas vias. Comparar antes de otimizar. Validar zoom e percurso superior. Avançar com câmera e colisões, locomoção e escada, controles, proximidade e retorno. O [interior modular](TERMINAL-MODULAR.md) depende das peças e terá ensaio próprio antes de ampliar bairros.
 4. P2-11 a 13 organizam história, autoria e áudio.
 
 [Quadro de tarefas](TAREFAS.md) · [Critérios por entrega](PRIORIDADE-2.md) · [Medição](PROGRESSO-GERAL.md)

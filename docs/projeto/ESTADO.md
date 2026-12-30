@@ -11,11 +11,11 @@
 
 **P2-10B** · [Percurso no terraço superior](PRIORIDADE-2.md#p2-10b--percurso-na-praça) em prévia local. Dois ensaios automatizados no Editor. Conferir mouse e toque reais, iluminação noturna e movimento. Escada e piso do Pub ainda sem navegação.
 
-**P2-10A** · [Zoom do Hub 3D](PRIORIDADE-2.md#p2-10a--zoom-no-hub-3d) em curso. P2-09 em validação, com acabamento e desempenho nos aparelhos ainda em aberto.
+**P2-10A** · [Zoom do Hub 3D](PRIORIDADE-2.md#p2-10a--zoom-no-hub-3d) em prévia no Editor. Conferir roda física e pinça nos ambientes correspondentes. P2-09 em validação, com acabamento e desempenho nos aparelhos ainda em aberto.
 
 **P2-09H** · [Navegação e leitura](PRIORIDADE-2.md#p2-09h--navegação-e-leitura) conferidas por amostragem no Editor Windows. Teste de interação nos dispositivos pendente.
 
-**P2-09G** · [Atalhos compactos](PRIORIDADE-2.md#p2-09g--atalhos-do-hub-3d) em prévia no Editor Windows. Exploração por toque e mouse planejada na P2-10.
+**P2-09G** · [Atalhos compactos](PRIORIDADE-2.md#p2-09g--atalhos-do-hub-3d) em prévia no Editor Windows. A P2-10B já permite escolher destinos no terraço superior. A exploração completa continua na fila.
 
 **P2-09F** · [Sinalização de História e Eventos](PRIORIDADE-2.md#p2-09f--sinalização-de-história-e-eventos) no Hub 3D. Rotas e retorno aguardam validação por ambiente.
 

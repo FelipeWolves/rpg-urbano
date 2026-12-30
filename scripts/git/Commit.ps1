@@ -25,6 +25,12 @@ try {
     $files=@(Invoke-LoboGit diff --cached --name-only)
     if(!$files.Count){throw 'Nada preparado. Use git add -- com os caminhos escolhidos.'}
     if($files -match '(^|/)privado/'){throw 'Arquivo de pasta privada no índice. Revise a seleção.'}
+    foreach($script in @($files -match '\.ps1$')){
+        $source=(Invoke-LoboGit show ":$script") -join "`n"
+        $issues=$null
+        [void][System.Management.Automation.Language.Parser]::ParseInput($source,[ref]$null,[ref]$issues)
+        if($issues.Count){throw "Rever $script linha $($issues[0].Extent.StartLineNumber) · $($issues[0].Message)"}
+    }
     $game=@($files -match '^(src/|include/|data/|experiments/unreal/)')
     if($game.Count){
         if(!($files -match '^docs/projeto/(PRIORIDADE-[12]|ESTADO|PENDENCIAS|TAREFAS)\.md$')){

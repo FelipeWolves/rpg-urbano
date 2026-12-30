@@ -5,6 +5,7 @@
 As datas registram o desenvolvimento. Consulte o manifesto para identificar o conteúdo de cada pacote.
 
 <!-- LOBO:entregas -->
+- **2026-12-30** · Corrige a publicação do Obsidian e valida a sintaxe de scripts antes de gravar <!-- base f2b0d701f3798b69af9fb55efa03643a80796d3c -->
 - **2026-12-30** · Automatiza o histórico, a revisão das prioridades e a atualização do Obsidian após o commit <!-- base 64f2b1d119d24f110714f6d9fece14b54c6c6668 -->
 - **2026-12-30** · Alinha a fila de exploração e os aceites por aparelho ao Terminal HD (64f2b1d)
 - **2026-12-30** · Integra o Terminal HD ao Hub de teste, separa as vias e organiza o plano modular (493f362)

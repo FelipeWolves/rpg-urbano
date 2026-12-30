@@ -591,6 +591,7 @@ private:
     bool HubZoomFocused=false;
     bool Hub3DTrackingDrag=false, Hub3DDragging=false;
     float Hub3DLabelOpacity=1.f;
+    bool HubUrbanScale=false;
     bool Hub3DConfigured=false,Hub3DEnabled=false;
     int32 DrawInfoPanel(const FString& title,const TArray<FString>& paragraphs,int32& page,bool action=false,const FString& actionLabel=TEXT("Batalha de laboratório"),const FString& closeLabel=TEXT("Fechar"));
     void ReturnToHub();

@@ -27,7 +27,7 @@
 
 ## Ordem de retomada
 
-1. **P2-10 · próxima sessão.** Executar o [experimento da Biblioteca](PRIORIDADE-2.md#bib-hd-01--biblioteca) em cópia isolada. Triagem concluída. Verificar o mapa RM, comparar com a fachada atual e registrar custos antes de decidir sobre otimização. Manter a versão atual até os aceites físicos.
+1. **P2-10 · próxima sessão.** Continuar o [experimento da Biblioteca](PRIORIDADE-2.md#bib-hd-01--biblioteca) no Editor. Triagem e canais RM conferidos. Comparar com a fachada atual e registrar custos antes de decidir sobre otimização. Manter a versão atual até os aceites físicos.
 2. **P2-10 · exploração.** Zoom e percurso superior em prévia. Seguir com câmera de acompanhamento, giro e colisões, locomoção e escada, teclado, proximidade e retorno. Avaliar em seguida a praça ligada a um interior. Bairros ficam para depois.
 3. **P2-11 a 13.** História 03–10, editores e áudio, nessa ordem. Manter a transferência do Gib em laboratório até a comparação própria.
 
@@ -178,3 +178,5 @@ Não é necessário reenviar fórmulas fechadas, kit Felipe, vídeos ou panorama
 - [ ] Matriz visual ampla (incluindo15aliados), feedback e persistencia real.
 
 Engenharia posterior, nao pesquisa obrigatoria nova do usuario. Nao iniciar Android/MCP/classico/servidor por inferencia.
+
+**P2-10 · [Terminal](PRIORIDADE-2.md#ter-hd-01--terminal-e-praça).** Integrar exterior e vias na praça. Manter a navegação 2D até a entrega e validação do interior modular.

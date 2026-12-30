@@ -5,7 +5,7 @@
 > [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **P2-10 · Exploração e câmeras (Em curso)**.
 <!-- /LOBO:resumo -->
 
-**BIB-HD-01** · [Triagem concluída](PRIORIDADE-2.md#bib-hd-01--biblioteca). Próxima atividade da P2-10 em cópia isolada, sem substituir a fachada vigente. [Sequência de retomada](TAREFAS.md#ordem-de-retomada).
+**BIB-HD-01** · [Escala urbana no Hub jogável do Editor](PRIORIDADE-2.md#bib-hd-01--biblioteca). Fachada anterior arquivada e mantida para pacotes. Comparação por aparelho pendente. [Sequência de retomada](TAREFAS.md#ordem-de-retomada).
 
 **P2-10B** · [Percurso no terraço superior](PRIORIDADE-2.md#p2-10b--percurso-na-praça) em prévia local. Dois ensaios automatizados no Editor. Conferir mouse e toque reais, iluminação noturna e movimento. Escada e piso do Pub ainda sem navegação.
 

@@ -42,6 +42,33 @@
 namespace {
 const FVector PlazaOrigin(18000,0,0);
 constexpr float HubPortraitFov=57.f;
+#if WITH_EDITOR
+// Centimetres. Keep the isolated study and the playable backdrop on the same dimensions.
+struct FHubScaleStudy {
+    FVector Origin{15600,0,0};
+    FVector Live{4100,-650,0};
+    double Rail() const {return FMath::Min(Height,Roof-1000.);}
+    double Track() const {return FMath::Min(3500.,Depth*.5);}
+    double Height=2500, Width=25000, Depth=11000, Roof=3500;
+    FHubScaleStudy(){
+        double metres=0;
+        auto read=[&](const TCHAR* key,double& cm){
+            if(FParse::Value(FCommandLine::Get(),key,metres) && metres>=10 && metres<=300){cm=100*metres;}
+        };
+        read(TEXT("HubTerminalWidth="),Width);
+        read(TEXT("HubTerminalDepth="),Depth);
+        read(TEXT("HubTerminalHeight="),Roof); Roof=FMath::Max(Roof,1500.);
+    }
+};
+bool HubScaleStudy(){
+    static const bool enabled=FParse::Param(FCommandLine::Get(),TEXT("HubScaleStudy"));
+    return enabled;
+}
+const FHubScaleStudy& Study(){
+    static const FHubScaleStudy model;
+    return model;
+}
+#endif
 const FVector HubTrainTrack[]={
     {930,365,378},{865,610,369},{655,835,359},{355,1045,350},{30,1230,342},{-410,1430,334}
 };
@@ -390,7 +417,7 @@ UInstancedStaticMeshComponent* PlaceUrbanProps(AActor& actor,const TCHAR* name,
 void BuildHubExteriorDetails(UWorld& world,TFunctionRef<UMaterialInterface*(FLinearColor,float)> finish,
     TObjectPtr<UMaterialInstanceDynamic>& fountainWater,TObjectPtr<UMaterialInstanceDynamic>& plazaStone,
     FProbePlazaWeather& plazaWeather,TObjectPtr<UMaterialInstanceDynamic>& urbanSignal,
-    TArray<TObjectPtr<UPointLightComponent>>& urbanLights)
+    TArray<TObjectPtr<UPointLightComponent>>& urbanLights,bool& urbanScale)
 {
     auto* cube=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cube.Cube"));
     auto* cylinder=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
@@ -651,7 +678,129 @@ void BuildHubExteriorDetails(UWorld& world,TFunctionRef<UMaterialInterface*(FLin
 
     const FVector library(1120,-995,0);
     const FRotator libraryAngle(0,-35,0);
-    const bool hasLibraryFacade=scene_art::Place(*details,scene_art::Load(TEXT("HubLibraryFacade")),
+    bool hd=false;
+#if WITH_EDITOR
+    // Local test only. Require a complete import before hiding the previous facade.
+    if(!FParse::Param(FCommandLine::Get(),TEXT("HubLibraryLegacy"))){
+        auto* mesh=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/Hub/BibHD/SM_BibHD_Full.SM_BibHD_Full"),nullptr,LOAD_NoWarn);
+        if(mesh && mesh->GetMaterial(0) && mesh->GetMaterial(0)->GetName()==TEXT("M_BibHD")){
+            const FVector extent=mesh->GetBoundingBox().GetSize();
+            if(extent.GetMin()>UE_KINDA_SMALL_NUMBER){
+                const FVector size=extent*(1650./extent.GetMax());
+                const bool study=HubScaleStudy();
+                if(study || !FParse::Param(FCommandLine::Get(),TEXT("HubCompact"))){
+                    const auto& m=Study();
+                    const FVector origin=study?m.Origin:m.Live;
+                    const FVector book=extent*(m.Height/extent.Z);
+                    const double gap=800, left=-gap*.5-book.X*.5, edge=gap*.5;
+                    hd=scene_art::Place(*details,mesh,origin+FVector(book.Y*.5,left,0),book,90.);
+                    if(hd){
+                        // Specified by centre on the floor and full dimensions.
+                        auto box=[&](auto* style,double x,double y,double z,double d,double w,double h){
+                            put(style,origin+FVector(x,y,z+h*.5),FVector(d,w,h)/100.);
+                        };
+                        urbanScale=!study;
+                        if(urbanScale){
+                            // Ground behind the existing terrace, clear of the lower Pub.
+                            box(palePavers,5000,0,-210,16000,58000,205);
+                            // Keep the side streets and Arena tower. Remove only the displaced skyline.
+                            for(auto* layer:{distantBuildings,horizon,windows}){
+                                for(int i=layer->GetInstanceCount()-1;i>=0;--i){
+                                    FTransform transform;
+                                    if(!layer->GetInstanceTransform(i,transform)){continue;}
+                                    const FVector at=transform.GetLocation();
+                                    if(at.X>3000 || (at.X>1800 && FMath::Abs(at.Y)<1900) ||
+                                       (at.X>500 && at.Y<-1900)){layer->RemoveInstance(i);}
+                                }
+                            }
+                            auto* facadeLight=NewObject<UPointLightComponent>(details);
+                            details->AddInstanceComponent(facadeLight);
+                            facadeLight->SetupAttachment(root);
+                            facadeLight->SetMobility(EComponentMobility::Movable);
+                            facadeLight->SetRelativeLocation(origin+FVector(-1450,left,1810));
+                            facadeLight->SetCastShadows(false);
+                            facadeLight->SetLightColor(FLinearColor(1.f,.71f,.43f));
+                            facadeLight->SetAttenuationRadius(3400.f);
+                            facadeLight->SetIntensity(230000.f);
+                            facadeLight->RegisterComponent();
+                            auto* stationLight=NewObject<UPointLightComponent>(details);
+                            details->AddInstanceComponent(stationLight);
+                            stationLight->SetupAttachment(root);
+                            stationLight->SetMobility(EComponentMobility::Movable);
+                            stationLight->SetRelativeLocation(origin+FVector(-2250,edge+2800,2200));
+                            stationLight->SetCastShadows(false);
+                            stationLight->SetLightColor(FLinearColor(.37f,.66f,1.f));
+                            stationLight->SetAttenuationRadius(4500.f);
+                            stationLight->SetIntensity(460000.f);
+                            stationLight->RegisterComponent();
+                        }else{
+                            box(palePavers,0,0,-50,24000,64000,50);
+                        }
+                        for(int j=0;study && j<30;++j){
+                            box(darkPavers,-300*j,0,0,3,64000,1);
+                            box(darkPavers,-4500,(j-15)*600,0,9000,3,1);
+                        }
+                        const double mid=edge+m.Width*.5;
+                        // Keep the guideway behind the library and reserve a full floor above the station.
+                        const double rail=m.Rail();
+                        const double ceiling=rail+500.;
+                        const double track=m.Track();
+                        const double tunnel=520.;
+                        box(iron,m.Depth*.5,mid,0,m.Depth,m.Width,rail);
+                        box(iron,m.Depth*.5,mid,ceiling,m.Depth,m.Width,m.Roof-ceiling);
+                        box(iron,(track-tunnel/2)*.5,mid,rail,track-tunnel/2,m.Width,500);
+                        box(iron,(track+tunnel/2+m.Depth)*.5,mid,rail,m.Depth-track-tunnel/2,m.Width,500);
+                        box(glazing,0,mid,0,40,m.Width,m.Roof);
+                        const int bays=FMath::RoundToInt(m.Width/550.);
+                        for(int i=0;i<=bays;++i){
+                            box(limestone,0,edge+i*m.Width/bays,0,70,33,m.Roof);
+                        }
+                        const int floors=FMath::Max(1,FMath::RoundToInt(rail/500.));
+                        for(int i=1;i<floors;++i){
+                            box(palePavers,0,mid,i*rail/floors,80,m.Width,32);
+                        }
+                        for(double z:{rail,ceiling}){
+                            box(brass,0,mid,z-48,100,m.Width,48);
+                            box(brass,track,edge,z-48,track*2,60,48);
+                        }
+                        box(brass,0,mid,m.Roof-95,140,m.Width,95);
+                        box(iron,-40,edge+FMath::Min(2550.,m.Width*.5),0,100,940,450);
+                        box(brass,-185,edge+FMath::Min(2550.,m.Width*.5),450,380,1150,40);
+                        box(palePavers,track,edge-5400,rail-125,420,10800,125);
+                        for(int i=0;i<6;++i){box(iron,track,-650-i*1800,0,190,170,rail-125);}
+                        for(int i=0;study && i<3;++i){
+                            const double car=edge-800-i*1600;
+                            box(canvas,track,car,rail,330,1560,350);
+                            for(int k=0;k<5;++k){box(iron,track-166,car+600-k*300,rail+140,10,222,140);}
+                        }
+                        UE_LOG(LogTemp,Display,TEXT("LOBO_STATION rail_cm=%.0f upper_cm=%.0f roof_cm=%.0f"),rail,ceiling,m.Roof);
+                        UE_LOG(LogTemp,Display,TEXT("LOBO_SCALE_STUDY library=%s terminal_cm=%.0fx%.0fx%.0f"),*book.ToString(),m.Width,m.Depth,m.Roof);
+                    }
+                }else{
+                    hd=scene_art::Place(*details,mesh,{1640,-1215,0},size,75.);
+                }
+                if(hd){
+                    UE_LOG(LogTemp,Display,TEXT("LOBO_LIBRARY_HD cm=%s"),*((study || urbanScale)?extent*(Study().Height/extent.Z):size).ToString());
+                    // Suppress only the original library primitives, including the saved map.
+                    for(TActorIterator<AStaticMeshActor> it(&world);it;++it){
+                        UStaticMesh* shape=it->GetStaticMeshComponent()->GetStaticMesh();
+                        const FVector pos=it->GetActorLocation()-PlazaOrigin;
+                        if(urbanScale && shape==cube && pos.X>=1970 && pos.X<=2134 && FMath::Abs(pos.Y)<=1500 && pos.Z>200){
+                            it->SetActorHiddenInGame(true);
+                        }
+                        const FVector p=libraryAngle.UnrotateVector(pos-library);
+                        if(FMath::Abs(p.Y)>181 || p.Z<10 || p.Z>500){continue;}
+                        if((shape==cylinder && FMath::Abs(p.X+185)<1) ||
+                           (shape==cube && (FMath::Abs(p.X)<1 || FMath::Abs(p.X+110)<1 || FMath::Abs(p.X+176.5)<1))){
+                            it->SetActorHiddenInGame(true);
+                        }
+                    }
+                }
+            }
+        }
+    }
+#endif
+    const bool hasLibraryFacade=hd || scene_art::Place(*details,scene_art::Load(TEXT("HubLibraryFacade")),
         library+libraryAngle.RotateVector(FVector(-247,0,37)),{133,625,470},145,LoadPlazaFinish(TEXT("HubLibraryFacade")));
     if(hasFountain && hasKiosk && hasLibraryFacade){
         UE_LOG(LogTemp,Display,TEXT("HUB_SCENE_ART_READY"));
@@ -664,8 +813,10 @@ void BuildHubExteriorDetails(UWorld& world,TFunctionRef<UMaterialInterface*(FLin
         }
     }
 
-    for(int32 level=0;level<5;++level){
-        onFacade(limestone,library,-35,{-198-level*24.0,0,49-level*10.0},{0.40,5.65+level*0.16,0.14});
+    if(!hd){
+        for(int32 level=0;level<5;++level){
+            onFacade(limestone,library,-35,{-198-level*24.0,0,49-level*10.0},{0.40,5.65+level*0.16,0.14});
+        }
     }
     if(!hasLibraryFacade){
         for(const double y:{-164.0,164.0}){
@@ -676,31 +827,35 @@ void BuildHubExteriorDetails(UWorld& world,TFunctionRef<UMaterialInterface*(FLin
 
     auto* fabric=group(cube,{.26f,.035f,.55f},.94f);
     fabric->SetCastShadow(false);
-    const FVector lintel=library+libraryAngle.RotateVector(FVector(-345,0,413));
-    plazaWeather.BindLibraryBanners(*fabric,FTransform(libraryAngle,lintel));
+    const FVector lintel=urbanScale ? FVector(3970,-3816,1290) : hd ? FVector(1152,-1084,500) : library+libraryAngle.RotateVector(FVector(-345,0,413));
+    plazaWeather.BindLibraryBanners(*fabric,FTransform(urbanScale ? FRotator::ZeroRotator : hd ? FRotator(0,-15,0) : libraryAngle,lintel));
     for(double side:{-1.,1.}){
-        onFacade(brass,library,-35,{-345,side*225,417},{.09,.90,.085});
-        onFacade(iron,library,-35,{-290,side*225,417},{1.13,.08,.082});
-        onFacade(iron,library,-35,{-229,side*298,270},{.14,.14,3.62});
+        if(!hd){
+            onFacade(brass,library,-35,{-345,side*225,417},{.09,.90,.085});
+            onFacade(iron,library,-35,{-290,side*225,417},{1.13,.08,.082});
+            onFacade(iron,library,-35,{-229,side*298,270},{.14,.14,3.62});
+        }
         // Paired triangular braces at the lab and the entrance of the arena.
         onFacade(iron,{680,-1230,0},-48,{-164,side*174,166},{.18,.20,2.4});
         onFacade(brass,{680,-1230,0},-48,{-177,side*174,252},{.12,.32,.12});
         onFacade(iron,{835,935,0},42,{-208,side*229,132},{.22,.32,2.55});
     }
-    // Winged crest in relief, built from the same instanced brass as the station.
-    const auto relief=[&](double y0,double z0,double y1,double z1,double thickness){
-        const FVector a=library+libraryAngle.RotateVector(FVector(-332,y0,z0));
-        const FVector b=library+libraryAngle.RotateVector(FVector(-332,y1,z1));
-        put(brass,(a+b)*0.5,{((a-b).Size()+2)/100.,.07,thickness/100.},(b-a).Rotation());
-    };
-    onFacade(iron,library,-35,{-321,0,449},{.1,2.04,.73});
-    for(double side:{-1.,1.}){
-        relief(0,425,side*21,455,6);
-        relief(side*21,455,side*18,474,6);
-        relief(side*18,474,side*7,461,6);
-        relief(side*7,461,0,461,6);
-        for(int feather=0;feather<3;++feather){
-            relief(side*29,456-10*feather,side*(94-15*feather),473-15*feather,5);
+    if(!hd){
+        // Winged crest in relief, built from the same instanced brass as the station.
+        const auto relief=[&](double y0,double z0,double y1,double z1,double thickness){
+            const FVector a=library+libraryAngle.RotateVector(FVector(-332,y0,z0));
+            const FVector b=library+libraryAngle.RotateVector(FVector(-332,y1,z1));
+            put(brass,(a+b)*0.5,{((a-b).Size()+2)/100.,.07,thickness/100.},(b-a).Rotation());
+        };
+        onFacade(iron,library,-35,{-321,0,449},{.1,2.04,.73});
+        for(double side:{-1.,1.}){
+            relief(0,425,side*21,455,6);
+            relief(side*21,455,side*18,474,6);
+            relief(side*18,474,side*7,461,6);
+            relief(side*7,461,0,461,6);
+            for(int feather=0;feather<3;++feather){
+                relief(side*29,456-10*feather,side*(94-15*feather),473-15*feather,5);
+            }
         }
     }
 
@@ -926,13 +1081,31 @@ void BuildHubExteriorDetails(UWorld& world,TFunctionRef<UMaterialInterface*(FLin
     onFacade(brass,{680,-1230,0},-48,{-208,0,295},{.06,4.72,.077});
     UE_LOG(LogTemp,Display,TEXT("LOBO_HUB_CITY detail=%d banners=%d horizon=%d glass=%d neon=%d"),
         detail,fabric->GetInstanceCount(),horizon->GetInstanceCount(),windows->GetInstanceCount(),neon->GetInstanceCount());
+#if WITH_EDITOR
+    if(urbanScale){
+        const auto& m=Study();
+        const int litBays=FMath::RoundToInt(m.Width/550.);
+        const double span=m.Width/litBays;
+        const double rail=m.Rail();
+        const int levels=FMath::Max(1,FMath::RoundToInt(rail/500.));
+        for(int i=0;i<litBays;++i){
+            const double y=400+(i+.5)*span;
+            put(neon,m.Live+FVector(-31,y,rail+110),{.045,span*.008,.23});
+            for(int j=0;j<levels;++j){
+                if((i*5+j*3)%7<3){
+                    put((i+j)%2?amber:neon,m.Live+FVector(-28,y,(j+.65)*rail/levels),{.04,span*.006,.58});
+                }
+            }
+        }
+    }
+#endif
     // Reuse the light budget of the existing signs. Narrow panes leave most of the skyline dark.
     for(int floor=0;floor<3+detail;++floor){
         const double z=684.-floor*58.;
         put(neon,{1393,926.+(floor%3)*108,z},{.03,.62,.085});
         put(neon,{1556.+(floor%2)*87,723,z},{.54,.03,.085});
     }
-    for(int i=0;i<7;++i){
+    for(int i=0;!urbanScale && i<7;++i){
         const double x=1970.0+(i%2)*140.0;
         const double y=-1500.0+i*500.0;
         const double top=500+(i%3)*140.0;
@@ -945,6 +1118,7 @@ void BuildHubExteriorDetails(UWorld& world,TFunctionRef<UMaterialInterface*(FLin
     for(double side:{-1.,1.}){
         for(int i=0;i<8;++i){
             const double x=-540.0+395*i;
+            if(urbanScale && side<0 && x>500){continue;}
             const double y=side*(2052.+185*(i%3));
             const double top=315.+((i*5)%7)*47.;
             for(int k=0;k<1+detail;++k){
@@ -970,7 +1144,7 @@ void BuildHubExteriorDetails(UWorld& world,TFunctionRef<UMaterialInterface*(FLin
     const bool hasSigns=place(TEXT("HubTotemTerminal"),signs);
     const bool hasBoxes=place(TEXT("HubCaixaUrbana"),boxes);
     const bool hasPlanters=place(TEXT("HubFloreiraUrbana"),planters);
-    const bool hasTrim=place(TEXT("HubFrisoUrbano"),trim);
+    const bool hasTrim=place(TEXT("HubFrisoUrbano"),MakeArrayView(trim,urbanScale?2:3));
     if(hasBenches){
         for(TActorIterator<AStaticMeshActor> part(&world);part;++part){
             if(part->GetStaticMeshComponent()->GetStaticMesh()==cube &&
@@ -1224,6 +1398,16 @@ void AProbeArenaHUD::UpdateHubAmbientActors(bool visible)
         HubMonorail->SetActorHiddenInGame(!visible);
         if(visible){
             HubCouriers::Update(*HubMonorail,t,HubReducedMotion,HubDetailLevel());
+#if WITH_EDITOR
+            if(HubUrbanScale){
+                const auto& m=Study();
+                const double travel=.5-.5*FMath::Cos(t*.24);
+                const FVector point=m.Live+FVector(m.Track(),-540-8870*travel,m.Rail());
+                HubMonorail->SetActorScale3D(FVector(9,4.6,7));
+                HubMonorail->SetActorLocationAndRotation(PlazaOrigin+point,FRotator(0,-90,0));
+                return;
+            }
+#endif
             constexpr int32 lastSegment=UE_ARRAY_COUNT(HubTrainTrack)-2;
             const double distance=(0.5-0.5*FMath::Cos(t*0.25))*(lastSegment+1);
             const int32 segment=FMath::Min(FMath::FloorToInt(distance),lastSegment);
@@ -1281,7 +1465,7 @@ bool AProbeArenaHUD::UpdateHub3D(bool focused)
         if(!GetWorld()->GetMapName().EndsWith(TEXT("EditableHub"))){
             if(!BuildHubGeometry(*GetWorld(),finish)){return false;}
         }
-        BuildHubExteriorDetails(*GetWorld(),finish,HubFountainWater,HubPlazaStone,HubPlazaWeather,HubUrbanSignal,HubUrbanLights);
+        BuildHubExteriorDetails(*GetWorld(),finish,HubFountainWater,HubPlazaStone,HubPlazaWeather,HubUrbanSignal,HubUrbanLights,HubUrbanScale);
         CreateHubAmbientActors(finish);
         APointLight* light=nullptr;
         double nearest=FMath::Square(3800.0);
@@ -1526,8 +1710,24 @@ bool AProbeArenaHUD::UpdateHub3D(bool focused)
     const double centerWeight=focused?1.0-FMath::SmoothStep(0.0,1.0,FMath::Abs(Hub3DSide)):0.0;
     const FVector plazaEye(focused?-1060-250*centerWeight:portraitPanorama?-1780:-1520,Hub3DSide*470-150*centerWeight,
         focused?298.0-22.0*centerWeight:305.0);
-    const FVector plazaLook(785,Hub3DSide*850-62*centerWeight,focused?368.0:380.0);
+    FVector plazaLook(785,Hub3DSide*850-62*centerWeight,focused?368.0:380.0);
+    if(HubUrbanScale){
+        plazaLook.Z+=focused?140:240;
+        if(focused && Hub3DSide<0){plazaLook.Y+=Hub3DSide*625;}
+    }
 #if WITH_EDITOR
+    if(HubScaleStudy()){
+        const auto& m=Study();
+        const double side=focused?Hub3DSide*3250:0;
+        const FVector eye=m.Origin+FVector(focused?-4350:-8500,side,220);
+        camera->SetAspectRatio(focused ? 9.f/16.f : 16.f/9.f);
+        camera->SetFieldOfView((focused?72.f:78.f)/HubZoom.Current);
+        Hub3DCamera->SetActorLocationAndRotation(PlazaOrigin+eye,FRotator(focused?12:12.5,0,0));
+        if(HubYoungWolf){
+            HubYoungWolf->GetOwner()->SetActorLocation(PlazaOrigin+eye+FVector(focused?1050:2300,-170,HubWalk.BaseZ-220));
+        }
+        return true;
+    }
     if(FParse::Param(FCommandLine::Get(),TEXT("HubShoulderQA"))){
         const FVector shoulder(-525,-37,151);
         Hub3DCamera->SetActorLocationAndRotation(PlazaOrigin+shoulder,(plazaLook-shoulder).Rotation());
@@ -1825,7 +2025,12 @@ const rpg::presentation::HubHotspot* AProbeArenaHUD::DrawHub3DScene(const rpg::p
         if(!anchor || (focused && anchor->area!=HubArea)){continue;}
         FVector2D projected;
         const auto* placed=editableAnchors.Find(FName(UTF8_TO_TCHAR(link.id.c_str())));
-        if(!PlayerOwner->ProjectWorldLocationToScreen(placed?*placed:PlazaOrigin+anchor->point,projected)){continue;}
+        FVector marker=placed?*placed:PlazaOrigin+anchor->point;
+#if WITH_EDITOR
+        if(HubUrbanScale && link.id=="lab-exp"){marker.Z-=140;}
+        if(HubUrbanScale && link.id=="library"){marker=PlazaOrigin+Study().Live+FVector(0,-3166,2650);}
+#endif
+        if(!PlayerOwner->ProjectWorldLocationToScreen(marker,projected)){continue;}
         // Offset only the UI anchor. Leave the destination and the station's fanlight in place.
         if(link.id=="terminal"){projected.Y-=focused?17.0:22.0;}
         const auto point=viewport_to_canvas(projected.X,projected.Y,CanvasCoordinates);

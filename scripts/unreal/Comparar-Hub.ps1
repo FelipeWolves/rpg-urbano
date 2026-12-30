@@ -1,10 +1,18 @@
 #requires -Version 7.3
 [CmdletBinding()]
-param([ValidateSet('Antes','Depois')][string]$Etapa='Depois',
+param([switch]$Maquete,[switch]$Compacto,[ValidateRange(10,300)][int]$Largura=250,[ValidateRange(10,300)][int]$Profundidade=110,[ValidateRange(15,300)][int]$Altura=35,
+    [ValidateSet('Antes','Depois')][string]$Etapa='Depois',
     [ValidateSet('Panorama','Center','Left','Right')][string[]]$Alas=@('Panorama','Center','Left','Right'),
     [ValidateSet(2,4)][int[]]$Periodos=@(2,4),
-    [ValidateSet(0,1,2)][int]$Clima=0,[switch]$Reduzido,[switch]$SemPlacas,[switch]$Ombro,[switch]$Rotinas,[switch]$Percurso,[ValidateRange(100,135)][int]$Zoom=100,[ValidateSet(100,125,150)][int]$Texto=100,[ValidateRange(0,2)][int]$Detalhe=2)
+    [ValidateSet(0,1,2)][int]$Clima=0,[switch]$Reduzido,[switch]$ExigirHD,[switch]$BibliotecaAntiga,[switch]$SemPlacas,[switch]$Ombro,[switch]$Rotinas,[switch]$Percurso,[ValidateRange(100,135)][int]$Zoom=100,[ValidateSet(100,125,150)][int]$Texto=100,[ValidateRange(0,2)][int]$Detalhe=2)
 $ErrorActionPreference='Stop'
+if($Maquete){
+    if($BibliotecaAntiga -or $Ombro -or $Percurso -or $Rotinas -or $Etapa -ne 'Depois'){throw 'A maquete exige a Biblioteca HD e as câmeras de escala sem percurso.'}
+    if($Compacto){throw 'Escolha maquete ou compacto.'}
+
+    $SemPlacas=[switch]$true
+}
+$via=[Math]::Min(2500,100*$Altura-1000)
 $root=(Resolve-Path "$PSScriptRoot/../..").Path
 $project=(Resolve-Path "$root/experiments/unreal/RpgEngineProbe/RpgEngineProbe.uproject").Path
 $editor=Join-Path (& "$PSScriptRoot/Localizar.ps1") 'Engine/Binaries/Win64/UnrealEditor-Cmd.exe'
@@ -37,6 +45,10 @@ foreach($period in $Periodos){
         if($Etapa -eq 'Depois'){$view+=" -HubDetail=$Detalhe"}
         if($Etapa -eq 'Depois'){$view+=" -HubCaptureText=$Texto -HubCaptureZoom=$Zoom"}elseif($Texto -ne 100 -or $Zoom -ne 100){throw "Texto ampliado e zoom requerem a etapa Depois"}
         if($Percurso){$view+=" -HubWalkQA"}
+        if($Compacto){$view+=' -HubCompact'}
+        if($Maquete){$view+=' -HubScaleStudy'}
+        $view+=" -HubTerminalWidth=$Largura -HubTerminalDepth=$Profundidade -HubTerminalHeight=$Altura"
+        if($BibliotecaAntiga){$view+=' -HubLibraryLegacy'}
         if($SemPlacas){$view+=' -HubHideSigns'}
         if($Ombro){$view+=' -HubShoulderQA'}
         if($Reduzido){$view+=' -ReducedMotion'}
@@ -54,6 +66,13 @@ foreach($period in $Periodos){
         if($p.ExitCode -or !(Test-Path "$base.png") -or (Select-String -LiteralPath "$base.log" -Pattern 'Fatal error|Assertion failed|Ensure condition failed|Log\w+: Error:' -Quiet)){throw "Rever $base.log saída $($p.ExitCode)"}
         if((Get-HubMaterialHashes) -ne $materials){throw 'Materiais alterados durante a captura'}
         $log=Get-Content "$base.log" -Raw
+        $cidade=$log -match 'LOBO_STATION '
+        if($ExigirHD -and !$Compacto -and !$cidade){throw "Escala urbana ausente em $base"}
+        if($Compacto -and $cidade){throw "Esperado Hub compacto em $base"}
+        if(($cidade -or $Maquete) -and $log -notmatch "LOBO_STATION rail_cm=$via upper_cm=$($via+500) roof_cm=$($Altura*100)\b"){throw "Rever penúltimo andar em $base"}
+        if(($cidade -or $Maquete) -and $log -notmatch "LOBO_SCALE_STUDY .*Z=2500.000 terminal_cm=$($Largura*100)x$($Profundidade*100)x$($Altura*100)"){throw "Rever escala da maquete em $base"}
+        $hd=$log -match 'LOBO_LIBRARY_HD cm='
+        if(($ExigirHD -and !$hd) -or ($BibliotecaAntiga -and $hd)){throw "Biblioteca incorreta em $base"}
         if($Percurso -and ($log -notmatch 'LOBO_HUB_PATH around=1 clear=1 arrived=1 blocked=1 redirect=1 pick=1' -or
            $log -notmatch 'LOBO_HUB_BODY frame=90 placed=1 changed=[1-9][0-9]*' -or
            $log -notmatch 'LOBO_HUB_BODY frame=170 placed=1 changed=0' -or
@@ -91,7 +110,7 @@ foreach($period in $Periodos){
             $median=$g[1].Value;$p95=$g[2].Value
             if([int]$g[3].Value -ne [int]$Reduzido.IsPresent){throw "Rever movimento $base"}
         }
-        [pscustomobject]@{Percurso=$Percurso.IsPresent;Zoom=$Zoom;Texto=$Texto;Detalhe=$Detalhe;SemPlacas=$SemPlacas.IsPresent;Ombro=$Ombro.IsPresent;MedianaMs=$median;P95Ms=$p95;Rotinas=$Rotinas.IsPresent;Posterior=$later;Modulo=$hash;Materiais=$materials;Ala=$shot.Split("-")[0];Periodo=$shot.Split("-")[1];Clima=$Clima;Reduzido=$Reduzido.IsPresent;SegundosSessao=$watch.Elapsed.TotalSeconds;Imagem=(Get-FileHash -LiteralPath $image).Hash} |Export-Csv "$dir/registro.csv" -Append
+        [pscustomobject]@{Maquete=$Maquete.IsPresent;TerminalMetros=$(if($cidade){"${Largura}x${Profundidade}x$Altura"});BibliotecaHD=$hd;Percurso=$Percurso.IsPresent;Zoom=$Zoom;Texto=$Texto;Detalhe=$Detalhe;SemPlacas=$SemPlacas.IsPresent;Ombro=$Ombro.IsPresent;MedianaMs=$median;P95Ms=$p95;Rotinas=$Rotinas.IsPresent;Posterior=$later;Modulo=$hash;Materiais=$materials;Ala=$shot.Split("-")[0];Periodo=$shot.Split("-")[1];Clima=$Clima;Reduzido=$Reduzido.IsPresent;SegundosSessao=$watch.Elapsed.TotalSeconds;Imagem=(Get-FileHash -LiteralPath $image).Hash} |Export-Csv "$dir/registro.csv" -Append
         "$shot OK $median / $p95"
         }
     }

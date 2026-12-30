@@ -201,3 +201,9 @@ Aplique a [validação incremental](POLITICA-VERSIONAMENTO.md#validação-increm
 Não marcar caixas de outros ambientes com base nessa comparação.
 
 Use a [Central de impacto](../../scripts/README.md#impacto-incremental) para capturar uma referência no momento do ensaio. Confirme a versão carregada e guarde o ID com o resultado. Consulte o último registro de cada caso com `pwsh -NoProfile -File scripts/Central.ps1 Impacto -Historico -Ambiente Editor`. Se o histórico estiver vazio, os aceites anteriores continuam nos registros originais. Não vincule retroativamente uma execução a uma captura posterior.
+
+### TER-HD-01 · Exterior do Terminal
+
+- [ ] Editor Windows · Conferir solo e prédios nas três alas, Panorama e aproximação, viga do monotrilho e paralelismo das rodas do trem com os trilhos. Testar dia, noite, chuva e Movimento Reduzido.
+- [ ] Acesso · Conferir Terminal, Monotrilho para Lab-Exp, Trem Regional para História, Ônibus para chefes e retorno, sem perda de progresso.
+- [ ] Após autorização e pacote compatível · Emulador e S23 Ultra, verificar legibilidade, memória e fluidez. Interior modular e seleção automática de apresentação têm aceite futuro separado.

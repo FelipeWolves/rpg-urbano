@@ -104,3 +104,6 @@ Thumbs.db
 /experiments/unreal/RpgEngineProbe/Build/IOS/Resources/Graphics/Icon*.png
 /experiments/unreal/RpgEngineProbe/Build/Windows/Application.ico
 /experiments/unreal/RpgEngineProbe/Content/Characters/Elenco/JackkyP208/
+
+# Biblioteca HD experimental, reconstruida por scripts/unreal/bib-hd.py
+/experiments/unreal/RpgEngineProbe/Content/Hub/BibHD/

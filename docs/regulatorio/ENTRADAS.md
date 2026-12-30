@@ -108,3 +108,13 @@ A verificação acontece antes da cópia e novamente sobre o snapshot antes da r
 Os atalhos locais geram somente Development interno. Destino ausente significa Interno por compatibilidade. Outro valor, beta-aberto ou producao bloqueia o gerador. Uma versão de beta-fechado aqui é somente para ensaio interno. Não existe liberação para lojas, convidados externos, monetização ou apoiadores neste fluxo. Mesmo com todas as fichas preenchidas, a distribuição continua bloqueada. Na [REG-IA-10](DISTRIBUICAO.md), a revisão foi concluída e a liberação para distribuição continua pendente.
 
 O controle alcança os atalhos e Gerar-Versao.ps1. Uma cópia manual, um envio por fora ou uma compilação direta na Unreal ficam fora do alcance desses scripts. Código, dependências, termos comerciais e conteúdo dos pacotes continuam nas verificações específicas. Não substituir uma auditoria por um retorno 0 da Central.
+
+### BIB-HD-01 · Somente teste interno
+
+Felipe confirmou nesta sessão a conta Tripo 3.5, referências próprias ou autorizadas, permissão do plano para teste interno e extensão excepcional do regime de teste à Biblioteca. [Matriz e mapas](bib-hd.csv) em Edificios/BIB. Responsável Felipe, execução técnica Codex. Avaliar escala, materiais, enquadramento e custo no Editor isolado. Preservar matriz e fachada anterior. Sem aprovação de acabamento humano, publicação ou uso comercial.
+
+Resultado BIB-HD-01 · Importação completa e prévia diurna em Foco e Panorama confirmadas no Editor Windows. Manter para [comparação interna](../projeto/PRIORIDADE-2.md#bib-hd-01--biblioteca), sem liberação externa. A primeira importação parcial foi isolada fora de Content.
+
+### TER-HD-01 · Somente teste interno
+
+Felipe confirmou a conta Tripo, referências próprias ou autorizadas, permissão do plano e aplicação do mesmo regime interno da Biblioteca ao Terminal inteiro. [Matriz exata e mapas](ter-hd.csv) preservados em Edificios/TER. Responsável Felipe, execução técnica Codex. Inspecionar cópia no Blender e ensaiar exterior, escala, acessos e conexão dos dois transportes no Editor isolado. Sem aprovação para distribuição, uso comercial ou extensão automática às futuras peças modulares.

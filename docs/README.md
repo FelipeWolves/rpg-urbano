@@ -1,7 +1,7 @@
 # Documentação — índice vigente
 
 <!-- LOBO:resumo -->
-> **21/12/2026 · Demo estimada em [58,02%](projeto/PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
+> Revisão documental 30/12/2026 · Medição de 21/12/2026 · **Demo estimada em [58,02%](projeto/PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
 > [P1](projeto/PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](projeto/PRIORIDADE-2.md) com 0/13 concluídas. **P2-10 · Exploração e câmeras (Em curso)**.
 <!-- /LOBO:resumo -->
 

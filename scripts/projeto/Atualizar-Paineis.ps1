@@ -1,6 +1,6 @@
 #requires -Version 7.3
 [CmdletBinding()]
-param([switch]$Gravar,[switch]$ParaCommit)
+param([switch]$Gravar,[switch]$ParaCommit,[string]$Mensagem='')
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
 $root=[IO.Path]::GetFullPath("$PSScriptRoot/../..")
@@ -107,6 +107,33 @@ $focus=if(!$active.Count -and $validating.Count -gt 1){
     $suffix=if($next.estado -eq 'Planejado'){''}else{" ($($next.estado))"}
     "$($next.id) · $($next.entrega)$suffix"
 }else{'Conferir validações e bloqueios'}
+# A revisão documental segue as entregas. A medição continua no ciclo.json.
+$history=Read-LoboFile 'CHANGELOG.md'
+$anchor='<!-- LOBO:entregas -->'
+if($history.Split($anchor,[StringSplitOptions]::None).Count -ne 2){throw 'Marcador de entregas ausente ou duplicado no histórico'}
+if($ParaCommit -and $Gravar){
+    $title=($Mensagem -split '[\r\n]')[0].Trim()
+    if(!$title -or $title -match '<!--'){throw 'Informe um título de entrega em uma linha.'}
+    $head=git -C $root rev-parse HEAD
+    if($LASTEXITCODE){throw 'Falha ao identificar a revisão anterior'}
+    $today=Get-Date -Format yyyy-MM-dd
+    $entry="- **$today** · $title <!-- base $head -->"
+    # Uma tentativa interrompida pode ter preparado a linha deste mesmo pai.
+    if($history.Contains("<!-- base $head -->")){
+        $existing=@($history.Split("`n")|Where-Object {$_.EndsWith("<!-- base $head -->")})
+        if($existing.Count -ne 1){throw 'Entrega duplicada para a revisão anterior'}
+        $history=$history.Replace($existing[0],$entry)
+    }else{
+        $history=$history.Replace($anchor,"$anchor`n$entry")
+    }
+    Set-LoboOutput 'CHANGELOG.md' $history
+}
+if($history -notmatch '(?m)^- \*\*(\d{4}-\d{2}-\d{2})\*\* · '){throw 'Histórico de entregas sem data'}
+$review=[datetime]::ParseExact($Matches[1],'yyyy-MM-dd',$locale)
+if($review -lt [datetime]$cycle.data){throw 'A medição é posterior à revisão documental'}
+$reviewDate=$review.ToString('dd/MM/yyyy',$locale)
+# O resumo usa a fila planejada calculada abaixo.
+$blocked=@($queue|Where-Object estado -eq 'Bloqueado').Count
 # Derive open checks from the device lists without changing acceptance marks.
 $checksPath="$project/VALIDACOES-P1-P2.md"
 $topics=[ordered]@{}
@@ -172,15 +199,19 @@ foreach($file in $sections){
         default {''}
     }
     $lines=@(
-        "> **$date · Demo estimada em [$percent]($($dir)PROGRESSO-GERAL.md)** · $($cycle.pacote) $($cycle.maturidade)."
+        "> Revisão documental $reviewDate · Medição de $date · **Demo estimada em [$percent]($($dir)PROGRESSO-GERAL.md)** · $($cycle.pacote) $($cycle.maturidade)."
         "> [P1]($($dir)PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2]($($dir)PRIORIDADE-2.md) com $done/13 concluídas. **$focus**."
     )
+    if($file -in "$project/ESTADO.md","$project/PRIORIDADE-1.md","$project/PRIORIDADE-2.md"){
+        $lines+="> P2 · $($validating.Count) em validação, $($active.Count) em curso, $($planned.Count) planejadas e $blocked bloqueadas. [Verificações abertas](VALIDACOES-P1-P2.md) · Windows $($totals[0]), Pixel $($totals[1]), S23 $($totals[2]). [Entregas](../../CHANGELOG.md)"
+    }
     if($file.EndsWith('/TAREFAS.md')){
         $lines+="`n## Acompanhamento da P2`n"
         $lines+='| ID | Bloco | Entrega | Estado | Esforço |'
         $lines+='|---|---|---|---|---|'
         $lines+=@($queue|ForEach-Object {"| $($_.id) | $($_.bloco) | $($_.entrega) | $($_.estado) | $($_.esforco) |"})
     }
+    if(($lines -join ' ') -match 'System\.Collections'){throw "Contagem inválida em $file"}
     Set-LoboSection $file 'resumo' ($lines -join "`n")
 }
 $summary=@(

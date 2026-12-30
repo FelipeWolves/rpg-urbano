@@ -138,6 +138,12 @@ Consulte o resumo correspondente à tarefa e à revisão. Reutilize-o somente se
 
 ### Revisão documental antes do commit
 
+O atalho `scripts/git/Commit.ps1 -Mensagem "Resumo" -Gravar` usa a primeira linha como entrega no CHANGELOG. Escreva um resumo publicável, sem segredos. O histórico anterior foi recomposto a partir de 21 commits após 474aa90. O painel distingue a data da entrega da medição editorial. Repetir a gravação após uma falha reaproveita a linha preparada para o mesmo commit anterior.
+
+O atalho alerta sobre mudanças no jogo sem revisão da fila ou dos testes e sobre scripts sem instruções. Corrige os painéis derivados e bloqueia inconsistências estruturais, inclusive estado inválido, evidência obrigatória ausente ou mais de uma frente ativa. Atualize as tabelas autorais e os aceites conforme a evidência. Um título de commit não comprova conclusão.
+
+Após o commit local, `pwsh -NoProfile -File scripts/conteudo/Publicar-Docs.ps1` copia Markdown e PDF versionados para G:/Lobo/Jogo/Documentos_Jogo. Exclui pastas privadas, preserva notas locais mais recentes e nunca apaga arquivos. Se o disco faltar ou houver divergência, corrija e repita apenas a publicação. Commits diretos no Git ou GitHub Desktop não passam pelo atalho.
+
 1. Conferir a seleção existente e o resumo das alterações. Associar cada mudança às frentes afetadas e ler somente os trechos pertinentes.
 2. Para entregas e correções, atualizar os registros vivos de prioridade, estado e pendências em `docs/projeto/`. Registrar testes, limites e aceites por ambiente em `VALIDACOES-P1-P2.md` quando aplicável. Separar implementação, validação técnica e aceite do jogador.
 3. Se mudar o uso, atualizar instruções, exemplos e automações. Se mudar conteúdo, regra ou ativo, conferir diretrizes, inventários, procedência e registros regulatórios pertinentes. Preservar relatórios históricos e documentos recebidos. Manter evidências privadas fora do Git.

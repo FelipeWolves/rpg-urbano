@@ -1,5 +1,33 @@
 # Histórico
 
+## Entregas internas
+
+As datas registram o desenvolvimento. Consulte o manifesto para identificar o conteúdo de cada pacote.
+
+<!-- LOBO:entregas -->
+- **2026-12-30** · Automatiza o histórico, a revisão das prioridades e a atualização do Obsidian após o commit <!-- base 64f2b1d119d24f110714f6d9fece14b54c6c6668 -->
+- **2026-12-30** · Alinha a fila de exploração e os aceites por aparelho ao Terminal HD (64f2b1d)
+- **2026-12-30** · Integra o Terminal HD ao Hub de teste, separa as vias e organiza o plano modular (493f362)
+- **2026-12-30** · Integra a Biblioteca HD ao Hub e planeja o Terminal modular e as duas vias (39632ed)
+- **2026-12-30** · Organiza a retomada da P2 e automatiza a triagem de edifícios com a Biblioteca HD (5eaf4c3)
+- **2026-12-30** · Aprimora a interface do Hub 3D e integra zoom, navegação pela praça e testes automatizados (8be9ee3)
+- **2026-12-30** · Refina piso, chuva e iluminação do Hub e adiciona rotinas dos mensageiros na praça (741a57c)
+- **2026-12-29** · Integra marcha experimental de Jackky no Editor e aprimora fachadas, profundidade e iluminação do Hub 3D (3327f4a)
+- **2026-12-29** · Consolida Unreal 5.9, identidade local e validação incremental por ambiente (f6d1397)
+- **2026-12-29** · REG-IA-09: confere fontes da UE 5.9 e distingue dados provisórios de notas do Obsidian (8853013)
+- **2026-12-28** · P2-08K a N: ensaio e revisão do Jackky na Unreal (54605b7)
+- **2026-12-28** · P2-08E a J: automatiza triagem de movimento e reimportação e refina a marcha do Jackky (1888f81)
+- **2026-12-27** · P2-08A a D: automatiza triagem 3D, ajusta corrida do Jovem Lobo no Editor e ensaia casaco do Jackky (9514a06)
+- **2026-12-27** · P2-06 e P2-07: aprimora resultados PvE, equipes e frentes e automatiza ensaios no Editor (4e325c7)
+- **2026-12-27** · Automatiza a sincronização dos painéis e orienta a revisão documental antes de cada commit (7eb03b8)
+- **2026-12-27** · P2-05: integra repouso e ataque de Kouryshuu ao PvE do Editor e automatiza validações (d5fdebf)
+- **2026-12-27** · Move P2-04 para validação e preserva atualizações simultâneas dos painéis (eeb415e)
+- **2026-12-27** · P2-04D a G: simula progressão, separa fichas, ajusta o Terminal e organiza filas e validações (60d6f46)
+- **2026-12-21** · P2-04A a C: integra fichas do Obsidian, separa inventários por modo e exibe atributos dos equipamentos (e373bf2)
+- **2026-12-21** · P2-03: ajusta o enquadramento e a acessibilidade do combate e automatiza os testes de formação (23ead6c)
+- **2026-12-21** · P2-02: ajusta habilidades e alvos e organiza as validações de P1 e P2 por aparelho (c10d898)
+- **2026-12-21** · P2-01: separa as camadas de escudo no HUD e automatiza a inspeção da arena (2476b8f)
+
 ## 2026-12-21 — Prévia interna após a P1
 
 - Lab-Exp com Combate Clássico, quatro vistas, formação independente da câmera e verificações de seleção e retorno.

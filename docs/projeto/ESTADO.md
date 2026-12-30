@@ -1,8 +1,9 @@
 # Estado oficial do LOBO
 
 <!-- LOBO:resumo -->
-> **21/12/2026 · Demo estimada em [58,02%](PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
+> Revisão documental 30/12/2026 · Medição de 21/12/2026 · **Demo estimada em [58,02%](PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
 > [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **P2-10 · Exploração e câmeras (Em curso)**.
+> P2 · 9 em validação, 1 em curso, 3 planejadas e 0 bloqueadas. [Verificações abertas](VALIDACOES-P1-P2.md) · Windows 23, Pixel 17, S23 18. [Entregas](../../CHANGELOG.md)
 <!-- /LOBO:resumo -->
 
 **TER-HD-01** · [Exterior do Terminal](PRIORIDADE-2.md#ter-hd-01--terminal-e-praça) em teste interno no Editor com as duas linhas e acesso pelos bilhetes 2D. [Interior modular](TERMINAL-MODULAR.md) planejado, dependente das peças. Pacotes e aceites físicos sem alteração.

@@ -952,5 +952,6 @@ REG-03 (22/11): base executável e testes entregues; ver REG-03-CONTROLES.md. Pe
 
 ### Terminal · P2-09 e P2-10
 
-- [ ] [TER-HD-01](PRIORIDADE-2.md#ter-hd-01--terminal-e-praça) · Verificar exterior, escala, calçadas, trens, acessos 2D e retorno ao Hub.
-- [ ] Felipe entrega módulos e decide com a equipe se a entrada será direta ou separada. Depois montar interior e testar a alternativa 2D por perfil.
+- [x] TER-HD-01 · Exterior das duas fachadas, vias separadas, praça e [verificação local no Editor](VALIDACOES-P1-P2.md#ter-hd-01--exterior-do-terminal).
+- [ ] [TER-HD-01](PRIORIDADE-2.md#ter-hd-01--terminal-e-praça) · Conferir visualmente exterior, escala, calçadas, trens, acessos 2D e retorno ao Hub.
+- [ ] [TER-MOD](TERMINAL-MODULAR.md) · Felipe entrega as peças e decide com a equipe se a entrada será direta ou separada. Depois montar e validar seis níveis, mezaninos, eixo praça–ônibus, embarques, jardim e alternativa 2D por desempenho.

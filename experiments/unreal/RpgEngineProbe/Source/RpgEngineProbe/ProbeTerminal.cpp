@@ -10,7 +10,7 @@
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
 #include "Engine/Engine.h"
-#include "Engine/Engine.h"
+#include "UnrealClient.h"
 #include "Engine/Texture2D.h"
 #include "GameFramework/PlayerController.h"
 #include "ImageUtils.h"
@@ -153,6 +153,19 @@ void AProbeArenaHUD::DrawTerminalTickets(const Rect& safe, bool worldDock, bool 
         Flow.back(false,false);
         Pointer.cancel_until_release();
     };
+#if WITH_EDITOR
+    if(!worldDock && HubTerminalHD && FParse::Param(FCommandLine::Get(),TEXT("RenderOffscreen")) &&
+       FParse::Param(FCommandLine::Get(),TEXT("HubTicketsQA"))){
+        static int32 ticketFrames=0;
+        ++ticketFrames;
+        FString shot;
+        if(ticketFrames==32 && FParse::Value(FCommandLine::Get(),TEXT("HubTicketsShot="),shot)){
+            UE_LOG(LogTemp,Display,TEXT("LOBO_TER_QA tickets=2D"));
+            FScreenshotRequest::RequestScreenshot(shot,true,false);
+        }
+        if(ticketFrames==46){close();HideTerminalWorldDock();return;}
+    }
+#endif
     // QA fixtures are local to this view. The catalog still controls embarkation.
     FString qaScenario;
     const bool qa=!worldDock && FParse::Value(FCommandLine::Get(),TEXT("TerminalQA="),qaScenario);

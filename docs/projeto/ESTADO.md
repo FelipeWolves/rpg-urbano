@@ -5,6 +5,8 @@
 > [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **P2-10 · Exploração e câmeras (Em curso)**.
 <!-- /LOBO:resumo -->
 
+**TER-HD-01** · [Exterior do Terminal](PRIORIDADE-2.md#ter-hd-01--terminal-e-praça) em teste interno no Editor com as duas linhas e acesso pelos bilhetes 2D. [Interior modular](TERMINAL-MODULAR.md) planejado, dependente das peças. Pacotes e aceites físicos sem alteração.
+
 **BIB-HD-01** · [Escala urbana no Hub jogável do Editor](PRIORIDADE-2.md#bib-hd-01--biblioteca). Fachada anterior arquivada e mantida para pacotes. Comparação por aparelho pendente. [Sequência de retomada](TAREFAS.md#ordem-de-retomada).
 
 **P2-10B** · [Percurso no terraço superior](PRIORIDADE-2.md#p2-10b--percurso-na-praça) em prévia local. Dois ensaios automatizados no Editor. Conferir mouse e toque reais, iluminação noturna e movimento. Escada e piso do Pub ainda sem navegação.

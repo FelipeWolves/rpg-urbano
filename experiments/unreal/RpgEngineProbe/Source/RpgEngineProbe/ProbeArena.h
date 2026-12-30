@@ -566,6 +566,8 @@ private:
     float HubAmbientElapsed=0.f;
     UPROPERTY(Transient) TObjectPtr<class UPoseableMeshComponent> HubYoungWolf;
     UPROPERTY(Transient) TObjectPtr<class AActor> HubMonorail;
+    UPROPERTY(Transient) TObjectPtr<class AActor> HubRegionalTrain;
+    bool HubTerminalHD=false;
     FProbeHubWalk HubWalk;
     UPROPERTY(Transient) TObjectPtr<class UAnimSequence> HubStride;
     TArray<int32> HubStrideBones;

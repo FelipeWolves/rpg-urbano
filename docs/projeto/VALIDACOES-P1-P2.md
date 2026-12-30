@@ -204,6 +204,8 @@ Use a [Central de impacto](../../scripts/README.md#impacto-incremental) para cap
 
 ### TER-HD-01 · Exterior do Terminal
 
+- [x] Automação no Editor Windows · [Módulo e evidências](PRIORIDADE-2.md#ter-hd-01--terminal-e-praça) das oito vistas, placas, eixos dos dois veículos, chuva com movimento reduzido, bilhetes 2D, retorno e percurso de Felipe. A automação seleciona o destino a partir da placa interativa. O clique físico e cada destino permanecem para o jogador.
+
 - [ ] Editor Windows · Conferir solo e prédios nas três alas, Panorama e aproximação, viga do monotrilho e paralelismo das rodas do trem com os trilhos. Testar dia, noite, chuva e Movimento Reduzido.
 - [ ] Acesso · Conferir Terminal, Monotrilho para Lab-Exp, Trem Regional para História, Ônibus para chefes e retorno, sem perda de progresso.
 - [ ] Após autorização e pacote compatível · Emulador e S23 Ultra, verificar legibilidade, memória e fluidez. Interior modular e seleção automática de apresentação têm aceite futuro separado.

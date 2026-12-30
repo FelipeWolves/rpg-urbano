@@ -27,8 +27,8 @@
 
 ## Ordem de retomada
 
-1. **P2-10 · próxima sessão.** Continuar o [experimento da Biblioteca](PRIORIDADE-2.md#bib-hd-01--biblioteca) no Editor. Triagem e canais RM conferidos. Comparar com a fachada atual e registrar custos antes de decidir sobre otimização. Manter a versão atual até os aceites físicos.
-2. **P2-10 · exploração.** Zoom e percurso superior em prévia. Seguir com câmera de acompanhamento, giro e colisões, locomoção e escada, teclado, proximidade e retorno. Avaliar em seguida a praça ligada a um interior. Bairros ficam para depois.
+1. **P2-10 · próxima sessão.** Comparar [Biblioteca HD](PRIORIDADE-2.md#bib-hd-01--biblioteca) e [exterior do Terminal](PRIORIDADE-2.md#ter-hd-01--terminal-e-praça) com a referência. Medir custos, conferir veículos, bilhetes e retorno antes de decidir a otimização. Manter a versão dos pacotes até os aceites físicos e autorização.
+2. **P2-10 · exploração.** Zoom e percurso superior em prévia. Seguir com câmera de acompanhamento, giro e colisões, locomoção e escada, teclado, proximidade e retorno. Quando as peças chegarem, seguir o [plano do Terminal modular](TERMINAL-MODULAR.md), começando pela travessia da praça até a saída traseira sob a faixa ferroviária. Bairros ficam para depois.
 3. **P2-11 a 13.** História 03–10, editores e áudio, nessa ordem. Manter a transferência do Gib em laboratório até a comparação própria.
 
 Os retestes da P1 e os aceites da P2-01 a 09 continuam no [roteiro por aparelho](VALIDACOES-P1-P2.md). Registrar cada resultado na revisão testada. Reabrir correções apenas com evidência.

@@ -60,6 +60,7 @@ Thumbs.db
 /entregas/*/recebidos/**
 !/entregas/*/recebidos/**/
 !/entregas/*/recebidos/**/*.md
+!/entregas/07-cenarios3d-personagens-animacoes/recebidos/Edificios/Terminal_Multimodal_Pranchas_Conceituais.pdf
 !/entregas/10-universo-conteudo-textos/recebidos/2026-11-28_biblioteca-estante-2d/biblioteca-estante-desktop.png
 !/entregas/10-universo-conteudo-textos/recebidos/2026-11-28_biblioteca-estante-2d/biblioteca-estante-mobile.png
 !/entregas/10-universo-conteudo-textos/recebidos/2026-11-28_biblioteca-estante-2d/biblioteca-panorama.png
@@ -107,3 +108,4 @@ Thumbs.db
 
 # Biblioteca HD experimental, reconstruida por scripts/unreal/bib-hd.py
 /experiments/unreal/RpgEngineProbe/Content/Hub/BibHD/
+/experiments/unreal/RpgEngineProbe/Content/Hub/TerHD/

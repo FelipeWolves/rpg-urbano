@@ -3,6 +3,7 @@
 #include "ProbeSceneArt.h"
 #include "ProbeCastModels.h"
 #include "ProbeHubCouriers.h"
+#include "ProbeHubStation.h"
 #include "Components/PoseableMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
 #include "Animation/AnimSequence.h"
@@ -417,7 +418,7 @@ UInstancedStaticMeshComponent* PlaceUrbanProps(AActor& actor,const TCHAR* name,
 void BuildHubExteriorDetails(UWorld& world,TFunctionRef<UMaterialInterface*(FLinearColor,float)> finish,
     TObjectPtr<UMaterialInstanceDynamic>& fountainWater,TObjectPtr<UMaterialInstanceDynamic>& plazaStone,
     FProbePlazaWeather& plazaWeather,TObjectPtr<UMaterialInstanceDynamic>& urbanSignal,
-    TArray<TObjectPtr<UPointLightComponent>>& urbanLights,bool& urbanScale)
+    TArray<TObjectPtr<UPointLightComponent>>& urbanLights,bool& urbanScale,bool& stationHD)
 {
     auto* cube=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cube.Cube"));
     auto* cylinder=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
@@ -494,7 +495,10 @@ void BuildHubExteriorDetails(UWorld& world,TFunctionRef<UMaterialInterface*(FLin
             }
         }
     }
-    // Corner tower behind the Arena. Wrap both visible faces around the same floor heights.
+    // The close-up tower belongs to the compact Hub. Retain its exact component ranges.
+    const int32 towerFrames=iron->GetInstanceCount();
+    const int32 towerWindows=windows->GetInstanceCount();
+    const int32 towerBlocks=distantBuildings->GetInstanceCount();
     put(distantBuildings,{1640,980,807},{1.96,2.72,.64});
     put(iron,{1640,980,879},{.08,.08,.86});
     for(int floor=0;floor<4+detail;++floor){
@@ -506,6 +510,9 @@ void BuildHubExteriorDetails(UWorld& world,TFunctionRef<UMaterialInterface*(FLin
         put(iron,{1393,980.+bay*108,554},{.10,.12,3.38});
         put(iron,{1600.+bay*87,723,554},{.12,.10,3.38});
     }
+    const int32 towerFrameCount=iron->GetInstanceCount()-towerFrames;
+    const int32 towerWindowCount=windows->GetInstanceCount()-towerWindows;
+    const int32 towerBlockCount=distantBuildings->GetInstanceCount()-towerBlocks;
     // Close the exposed side edges in the wide shot, leaving the lowered Pub terrace clear.
     for(double side:{-1.,1.}){
         for(int i=0;i<8;++i){
@@ -693,7 +700,11 @@ void BuildHubExteriorDetails(UWorld& world,TFunctionRef<UMaterialInterface*(FLin
                     const FVector origin=study?m.Origin:m.Live;
                     const FVector book=extent*(m.Height/extent.Z);
                     const double gap=800, left=-gap*.5-book.X*.5, edge=gap*.5;
-                    hd=scene_art::Place(*details,mesh,origin+FVector(book.Y*.5,left,0),book,90.);
+                    stationHD=!study && !FParse::Param(FCommandLine::Get(),TEXT("HubBlockout")) &&
+                        HubStation::Place(*details);
+                    const FVector libraryFoot=stationHD ? FVector(HubStation::LibraryX+book.Y*.5,HubStation::LibraryY,0)
+                                                        : origin+FVector(book.Y*.5,left,0);
+                    hd=scene_art::Place(*details,mesh,libraryFoot,book,90.);
                     if(hd){
                         // Specified by centre on the floor and full dimensions.
                         auto box=[&](auto* style,double x,double y,double z,double d,double w,double h){
@@ -702,14 +713,19 @@ void BuildHubExteriorDetails(UWorld& world,TFunctionRef<UMaterialInterface*(FLin
                         urbanScale=!study;
                         if(urbanScale){
                             // Ground behind the existing terrace, clear of the lower Pub.
-                            box(palePavers,5000,0,-210,16000,58000,205);
-                            // Keep the side streets and Arena tower. Remove only the displaced skyline.
+                            if(!stationHD){box(palePavers,5000,0,-210,16000,58000,205);}
+                            if(stationHD){
+                                for(int i=towerFrameCount;i>0;--i){iron->RemoveInstance(towerFrames+i-1);}
+                                for(int i=towerWindowCount;i>0;--i){windows->RemoveInstance(towerWindows+i-1);}
+                                for(int i=towerBlockCount;i>0;--i){distantBuildings->RemoveInstance(towerBlocks+i-1);}
+                            }
+                            // Leave sight lines above both side streets for the elevated lines.
                             for(auto* layer:{distantBuildings,horizon,windows}){
                                 for(int i=layer->GetInstanceCount()-1;i>=0;--i){
                                     FTransform transform;
                                     if(!layer->GetInstanceTransform(i,transform)){continue;}
                                     const FVector at=transform.GetLocation();
-                                    if(at.X>3000 || (at.X>1800 && FMath::Abs(at.Y)<1900) ||
+                                    if((stationHD && at.Y>1900 && at.X>-800) || at.X>3000 || (at.X>1800 && FMath::Abs(at.Y)<1900) ||
                                        (at.X>500 && at.Y<-1900)){layer->RemoveInstance(i);}
                                 }
                             }
@@ -717,7 +733,7 @@ void BuildHubExteriorDetails(UWorld& world,TFunctionRef<UMaterialInterface*(FLin
                             details->AddInstanceComponent(facadeLight);
                             facadeLight->SetupAttachment(root);
                             facadeLight->SetMobility(EComponentMobility::Movable);
-                            facadeLight->SetRelativeLocation(origin+FVector(-1450,left,1810));
+                            facadeLight->SetRelativeLocation(libraryFoot+FVector(-book.Y*.5-1450,0,1810));
                             facadeLight->SetCastShadows(false);
                             facadeLight->SetLightColor(FLinearColor(1.f,.71f,.43f));
                             facadeLight->SetAttenuationRadius(3400.f);
@@ -727,12 +743,33 @@ void BuildHubExteriorDetails(UWorld& world,TFunctionRef<UMaterialInterface*(FLin
                             details->AddInstanceComponent(stationLight);
                             stationLight->SetupAttachment(root);
                             stationLight->SetMobility(EComponentMobility::Movable);
-                            stationLight->SetRelativeLocation(origin+FVector(-2250,edge+2800,2200));
+                            stationLight->SetRelativeLocation(stationHD?FVector(HubStation::Front-1950,HubStation::Centre,1850):origin+FVector(-2250,edge+2800,2200));
                             stationLight->SetCastShadows(false);
                             stationLight->SetLightColor(FLinearColor(.37f,.66f,1.f));
                             stationLight->SetAttenuationRadius(4500.f);
-                            stationLight->SetIntensity(460000.f);
+                            stationLight->SetIntensity(stationHD?820000.f:460000.f);
                             stationLight->RegisterComponent();
+                            if(stationHD){
+                                // Broad, non-shadowing washes keep the wings and the side of the library readable.
+                                const auto wash=[&](FVector position,FLinearColor tint,float power,float reach){
+                                    auto* light=NewObject<UPointLightComponent>(details);
+                                    details->AddInstanceComponent(light);
+                                    light->SetupAttachment(root);
+                                    light->SetMobility(EComponentMobility::Movable);
+                                    light->SetRelativeLocation(position);
+                                    light->SetCastShadows(false);
+                                    light->SetLightColor(tint);
+                                    light->SetAttenuationRadius(reach);
+                                    light->SetIntensity(power);
+                                    light->RegisterComponent();
+                                };
+                                for(double side:{-1.,1.}){
+                                    wash({HubStation::Front-1800,HubStation::Centre+side*3840,1700},
+                                         {.98f,.69f,.43f},550000.f,4560.f);
+                                }
+                                wash({4850,-3360,1570},{.51f,.70f,1.f},235000.f,3500.f);
+                                wash({7320,11400,2600},{.44f,.68f,1.f},390000.f,5650.f);
+                            }
                         }else{
                             box(palePavers,0,0,-50,24000,64000,50);
                         }
@@ -740,41 +777,46 @@ void BuildHubExteriorDetails(UWorld& world,TFunctionRef<UMaterialInterface*(FLin
                             box(darkPavers,-300*j,0,0,3,64000,1);
                             box(darkPavers,-4500,(j-15)*600,0,9000,3,1);
                         }
-                        const double mid=edge+m.Width*.5;
-                        // Keep the guideway behind the library and reserve a full floor above the station.
-                        const double rail=m.Rail();
-                        const double ceiling=rail+500.;
-                        const double track=m.Track();
-                        const double tunnel=520.;
-                        box(iron,m.Depth*.5,mid,0,m.Depth,m.Width,rail);
-                        box(iron,m.Depth*.5,mid,ceiling,m.Depth,m.Width,m.Roof-ceiling);
-                        box(iron,(track-tunnel/2)*.5,mid,rail,track-tunnel/2,m.Width,500);
-                        box(iron,(track+tunnel/2+m.Depth)*.5,mid,rail,m.Depth-track-tunnel/2,m.Width,500);
-                        box(glazing,0,mid,0,40,m.Width,m.Roof);
-                        const int bays=FMath::RoundToInt(m.Width/550.);
-                        for(int i=0;i<=bays;++i){
-                            box(limestone,0,edge+i*m.Width/bays,0,70,33,m.Roof);
+                        if(stationHD){
+                            HubStation::Tracks(iron,limestone,brass,palePavers);
+                            UE_LOG(LogTemp,Display,TEXT("LOBO_TER_HD width=17000 mono=2500 rail=1900"));
+                        }else{
+                            const double mid=edge+m.Width*.5;
+                            // Keep the guideway behind the library and reserve a full floor above the station.
+                            const double rail=m.Rail();
+                            const double ceiling=rail+500.;
+                            const double track=m.Track();
+                            const double tunnel=520.;
+                            box(iron,m.Depth*.5,mid,0,m.Depth,m.Width,rail);
+                            box(iron,m.Depth*.5,mid,ceiling,m.Depth,m.Width,m.Roof-ceiling);
+                            box(iron,(track-tunnel/2)*.5,mid,rail,track-tunnel/2,m.Width,500);
+                            box(iron,(track+tunnel/2+m.Depth)*.5,mid,rail,m.Depth-track-tunnel/2,m.Width,500);
+                            box(glazing,0,mid,0,40,m.Width,m.Roof);
+                            const int bays=FMath::RoundToInt(m.Width/550.);
+                            for(int i=0;i<=bays;++i){
+                                box(limestone,0,edge+i*m.Width/bays,0,70,33,m.Roof);
+                            }
+                            const int floors=FMath::Max(1,FMath::RoundToInt(rail/500.));
+                            for(int i=1;i<floors;++i){
+                                box(palePavers,0,mid,i*rail/floors,80,m.Width,32);
+                            }
+                            for(double z:{rail,ceiling}){
+                                box(brass,0,mid,z-48,100,m.Width,48);
+                                box(brass,track,edge,z-48,track*2,60,48);
+                            }
+                            box(brass,0,mid,m.Roof-95,140,m.Width,95);
+                            box(iron,-40,edge+FMath::Min(2550.,m.Width*.5),0,100,940,450);
+                            box(brass,-185,edge+FMath::Min(2550.,m.Width*.5),450,380,1150,40);
+                            box(palePavers,track,edge-5400,rail-125,420,10800,125);
+                            for(int i=0;i<6;++i){box(iron,track,-650-i*1800,0,190,170,rail-125);}
+                            for(int i=0;study && i<3;++i){
+                                const double car=edge-800-i*1600;
+                                box(canvas,track,car,rail,330,1560,350);
+                                for(int k=0;k<5;++k){box(iron,track-166,car+600-k*300,rail+140,10,222,140);}
+                            }
+                            UE_LOG(LogTemp,Display,TEXT("LOBO_STATION rail_cm=%.0f upper_cm=%.0f roof_cm=%.0f"),rail,ceiling,m.Roof);
+                            UE_LOG(LogTemp,Display,TEXT("LOBO_SCALE_STUDY library=%s terminal_cm=%.0fx%.0fx%.0f"),*book.ToString(),m.Width,m.Depth,m.Roof);
                         }
-                        const int floors=FMath::Max(1,FMath::RoundToInt(rail/500.));
-                        for(int i=1;i<floors;++i){
-                            box(palePavers,0,mid,i*rail/floors,80,m.Width,32);
-                        }
-                        for(double z:{rail,ceiling}){
-                            box(brass,0,mid,z-48,100,m.Width,48);
-                            box(brass,track,edge,z-48,track*2,60,48);
-                        }
-                        box(brass,0,mid,m.Roof-95,140,m.Width,95);
-                        box(iron,-40,edge+FMath::Min(2550.,m.Width*.5),0,100,940,450);
-                        box(brass,-185,edge+FMath::Min(2550.,m.Width*.5),450,380,1150,40);
-                        box(palePavers,track,edge-5400,rail-125,420,10800,125);
-                        for(int i=0;i<6;++i){box(iron,track,-650-i*1800,0,190,170,rail-125);}
-                        for(int i=0;study && i<3;++i){
-                            const double car=edge-800-i*1600;
-                            box(canvas,track,car,rail,330,1560,350);
-                            for(int k=0;k<5;++k){box(iron,track-166,car+600-k*300,rail+140,10,222,140);}
-                        }
-                        UE_LOG(LogTemp,Display,TEXT("LOBO_STATION rail_cm=%.0f upper_cm=%.0f roof_cm=%.0f"),rail,ceiling,m.Roof);
-                        UE_LOG(LogTemp,Display,TEXT("LOBO_SCALE_STUDY library=%s terminal_cm=%.0fx%.0fx%.0f"),*book.ToString(),m.Width,m.Depth,m.Roof);
                     }
                 }else{
                     hd=scene_art::Place(*details,mesh,{1640,-1215,0},size,75.);
@@ -785,6 +827,10 @@ void BuildHubExteriorDetails(UWorld& world,TFunctionRef<UMaterialInterface*(FLin
                     for(TActorIterator<AStaticMeshActor> it(&world);it;++it){
                         UStaticMesh* shape=it->GetStaticMeshComponent()->GetStaticMesh();
                         const FVector pos=it->GetActorLocation()-PlazaOrigin;
+                        if(stationHD && shape==cube && HubStation::OldPiece(pos,MakeArrayView(HubTrainTrack))){
+                            it->SetActorHiddenInGame(true);
+                            continue;
+                        }
                         if(urbanScale && shape==cube && pos.X>=1970 && pos.X<=2134 && FMath::Abs(pos.Y)<=1500 && pos.Z>200){
                             it->SetActorHiddenInGame(true);
                         }
@@ -827,7 +873,7 @@ void BuildHubExteriorDetails(UWorld& world,TFunctionRef<UMaterialInterface*(FLin
 
     auto* fabric=group(cube,{.26f,.035f,.55f},.94f);
     fabric->SetCastShadow(false);
-    const FVector lintel=urbanScale ? FVector(3970,-3816,1290) : hd ? FVector(1152,-1084,500) : library+libraryAngle.RotateVector(FVector(-345,0,413));
+    const FVector lintel=stationHD ? FVector(HubStation::LibraryX-20,HubStation::LibraryY,1240) : urbanScale ? FVector(3970,-3816,1290) : hd ? FVector(1152,-1084,500) : library+libraryAngle.RotateVector(FVector(-345,0,413));
     plazaWeather.BindLibraryBanners(*fabric,FTransform(urbanScale ? FRotator::ZeroRotator : hd ? FRotator(0,-15,0) : libraryAngle,lintel));
     for(double side:{-1.,1.}){
         if(!hd){
@@ -859,104 +905,105 @@ void BuildHubExteriorDetails(UWorld& world,TFunctionRef<UMaterialInterface*(FLin
         }
     }
 
-    const auto terminalPart=[&](const TCHAR* name,FVector foot,FVector size,double yaw=0.0){
-        const FString path=FString::Printf(TEXT("/Game/Hub/TerminalKit/SM_%s.SM_%s"),name,name);
-        auto* mesh=LoadObject<UStaticMesh>(nullptr,*path);
-        if(!mesh){return false;}
+    if(!stationHD){
+        const auto terminalPart=[&](const TCHAR* name,FVector foot,FVector size,double yaw=0.0){
+            const FString path=FString::Printf(TEXT("/Game/Hub/TerminalKit/SM_%s.SM_%s"),name,name);
+            auto* mesh=LoadObject<UStaticMesh>(nullptr,*path);
+            if(!mesh){return false;}
 
-        const FBox bounds=mesh->GetBoundingBox();
-        const FVector extent=bounds.GetSize();
-        if(extent.GetMin()<=UE_KINDA_SMALL_NUMBER){return false;}
+            const FBox bounds=mesh->GetBoundingBox();
+            const FVector extent=bounds.GetSize();
+            if(extent.GetMin()<=UE_KINDA_SMALL_NUMBER){return false;}
 
-        const FVector scale=size/extent;
-        const FRotator rotation(0,yaw,0);
-        const FVector pivot(bounds.GetCenter().X,bounds.GetCenter().Y,bounds.Min.Z);
-        auto* part=NewObject<UStaticMeshComponent>(details);
-        details->AddInstanceComponent(part);
-        part->SetupAttachment(root);
-        part->SetStaticMesh(mesh);
-        part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-        part->SetRelativeTransform(FTransform(rotation,foot-rotation.RotateVector(pivot*scale),scale));
-        part->RegisterComponent();
-        return true;
-    };
-
-    const bool hasFacade=terminalPart(TEXT("Facade"),{855,0,1},{170,350,414},180);
-    const bool hasCanopy=terminalPart(TEXT("Canopy"),{813,0,407},{178,550,72});
-    const bool hasWestWindow=terminalPart(TEXT("Window"),{877,-353,158},{293,22,240},90);
-    const bool hasEastWindow=terminalPart(TEXT("Window"),{877,353,158},{293,22,240},90);
-    const bool hasBench=terminalPart(TEXT("Bench"),{730,352,1},{79,182,177},180);
-    if(hasFacade && hasCanopy && hasWestWindow && hasEastWindow && hasBench){
-        UE_LOG(LogTemp,Display,TEXT("HUB_TERMINAL_KIT_READY"));
-    }
-
-    // Keep the original details where the new modules do not cover the terminal.
-    for(int32 bay=-5;bay<=5;++bay){
-        const double y=bay*100.0;
-        const bool coveredByWindow=(bay<=-2 && bay>=-5 && hasWestWindow) ||
-            (bay>=2 && bay<=5 && hasEastWindow);
-        const bool coveredByFacade=FMath::Abs(bay)<=1 && hasFacade;
-        if(!coveredByWindow && !coveredByFacade){
-            if(bay!=0){put(glazing,{908,y,296},{0.058,0.91,2.20});}
-            put(iron,{897,y+48,298},{0.11,0.038,2.39});
-        }
-        if(!hasCanopy || FMath::Abs(bay)>=3){
-            put(oak,{864,y,445},{1.12,0.93,0.075});
-            if(bay%2==0){put(lampGlass,{844,y,437},{0.13,0.20,0.06});}
-        }
-    }
-    if(!hasWestWindow || !hasEastWindow){
-        put(iron,{892,0,297},{0.1,11.02,0.045});
-    }
-    if(!hasFacade){put(brass,{887,0,409},{0.095,6.70,0.055});}
-
-    // Follow the actual pier centres so the arch faces meet even where the rail bends.
-    for(int32 i=2;i<UE_ARRAY_COUNT(HubTrainTrack)-1;++i){
-        const FVector a=(HubTrainTrack[i-1]+HubTrainTrack[i])*0.5;
-        const FVector b=(HubTrainTrack[i]+HubTrainTrack[i+1])*0.5;
-        const double yaw=(b-a).Rotation().Yaw;
-        const double radius=FVector::Dist2D(a,b)*0.5-16;
-        const int32 stones=detail==0?7:11;
-        const auto archPoint=[&](double p){
-            const double u=.5-.5*FMath::Cos(UE_PI*p);
-            return FMath::Lerp(a,b,0.5+((u-0.5)*2*radius/FVector::Dist2D(a,b)))+
-                FVector(0,0,-144+105*FMath::Sin(UE_PI*p));
+            const FVector scale=size/extent;
+            const FRotator rotation(0,yaw,0);
+            const FVector pivot(bounds.GetCenter().X,bounds.GetCenter().Y,bounds.Min.Z);
+            auto* part=NewObject<UStaticMeshComponent>(details);
+            details->AddInstanceComponent(part);
+            part->SetupAttachment(root);
+            part->SetStaticMesh(mesh);
+            part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            part->SetRelativeTransform(FTransform(rotation,foot-rotation.RotateVector(pivot*scale),scale));
+            part->RegisterComponent();
+            return true;
         };
-        for(int32 k=0;k<stones;++k){
-            const auto left=archPoint(double(k)/stones),right=archPoint(double(k+1)/stones);
-            const auto delta=right-left;
-            put(k==stones/2?brass:limestone,(right+left)*0.5,{(delta.Size()+1.)/100.,.74,.27},delta.Rotation());
-        }
-        put(limestone,a-FVector(0,0,151),{.72,.82,.19},FRotator(0,yaw,0));
-        put(iron,(a+b)*.5-FVector(0,0,29),{(b-a).Size()/100.,1.82,.06},(b-a).Rotation());
-    }
-    // Ribbed iron-and-glass fanlight above the central canopy.
-    const FVector spring(845,0,478);
-    constexpr int32 bays=12;
-    for(int32 k=0;k<bays;++k){
-        const double theta=UE_PI*(k+.5)/bays;
-        const double y=177*FMath::Cos(theta),h=114*FMath::Sin(theta);
-        const FVector tip=spring+FVector(0,y,h);
-        put(glazing,spring+FVector(0,y,h*.5),{.18,.47*FMath::Sin(theta),h/100.});
-        const FVector tangent(0,-177*FMath::Sin(theta),114*FMath::Cos(theta));
-        put(iron,tip,{tangent.Size()*UE_PI/bays/100.+.02,.25,.109},tangent.Rotation());
-        if(k%2==0){
-            const FVector start=spring+FVector(-12,0,0),end=tip-FVector(12,0,0);
-            put(brass,(start+end)*.5,{(end-start).Size()/100.,.043,.043},(end-start).Rotation());
-        }
-    }
-    put(iron,{821,0,480},{.27,11.8,.10});
-    put(brass,{804,0,485},{.055,11.85,.038});
-    for(double side:{-1.,1.}){
-        for(int bay=0;bay<4;++bay){
-            const double y=side*(204.0+bay*94);
-            put(iron,{857,y,294},{.15,.075,2.69});
-            put(brass,{852,y,420},{.26,.20,.14});
-        }
-        put(iron,{857,side*348,331},{.16,3.35,.058});
-        put(brass,{844,side*349,151},{.26,3.26,.068});
-    }
 
+        const bool hasFacade=terminalPart(TEXT("Facade"),{855,0,1},{170,350,414},180);
+        const bool hasCanopy=terminalPart(TEXT("Canopy"),{813,0,407},{178,550,72});
+        const bool hasWestWindow=terminalPart(TEXT("Window"),{877,-353,158},{293,22,240},90);
+        const bool hasEastWindow=terminalPart(TEXT("Window"),{877,353,158},{293,22,240},90);
+        const bool hasBench=terminalPart(TEXT("Bench"),{730,352,1},{79,182,177},180);
+        if(hasFacade && hasCanopy && hasWestWindow && hasEastWindow && hasBench){
+            UE_LOG(LogTemp,Display,TEXT("HUB_TERMINAL_KIT_READY"));
+        }
+
+        // Keep the original details where the new modules do not cover the terminal.
+        for(int32 bay=-5;bay<=5;++bay){
+            const double y=bay*100.0;
+            const bool coveredByWindow=(bay<=-2 && bay>=-5 && hasWestWindow) ||
+                (bay>=2 && bay<=5 && hasEastWindow);
+            const bool coveredByFacade=FMath::Abs(bay)<=1 && hasFacade;
+            if(!coveredByWindow && !coveredByFacade){
+                if(bay!=0){put(glazing,{908,y,296},{0.058,0.91,2.20});}
+                put(iron,{897,y+48,298},{0.11,0.038,2.39});
+            }
+            if(!hasCanopy || FMath::Abs(bay)>=3){
+                put(oak,{864,y,445},{1.12,0.93,0.075});
+                if(bay%2==0){put(lampGlass,{844,y,437},{0.13,0.20,0.06});}
+            }
+        }
+        if(!hasWestWindow || !hasEastWindow){
+            put(iron,{892,0,297},{0.1,11.02,0.045});
+        }
+        if(!hasFacade){put(brass,{887,0,409},{0.095,6.70,0.055});}
+
+        // Follow the actual pier centres so the arch faces meet even where the rail bends.
+        for(int32 i=2;i<UE_ARRAY_COUNT(HubTrainTrack)-1;++i){
+            const FVector a=(HubTrainTrack[i-1]+HubTrainTrack[i])*0.5;
+            const FVector b=(HubTrainTrack[i]+HubTrainTrack[i+1])*0.5;
+            const double yaw=(b-a).Rotation().Yaw;
+            const double radius=FVector::Dist2D(a,b)*0.5-16;
+            const int32 stones=detail==0?7:11;
+            const auto archPoint=[&](double p){
+                const double u=.5-.5*FMath::Cos(UE_PI*p);
+                return FMath::Lerp(a,b,0.5+((u-0.5)*2*radius/FVector::Dist2D(a,b)))+
+                    FVector(0,0,-144+105*FMath::Sin(UE_PI*p));
+            };
+            for(int32 k=0;k<stones;++k){
+                const auto left=archPoint(double(k)/stones),right=archPoint(double(k+1)/stones);
+                const auto delta=right-left;
+                put(k==stones/2?brass:limestone,(right+left)*0.5,{(delta.Size()+1.)/100.,.74,.27},delta.Rotation());
+            }
+            put(limestone,a-FVector(0,0,151),{.72,.82,.19},FRotator(0,yaw,0));
+            put(iron,(a+b)*.5-FVector(0,0,29),{(b-a).Size()/100.,1.82,.06},(b-a).Rotation());
+        }
+        // Ribbed iron-and-glass fanlight above the central canopy.
+        const FVector spring(845,0,478);
+        constexpr int32 bays=12;
+        for(int32 k=0;k<bays;++k){
+            const double theta=UE_PI*(k+.5)/bays;
+            const double y=177*FMath::Cos(theta),h=114*FMath::Sin(theta);
+            const FVector tip=spring+FVector(0,y,h);
+            put(glazing,spring+FVector(0,y,h*.5),{.18,.47*FMath::Sin(theta),h/100.});
+            const FVector tangent(0,-177*FMath::Sin(theta),114*FMath::Cos(theta));
+            put(iron,tip,{tangent.Size()*UE_PI/bays/100.+.02,.25,.109},tangent.Rotation());
+            if(k%2==0){
+                const FVector start=spring+FVector(-12,0,0),end=tip-FVector(12,0,0);
+                put(brass,(start+end)*.5,{(end-start).Size()/100.,.043,.043},(end-start).Rotation());
+            }
+        }
+        put(iron,{821,0,480},{.27,11.8,.10});
+        put(brass,{804,0,485},{.055,11.85,.038});
+        for(double side:{-1.,1.}){
+            for(int bay=0;bay<4;++bay){
+                const double y=side*(204.0+bay*94);
+                put(iron,{857,y,294},{.15,.075,2.69});
+                put(brass,{852,y,420},{.26,.20,.14});
+            }
+            put(iron,{857,side*348,331},{.16,3.35,.058});
+            put(brass,{844,side*349,151},{.26,3.26,.068});
+        }
+    }
     // Fabric canopy and grouped windows give the lower Pub a distinct front.
     for(int32 panel=0;panel<12;++panel){
         const double y=1028+panel*22.0;
@@ -1082,7 +1129,9 @@ void BuildHubExteriorDetails(UWorld& world,TFunctionRef<UMaterialInterface*(FLin
     UE_LOG(LogTemp,Display,TEXT("LOBO_HUB_CITY detail=%d banners=%d horizon=%d glass=%d neon=%d"),
         detail,fabric->GetInstanceCount(),horizon->GetInstanceCount(),windows->GetInstanceCount(),neon->GetInstanceCount());
 #if WITH_EDITOR
-    if(urbanScale){
+    if(stationHD){
+        HubStation::District(palePavers,darkPavers,limestone,brass,horizon,windows,neon,amber,stonePavers,slabScale,slabTop,detail);
+    }else if(urbanScale){
         const auto& m=Study();
         const int litBays=FMath::RoundToInt(m.Width/550.);
         const double span=m.Width/litBays;
@@ -1100,7 +1149,7 @@ void BuildHubExteriorDetails(UWorld& world,TFunctionRef<UMaterialInterface*(FLin
     }
 #endif
     // Reuse the light budget of the existing signs. Narrow panes leave most of the skyline dark.
-    for(int floor=0;floor<3+detail;++floor){
+    for(int floor=0;!stationHD && floor<3+detail;++floor){
         const double z=684.-floor*58.;
         put(neon,{1393,926.+(floor%3)*108,z},{.03,.62,.085});
         put(neon,{1556.+(floor%2)*87,723,z},{.54,.03,.085});
@@ -1118,7 +1167,7 @@ void BuildHubExteriorDetails(UWorld& world,TFunctionRef<UMaterialInterface*(FLin
     for(double side:{-1.,1.}){
         for(int i=0;i<8;++i){
             const double x=-540.0+395*i;
-            if(urbanScale && side<0 && x>500){continue;}
+            if((urbanScale && side<0 && x>500) || (stationHD && side>0)){continue;}
             const double y=side*(2052.+185*(i%3));
             const double top=315.+((i*5)%7)*47.;
             for(int k=0;k<1+detail;++k){
@@ -1137,6 +1186,16 @@ void BuildHubExteriorDetails(UWorld& world,TFunctionRef<UMaterialInterface*(FLin
     const auto place=[&](const TCHAR* name,TConstArrayView<UrbanPlacement> points){
         return PlaceUrbanProps(*details,name,points,urbanSignal.Get())!=nullptr;
     };
+    if(stationHD){
+        const UrbanPlacement streetLamps[]={
+            {{221,1630,0}},{{221,2630,0}},{{1315,2090,0}},{{2785,2090,0}},
+            {{1320,-2230,0}},{{1320,-3820,0}},{{2920,-2230,0}},{{2920,-3820,0}}};
+        const UrbanPlacement streetBeds[]={
+            {{220,1810,0},90},{{220,2460,0},90},{{220,2970,0},90},{{1070,2120,0}},
+            {{1555,2120,0}},{{2545,2120,0}},{{3030,2120,0}},{{1540,-2250,0}},{{1540,-3830,0}}};
+        place(TEXT("HubPosteUrbano"),streetLamps);
+        place(TEXT("HubFloreiraUrbana"),streetBeds);
+    }
     const bool hasLamps=place(TEXT("HubPosteUrbano"),lamps);
     const bool hasBenches=place(TEXT("HubBancoPraca"),benches);
     const bool hasRails=place(TEXT("HubGuardaCorpo"),rails);
@@ -1251,6 +1310,43 @@ void AProbeArenaHUD::CreateHubAmbientActors(TFunctionRef<UMaterialInterface*(FLi
         }
         part({offset,-34.0,28},{63,1.5,13},glass);
         part({offset,34.0,28},{63,1.5,13},glass);
+    }
+    if(HubTerminalHD){
+        HubRegionalTrain=GetWorld()->SpawnActor<AActor>();
+        if(!HubRegionalTrain){return;}
+        auto* regionalRoot=NewObject<USceneComponent>(HubRegionalTrain,TEXT("Regional"));
+        HubRegionalTrain->SetRootComponent(regionalRoot);
+        regionalRoot->RegisterComponent();
+        auto* shell=finish({.70f,.56f,.32f,1.f},.35f);
+        auto* carriage=finish({.13f,.22f,.40f,1.f},.33f);
+        auto* tyre=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+        const auto build=[&](UStaticMesh* geometry,FVector center,FVector size,UMaterialInterface* material,bool wheel=false){
+            auto* c=NewObject<UStaticMeshComponent>(HubRegionalTrain);
+            c->SetupAttachment(regionalRoot);
+            c->SetStaticMesh(geometry);
+            c->SetRelativeLocation(center);
+            c->SetRelativeScale3D(size/100.);
+            if(wheel){c->SetRelativeRotation(FRotator(0,0,90));}
+            c->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            c->SetCastShadow(false);
+            c->SetMaterial(0,material);
+            c->RegisterComponent();
+        };
+        for(double x:{-570.,570.}){
+            build(cube,{x,0,189},{1110,344,252},carriage);
+            build(cube,{x,0,326},{1090,338,22},shell);
+            build(cube,{x,0,112},{1114,350,30},shell);
+            for(double side:{-1.,1.}){
+                build(cube,{x,side*174,230},{965,8,85},glass);
+                for(int j=-2;j<=2;++j){
+                    build(cube,{x+175.*j,side*179,230},{17,6,92},carriage);
+                }
+                for(double axle:{-360.,360.}){
+                    build(tyre,{x+axle,side*HubStation::WheelOffset,42},{84,84,24},body,true);
+                }
+            }
+        }
+        UE_LOG(LogTemp,Display,TEXT("LOBO_HUB_TRAINS mono=2500 regional=1900 gauge=208"));
     }
 }
 
@@ -1394,11 +1490,27 @@ void AProbeArenaHUD::UpdateHubAmbientActors(bool visible)
             AdvanceHubWolf();
         }
     }
+    if(HubRegionalTrain){HubRegionalTrain->SetActorHiddenInGame(!visible);}
     if(HubMonorail){
         HubMonorail->SetActorHiddenInGame(!visible);
         if(visible){
             HubCouriers::Update(*HubMonorail,t,HubReducedMotion,HubDetailLevel());
 #if WITH_EDITOR
+            if(HubTerminalHD && HubRegionalTrain){
+                const FVector high=HubStation::Mono.Point(t);
+                const FVector low=HubStation::Regional.Point(t);
+                HubMonorail->SetActorScale3D(FVector(10.6,4.9,7.6));
+                HubMonorail->SetActorLocationAndRotation(PlazaOrigin+high,FRotator(0,-90,0));
+                HubRegionalTrain->SetActorLocationAndRotation(PlazaOrigin+low,FRotator(0,90,0));
+                if(FParse::Param(FCommandLine::Get(),TEXT("HubRailQA")) &&
+                   (GFrameCounter==90 || GFrameCounter==170)){
+                    UE_LOG(LogTemp,Display,TEXT("LOBO_RAIL_QA frame=%llu mono=%s regional=%s"),
+                        static_cast<unsigned long long>(GFrameCounter),
+                        *(HubMonorail->GetActorLocation()-PlazaOrigin).ToString(),
+                        *(HubRegionalTrain->GetActorLocation()-PlazaOrigin).ToString());
+                }
+                return;
+            }
             if(HubUrbanScale){
                 const auto& m=Study();
                 const double travel=.5-.5*FMath::Cos(t*.24);
@@ -1465,7 +1577,12 @@ bool AProbeArenaHUD::UpdateHub3D(bool focused)
         if(!GetWorld()->GetMapName().EndsWith(TEXT("EditableHub"))){
             if(!BuildHubGeometry(*GetWorld(),finish)){return false;}
         }
-        BuildHubExteriorDetails(*GetWorld(),finish,HubFountainWater,HubPlazaStone,HubPlazaWeather,HubUrbanSignal,HubUrbanLights,HubUrbanScale);
+        BuildHubExteriorDetails(*GetWorld(),finish,HubFountainWater,HubPlazaStone,HubPlazaWeather,HubUrbanSignal,HubUrbanLights,HubUrbanScale,HubTerminalHD);
+        if(HubTerminalHD){
+            distanceFog->SetFogCutoffDistance(34000.f);
+            distanceFog->SetStartDistance(3850.f);
+            distanceFog->SetFogMaxOpacity(.30f);
+        }
         CreateHubAmbientActors(finish);
         APointLight* light=nullptr;
         double nearest=FMath::Square(3800.0);
@@ -1708,12 +1825,14 @@ bool AProbeArenaHUD::UpdateHub3D(bool focused)
     TerminalCameraSide=HubReducedMotion?terminalSide:FMath::FInterpTo(
         TerminalCameraSide,terminalSide,static_cast<double>(GetWorld()->GetDeltaSeconds()),6.0);
     const double centerWeight=focused?1.0-FMath::SmoothStep(0.0,1.0,FMath::Abs(Hub3DSide)):0.0;
-    const FVector plazaEye(focused?-1060-250*centerWeight:portraitPanorama?-1780:-1520,Hub3DSide*470-150*centerWeight,
+    const double leftShift=HubTerminalHD && focused?FMath::Max(0.,-double(Hub3DSide)):0.;
+    const FVector plazaEye(focused?-1060-250*centerWeight+leftShift*115:portraitPanorama?-1780:-1520,Hub3DSide*470-150*centerWeight+leftShift*320,
         focused?298.0-22.0*centerWeight:305.0);
     FVector plazaLook(785,Hub3DSide*850-62*centerWeight,focused?368.0:380.0);
     if(HubUrbanScale){
         plazaLook.Z+=focused?140:240;
-        if(focused && Hub3DSide<0){plazaLook.Y+=Hub3DSide*625;}
+        if(focused && Hub3DSide<0){plazaLook.Y+=Hub3DSide*(HubTerminalHD?1470:625);}
+        if(HubTerminalHD && focused){plazaLook.Y+=centerWeight*445.+FMath::Max(0.,double(Hub3DSide))*770.;}
     }
 #if WITH_EDITOR
     if(HubScaleStudy()){
@@ -1734,8 +1853,8 @@ bool AProbeArenaHUD::UpdateHub3D(bool focused)
         return true;
     }
 #endif
-    const FVector eye=FMath::Lerp(plazaEye,FVector(390,-82+TerminalCameraSide*125,318),blend);
-    const FVector look=FMath::Lerp(plazaLook,FVector(960,TerminalCameraSide*180,275),blend);
+    const FVector eye=FMath::Lerp(plazaEye,HubTerminalHD?FVector(2250,1110+TerminalCameraSide*125,310):FVector(390,-82+TerminalCameraSide*125,318),blend);
+    const FVector look=FMath::Lerp(plazaLook,HubTerminalHD?FVector(HubStation::Front,HubStation::Centre+TerminalCameraSide*180,710):FVector(960,TerminalCameraSide*180,275),blend);
     Hub3DCamera->SetActorLocationAndRotation(PlazaOrigin+eye,(look-eye).Rotation());
     return true;
 }
@@ -2028,7 +2147,9 @@ const rpg::presentation::HubHotspot* AProbeArenaHUD::DrawHub3DScene(const rpg::p
         FVector marker=placed?*placed:PlazaOrigin+anchor->point;
 #if WITH_EDITOR
         if(HubUrbanScale && link.id=="lab-exp"){marker.Z-=140;}
-        if(HubUrbanScale && link.id=="library"){marker=PlazaOrigin+Study().Live+FVector(0,-3166,2650);}
+        if(HubTerminalHD && link.id=="terminal"){marker=PlazaOrigin+FVector(HubStation::Front,HubStation::Centre,1410);}
+        if(HubTerminalHD && link.id=="library"){marker=PlazaOrigin+FVector(HubStation::LibraryX,HubStation::LibraryY,2600);}
+        else if(HubUrbanScale && link.id=="library"){marker=PlazaOrigin+Study().Live+FVector(0,-3166,2650);}
 #endif
         if(!PlayerOwner->ProjectWorldLocationToScreen(marker,projected)){continue;}
         // Offset only the UI anchor. Leave the destination and the station's fanlight in place.
@@ -2116,6 +2237,33 @@ const rpg::presentation::HubHotspot* AProbeArenaHUD::DrawHub3DScene(const rpg::p
         }
         DrawAnimatedHubLabel(link,index,label,x+textInset,center.Y-height*scale/2.0,scale,width,height,hover,opacity);
         if(interactive && pointer_clicked(Input,target)){selected=&link;}
+#if WITH_EDITOR
+        if(interactive && HubTerminalHD && FParse::Param(FCommandLine::Get(),TEXT("HubRailQA"))){
+            // Report only actually projected, non-overlapping hit areas once per view.
+            static TSet<FString> logged;
+            const TCHAR* view=!focused?TEXT("Panorama"):HubArea==HubArea::Left?TEXT("Left"):
+                              HubArea==HubArea::Right?TEXT("Right"):TEXT("Center");
+            const FString id=FString(view)+TEXT("/")+UTF8_TO_TCHAR(link.id.c_str());
+            if(!logged.Contains(id)){
+                UE_LOG(LogTemp,Display,TEXT("LOBO_TER_SIGN %s"),*id);
+                logged.Add(id);
+            }
+        }
+#endif
+#if WITH_EDITOR
+        // Only drive a rendered, hit-testable sign in an isolated offscreen test.
+        if(interactive && HubTerminalHD && link.id=="terminal" && link.route==HubRoute::Terminal &&
+           FParse::Param(FCommandLine::Get(),TEXT("RenderOffscreen")) &&
+           FParse::Param(FCommandLine::Get(),TEXT("HubTicketsQA"))){
+            static int32 ready=0;
+            ++ready;
+            if(ready==190){
+                UE_LOG(LogTemp,Display,TEXT("LOBO_TER_QA sign=terminal"));
+                selected=&link;
+            }
+            if(ready==205){UE_LOG(LogTemp,Display,TEXT("LOBO_TER_QA back=hub"));}
+        }
+#endif
     }
     if(interactive && !selected){DrawHubWalk(scene,actions);}
     return selected;

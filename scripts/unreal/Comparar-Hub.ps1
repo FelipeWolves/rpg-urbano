@@ -1,6 +1,6 @@
 #requires -Version 7.3
 [CmdletBinding()]
-param([switch]$Maquete,[switch]$Compacto,[ValidateRange(10,300)][int]$Largura=250,[ValidateRange(10,300)][int]$Profundidade=110,[ValidateRange(15,300)][int]$Altura=35,
+param([switch]$AcessoTerminal,[switch]$TerminalHD,[switch]$BlocoTerminal,[switch]$Maquete,[switch]$Compacto,[ValidateRange(10,300)][int]$Largura=250,[ValidateRange(10,300)][int]$Profundidade=110,[ValidateRange(15,300)][int]$Altura=35,
     [ValidateSet('Antes','Depois')][string]$Etapa='Depois',
     [ValidateSet('Panorama','Center','Left','Right')][string[]]$Alas=@('Panorama','Center','Left','Right'),
     [ValidateSet(2,4)][int[]]$Periodos=@(2,4),
@@ -11,6 +11,15 @@ if($Maquete){
     if($Compacto){throw 'Escolha maquete ou compacto.'}
 
     $SemPlacas=[switch]$true
+}
+if($AcessoTerminal){
+    if($Rotinas -or $Percurso -or $SemPlacas -or $Ombro -or $Alas.Count -ne 1 -or $Alas[0] -notin 'Panorama','Center' -or $Periodos.Count -ne 1){
+        throw 'Acesso ao Terminal exige uma vista Panorama ou Center, um período e placas visíveis.'
+    }
+    $TerminalHD=[switch]$true
+}
+if(($TerminalHD -or $BlocoTerminal) -and ($Maquete -or $Compacto -or $BibliotecaAntiga -or $Etapa -ne 'Depois' -or ($TerminalHD -and $BlocoTerminal))){
+    throw 'Escolha o Terminal HD ou o volume de estudo no Hub urbano.'
 }
 $via=[Math]::Min(2500,100*$Altura-1000)
 $root=(Resolve-Path "$PSScriptRoot/../..").Path
@@ -45,6 +54,8 @@ foreach($period in $Periodos){
         if($Etapa -eq 'Depois'){$view+=" -HubDetail=$Detalhe"}
         if($Etapa -eq 'Depois'){$view+=" -HubCaptureText=$Texto -HubCaptureZoom=$Zoom"}elseif($Texto -ne 100 -or $Zoom -ne 100){throw "Texto ampliado e zoom requerem a etapa Depois"}
         if($Percurso){$view+=" -HubWalkQA"}
+        if($TerminalHD){$view+=' -HubRailQA'}
+        if($BlocoTerminal){$view+=' -HubBlockout'}
         if($Compacto){$view+=' -HubCompact'}
         if($Maquete){$view+=' -HubScaleStudy'}
         $view+=" -HubTerminalWidth=$Largura -HubTerminalDepth=$Profundidade -HubTerminalHeight=$Altura"
@@ -55,6 +66,7 @@ foreach($period in $Periodos){
         $base="$dir/$wing-$period-$Clima"
         $line='"{0}" -game -stdout -FullStdOutLogOutput -Hub -Hub3D -SkipStartupIntro -HubCapturePeriod={1} -HubCaptureWeather={2} {3} -HubCapture="{4}.png" -UserDir="{5}" -abslog="{4}.log" -ForceRes -Windowed -RenderOffscreen -unattended -culture=en -nop4 -NoSound -nosplash -NoScreenMessages -NoLiveCoding -benchmark -fps=40 -benchmarkseconds=5 -NoVSync' -f $project,$period,$Clima,$view,$base,$dir
         $shots=@("$wing-$period")
+        if($AcessoTerminal){$line=$line.Replace('-benchmarkseconds=5','-benchmarkseconds=11')+' -HubTicketsQA -HubTicketsShot="'+$base+'-bilhetes.png"'}
         if($Rotinas){$line=$line.Replace('-benchmarkseconds=5','-benchmarkseconds=7')+' -HubCaptureLater="'+$base+'-depois.png"'}
         if($tour){
             $shots=if($pano){'Panorama-2','Panorama-4'}else{'Center-2','Left-2','Right-2','Center-4','Left-4','Right-4'}
@@ -66,8 +78,29 @@ foreach($period in $Periodos){
         if($p.ExitCode -or !(Test-Path "$base.png") -or (Select-String -LiteralPath "$base.log" -Pattern 'Fatal error|Assertion failed|Ensure condition failed|Log\w+: Error:' -Quiet)){throw "Rever $base.log saída $($p.ExitCode)"}
         if((Get-HubMaterialHashes) -ne $materials){throw 'Materiais alterados durante a captura'}
         $log=Get-Content "$base.log" -Raw
+        if($AcessoTerminal -and (!(Test-Path "$base-bilhetes.png") -or $log -notmatch '(?s)LOBO_TER_QA sign=terminal.*LOBO_TER_QA tickets=2D.*LOBO_TER_QA back=hub')){
+            throw "Rever placa do Terminal, bilhetes e retorno em $base"
+        }
         $cidade=$log -match 'LOBO_STATION '
-        if($ExigirHD -and !$Compacto -and !$cidade){throw "Escala urbana ausente em $base"}
+        $estacao=$log -match 'LOBO_TER_HD width=17000 mono=2500 rail=1900'
+        if($BlocoTerminal -and (!$cidade -or $estacao)){throw "Rever volume do Terminal em $base"}
+        if($estacao -and ($cidade -or $Compacto -or $Maquete -or $BibliotecaAntiga)){throw "Duas estações em $base"}
+        if($TerminalHD){
+            if(!$estacao -or $log -notmatch 'LOBO_HUB_TRAINS mono=2500 regional=1900 gauge=208'){throw "Terminal ou veículos ausentes em $base"}
+            $posicoes=@{}
+            foreach($frame in 90,170){
+                if($log -notmatch "LOBO_RAIL_QA frame=$frame mono=X=9600\.000 Y=(-[\d.]+) Z=2500\.000 regional=X=9020\.000 Y=([\d.]+) Z=1900\.000"){
+                    throw "Eixo ou altura das vias no quadro $frame de $base"
+                }
+                $posicoes[$frame]=@([double]$Matches[1],[double]$Matches[2])
+                if($posicoes[$frame][0] -lt -18100 -or $posicoes[$frame][0] -gt -4705 -or
+                   $posicoes[$frame][1] -lt 8475 -or $posicoes[$frame][1] -gt 17980){throw "Trem fora da via em $base"}
+            }
+            foreach($v in 0,1){
+                if(($posicoes[90][$v] -eq $posicoes[170][$v]) -ne $Reduzido.IsPresent){throw "Deslocamento incorreto do veículo $v em $base"}
+            }
+        }
+        if($ExigirHD -and !$Compacto -and !$cidade -and !$estacao){throw "Escala urbana ausente em $base"}
         if($Compacto -and $cidade){throw "Esperado Hub compacto em $base"}
         if(($cidade -or $Maquete) -and $log -notmatch "LOBO_STATION rail_cm=$via upper_cm=$($via+500) roof_cm=$($Altura*100)\b"){throw "Rever penúltimo andar em $base"}
         if(($cidade -or $Maquete) -and $log -notmatch "LOBO_SCALE_STUDY .*Z=2500.000 terminal_cm=$($Largura*100)x$($Profundidade*100)x$($Altura*100)"){throw "Rever escala da maquete em $base"}
@@ -85,7 +118,7 @@ foreach($period in $Periodos){
         if($log -match '(?m)^(?=.*(?:M_HubPedraPraca|M_HubFountain_Water|M_HubPoca)).*Failed to compile Material' -or
             $log -match 'LogShaderCompilers: Error:'){throw "Rever materiais em $base"}
         if($Etapa -eq 'Depois' -and $log -notmatch 'LOBO_HUB_PLAZA_STONE paving=[1-9]\d* ring=1 planter=1 grate=1'){throw "Rever piso em $base"}
-        if($log -notmatch 'LOBO_HUB_WIND trees=6 leafSources=6' -or $log -notmatch 'HUB_TERMINAL_KIT_READY' -or $log -notmatch 'HUB_SCENE_ART_READY'){throw "Rever kit urbano $base"}
+        if($log -notmatch 'LOBO_HUB_WIND trees=6 leafSources=6' -or (!$estacao -and $log -notmatch 'HUB_TERMINAL_KIT_READY') -or $log -notmatch 'HUB_SCENE_ART_READY'){throw "Rever kit urbano $base"}
         if($Etapa -eq 'Depois'){
             $people=if($Detalhe -eq 0){1}else{2}
             if($log -notmatch "LOBO_HUB_COURIERS count=$people reduced=$([int]$Reduzido.IsPresent)"){throw "Rever mensageiros em $base"}
@@ -102,6 +135,14 @@ foreach($period in $Periodos){
         if($Etapa -eq 'Depois' -and $metrics.Count -ne $shots.Count){throw "Amostragem incompleta $base"}
         for($i=0;$i -lt $shots.Count;$i++){
         $shot=$shots[$i]
+        if($TerminalHD -and !$SemPlacas -and !$Ombro -and $Zoom -eq 100){
+            $ala=$shot.Split('-')[0]
+            $placas=@{Center=@('terminal','games','plaza'); Left=@('library','lab-exp'); Right=@('arena-pvp','pub')}
+            $esperadas=if($ala -eq 'Panorama'){$placas.Center+$placas.Left+$placas.Right}else{$placas[$ala]}
+            foreach($placa in $esperadas){
+                if(!$log.Contains("LOBO_TER_SIGN $ala/$placa")){throw "Placa inacessível em $ala para $placa"}
+            }
+        }
         $image="$dir/$shot-$Clima.png"
         $median=$p95=$null
         if($Etapa -eq 'Depois'){
@@ -110,7 +151,7 @@ foreach($period in $Periodos){
             $median=$g[1].Value;$p95=$g[2].Value
             if([int]$g[3].Value -ne [int]$Reduzido.IsPresent){throw "Rever movimento $base"}
         }
-        [pscustomobject]@{Maquete=$Maquete.IsPresent;TerminalMetros=$(if($cidade){"${Largura}x${Profundidade}x$Altura"});BibliotecaHD=$hd;Percurso=$Percurso.IsPresent;Zoom=$Zoom;Texto=$Texto;Detalhe=$Detalhe;SemPlacas=$SemPlacas.IsPresent;Ombro=$Ombro.IsPresent;MedianaMs=$median;P95Ms=$p95;Rotinas=$Rotinas.IsPresent;Posterior=$later;Modulo=$hash;Materiais=$materials;Ala=$shot.Split("-")[0];Periodo=$shot.Split("-")[1];Clima=$Clima;Reduzido=$Reduzido.IsPresent;SegundosSessao=$watch.Elapsed.TotalSeconds;Imagem=(Get-FileHash -LiteralPath $image).Hash} |Export-Csv "$dir/registro.csv" -Append
+        [pscustomobject]@{Maquete=$Maquete.IsPresent;TerminalHD=$estacao;Acesso=$AcessoTerminal.IsPresent;TerminalMetros=$(if($estacao){'170x75.44x41.82'}elseif($cidade){"${Largura}x${Profundidade}x$Altura"});BibliotecaHD=$hd;Percurso=$Percurso.IsPresent;Zoom=$Zoom;Texto=$Texto;Detalhe=$Detalhe;SemPlacas=$SemPlacas.IsPresent;Ombro=$Ombro.IsPresent;MedianaMs=$median;P95Ms=$p95;Rotinas=$Rotinas.IsPresent;Posterior=$later;Modulo=$hash;Materiais=$materials;Ala=$shot.Split("-")[0];Periodo=$shot.Split("-")[1];Clima=$Clima;Reduzido=$Reduzido.IsPresent;SegundosSessao=$watch.Elapsed.TotalSeconds;Imagem=(Get-FileHash -LiteralPath $image).Hash} |Export-Csv "$dir/registro.csv" -Append
         "$shot OK $median / $p95"
         }
     }

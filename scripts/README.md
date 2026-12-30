@@ -408,6 +408,16 @@ Para a sequência completa, use `pwsh -NoProfile -File scripts/unreal/Marcha.ps1
 
 Execute `pwsh -NoProfile -File scripts/unreal/Edificios.ps1 -Edificio Biblioteca`. Biblioteca também reconhece a pasta curta `BIB` na ausência da pasta de nome completo. Requer uma subpasta em `entregas/07-cenarios3d-personagens-animacoes/recebidos/Edificios` com um único FBX. Use `-Blender` para indicar outra instalação. O script copia a pasta para uma rodada datada em `build/qa-p2/edificios`, confere SHA-256 e registra tamanhos e caminhos relativos longos em `fontes.csv`. Blender em segundo plano mede geometria, UVs, materiais e imagens em `resumo.json` sem salvar o modelo. A cópia permanece local e ocupa espaço. Saída 0 indica leitura concluída, 1 indica falha. Revisar campos de ausências e caminhos antes de integrar. A presença de uma imagem não garante seu vínculo correto no material. Não mede FPS, memória da GPU nem qualidade visual.
 
+### Ensaio do Terminal HD
+
+Usar apenas no Editor em teste interno autorizado para a versão registrada em [Entradas](../docs/regulatorio/ENTRADAS.md). Preservar o FBX e os mapas locais em Edificios/TER. A triagem usa `pwsh -NoProfile -File scripts/unreal/Edificios.ps1 -Edificio TER`. Após importar a Biblioteca, executar `pwsh -NoProfile -File scripts/unreal/Importar-Biblioteca.ps1 -Terminal` para verificar os hashes e criar a cópia de ensaio em `/Game/Hub/TerHD`. O importador reaproveita recursos de mesmo nome e refaz o material de teste. Uma nova matriz precisa de registro e revisão antes de substituir a cópia. A pasta fica fora do Git e do empacotamento.
+
+Na raiz, com o módulo atualizado, usar `pwsh -NoProfile -File scripts/unreal/Comparar-Hub.ps1` com uma das combinações abaixo.
+
+- `-TerminalHD -ExigirHD` confere as duas fachadas, as alturas das vias e a posição de cada veículo nos quadros 90 e 170. No zoom padrão com placas visíveis, exige as sete áreas de toque no Panorama e as respectivas placas em cada ala focada. Para conferir chuva com os veículos parados, adicionar `-Reduzido -Alas Panorama -Periodos 4 -Clima 1`.
+- `-AcessoTerminal -Alas Center -Periodos 2` seleciona a placa projetada e interativa em sessão isolada, captura os bilhetes e confere a volta ao Hub. Aceita Panorama. Requer inspeção humana dos alvos de toque e de cada destino.
+- `-BlocoTerminal` compara o volume simples dentro da praça. `-Maquete` isola o estudo de escala. `-BibliotecaAntiga` retorna à referência compacta original. O Editor usa o exterior HD por padrão quando os dois recursos locais são válidos.
+
 ### Comparação do Hub
 
 Executar `pwsh -NoProfile -File scripts/unreal/Comparar-Hub.ps1` com o módulo do Editor Windows atualizado. Usa duas sessões fora da tela, sem alterar o perfil do jogador. Gera imagens e registro em `build/qa-p2/hub09` com hash do módulo e de cada PNG. O percurso automático alterna Panorama e Foco em sessões distintas. Em Foco passa por Centro, Esquerda e Direita. O relógio avança em passos fixos para comparação, sem simular o desempenho de um celular.

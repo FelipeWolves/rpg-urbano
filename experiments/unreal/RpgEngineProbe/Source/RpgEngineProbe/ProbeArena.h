@@ -10,6 +10,8 @@
 #include <array>
 #include "rpg/startup_presentation.hpp"
 #include "rpg/hub_style.hpp"
+#include "ProbeHubZoom.h"
+#include "ProbeHubWalk.h"
 #include "ProbePlazaWeather.h"
 #include "ProbeBattleDraft.h"
 #include "ProbeArena.generated.h"
@@ -418,6 +420,8 @@ private:
     UPROPERTY(Transient) TObjectPtr<class UUserWidget> HubNavigationWidget;
     bool HubNavigationAttempted=false;
     int32 HubNavigationAction=INDEX_NONE;
+    int32 HubNavFontSize=INDEX_NONE;
+    int32 HubNavHighlight=INDEX_NONE;
     bool ShowHubNavigation(const rpg::presentation::Rect& first,const rpg::presentation::Rect& last,bool panoramic);
     void HideHubNavigation();
     UFUNCTION() void HubNavLeft(){HubNavigationAction=0;}
@@ -537,7 +541,7 @@ private:
     double PanoramaDragLastX=0, PanoramaDragLastTime=0, PanoramaDragVelocity=0;
     void DrawAnimatedHubLabel(const rpg::presentation::HubHotspot& link,std::size_t index,const FString& labelText,float tx,float ty,float ts,float tw,float th,bool hover,float opacity=1.f);
     bool UpdateHub3D(bool focused);
-    const rpg::presentation::HubHotspot* DrawHub3DScene(const rpg::presentation::Rect& scene,bool focused);
+    const rpg::presentation::HubHotspot* DrawHub3DScene(const rpg::presentation::Rect& scene,bool focused,const rpg::presentation::Rect& actions);
     void RestoreHub3DCamera();
     UPROPERTY(Transient) TObjectPtr<class ACameraActor> Hub3DCamera;
     UPROPERTY(Transient) TObjectPtr<AActor> Hub3DOriginalCamera;
@@ -562,6 +566,13 @@ private:
     float HubAmbientElapsed=0.f;
     UPROPERTY(Transient) TObjectPtr<class UPoseableMeshComponent> HubYoungWolf;
     UPROPERTY(Transient) TObjectPtr<class AActor> HubMonorail;
+    FProbeHubWalk HubWalk;
+    UPROPERTY(Transient) TObjectPtr<class UAnimSequence> HubStride;
+    TArray<int32> HubStrideBones;
+    int32 HubWalkPelvis=INDEX_NONE;
+    bool RouteHubWolf(double x,double y);
+    void AdvanceHubWolf();
+    void DrawHubWalk(const rpg::presentation::Rect& scene,const rpg::presentation::Rect& actions);
     int32 HubWolfHead=INDEX_NONE;
     int32 HubWolfChest=INDEX_NONE;
     void CreateHubAmbientActors(TFunctionRef<UMaterialInterface*(FLinearColor,float)> finish);
@@ -576,6 +587,8 @@ private:
     double Hub3DSide=0, Hub3DSideFrom=0, Hub3DSideTarget=0, Hub3DSlideStart=0;
     bool HubAreaSavePending=false;
     double Hub3DDragOrigin=0, Hub3DDragLastX=0, Hub3DDragLastTime=0, Hub3DDragVelocity=0;
+    FProbeHubZoom HubZoom;
+    bool HubZoomFocused=false;
     bool Hub3DTrackingDrag=false, Hub3DDragging=false;
     float Hub3DLabelOpacity=1.f;
     bool Hub3DConfigured=false,Hub3DEnabled=false;

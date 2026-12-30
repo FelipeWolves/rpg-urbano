@@ -1,20 +1,19 @@
 <!-- LOBO:resumo -->
 > **21/12/2026 · Demo estimada em [58,02%](PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
-> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **P2-09 · Cidade, materiais e iluminação (Em curso)**.
+> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **P2-10 · Exploração e câmeras (Em curso)**.
 <!-- /LOBO:resumo -->
 
 ## Plano de execução
 
 <!-- LOBO:esforco -->
-**P2** · 4 planejadas, 1 em curso, 8 em validação, 0 bloqueadas e 0 concluídas.
+**P2** · 3 planejadas, 1 em curso, 9 em validação, 0 bloqueadas e 0 concluídas.
 
-**Próxima implementação planejada** · P2-10 · Exploração e câmeras (Muito grande).
+**Próxima implementação planejada** · P2-11 · A Bola Perdida, cenas 03–10 (Por cena).
 
 | Esforço das frentes planejadas | Quantidade | Entregas |
 |---|---:|---|
 | Médio | 1 | P2-13 · Abertura e mixagem |
 | Grande | 1 | P2-12 · Editores de fases, personagens e chefes |
-| Muito grande | 1 | P2-10 · Exploração e câmeras |
 | Por cena | 1 | P2-11 · A Bola Perdida, cenas 03–10 |
 <!-- /LOBO:esforco -->
 

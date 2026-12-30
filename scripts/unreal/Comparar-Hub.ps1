@@ -3,7 +3,7 @@
 param([ValidateSet('Antes','Depois')][string]$Etapa='Depois',
     [ValidateSet('Panorama','Center','Left','Right')][string[]]$Alas=@('Panorama','Center','Left','Right'),
     [ValidateSet(2,4)][int[]]$Periodos=@(2,4),
-    [ValidateSet(0,1,2)][int]$Clima=0,[switch]$Reduzido,[switch]$SemPlacas,[switch]$Ombro,[switch]$Rotinas,[ValidateRange(0,2)][int]$Detalhe=2)
+    [ValidateSet(0,1,2)][int]$Clima=0,[switch]$Reduzido,[switch]$SemPlacas,[switch]$Ombro,[switch]$Rotinas,[switch]$Percurso,[ValidateRange(100,135)][int]$Zoom=100,[ValidateSet(100,125,150)][int]$Texto=100,[ValidateRange(0,2)][int]$Detalhe=2)
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path "$PSScriptRoot/../..").Path
 $project=(Resolve-Path "$root/experiments/unreal/RpgEngineProbe/RpgEngineProbe.uproject").Path
@@ -20,6 +20,12 @@ function Get-HubMaterialHashes {
     (Get-FileHash -LiteralPath $paths).Hash -join '/'
 }
 $materials=Get-HubMaterialHashes
+if($Percurso){
+    if($Etapa -ne 'Depois' -or $SemPlacas -or $Ombro -or $Alas.Count -ne 1 -or $Alas[0] -notin 'Panorama','Center' -or $Periodos.Count -ne 1){
+        throw 'Percurso requer Depois, uma vista Panorama ou Center, um período e placas visíveis.'
+    }
+    $Rotinas=$true
+}
 if($Rotinas -and ($Etapa -ne 'Depois' -or $Alas.Count -ne 1 -or $Periodos.Count -ne 1)){throw 'Rotinas requer uma ala e um período da etapa Depois.'}
 $tour=$Etapa -eq 'Depois' -and !$PSBoundParameters.ContainsKey('Periodos') -and !$PSBoundParameters.ContainsKey('Alas')
 if($tour){$Periodos=@(2);$Alas=@('Panorama','Center')}
@@ -29,6 +35,8 @@ foreach($period in $Periodos){
         $pano=$wing -eq 'Panorama'
         $view=if($pano){'-HubCapturePanorama -ResX=1024 -ResY=576'}else{"-HubCaptureArea=$wing -ResX=450 -ResY=800"}
         if($Etapa -eq 'Depois'){$view+=" -HubDetail=$Detalhe"}
+        if($Etapa -eq 'Depois'){$view+=" -HubCaptureText=$Texto -HubCaptureZoom=$Zoom"}elseif($Texto -ne 100 -or $Zoom -ne 100){throw "Texto ampliado e zoom requerem a etapa Depois"}
+        if($Percurso){$view+=" -HubWalkQA"}
         if($SemPlacas){$view+=' -HubHideSigns'}
         if($Ombro){$view+=' -HubShoulderQA'}
         if($Reduzido){$view+=' -ReducedMotion'}
@@ -46,6 +54,15 @@ foreach($period in $Periodos){
         if($p.ExitCode -or !(Test-Path "$base.png") -or (Select-String -LiteralPath "$base.log" -Pattern 'Fatal error|Assertion failed|Ensure condition failed|Log\w+: Error:' -Quiet)){throw "Rever $base.log saída $($p.ExitCode)"}
         if((Get-HubMaterialHashes) -ne $materials){throw 'Materiais alterados durante a captura'}
         $log=Get-Content "$base.log" -Raw
+        if($Percurso -and ($log -notmatch 'LOBO_HUB_PATH around=1 clear=1 arrived=1 blocked=1 redirect=1 pick=1' -or
+           $log -notmatch 'LOBO_HUB_BODY frame=90 placed=1 changed=[1-9][0-9]*' -or
+           $log -notmatch 'LOBO_HUB_BODY frame=170 placed=1 changed=0' -or
+           $log -notmatch 'LOBO_HUB_TRAVEL frame=90 moving=1 weight=[01]\.\d+ reached=0' -or
+           $log -notmatch 'LOBO_HUB_TRAVEL frame=170 moving=0 weight=0\.000 reached=1')){
+            throw "Rever desvio, destino e chegada em $base.log"
+        }
+        if($Etapa -eq 'Depois' -and $log -notmatch "LOBO_HUB_ZOOM controls=ok zoom=$Zoom "){throw "Verificar zoom em $base"}
+        if($Etapa -eq 'Depois' -and $log -notmatch "LOBO_HUB_UI text=$Texto nav=UMG"){throw "Conferir escala e navegação em $base"}
         if($log -match '(?m)^(?=.*(?:M_HubPedraPraca|M_HubFountain_Water|M_HubPoca)).*Failed to compile Material' -or
             $log -match 'LogShaderCompilers: Error:'){throw "Rever materiais em $base"}
         if($Etapa -eq 'Depois' -and $log -notmatch 'LOBO_HUB_PLAZA_STONE paving=[1-9]\d* ring=1 planter=1 grate=1'){throw "Rever piso em $base"}
@@ -74,7 +91,7 @@ foreach($period in $Periodos){
             $median=$g[1].Value;$p95=$g[2].Value
             if([int]$g[3].Value -ne [int]$Reduzido.IsPresent){throw "Rever movimento $base"}
         }
-        [pscustomobject]@{Detalhe=$Detalhe;SemPlacas=$SemPlacas.IsPresent;Ombro=$Ombro.IsPresent;MedianaMs=$median;P95Ms=$p95;Rotinas=$Rotinas.IsPresent;Posterior=$later;Modulo=$hash;Materiais=$materials;Ala=$shot.Split("-")[0];Periodo=$shot.Split("-")[1];Clima=$Clima;Reduzido=$Reduzido.IsPresent;SegundosSessao=$watch.Elapsed.TotalSeconds;Imagem=(Get-FileHash -LiteralPath $image).Hash} |Export-Csv "$dir/registro.csv" -Append
+        [pscustomobject]@{Percurso=$Percurso.IsPresent;Zoom=$Zoom;Texto=$Texto;Detalhe=$Detalhe;SemPlacas=$SemPlacas.IsPresent;Ombro=$Ombro.IsPresent;MedianaMs=$median;P95Ms=$p95;Rotinas=$Rotinas.IsPresent;Posterior=$later;Modulo=$hash;Materiais=$materials;Ala=$shot.Split("-")[0];Periodo=$shot.Split("-")[1];Clima=$Clima;Reduzido=$Reduzido.IsPresent;SegundosSessao=$watch.Elapsed.TotalSeconds;Imagem=(Get-FileHash -LiteralPath $image).Hash} |Export-Csv "$dir/registro.csv" -Append
         "$shot OK $median / $p95"
         }
     }

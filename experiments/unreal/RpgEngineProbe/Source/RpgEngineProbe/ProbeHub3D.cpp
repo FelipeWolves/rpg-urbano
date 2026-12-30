@@ -5,6 +5,8 @@
 #include "ProbeHubCouriers.h"
 #include "Components/PoseableMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
+#include "Animation/AnimSequence.h"
+#include "Animation/Skeleton.h"
 #include "Engine/UserInterfaceSettings.h"
 #include "Algo/AnyOf.h"
 #include "Camera/CameraActor.h"
@@ -1025,6 +1027,16 @@ void AProbeArenaHUD::CreateHubAmbientActors(TFunctionRef<UMaterialInterface*(FLi
             actor->SetActorLocationAndRotation(PlazaOrigin+FVector(-412,-105,4.0+(bounds.BoxExtent.Z-bounds.Origin.Z)*scale),
                 FRotator(0,110,0));
             HubYoungWolf->RegisterComponent();
+            HubWalk.BaseZ=actor->GetActorLocation().Z-PlazaOrigin.Z;
+            if(auto* run=LoadObject<UAnimSequence>(nullptr,BallStoryWolfRun);
+               run && run->GetSkeleton() && mesh->GetSkeleton()==run->GetSkeleton() && run->GetPlayLength()>0){
+                HubStride=run;
+                const auto& reference=mesh->GetRefSkeleton();
+                HubWalkPelvis=reference.FindBoneIndex(TEXT("pelvis"));
+                for(int32 i=0;i<reference.GetNum();++i){
+                    HubStrideBones.Add(run->GetSkeleton()->GetReferenceSkeleton().FindBoneIndex(reference.GetBoneName(i)));
+                }
+            }
             const auto& skeleton=mesh->GetRefSkeleton();
             for(int32 index=0;index<skeleton.GetNum();++index){
                 const FString name=skeleton.GetBoneName(index).ToString().ToLower();
@@ -1068,6 +1080,123 @@ void AProbeArenaHUD::CreateHubAmbientActors(TFunctionRef<UMaterialInterface*(FLi
     }
 }
 
+bool AProbeArenaHUD::RouteHubWolf(double x,double y)
+{
+    if(!HubYoungWolf || !HubStride || !CanvasCoordinatesKnown){return false;}
+    const auto screen= rpg::presentation::canvas_to_viewport(x,y,CanvasCoordinates);
+    FVector eye,ray;
+    if(!screen || !PlayerOwner->DeprojectScreenPositionToWorld(screen->x,screen->y,eye,ray) || ray.Z>=-0.001){return false;}
+    eye-=PlazaOrigin;
+    const FVector2D goal(eye+ray*((2.0-eye.Z)/ray.Z));
+    if(!FProbeHubWalk::Clear(FVector2D(eye),goal,eye.Z-2)){return false;}
+    return HubWalk.Go(goal);
+}
+
+void AProbeArenaHUD::AdvanceHubWolf()
+{
+    if(!HubYoungWolf || !HubStride){return;}
+    if(HubWalk.Route.IsEmpty() && HubWalk.Weight==0){return;}
+    HubWalk.Advance(GetWorld()->GetDeltaSeconds());
+    auto* mesh=CastChecked<USkeletalMesh>(HubYoungWolf->GetSkinnedAsset());
+    auto& bones=HubYoungWolf->BoneSpaceTransforms;
+    const auto& rest=mesh->GetRefSkeleton().GetRefBonePose();
+    const FAnimExtractContext sample(HubWalk.Phase*HubStride->GetPlayLength());
+    for(int32 i=0;i<bones.Num();++i){
+        if(!HubStrideBones.IsValidIndex(i) || HubStrideBones[i]==INDEX_NONE){continue;}
+        FTransform stride=rest[i];
+        if(HubWalk.Weight>0){
+            HubStride->GetBoneTransform(stride,FSkeletonPoseBoneIndex(HubStrideBones[i]),sample,false);
+            // The route owns horizontal travel, including the pelvis offset in this clip.
+            if(i==0 || i==HubWalkPelvis){
+                FVector translation=stride.GetTranslation();
+                translation.X=rest[i].GetTranslation().X;
+                translation.Y=rest[i].GetTranslation().Y;
+                stride.SetTranslation(translation);
+            }
+        }
+        const FTransform idle=(i==HubWolfChest || i==HubWolfHead)?bones[i]:rest[i];
+        bones[i].Blend(idle,stride,HubWalk.Weight);
+    }
+    HubYoungWolf->SetWorldLocationAndRotation(PlazaOrigin+FVector(HubWalk.Feet,HubWalk.BaseZ),FRotator(0,HubWalk.Yaw,0));
+    HubYoungWolf->MarkRefreshTransformDirty();
+}
+
+void AProbeArenaHUD::DrawHubWalk(const rpg::presentation::Rect& scene,const rpg::presentation::Rect& actions)
+{
+    using namespace rpg::presentation;
+    if(!HubYoungWolf || !HubStride || Hub3DDragging || Hub3DLabelOpacity<1.f || Hub3DApproach>0.01){return;}
+    if(InputWindowActive && !Hub3DTrackingDrag && PopupLines.IsEmpty() && HubNavigationAction==INDEX_NONE &&
+       pointer_clicked(Input,scene) && !contains(actions,Input.x,Input.y) && !contains(actions,Input.origin_x,Input.origin_y)){
+        RouteHubWolf(Input.x,Input.y);
+    }
+#if WITH_EDITOR
+    static const bool test=FParse::Param(FCommandLine::Get(),TEXT("HubWalkQA"));
+    if(test){
+        static int32 frame=0;
+        ++frame;
+        static FVector2D requested=FVector2D::ZeroVector;
+        const FVector2D target=FParse::Param(FCommandLine::Get(),TEXT("HubCapturePanorama"))?
+            FVector2D(-320,430):FVector2D(-470,115);
+        if(frame==60){
+            FProbeHubWalk trial;
+            const bool around=trial.Go({-415,-780}) && trial.Route.Num()>1;
+            bool clear=around;
+            for(int32 i=0;i<600 && !trial.Route.IsEmpty();++i){
+                const FVector2D old=trial.Feet;
+                trial.Advance(0.025);
+                clear=clear && trial.Clear(old,trial.Feet);
+            }
+            const bool arrived=trial.Route.IsEmpty() && trial.Feet.Equals({-415,-780},0.01);
+            const bool blocked=!trial.Go({-425,-345}) && !trial.Go({210,105}) && !trial.Go({145,-480}) &&
+                !trial.Go({-170,-330}) && !trial.Go({-710,-555}) && !trial.Go({-400,810}) && !trial.Go({900,50});
+            const bool reroute=trial.Go({0,400}) && trial.Go({-500,-850}) && trial.Route[0].Equals({-500,-850},0.01);
+            FVector2D pixel=FVector2D::ZeroVector;
+
+            const bool projected=PlayerOwner->ProjectWorldLocationToScreen(PlazaOrigin+FVector(target,2),pixel);
+            // Unreal deprojects whole pixels. Verify the round trip on screen,
+            // then compare the actual feet to the picked ground point in centimetres.
+            const FVector2D click(FMath::RoundToDouble(pixel.X),FMath::RoundToDouble(pixel.Y));
+            const auto point=viewport_to_canvas(click.X,click.Y,CanvasCoordinates);
+            const bool routed=projected && point && contains(scene,point->x,point->y) &&
+                RouteHubWolf(point->x,point->y);
+            if(routed){requested=HubWalk.Route[0];}
+            FVector2D back=FVector2D::ZeroVector;
+            const bool picked=routed && PlayerOwner->ProjectWorldLocationToScreen(PlazaOrigin+FVector(requested,2),back)
+                && back.Equals(click,1.01);
+            UE_LOG(LogTemp,Display,TEXT("LOBO_HUB_PICK delta_px=%.3f ground_cm=%.3f"),
+                FVector2D::Distance(click,back),FVector2D::Distance(target,requested));
+            UE_LOG(LogTemp,Display,TEXT("LOBO_HUB_PATH around=%d clear=%d arrived=%d blocked=%d redirect=%d pick=%d"),
+                around,clear,arrived,blocked,reroute,picked);
+        }
+        if(frame==90 || frame==170){
+            const FVector2D actual(HubYoungWolf->GetComponentLocation()-PlazaOrigin);
+            const auto& reference=CastChecked<USkeletalMesh>(HubYoungWolf->GetSkinnedAsset())->GetRefSkeleton().GetRefBonePose();
+            int32 changed=0;
+            for(int32 i=0;i<HubYoungWolf->BoneSpaceTransforms.Num();++i){
+                const auto& bone=HubYoungWolf->BoneSpaceTransforms[i];
+                if(bone.ContainsNaN()){changed=-1;break;}
+                if(i!=HubWolfChest && i!=HubWolfHead && !bone.GetRotation().Equals(reference[i].GetRotation(),.001)){++changed;}
+            }
+            UE_LOG(LogTemp,Display,TEXT("LOBO_HUB_BODY frame=%d placed=%d changed=%d"),frame,actual.Equals(HubWalk.Feet,1),changed);
+            UE_LOG(LogTemp,Display,TEXT("LOBO_HUB_TRAVEL frame=%d moving=%d weight=%.3f reached=%d"),
+                frame,!HubWalk.Route.IsEmpty(),HubWalk.Weight,HubWalk.Feet.Equals(requested,0.1));
+        }
+    }
+#endif
+    if(HubWalk.Route.IsEmpty()){return;}
+    const FVector goal=PlazaOrigin+FVector(HubWalk.Route[0],5);
+    FVector2D previous=FVector2D::ZeroVector;
+    for(int i=0;i<=24;++i){
+        const double angle=i*(UE_PI/12.0);
+        FVector2D p;
+        if(!PlayerOwner->ProjectWorldLocationToScreen(goal+FVector(22*FMath::Cos(angle),22*FMath::Sin(angle),0),p)){return;}
+        const auto point=viewport_to_canvas(p.X,p.Y,CanvasCoordinates);
+        if(!point || !contains(scene,point->x,point->y)){return;}
+        if(i && i%6!=0){DrawLine(previous.X,previous.Y,point->x,point->y,FLinearColor(.1f,.95f,1.f,.9f),2.f);}
+        previous={point->x,point->y};
+    }
+}
+
 void AProbeArenaHUD::UpdateHubAmbientActors(bool visible)
 {
     const bool animate=visible && !HubReducedMotion;
@@ -1088,6 +1217,7 @@ void AProbeArenaHUD::UpdateHubAmbientActors(bool visible)
             applyRotation(HubWolfChest,FRotator(breathing,0,0));
             applyRotation(HubWolfHead,FRotator(0.9*FMath::Sin(t*0.83),2.6*FMath::Sin(t*0.71),0));
             HubYoungWolf->MarkRefreshTransformDirty();
+            AdvanceHubWolf();
         }
     }
     if(HubMonorail){
@@ -1207,7 +1337,7 @@ bool AProbeArenaHUD::UpdateHub3D(bool focused)
     camera->SetAspectRatio(9.f/16.f);
     camera->SetConstraintAspectRatio(focused && Canvas->SizeX>Canvas->SizeY*9.0/16.0);
     const bool portraitPanorama=!focused && Canvas->SizeY>Canvas->SizeX;
-    camera->SetFieldOfView(focused?HubPortraitFov:portraitPanorama?83.f:55.f);
+
     if(PlayerOwner->GetViewTarget()!=Hub3DCamera){
         Hub3DOriginalCamera=PlayerOwner->GetViewTarget();
         PlayerOwner->SetViewTarget(Hub3DCamera);
@@ -1236,10 +1366,95 @@ bool AProbeArenaHUD::UpdateHub3D(bool focused)
     const double width=FMath::Min(static_cast<double>(Canvas->SizeX),Canvas->SizeY*9.0/16.0);
     const double height=static_cast<double>(Canvas->SizeY);
     const Rect portrait{(Canvas->SizeX-width)*0.5,(Canvas->SizeY-height)*0.5,width,height};
-    if(!focused || HubReducedMotion || Flow.screen()!=UiScreen::Hub || width<=0){
+    // Reserve the shortcut strip and navigation bar even when the camera is letterboxed.
+    const double touchHeight=48.0*FMath::Max(1.f,GetDefault<UUserInterfaceSettings>()->GetDPIScaleBasedOnSize(
+        FIntPoint(Canvas->SizeX,Canvas->SizeY)));
+    const double leftEdge=FMath::Max(HubInsets.left,focused?portrait.x:0.0);
+    const double rightEdge=FMath::Min(Canvas->SizeX-HubInsets.right,focused?portrait.x+width:double(Canvas->SizeX));
+    const double topEdge=HubInsets.top+58+FMath::Max(50.0,touchHeight);
+    const Rect zoomZone{leftEdge,topEdge,rightEdge-leftEdge,height-HubInsets.bottom-touchHeight-topEdge};
+    const bool inHub=Flow.screen()==UiScreen::Hub && Hub3DApproach<=0.01;
+    const bool canZoom=inHub && InputWindowActive && CanvasCoordinatesKnown && PopupLines.IsEmpty();
+    const auto inside=[&](float px,float py){
+        const auto pt=viewport_to_canvas(px,py,CanvasCoordinates);
+        return pt && contains(zoomZone,pt->x,pt->y);
+    };
+    float ax=0,ay=0,bx=0,by=0;
+    bool first=false,second=false;
+    if(inHub){
+        PlayerOwner->GetInputTouchState(ETouchIndex::Touch1,ax,ay,first);
+        PlayerOwner->GetInputTouchState(ETouchIndex::Touch2,bx,by,second);
+    }
+    if(!inHub || HubZoomFocused!=focused){
+        HubZoom=FProbeHubZoom{};
+        HubZoomFocused=focused;
+    }
+    const bool pair=first && second;
+    const bool validPair=pair && canZoom && inside(ax,ay) && inside(bx,by);
+    float mx=0,my=0;
+    int32 wheel=0;
+    if(canZoom && !first && !second && !Input.down && !Hub3DTrackingDrag &&
+        PlayerOwner->GetMousePosition(mx,my) && inside(mx,my)){
+        wheel=int32(PlayerOwner->WasInputKeyJustPressed(EKeys::MouseScrollUp))-
+            int32(PlayerOwner->WasInputKeyJustPressed(EKeys::MouseScrollDown));
+    }
+    const bool consumed=HubZoom.Update(pair,first || second,validPair,
+        pair?FVector2D::Distance({ax,ay},{bx,by}):0.0,wheel);
+    if(consumed){
+        if(Hub3DDragging){
+            Hub3DSideFrom=Hub3DSide;
+            Hub3DSlideStart=now;
+        }
+        Input.tap=false;
+        HubNavigationAction=INDEX_NONE;
+        if(first || second){Pointer.cancel_until_release();}
+    }
+#if WITH_EDITOR
+    int32 qaZoom=0;
+    if(inHub && FParse::Value(FCommandLine::Get(),TEXT("HubCaptureZoom="),qaZoom)){
+        HubZoom.Target=FMath::Clamp(qaZoom/100.0,1.0,FProbeHubZoom::Max);
+    }
+#endif
+    HubZoom.Tick(GetWorld()->GetDeltaSeconds(),HubReducedMotion);
+#if WITH_EDITOR
+    if(qaZoom && HubZoom.Current==HubZoom.Target){
+        static const bool verified=[](){
+            FProbeHubZoom z;
+            if(!z.Update(false,false,false,0,1) || !FMath::IsNearlyEqual(z.Target,1.1)){return false;}
+            z.Tick(.016,false);
+            if(z.Current<=1 || z.Current>=z.Target){return false;}
+            z.Update(false,false,false,0,-1);
+            z.Tick(.016,true);
+            if(!FMath::IsNearlyEqual(z.Current,1.0)){return false;}
+            z.Update(true,true,true,100,0);
+            z.Update(true,true,true,125,0);
+            if(!FMath::IsNearlyEqual(z.Target,1.25)){return false;}
+            z.Update(true,true,true,200,0);
+            if(z.Target!=FProbeHubZoom::Max){return false;}
+            z.Update(true,true,true,80,0);
+            if(z.Target!=1 || !z.Update(false,true,false,0,0) || !z.Update(false,false,false,0,0)){return false;}
+            if(z.Update(false,false,false,0,0)){return false;}
+            z.Update(true,true,false,100,0);
+            z.Update(true,true,true,190,0);
+            z.Update(true,true,true,240,0);
+            return z.Target==1;
+        }();
+        static bool reported=false;
+        if(!reported){
+            UE_LOG(LogTemp,Display,TEXT("LOBO_HUB_ZOOM controls=%s zoom=%d mode=%s"),
+                verified?TEXT("ok"):TEXT("failed"),FMath::RoundToInt32(HubZoom.Current*100.0),
+                focused?TEXT("focus"):TEXT("panorama"));
+            reported=true;
+        }
+    }
+#endif
+    const double baseFov=focused?HubPortraitFov:portraitPanorama?83.0:55.0;
+    camera->SetFieldOfView(static_cast<float>(FMath::RadiansToDegrees(2.0*FMath::Atan(
+        FMath::Tan(FMath::DegreesToRadians(baseFov*.5))/HubZoom.Current))));
+    if(consumed || !focused || HubReducedMotion || Flow.screen()!=UiScreen::Hub || width<=0){
         Hub3DTrackingDrag=false;
         Hub3DDragging=false;
-    }else if(Input.pressed && contains(portrait,Input.x,Input.y)){
+    }else if(Input.pressed && contains(zoomZone,Input.x,Input.y)){
         Hub3DTrackingDrag=true;
         Hub3DDragging=false;
         Hub3DDragOrigin=Hub3DSide;
@@ -1327,6 +1542,7 @@ bool AProbeArenaHUD::UpdateHub3D(bool focused)
 
 void AProbeArenaHUD::RestoreHub3DCamera()
 {
+    HubZoom=FProbeHubZoom{};
     HideTerminalWorldDock();
     UpdateHubAmbientActors(false);
     HubPlazaWeather.Hide();
@@ -1575,7 +1791,7 @@ void AProbeArenaHUD::DrawHub3DWeather(const rpg::presentation::Rect& scene)
 
 }
 
-const rpg::presentation::HubHotspot* AProbeArenaHUD::DrawHub3DScene(const rpg::presentation::Rect& scene,bool focused)
+const rpg::presentation::HubHotspot* AProbeArenaHUD::DrawHub3DScene(const rpg::presentation::Rect& scene,bool focused,const rpg::presentation::Rect& actions)
 {
     using namespace rpg::presentation;
     if(Flow.screen()!=UiScreen::Hub || Hub3DApproach>0.01 || Hub3DLabelOpacity<=0.f){return nullptr;}
@@ -1598,6 +1814,7 @@ const rpg::presentation::HubHotspot* AProbeArenaHUD::DrawHub3DScene(const rpg::p
     const Rect available{scene.x+edgeMargin,scene.y+edgeMargin,scene.width-2.0*edgeMargin,scene.height-2.0*edgeMargin};
     if(available.width<minimumTouch || available.height<minimumTouch){return nullptr;}
     TArray<Rect,TInlineAllocator<8>> targets;
+    targets.Add(actions);
     const HubHotspot* selected=nullptr;
     for(std::size_t index=0;index<HubLinks.size();++index){
         const auto& link=HubLinks[index];
@@ -1615,6 +1832,8 @@ const rpg::presentation::HubHotspot* AProbeArenaHUD::DrawHub3DScene(const rpg::p
         if(!point || !contains(scene,point->x,point->y)){continue;}
         FString label(UTF8_TO_TCHAR(link.label.c_str()));
         if(link.id=="terminal"){label+=TEXT(" · História");}
+        const bool events=link.id=="lab-exp" && link.route==HubRoute::SpecialEvent;
+        if(events){label+=TEXT(" · Eventos");}
         float width=0,height=0;
         GetTextSize(label,width,height,HubLabelFont?HubLabelFont.Get():HubTitleFont.Get());
         constexpr double textInset=27.0;
@@ -1623,27 +1842,34 @@ const rpg::presentation::HubHotspot* AProbeArenaHUD::DrawHub3DScene(const rpg::p
         const double badgeWidth=FMath::Max(minimumTouch,width*scale+textInset+9.0);
         const double badgeHeight=FMath::Max(24.0,height*scale+7.0);
         const double hitHeight=FMath::Max(minimumTouch,badgeHeight);
-        const double x=FMath::Clamp(point->x-badgeWidth/2.0,available.x,available.x+available.width-badgeWidth);
+        const double preferredX=point->x-badgeWidth*(events && !focused?0.75:0.5);
+        const double maxX=available.x+available.width-badgeWidth;
         const auto collides=[&](const Rect& box){
             return Algo::AnyOf(targets,[&](const Rect& other){
                 return box.x<other.x+other.width+3.0 && box.x+box.width+3.0>other.x &&
                     box.y<other.y+other.height+3.0 && box.y+box.height+3.0>other.y;
             });
         };
-        Rect target{x,0,badgeWidth,hitHeight};
+        Rect target{0,0,badgeWidth,hitHeight};
         bool found=false;
         for(const double offset:{0.,-1.,1.,-2.,2.,-3.,3.}){
             target.y=FMath::Clamp(point->y-hitHeight/2.0+offset*(hitHeight+4.0),
                 available.y,available.y+available.height-hitHeight);
-            if(!collides(target)){found=true;break;}
+            // Try sliding along the facade before moving to another row.
+            for(double shift:{0.,-0.35,0.35}){
+                target.x=FMath::Clamp(preferredX+shift*badgeWidth,available.x,maxX);
+                if(!collides(target)){found=true;break;}
+            }
+            if(found){break;}
         }
         if(!found){continue;}
         targets.Add(target);
+        const double x=target.x;
         const double y=target.y+(hitHeight-badgeHeight)/2.0;
         const bool hover=interactive && InputWindowActive && contains(target,Input.x,Input.y);
         const float opacity=Hub3DLabelOpacity;
         FLinearColor accent=link.id=="terminal"?FLinearColor(1.f,.70f,.21f):
-            link.id=="library"?FLinearColor(.72f,.46f,1.f):FLinearColor(.12f,.85f,.96f);
+            events?FLinearColor(.28f,1.f,.66f):link.id=="library"?FLinearColor(.72f,.46f,1.f):FLinearColor(.12f,.85f,.96f);
         accent.A=(hover?1.f:.84f)*opacity;
         const FVector2D center(x+badgeWidth/2.0,y+badgeHeight/2.0);
         if(!contains({x,y,badgeWidth,badgeHeight},point->x,point->y)){
@@ -1686,5 +1912,6 @@ const rpg::presentation::HubHotspot* AProbeArenaHUD::DrawHub3DScene(const rpg::p
         DrawAnimatedHubLabel(link,index,label,x+textInset,center.Y-height*scale/2.0,scale,width,height,hover,opacity);
         if(interactive && pointer_clicked(Input,target)){selected=&link;}
     }
+    if(interactive && !selected){DrawHubWalk(scene,actions);}
     return selected;
 }

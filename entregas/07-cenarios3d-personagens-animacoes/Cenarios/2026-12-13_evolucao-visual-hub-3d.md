@@ -33,13 +33,15 @@ Registrar a mesma ala e condição de luz antes e depois em retrato focado e Pan
 
 ## Prévia P2-09A
 
-[Resultados e pendências por frente](../../../docs/projeto/PRIORIDADE-2.md#p2-09a--identidade-das-alas) · [Como repetir](../../../scripts/README.md#comparação-do-hub). As imagens locais documentam o primeiro passe no Editor Windows em 450 × 800 e 1024 × 576. O comparativo cobre a mesma ala e período. Os instantes do trem e do vento podem variar. As prévias ainda exigem aceite e testes nos aparelhos. O acabamento das superfícies e as [rotinas provisórias dos NPCs](../../../docs/projeto/PRIORIDADE-2.md#p2-09e--vida-urbana) avançaram nas etapas C a E. Acesso a Eventos e apresentação por plataforma seguem na fila.
+[Resultados e pendências por frente](../../../docs/projeto/PRIORIDADE-2.md#p2-09a--identidade-das-alas) · [Como repetir](../../../scripts/README.md#comparação-do-hub). As imagens locais documentam o primeiro passe no Editor Windows em 450 × 800 e 1024 × 576. O comparativo cobre a mesma ala e período. Os instantes do trem e do vento podem variar. As prévias ainda exigem aceite e testes nos aparelhos. O acabamento das superfícies e as [rotinas provisórias dos NPCs](../../../docs/projeto/PRIORIDADE-2.md#p2-09e--vida-urbana) avançaram nas etapas C a E. A [sinalização da etapa F](../../../docs/projeto/PRIORIDADE-2.md#p2-09f--sinalização-de-história-e-eventos) identifica a busca local no Lab-Exp. Conferir os acessos e concluir a apresentação por plataforma.
 
 ## Câmera e exploração por plataforma
 
 As propostas abaixo são tarefas planejadas. A configuração da r18 continua sendo a referência até a implementação e o aceite de cada mudança. O Terminal de ferro e vidro é a fachada externa. Ao entrar, abrir o Terminal 2D.
 
 ### Android e Galaxy S23 Ultra
+
+**P2-10 · [Controles de exploração](../../../docs/projeto/PRIORIDADE-2.md#p2-10--controles-de-exploração)** · Preservar Navegação e prever Exploração com Felipe. Caminhar por toque ou clique, correr por comando duplo ou distância, ajustar zoom por pinça ou roda nas vistas compatíveis e interagir por proximidade. Menus e gestos de câmera têm prioridade sobre o deslocamento.
 
 - [ ] **HUB-MOB-01 · Próxima melhoria de navegação.** Manter entrada em retrato e Panorama manual em paisagem. Ao tocar em um marco como Biblioteca ou Terminal, interpolar posição, orientação e enquadramento até ele, com aceleração e desaceleração suaves. Distinguir toque de arrasto e preservar o acesso ao destino e a volta ao foco. Testar as duas direções, toques repetidos e Movimento Reduzido.
 - [ ] **HUB-MOB-02 · Futuro.** Experimentar como abertura alternativa o panorama isométrico elevado com as três alas visíveis ao mesmo tempo e deslize lateral suave. Comparar a leitura dos marcos com a visão atual antes de decidir sobre a troca da abertura.

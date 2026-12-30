@@ -209,7 +209,7 @@
       "id": "P2-09",
       "bloco": "HUB / VIS",
       "entrega": "Cidade, materiais e iluminação",
-      "estado": "Em curso",
+      "estado": "Em validação",
       "esforco": "Muito grande",
       "dependencia": "Seguir as seis frentes do Hub com os recursos existentes. Manter Terminal 2D.",
       "aceite": "Comparar arquitetura, profundidade, materiais, cor, vida urbana e sinalização em Foco e Panorama, de dia e à noite. Medir fluidez por perfil.",
@@ -219,11 +219,11 @@
       "id": "P2-10",
       "bloco": "HUB / ENG",
       "entrega": "Exploração e câmeras",
-      "estado": "Planejado",
+      "estado": "Em curso",
       "esforco": "Muito grande",
-      "dependencia": "HUB-MOB-01 e HUB-PC-01 a 03. Panorama inicial elevado e mirante móvel ficam para o futuro.",
+      "dependencia": "[Navegação e exploração](#p2-10--controles-de-exploração), HUB-MOB-01 e HUB-PC-01 a 03. Panorama inicial elevado e mirante móvel ficam para o futuro.",
       "aceite": "Testar aproximação suave por toque, exploração com Felipe no PC, vistas manuais, minimapa, seleção e retorno sem perder o destino.",
-      "evidencia": "—"
+      "evidencia": "[Zoom](#p2-10a--zoom-no-hub-3d) e [percurso](#p2-10b--percurso-na-praça)"
     },
     {
       "id": "P2-11",

@@ -11,6 +11,7 @@
 #include "Blueprint/WidgetLayoutLibrary.h"
 #include "Components/Button.h"
 #include "Components/WidgetSwitcher.h"
+#include "Components/TextBlock.h"
 #include "Engine/Canvas.h"
 #include "Engine/UserInterfaceSettings.h"
 #include "Engine/Font.h"
@@ -852,6 +853,36 @@ bool AProbeArenaHUD::ShowHubNavigation(const Rect& first,const Rect& last,bool p
         labels->SetActiveWidgetIndex(panoramic?0:1);
     }
     const float viewportScale=FMath::Max(0.01f,UWidgetLayoutLibrary::GetViewportScale(this));
+    // Size captions in viewport pixels, then convert to Slate points. Keep the authored widget intact.
+    const double cell=(bottomRight->x-topLeft->x)/5.0;
+    const double pixels=FMath::Min(15.0*Preferences.text_percent/100.0,(cell-10.0)/5.8);
+    const int32 fontSize=FMath::Max(1,FMath::FloorToInt(pixels*.75/viewportScale));
+    if(HubNavFontSize!=fontSize){
+        for(const TCHAR* name:{TEXT("Caption_0"),TEXT("Caption_1"),TEXT("Caption_2"),TEXT("Caption_3"),TEXT("Caption_Panorama"),TEXT("Caption_4")}){
+            if(auto* caption=Cast<UTextBlock>(HubNavigationWidget->GetWidgetFromName(name))){
+                auto font=caption->GetFont();
+                font.Size=fontSize;
+                caption->SetFont(font);
+            }
+        }
+        HubNavFontSize=fontSize;
+#if WITH_EDITOR
+        if(FCString::Strifind(FCommandLine::Get(),TEXT("HubCaptureText="))){
+            UE_LOG(LogTemp,Display,TEXT("LOBO_HUB_UI text=%u nav=UMG size=%d"),Preferences.text_percent,fontSize);
+        }
+#endif
+    }
+    const int32 active=panoramic?3:HubArea==rpg::presentation::HubArea::Left?0:
+        HubArea==rpg::presentation::HubArea::Right?2:1;
+    if(HubNavHighlight!=active){
+        const TCHAR* names[]={TEXT("Nav_Left"),TEXT("Nav_Center"),TEXT("Nav_Right"),TEXT("Nav_View"),TEXT("Nav_Options")};
+        for(int32 i=0;i<5;++i){
+            if(auto* nav=Cast<UButton>(HubNavigationWidget->GetWidgetFromName(names[i]))){
+                nav->SetBackgroundColor(i==active?FLinearColor(.02f,.28f,.36f,.97f):FLinearColor(.01f,.035f,.07f,.88f));
+            }
+        }
+        HubNavHighlight=active;
+    }
     HubNavigationWidget->SetPositionInViewport(FVector2D(topLeft->x,topLeft->y));
     HubNavigationWidget->SetDesiredSizeInViewport(FVector2D(bottomRight->x-topLeft->x,bottomRight->y-topLeft->y)/viewportScale);
     HubNavigationWidget->SetVisibility(ESlateVisibility::SelfHitTestInvisible);
@@ -874,6 +905,11 @@ void AProbeArenaHUD::DrawHub(){
         if(FParse::Value(FCommandLine::Get(),TEXT("HubCaptureWeather="),weather)){
             HubWeatherPreview=FMath::Clamp(weather,0,2);
         }
+        int32 requestedText=0;
+        if(FParse::Value(FCommandLine::Get(),TEXT("HubCaptureText="),requestedText) &&
+            (requestedText==100 || requestedText==125 || requestedText==150)){
+            Preferences.text_percent=requestedText;
+        }
         if(cityTour){HubTimePreview=2;}
         return true;
     }();
@@ -887,9 +923,16 @@ void AProbeArenaHUD::DrawHub(){
     const bool preview3D=!libraryScene && !pubScene && UpdateHub3D(focused3D);
     if(!preview3D){RestoreHubSun();}
     SetSceneFogHidden(preview3D || pubScene);
-    const auto framePlan=plan_hub_frame({static_cast<uint32>(Canvas->SizeX),static_cast<uint32>(Canvas->SizeY)},0,HubInsets);
+    auto framePlan=plan_hub_frame({static_cast<uint32>(Canvas->SizeX),static_cast<uint32>(Canvas->SizeY)},0,HubInsets);
     if(!framePlan){DrawText(TEXT("Amplie a janela ou reduza as margens simuladas."),FColor::White,8,20);return;}
-    const auto& layout=*framePlan;
+    auto& layout=*framePlan;
+    if(preview3D && Flow.screen()==UiScreen::Hub){
+        const double dpi=FMath::Max(1.f,GetDefault<UUserInterfaceSettings>()->GetDPIScaleBasedOnSize(
+            FIntPoint(Canvas->SizeX,Canvas->SizeY)));
+        const double extra=FMath::Clamp(48.0*(dpi-1.0),0.0,layout.scene.height-64.0);
+        for(auto& item:layout.navigation){item.y-=extra;item.height+=extra;}
+        layout.scene.height-=extra;
+    }
     Rect controls=layout.safe;
     if(preview3D && focused3D){
         const double width=FMath::Min(static_cast<double>(Canvas->SizeX),Canvas->SizeY*9.0/16.0);
@@ -1146,18 +1189,70 @@ void AProbeArenaHUD::DrawHub(){
     const auto line=[&](double x1,double y1,double x2,double y2,FLinearColor color,double stroke){
         DrawLine(static_cast<float>(x1),static_cast<float>(y1),static_cast<float>(x2),static_cast<float>(y2),color,static_cast<float>(stroke));
     };
-    if(HubLogo){DrawTexture(HubLogo,static_cast<float>(layout.header.x+12),static_cast<float>(layout.header.y+4),48,48,0,0,1,1,FLinearColor::White,BLEND_Translucent);}
-    DrawText(HubTitle,HubCyan.ToFColorSRGB(),static_cast<float>(layout.header.x+68),static_cast<float>(layout.header.y+4),HubTitleFont);
-    DrawText(TEXT("CODINOME: ")+HubCodename,FColor::White,static_cast<float>(layout.header.x+68),static_cast<float>(layout.header.y+28),HubBodyFont,0.75f);
+    const bool city=preview3D && Flow.screen()==UiScreen::Hub;
+    const double headerX=city?controls.x:layout.header.x;
+    const double touch=48.0*FMath::Max(1.f,GetDefault<UUserInterfaceSettings>()->GetDPIScaleBasedOnSize(
+        FIntPoint(Canvas->SizeX,Canvas->SizeY)));
+    const bool storyShortcut=!TutorialCompleted.standard && (city || layout.safe.width>=350);
+    const int count=3+int(storyShortcut)+int(!UE_BUILD_SHIPPING);
+    const bool wide=!focused3D && controls.width>=300+count*FMath::Max(124.0,touch+4);
+    const double stripWidth=FMath::Min(controls.width-(wide?300.0:0.0),count*FMath::Max(144.0,touch+4));
+    const double stripX=controls.x+(controls.width-stripWidth)*(wide?1.0:0.5);
+    const double stripY=layout.header.y+(wide?4:58);
+    const double tileHeight=FMath::Max(50.0,touch);
+    const Rect actions{stripX,stripY,stripWidth,tileHeight};
+    if(city){
+        DrawRect(FLinearColor(.009f,.022f,.05f,.78f),headerX,layout.header.y,wide?286:controls.width,56);
+        line(headerX+12,layout.header.y+55,headerX+58,layout.header.y+55,HubCyan,2);
+    }
+    const auto shortcut=[&](int id,const Rect& legacy,const FString& full,const FString& shortName){
+        if(!city){return button(legacy,full);}
+        const double pitch=stripWidth/count;
+        const double gap=FMath::Clamp(pitch-touch,0.0,4.0);
+        const Rect box{stripX+id*pitch+gap/2,stripY,pitch-gap,tileHeight};
+        const bool hot=InputWindowActive && contains(box,mx,my);
+        const FLinearColor ink=(id==3 && storyShortcut)?FLinearColor(1.f,.69f,.21f):HubCyan;
+        DrawRect(hot?FLinearColor(.03f,.17f,.24f,.95f):FLinearColor(.01f,.035f,.07f,.84f),
+            box.x,box.y,box.width,box.height);
+        DrawRect(ink,box.x,box.y+box.height-2,box.width,hot?3:1);
+        const double cx=box.x+(wide?16:box.width*.5),cy=box.y+(wide?box.height*.5:14);
+        const auto stroke=[&](double a,double b,double c,double d){line(cx+a,cy+b,cx+c,cy+d,ink,1.6);};
+        if(id==0){
+            stroke(-4,-4,0,-8);stroke(0,-8,4,-4);stroke(4,-4,0,0);stroke(0,0,-4,-4);
+            stroke(-8,7,-5,3);stroke(-5,3,5,3);stroke(5,3,8,7);
+        }else if(id==1){
+            stroke(-5,-7,7,0);stroke(7,0,-5,7);stroke(-5,7,-5,-7);
+        }else if(id==2){
+            stroke(-8,0,0,-5);stroke(0,-5,8,0);stroke(8,0,0,5);stroke(0,5,-8,0);
+            stroke(-8,4,0,9);stroke(0,9,8,4);
+        }else if(id==3 && storyShortcut){
+            stroke(-8,-5,0,-3);stroke(0,-3,8,-5);stroke(0,-3,0,7);
+            stroke(-8,-5,-8,5);stroke(8,-5,8,5);stroke(-8,5,0,7);stroke(0,7,8,5);
+        }else{
+            for(int i=-1;i<=1;++i){stroke(-8,i*6,8,i*6);stroke(i*4,i*6-2,i*4,i*6+2);}
+        }
+        const FString& caption=wide?full:shortName;
+        float w=0,h=0;GetTextSize(caption,w,h,HubBodyFont);
+        const double space=box.width-(wide?34:6);
+        const float desired=(wide?.83f:.74f)*Preferences.text_percent/100.f;
+        const float scale=FMath::Min3(desired,static_cast<float>(space/FMath::Max(w,1.f)),
+            static_cast<float>((box.height-(wide?8:24))/FMath::Max(h,1.f)));
+        DrawText(caption,FColor::White,wide?box.x+28:cx-w*scale*.5,
+            box.y+(box.height+(wide?0:21)-h*scale)*.5,HubBodyFont,scale);
+        return clicked && pointer_clicked(Input,box);
+    };
+    if(HubLogo){DrawTexture(HubLogo,static_cast<float>(headerX+12),static_cast<float>(layout.header.y+4),48,48,0,0,1,1,FLinearColor::White,BLEND_Translucent);}
+    DrawText(HubTitle,HubCyan.ToFColorSRGB(),static_cast<float>(headerX+68),static_cast<float>(layout.header.y+4),HubTitleFont);
+    DrawText(TEXT("CODINOME: ")+HubCodename,FColor::White,static_cast<float>(headerX+68),static_cast<float>(layout.header.y+28),HubBodyFont,0.75f);
     if(Flow.screen()==UiScreen::Options){DrawPreferences();return;}
-    if(Flow.screen()==UiScreen::Hub && button({firstAction,layout.header.y+112,actionWidth,48},Hub3DEnabled?TEXT("Ver Hub 2D"):TEXT("Ver Hub 3D"))){
+    if(Flow.screen()==UiScreen::Hub && shortcut(2,{firstAction,layout.header.y+112,actionWidth,48},Hub3DEnabled?TEXT("Ver Hub 2D"):TEXT("Ver Hub 3D"),TEXT("Hub 2D"))){
         Hub3DEnabled=!Hub3DEnabled;
         if(!Hub3DEnabled){RestoreHub3DCamera();}
         Pointer.cancel_until_release();
         return;
     }
-    if(Flow.screen()==UiScreen::Hub && button({secondAction,layout.header.y+60,actionWidth,48},TEXT("Rever abertura"))){Message=TEXT("Preparando abertura local...");StartIntro();return;}
-    if(Flow.screen()==UiScreen::Hub && button({firstAction,layout.header.y+60,actionWidth,48},TEXT("Equipe / Save"))){
+    if(Flow.screen()==UiScreen::Hub && shortcut(1,{secondAction,layout.header.y+60,actionWidth,48},TEXT("Rever abertura"),TEXT("Abertura"))){Message=TEXT("Preparando abertura local...");StartIntro();return;}
+    if(Flow.screen()==UiScreen::Hub && shortcut(0,{firstAction,layout.header.y+60,actionWidth,48},TEXT("Equipe / Save"),TEXT("Equipe"))){
         if(Flow.new_attempt_required()){Session.reset();Flow.acknowledge_new_attempt();}
         TeamFormationsOpen=false;TeamMenuPage=0;HubPanelPage=0;DraftTeam=Session.team().selected;TeamStatus=TEXT("Seleção atual. Aplicar inicia nova tentativa; salvar usa a equipe já aplicada.");Flow.open_team();return;
     }
@@ -1181,7 +1276,7 @@ void AProbeArenaHUD::DrawHub(){
                 RefreshArenaActors();
                 Pointer.cancel_until_release();
             }
-        }else if(button({x,y+94,width,48},TEXT("A Bola Perdida · Busca clássica"))){
+        }else if(button({x,y+94,width,48},TEXT("Eventos · A Bola Perdida"))){
             LabSearchInfo=true;HubPanelPage=0;Pointer.cancel_until_release();
         }else if(button({x,y+148,width,48},TEXT("Voltar ao Hub")) || PlayerOwner->WasInputKeyJustPressed(EKeys::Escape)){
             Flow.back(false,false);Pointer.cancel_until_release();
@@ -1189,7 +1284,7 @@ void AProbeArenaHUD::DrawHub(){
         return;
     }
     if(Flow.screen()==UiScreen::Location && HubPanelRoute==HubRoute::SpecialEvent){
-        TArray<FString> text={TEXT("A BOLA PERDIDA — EVENTO CLASSICO"),TEXT("Nas nuvens, um garoto chuta e o jovem Lobo espalma a bola para a Terra. Com as maes proibindo a descida, as criancas organizam uma busca secreta."),TEXT("Recupere a bola antes que a tempestade atinja100%. Tres acoes proprias de busca; nao altera o combate padrao."),TEXT("Parametros provisorios do laboratorio: busca+25; concentracao+25na proxima busca; tempestade+15poracao; avancar reduz20antes do avanco. Dialogo em50%. Sem economia ou save de combate; conclusao local em arquivo proprio.")};
+        TArray<FString> text={TEXT("A BOLA PERDIDA — BUSCA CLÁSSICA"),TEXT("Nas nuvens, um garoto chuta e o jovem Lobo espalma a bola para a Terra. Com as mães proibindo a descida, as crianças organizam uma busca secreta."),TEXT("Recupere a bola antes que a tempestade atinja 100%. A busca tem três ações próprias e preserva o combate padrão."),TEXT("Regras de teste. Buscar soma 25 pontos. Concentrar dá mais 25 na próxima busca. A tempestade sobe 15 por ação. Avançar reduz 20 antes da subida. Há diálogo em 50%. Apenas a conclusão fica salva localmente, sem recompensas.")};
         const auto result=DrawInfoPanel(TEXT("LAB - EXP | EVENTOS ESPECIAIS"),text,HubPanelPage,true,TEXT("Iniciar busca clássica"),TEXT("Voltar ao Lab-Exp"));
         if(result==1){LabSearchInfo=false;}else if(result==2){LabSearchInfo=false;Search.reset();SearchActive=true;HubPanelPage=0;Pointer.cancel_until_release();}return;
     }
@@ -1337,12 +1432,12 @@ void AProbeArenaHUD::DrawHub(){
         HubPanelPage=0;TerminalNav.show_first_lab_page();TerminalFirstTicket=0;TerminalNav.close_labs();Flow.open_location();
     };
 #if !UE_BUILD_SHIPPING
-    if(Flow.screen()==UiScreen::Hub && button({firstAction,layout.header.y+164,actionWidth,48},TEXT("Editar jogo"))){
+    if(Flow.screen()==UiScreen::Hub && shortcut(count-1,{firstAction,layout.header.y+164,actionWidth,48},TEXT("Editar jogo"),TEXT("Editor"))){
         AuthoringStatus.Reset();AuthoringPanel=EAuthoringPanel::Menu;HideHubNavigation();Pointer.cancel_until_release();return;
     }
 #endif
-    if(!TutorialCompleted.standard && Flow.screen()==UiScreen::Hub && layout.safe.width>=350 &&
-        button({secondAction,layout.header.y+112,actionWidth,48},TEXT("Começar história"))){
+    if(storyShortcut && Flow.screen()==UiScreen::Hub &&
+        shortcut(3,{secondAction,layout.header.y+112,actionWidth,48},TEXT("Começar história"),TEXT("História"))){
         for(const auto& link:HubLinks){
             if(link.route==HubRoute::Terminal){openDestination(link);Pointer.cancel_until_release();return;}
         }
@@ -1362,7 +1457,8 @@ void AProbeArenaHUD::DrawHub(){
             visibleScene.height=bottom-visibleScene.y;
         }
         DrawHub3DWeather(visibleScene);
-        if(const auto* destination=DrawHub3DScene(visibleScene,focused3D)){openDestination(*destination);return;}
+
+        if(const auto* destination=DrawHub3DScene(visibleScene,focused3D,actions)){openDestination(*destination);return;}
     }
     if(!preview3D && PanoramaLabelOpacity>0.f) for(std::size_t index=0;index<HubLinks.size();++index){
         const auto& link=HubLinks[index];

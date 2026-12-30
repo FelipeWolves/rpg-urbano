@@ -2,10 +2,12 @@
 
 <!-- LOBO:resumo -->
 > **21/12/2026 · Demo estimada em [58,02%](PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
-> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **P2-08 · Movimentos compartilhados e personagens (Em curso)**.
+> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **P2-09 · Cidade, materiais e iluminação (Em curso)**.
 <!-- /LOBO:resumo -->
 
-**P2-08E a J** · Triagem de movimento, proteção de reimportação e transferência entre esqueletos disponíveis na Central. [Jackky no Blender](PRIORIDADE-2.md#p2-08j--apoio-e-poses-intermediárias) passou na conferência local de 168 poses e 161 pontos médios. Aceite visual e integração na Unreal pendentes. Os 106 arquivos de Characters permanecem iguais à referência.
+**P2-09A e B** · O [Hub 3D](PRIORIDADE-2.md#p2-09b--profundidade-da-cidade-e-lateral-do-pub) ganhou fachadas, profundidade e iluminação lateral do Pub. Oito vistas comparadas no Editor Windows. A entrada sob o toldo ainda fica escura à noite. Aceite visual e testes móveis pendentes.
+
+**P2-08E a J** · Triagem de movimento, proteção de reimportação e transferência entre esqueletos disponíveis na Central. [Jackky no Blender](PRIORIDADE-2.md#p2-08j--apoio-e-poses-intermediárias) passou na conferência local de 168 poses e 161 pontos médios. A [P2-08O](PRIORIDADE-2.md#p2-08o--marcha-no-jogo) leva o ensaio N ao Atlas e ao treinamento clássico do Editor em pasta própria. Aceite visual pendente. Smart e seus dois gestos continuam disponíveis. Somente teste interno.
 
 ## Revisão local de 21/12/2026
 

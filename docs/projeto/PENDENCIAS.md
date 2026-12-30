@@ -2,7 +2,7 @@
 
 <!-- LOBO:resumo -->
 > **21/12/2026 · Demo estimada em [58,02%](PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
-> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **P2-08 · Movimentos compartilhados e personagens (Em curso)**.
+> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **P2-09 · Cidade, materiais e iluminação (Em curso)**.
 <!-- /LOBO:resumo -->
 
 [Validações do jogador](VALIDACOES-P1-P2.md) · [Windows](VALIDACOES-P1-P2.md#windows) · [Android virtual](VALIDACOES-P1-P2.md#android-virtual--pixel-7) · [S23 Ultra](VALIDACOES-P1-P2.md#samsung-galaxy-s23-ultra)
@@ -69,7 +69,9 @@ O [quadro de aceites](PRIORIDADE-1.md#fechamento-da-implementação) delimita o 
 - [ ] **HUB / AMB** — Investigar o breve engasgo na transição entre alas e os flashes brancos em deslizes normais ou rápidos perto das bordas.
 - [ ] **HUB / VIS** — [Vento nas três alas](PRIORIDADE-1.md#vento-nas-três-alas--2112) ajustado na prévia do editor. Confirmar intensidade, fluidez e Movimento Reduzido em Foco e Panorama no Android virtual e no S23 Ultra. Investigar separadamente a passagem irregular das nuvens no S23 Ultra.
 - [ ] **HUB / AMB · Acabamento posterior** — Calibrar a intensidade do vento por faixa de horário e condição do tempo, diferenciando tempo seco, chuva e tempestade.
-- [ ] **P2-08 · Ensaio local** — Validar a caminhada, a corrida e o retorno do Jackky na prévia J antes de integrar o tecido e os movimentos na Unreal. Rever os giros e o polegar do Jovem Lobo sem presumir inversão. Ver [validações](VALIDACOES-P1-P2.md).
+- [ ] **P2-09 · Hub 3D** — Conferir as três alas em Foco e Panorama, de dia e à noite, com Movimento Reduzido e durante o deslize. [Próximos ajustes](PRIORIDADE-2.md#p2-09a--identidade-das-alas).
+- [ ] **P2-08G · Transferência** — A corrida do Gib V2 no esqueleto do Jovem Lobo permanece isolada. Falta preparar e conferir um clipe comparativo na Unreal, sem substituir a corrida de referência.
+- [ ] **P2-08 · Ensaio local** — Validar corrida, caminhada, mãos, tecido e retorno no Atlas → Jackky → Marcha e o passo curto no treinamento clássico da prévia do Editor. Comparar com Smart. Rever os giros e o polegar do Jovem Lobo sem presumir inversão. Ver [validações](VALIDACOES-P1-P2.md).
 - [ ] **Atlas** — Orientação frontal e ajustes específicos de Jackky, Igor, Jovem Lobo e Gib aprovados no escopo da P1. Retestar as texturas no Android, o repouso das mãos e a comparação com referências aprovadas.
 - [ ] **VIS / ENG** — Combate Clássico pelo Lab-Exp implementado na P1. Pendente no pacote e no aceite físico no S23 Ultra.
 

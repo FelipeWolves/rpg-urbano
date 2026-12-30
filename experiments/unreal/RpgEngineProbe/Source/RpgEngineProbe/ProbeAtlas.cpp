@@ -1,5 +1,6 @@
 #include "ProbeArena.h"
 #include "ProbeCastModels.h"
+#include "ProbeJackkyMotion.h"
 #include "ProbeInventory.h"
 #include "ProbeSceneArt.h"
 #include "Engine/Canvas.h"
@@ -468,6 +469,7 @@ void AProbeArenaHUD::CloseAtlasGallery()
     AtlasGalleryYaw=AtlasGalleryDragYaw=0;
     AtlasGalleryNextCapture=AtlasGalleryAnimationEnd=AtlasGalleryGestureUntil=0;
     AtlasGalleryAlternateGesture=false;
+    AtlasStrideStart=-1;
 }
 
 void AProbeArenaHUD::DrawAtlasGallery(const Rect& safe)
@@ -495,9 +497,11 @@ void AProbeArenaHUD::DrawAtlasGallery(const Rect& safe)
     for(const auto& entry:AtlasVariants){
         if(entry.Family==family){variants.Add(&entry.Appearance);}
     }
+    if(family==4 && JackkyMotion::Load(JackkyClips,JackkyLoadAttempted)){variants.Add(&JackkyMotion::March);}
     variants.Sort([](const FAtlasCharacter& a,const FAtlasCharacter& b){return a.GalleryOrder<b.GalleryOrder;});
     AtlasGalleryVariant=FMath::Clamp(AtlasGalleryVariant,0,variants.Num()-1);
     const auto& character=*variants[AtlasGalleryVariant];
+    const bool marching=&character==&JackkyMotion::March;
     const bool adultFelipe=&character==&AtlasCharacters[0];
     if(safe.width<236 || safe.height<340){return;}
     const double modeWidth=(safe.width-136)/2;
@@ -585,13 +589,14 @@ void AProbeArenaHUD::DrawAtlasGallery(const Rect& safe)
             const FVector extent=bounds.BoxExtent;
             const double radius=FVector2D(extent.X+FMath::Abs(bounds.Origin.X),extent.Y+FMath::Abs(bounds.Origin.Y)).Size();
             const double halfFrame=FMath::Max(extent.Z,radius);
-            const double distance=FMath::Max(100.0,halfFrame/FMath::Tan(FMath::DegreesToRadians(19.0))*(youngWolf?1.18:1.10)+radius*0.25);
+            const double distance=FMath::Max(100.0,halfFrame/FMath::Tan(FMath::DegreesToRadians(19.0))*((youngWolf || marching)?1.18:1.10)+radius*0.25);
             const FVector camera=center+FVector(0,-distance,extent.Z*0.04);
             AtlasGalleryCamera=GetWorld()->SpawnActor<ASceneCapture2D>(camera,(center-camera).Rotation());
             if(!AtlasGalleryWolf || !AtlasGalleryCamera){BackFromAtlasQa();return;}
             auto* visual=AtlasGalleryWolf->GetSkeletalMeshComponent();
             visual->SetSkeletalMeshAsset(model);
-            if(model->GetName()==TEXT("SK_JackkySmart")){visual->SetForcedLOD(1);}
+            if(marching){JackkyMotion::Pose(visual,JackkyClips);}
+            if(marching || model->GetName()==TEXT("SK_JackkySmart")){visual->SetForcedLOD(1);}
             if(adultFelipe && !FParse::Param(FCommandLine::Get(),TEXT("AtlasJacketOriginal"))){
                 if(auto* jacket=LoadObject<UMaterialInterface>(nullptr,
                     TEXT("/Game/Characters/Lobo/Base/M_Lobo_Atlas_Jaqueta.M_Lobo_Atlas_Jaqueta"))){
@@ -676,7 +681,11 @@ void AProbeArenaHUD::DrawAtlasGallery(const Rect& safe)
             }
             if(Input.released){
                 AtlasGalleryDragging=false;
-                if(Input.tap && contains(modelRect,Input.x,Input.y) && !HubReducedMotion){
+                if(marching){
+                    if(Input.tap && contains(modelRect,Input.x,Input.y) && !HubReducedMotion && AtlasStrideStart<0){
+                        AtlasStrideStart=now;
+                    }
+                }else if(Input.tap && contains(modelRect,Input.x,Input.y) && !HubReducedMotion){
                     const TCHAR* clip=AtlasGalleryAlternateGesture && *character.AlternateGesture?
                         character.AlternateGesture:character.GalleryAnimation?character.GalleryAnimation:character.Animation;
                     if(auto* anim=*clip?LoadObject<UAnimSequence>(nullptr,clip):nullptr;
@@ -686,6 +695,31 @@ void AProbeArenaHUD::DrawAtlasGallery(const Rect& safe)
                         AtlasGalleryAnimationEnd=AtlasGalleryGestureUntil+0.1;
                         AtlasGalleryAlternateGesture=!AtlasGalleryAlternateGesture;
                     }
+                }
+            }
+        }
+        if(marching){
+#if WITH_EDITOR
+            const bool autoStride=FParse::Param(FCommandLine::Get(),TEXT("JackkyMotionQA")) &&
+                FParse::Param(FCommandLine::Get(),TEXT("AtlasGalleryQA"));
+            if(autoStride && !HubReducedMotion && AtlasStrideStart<0 && now>AtlasGalleryAnimationEnd){
+                AtlasStrideStart=now;
+            }
+#endif
+            if(AtlasStrideStart>=0){
+                const auto sample=HubReducedMotion?JackkyMotion::FSample{}:
+                    JackkyMotion::Stride(JackkyClips,now-AtlasStrideStart,AtlasGalleryAlternateGesture);
+                JackkyMotion::Pose(visual,JackkyClips,sample);
+                AtlasGalleryAnimationEnd=now+0.2;
+                if(sample.Clip==JackkyMotion::Idle){
+                    AtlasStrideStart=-1;
+                    if(!HubReducedMotion){AtlasGalleryAlternateGesture=!AtlasGalleryAlternateGesture;}
+#if WITH_EDITOR
+                    if(autoStride && !HubReducedMotion && !AtlasGalleryAlternateGesture){
+                        UE_LOG(LogTemp,Display,TEXT("JACKKY_P208_COMPLETE"));
+                        FPlatformMisc::RequestExit(false);
+                    }
+#endif
                 }
             }
         }
@@ -712,7 +746,10 @@ void AProbeArenaHUD::DrawAtlasGallery(const Rect& safe)
         }
         DrawTexture(AtlasGalleryRender,modelRect.x,modelRect.y,size,size,0,0,1,1,FLinearColor::White,BLEND_Opaque);
         const TCHAR* clip=character.GalleryAnimation?character.GalleryAnimation:character.Animation;
-        label(HubReducedMotion || !*clip?TEXT("Arraste para girar"):TEXT("Arraste para girar · toque para animar"),
+        label(marching && !HubReducedMotion?
+            (AtlasStrideStart>=0?TEXT("Arraste para girar"):AtlasGalleryAlternateGesture?
+                TEXT("Arraste para girar · toque para andar"):TEXT("Arraste para girar · toque para correr")):
+            HubReducedMotion || !*clip?TEXT("Arraste para girar"):TEXT("Arraste para girar · toque para animar"),
             {modelRect.x+6,modelRect.y+size+2,modelRect.width-12,18},FColor(171,200,215),0.68f);
     }else{
         DrawText(TEXT("Modelo 3D indisponível"),FColor::White,modelRect.x,modelRect.y+10,HubBodyFont,0.8f);

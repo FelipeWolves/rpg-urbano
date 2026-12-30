@@ -2,7 +2,7 @@
 
 <!-- LOBO:resumo -->
 > **21/12/2026 · Demo estimada em [58,02%](PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
-> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **P2-08 · Movimentos compartilhados e personagens (Em curso)**.
+> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **P2-09 · Cidade, materiais e iluminação (Em curso)**.
 <!-- /LOBO:resumo -->
 
 ## Sequência vigente

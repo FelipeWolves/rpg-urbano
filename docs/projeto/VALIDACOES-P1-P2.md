@@ -10,15 +10,15 @@ Escolha um assunto na tabela ou vá direto ao [Windows](#windows), ao [Android v
 | Tópico | Windows | Android virtual | S23 Ultra |
 |---|---:|---:|---:|
 | Combate | [8](#pc--combate) | [4](#pixel--combate) | [4](#s23--combate) |
-| Atlas e fichas | [6](#pc--atlas-e-fichas) | [2](#pixel--atlas-e-fichas) | [2](#s23--atlas-e-fichas) |
+| Atlas e fichas | [4](#pc--atlas-e-fichas) | [2](#pixel--atlas-e-fichas) | [2](#s23--atlas-e-fichas) |
 | Inventário e equipamentos | [2](#pc--inventário-e-equipamentos) | [2](#pixel--inventário-e-equipamentos) | [2](#s23--inventário-e-equipamentos) |
-| Hub e Terminal | [1](#pc--hub-e-terminal) | [2](#pixel--hub-e-terminal) | [2](#s23--hub-e-terminal) |
+| Hub e Terminal | [2](#pc--hub-e-terminal) | [3](#pixel--hub-e-terminal) | [3](#s23--hub-e-terminal) |
 | Vitrine e áudio | [2](#pc--vitrine-e-áudio) | [2](#pixel--vitrine-e-áudio) | [2](#s23--vitrine-e-áudio) |
 | Pacote Windows | [1](#pc--pacote-windows) | — | — |
 | Decisão da r18 | — | — | [1](#s23--decisão-da-r18) |
-| **Total em aberto** | **20** | **12** | **13** |
+| **Total em aberto** | **19** | **13** | **14** |
 
-**45 verificações pendentes** nos três ambientes.
+**46 verificações pendentes** nos três ambientes.
 <!-- /LOBO:validacoes -->
 
 [Critérios de teste](#como-conferir-cada-ponto) · [Registrar resultado](#registro-do-retorno) · [Fila por esforço](PLANO-PRIORIDADES.md#plano-de-execução)
@@ -46,10 +46,11 @@ P2-04D e P2-04E são ensaios automatizados de laboratório. Não exigem um novo 
 
 #### PC · Atlas e fichas
 
-- [ ] **P2-08N · Jackky na Unreal** — Abrir `build/qa-p2/pve08/lab-20261228-144821/JackkyLab.uproject` e reproduzir Idle, Start, Run, Stop, WalkStart, Walk e WalkStop em `Content/Ensaio`. Girar para frente e perfis. Conferir dobra da manga direita, dedos, pulsos, casaco, passada, apoio e retorno contínuo. Comparar `marcha/comparacao.png` com a versão anterior. Registrar o aceite visual antes de qualquer integração ao Atlas. Este ensaio não está no jogo nem no Android.
-- [ ] **P2-08J · Blender** — Abrir `build/qa-p2/pve08/jackky-passos/Jackky-Postura.blend` e pressionar Espaço. Conferir de frente e perfil as palmas, pulsos, cotovelos, apoios e caimento do casaco na saída e na volta dos dois movimentos. Usar esta prévia para o aceite atual. A prévia D serve para comparação. Sem teste no Android nesta etapa.
+- [ ] **P2-08O · Jogo no Editor Windows** — Biblioteca → Atlas → Jackky → Marcha. Girar de frente, perfil e costas. Tocar uma vez para correr até parar e outra para andar até parar. Conferir os dois pulsos, dedos, dobra da manga, casaco, botas e retorno ao mesmo ponto. Em Smart, conferir concordância e reverência. Trocar de personagem no meio do passo e voltar. Com movimento reduzido, conferir repouso e giro. No Lab-Exp → Clássico, conferir o passo curto do Jackky, a volta após o ataque e a formação. Esta variante fica fora do pacote.
+  - **Comparação opcional · P2-08N · Jackky na Unreal** — Abrir `build/qa-p2/pve08/lab-20261229-143208/JackkyLab.uproject` e reproduzir Idle, Start, Run, Stop, WalkStart, Walk e WalkStop em `Content/Ensaio`. Girar para frente e perfis. Conferir dobra da manga direita, dedos, pulsos, casaco, passada, apoio e retorno contínuo. Para inspecionar as poses em três ângulos, abrir marcha-completa/previa.html no laboratório novo (168 poses) ou marcha/previa.html para a amostra rápida. Ver marcha/comparacao.png no laboratório novo para comparar 5.8 e 5.9. A prancha histórica da UE 5.8 está em `build/qa-p2/pve08/lab-20261228-144821/marcha/comparacao.png`. Comparação opcional com o laboratório de origem da variante Marcha. O aceite visual será feito no jogo.
+  - **Comparação opcional · P2-08J · Blender** — Abrir `build/qa-p2/pve08/jackky-passos/Jackky-Postura.blend` e pressionar Espaço. Conferir de frente e perfil as palmas, pulsos, cotovelos, apoios e caimento do casaco na saída e na volta dos dois movimentos. Usar apenas para diagnóstico. A prévia D serve para comparação. Sem teste no Android nesta etapa.
+  - **Comparação opcional · P2-08D · Blender** — Rever a barra do casaco do Jackky em relação às botas, à cauda e às mãos em `build/qa-p2/pve08/Jackky-Barra.blend`. Referência anterior à Marcha.
 - [ ] **P2-08D · Editor Windows** — Conferir a mão direita do Jovem Lobo ao iniciar a corrida, na emenda e perto de um quarto da passada. Girar o modelo e observar o polegar. Conferir também o retorno ao repouso. A cópia corrigida está restrita ao Editor.
-- [ ] **P2-08D · Blender** — Rever a barra do casaco do Jackky em relação às botas, à cauda e às mãos em `build/qa-p2/pve08/Jackky-Barra.blend`. A corrida experimental ainda não está no Atlas.
 
 - [ ] **P1-02 a 05 · Atlas** — Observar principalmente a mão esquerda de Jackky e Gib em repouso e na transição. Conferir os quatro modelos na mesma sessão e indicar as referências de cor aprovadas para comparação no Android.
 - [ ] **P2-04F · Fichas por modo** — Alternar Padrão e Clássico no Atlas e conferir os dois inventários.
@@ -60,6 +61,8 @@ P2-04D e P2-04E são ensaios automatizados de laboratório. Não exigem um novo 
 - [ ] **P2-04C · Equipamentos** — Conferir modo, leitura dos atributos e prévia do Selo conforme o roteiro abaixo.
 
 #### PC · Hub e Terminal
+
+- [ ] **P2-09A/B · Cidade** — Comparar dia e noite nas três alas e no Panorama. Observar brasão e bandeiras, ferro e vidro do Terminal, arcos, trem, Arena e piso e janelas junto à escada do Pub. Conferir se a distância separa as torres sem velar a praça, o céu ou as telas após sair do Hub. Testar toque nas placas, Entrada da História, retorno, chuva e Movimento Reduzido.
 
 - [ ] **P2-04G · Terminal** — Conferir aproximação, embarque e retorno conforme o roteiro abaixo.
 
@@ -94,6 +97,8 @@ P2-04D e P2-04E são ensaios automatizados de laboratório. Não exigem um novo 
 - [ ] **P2-04C · Equipamentos** — Conferir modo, leitura dos atributos e prévia do Selo conforme o roteiro abaixo.
 
 #### Pixel · Hub e Terminal
+
+- [ ] **P2-09A/B · Cidade** — Quando houver pacote autorizado com P2-09, conferir contraste das torres ao fundo e da lateral do Pub à noite, silhuetas, vento, fluidez de transição e leitura das placas no perfil detectado.
 
 - [ ] **P1-06 · Hub** — Comparar transições pelos botões e pelo arrasto nas bordas. Observar vento, folhas, nuvens e Movimento Reduzido nas três alas, em Foco e Panorama.
 - [ ] **P2-04G · Terminal** — Conferir aproximação, embarque e retorno conforme o roteiro abaixo.
@@ -131,6 +136,8 @@ P2-04D e P2-04E são ensaios automatizados de laboratório. Não exigem um novo 
 - [ ] **P2-04C · Equipamentos** — Conferir modo, leitura dos atributos e prévia do Selo conforme o roteiro abaixo.
 
 #### S23 · Hub e Terminal
+
+- [ ] **P2-09A/B · Cidade** — Quando houver pacote autorizado com P2-09, comparar profundidade da cidade, janelas do Pub à noite, materiais secos e molhados, reflexos e céu em Foco e Panorama. Registrar flashes, cortes e tempo de quadro no perfil detectado.
 
 - [ ] **P1-06 · Hub** — Priorizar os flashes brancos e engasgos no deslize normal e rápido perto das bordas, as nuvens irregulares e o vento fraco. Conferir Foco, Panorama e Movimento Reduzido.
 - [ ] **P2-04G · Terminal** — Conferir aproximação, embarque e retorno conforme o roteiro abaixo.

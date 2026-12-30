@@ -391,3 +391,25 @@ Na pasta acima de rpg-urbano ficam os atalhos locais Jogar - Windows, Jogar - Re
 Na raiz, execute `pwsh -File scripts/unreal/Verificar-Base.ps1 -Editor` para conferir instalação, alvos, módulo e identidade sem abrir o Editor. O gerador de versões executa a mesma verificação sem exigir o módulo local. Isso não testa SDKs móveis nem gera pacotes.
 
 Para regenerar ícones e logo, use `pwsh -File scripts/unreal/Identidade.ps1 -Gravar` após restaurar os recursos locais e o PNG quadrado de pelo menos 1024 px em `entregas/05-hub-identidade-e-arte2d/recebidos/Icone - Jogo.png`. Sem a opção de gravação, apenas confere. Preserve a fonte local e revise os direitos antes de distribuir.
+
+### Prévia interativa da marcha
+
+Após Marcha, use `pwsh -NoProfile -File scripts/unreal/Previa-Marcha.ps1 -Lab lab-AAAAMMDD-HHMMSS`. Confere o relatório local e as 165 imagens e recria apenas marcha/previa.html. Abra no navegador junto das capturas. Sem rede, sem Editor. Retorno 0 em sucesso ou 1 em falha. A duração usa os tempos do relatório, com repouso estendido a um segundo. As poses amostradas não substituem o teste contínuo.
+
+Para a sequência completa, use `pwsh -NoProfile -File scripts/unreal/Marcha.ps1 -Lab lab-AAAAMMDD-HHMMSS -Completa`. A Unreal renderiza fora da tela no laboratório isolado e gera marcha-completa/previa.html com três ângulos por pose. Preserva marcha/ e não altera o Atlas. Para refazer apenas o HTML após a captura, use Previa-Marcha.ps1 com o mesmo laboratório e -Completa. Não mova o HTML para longe das imagens. Todos os tempos vêm dos clipes, exceto o repouso de leitura de 1 s. O navegador pode saltar imagens sob carga.
+
+### Jackky na prévia do Editor
+
+- Com o Editor compilado, `pwsh -NoProfile -File scripts/Central.ps1 AtlasJackky` roda duas sessões fora da tela com dados isolados. Confere a sequência dos sete clipes com duas voltas ao repouso e a abertura do Smart sem a variante. A inspeção de anatomia e tecido continua visual.
+- Para comparar no jogo, usar Biblioteca → Atlas → Jackky → Marcha. O parâmetro `-SemMarchaJackky` restaura a visualização anterior na sessão. Sem os arquivos locais, o jogo usa o Smart anterior. JackkyP208 fica fora do Git e do empacotamento.
+- Somente para reconstruir em ambiente interno autorizado com as fontes e registros privados correspondentes, usar `pwsh -NoProfile -File scripts/unreal/Integrar-Jackky.ps1 -Lab lab-20261229-143208`. Sem `-Integrar` apenas confere o relatório e a referência dos clipes. Com a opção, cria cópia isolada, reorganiza, reabre e verifica as dependências, registra os dez derivados e instala na pasta nova. Não substitui uma instalação existente. Preservar o laboratório e as fontes.
+
+### Comparação do Hub
+
+Executar `pwsh -NoProfile -File scripts/unreal/Comparar-Hub.ps1` com o módulo do Editor Windows atualizado. Usa duas sessões fora da tela, sem alterar o perfil do jogador. Gera imagens e registro em `build/qa-p2/hub09` com hash do módulo e de cada PNG. O percurso automático alterna Panorama e Foco em sessões distintas. Em Foco passa por Centro, Esquerda e Direita. O relógio avança em passos fixos para comparação, sem simular o desempenho de um celular.
+
+- `-Etapa Antes` registra a referência com o módulo prévio instalado, uma sessão por imagem. Não restaura versões automaticamente.
+- `-Alas Center -Periodos 2` limita a um ponto diurno. Período 4 é noite. `-Clima` usa 0 seco, 1 chuva ou 2 tempestade. `-Detalhe` aceita 0, 1 ou 2 para o orçamento do cenário no Editor. `-Reduzido`, `-SemPlacas` e `-Ombro` selecionam movimento reduzido, leitura sem sinalização e inspeção de altura, respectivamente.
+- A etapa Depois mede 129 intervalos reais por vista entre quadros da prévia, excluindo aquecimento e a janela da captura. Mediana e p95 incluem custo do Editor. Não usar a duração da sessão nem os 40 passos simulados por segundo como FPS do aparelho. Retorno 0 indica arquivos e registros presentes. Falha de execução ou registro incompleto retorna 1. A avaliação visual continua humana.
+
+Para comparar duas séries completas, use `pwsh -NoProfile -File scripts/unreal/Prancha-Hub.ps1 -Antes Antes-20261229-193328-861 -Depois Depois-20261229-200359-502`, substituindo os identificadores conforme os registros. Para comparar etapas sucessivas, `-Antes` também aceita uma série `Depois-...` anterior e distinta. Use as mesmas condições de captura. O script valida os hashes das 16 imagens antes de gerar ou atualizar `comparar.html` na pasta Depois. Só lê dados locais. Retorna 0 ao gerar ou 1 para erro ou série incompatível.

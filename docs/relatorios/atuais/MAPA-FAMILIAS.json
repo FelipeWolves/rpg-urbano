@@ -199,21 +199,21 @@
       "id": "P2-08",
       "bloco": "ART / AUT-13",
       "entrega": "Movimentos compartilhados e personagens",
-      "estado": "Em curso",
+      "estado": "Em validação",
       "esforco": "Grande",
       "dependencia": "Mapear esqueletos compatíveis e preservar ajustes na reimportação.",
       "aceite": "Ensaiar corrida em outro rig, verificar pés, pulsos, roupa, apoio, retorno e enquadramento. Registrar exceções por personagem.",
-      "evidencia": "—"
+      "evidencia": "[Marcha no jogo](#p2-08o--marcha-no-jogo)"
     },
     {
       "id": "P2-09",
       "bloco": "HUB / VIS",
       "entrega": "Cidade, materiais e iluminação",
-      "estado": "Planejado",
+      "estado": "Em curso",
       "esforco": "Muito grande",
       "dependencia": "Seguir as seis frentes do Hub com os recursos existentes. Manter Terminal 2D.",
       "aceite": "Comparar arquitetura, profundidade, materiais, cor, vida urbana e sinalização em Foco e Panorama, de dia e à noite. Medir fluidez por perfil.",
-      "evidencia": "—"
+      "evidencia": "[Prévia do Hub](#p2-09a--identidade-das-alas)"
     },
     {
       "id": "P2-10",

@@ -1,5 +1,5 @@
 #requires -Version 7.3
-param([Parameter(Mandatory)][ValidatePattern('^lab-\d{8}-\d{6}$')][string]$Lab,
+param([Parameter(Mandatory)][ValidatePattern('^lab-\d{8}-\d{6}$')][string]$Lab,[switch]$Completa,
       [string]$Engine=(& "$PSScriptRoot/Localizar.ps1"))
 $ErrorActionPreference='Stop'
 $dir=(Resolve-Path "$PSScriptRoot/../../build/qa-p2/pve08/$Lab").Path.Replace('\','/')
@@ -9,9 +9,15 @@ $lock=[IO.File]::Open("$dir/marcha.lock",'OpenOrCreate','ReadWrite','None')
 try{
 $start=Get-Date
 $arg='"{0}/JackkyLab.uproject" -run=pythonscript -EnablePlugins=EditorScriptingUtilities,SkeletalMeshModelingTools -script="{1}" -abslog="{0}/marcha.log" -unattended -nop4 -nosplash -AllowCommandletRendering -RenderOffscreen -NoSound -NoTextureStreaming' -f $dir,$file
+if($Completa){$arg=$arg.Replace('/marcha.log','/marcha-completa.log')+' -LoboMarchaCompleta'}
+$log=if($Completa){"$dir/marcha-completa.log"}else{"$dir/marcha.log"}
 $p=Start-Process "$Engine/Engine/Binaries/Win64/UnrealEditor-Cmd.exe" -ArgumentList $arg -WindowStyle Hidden -Wait -PassThru
-if($p.ExitCode -or !(Select-String -Path "$dir/marcha.log" -Pattern 'LogPython: MARCHA_OK' -Quiet)){
-    throw "Falha em $dir/marcha.log"
+if($p.ExitCode -or !(Select-String -Path $log -Pattern 'LogPython: MARCHA_OK' -Quiet)){
+    throw "Falha em $log"
+}
+if($Completa){
+    & "$PSScriptRoot/Previa-Marcha.ps1" -Lab $Lab -Completa -Desde $start
+    return
 }
 Add-Type -AssemblyName System.Drawing
 $out=Join-Path $dir 'marcha'

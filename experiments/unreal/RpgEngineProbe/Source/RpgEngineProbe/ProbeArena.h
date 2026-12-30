@@ -165,6 +165,9 @@ private:
     bool AtlasGalleryOpen=false,AtlasGalleryMaximum=false,AtlasGalleryDragging=false;
     int32 AtlasGalleryCharacter=0;
     int32 AtlasGalleryVariant=0;
+    UPROPERTY(Transient) TArray<TObjectPtr<class UAnimSequence>> JackkyClips;
+    bool JackkyLoadAttempted=false;
+    double AtlasStrideStart=-1;
     bool AtlasGalleryAlternateGesture=false;
     double AtlasGalleryGestureUntil=0;
     FVector AtlasGalleryHorizontalPivot=FVector::ZeroVector;

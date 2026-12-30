@@ -2,7 +2,7 @@
 
 <!-- LOBO:resumo -->
 > **21/12/2026 · Demo estimada em [58,02%](PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
-> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **P2-08 · Movimentos compartilhados e personagens (Em curso)**.
+> [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **P2-09 · Cidade, materiais e iluminação (Em curso)**.
 <!-- /LOBO:resumo -->
 
 [Validações do jogador](VALIDACOES-P1-P2.md) · [Windows](VALIDACOES-P1-P2.md#windows) · [Android virtual](VALIDACOES-P1-P2.md#android-virtual--pixel-7) · [S23 Ultra](VALIDACOES-P1-P2.md#samsung-galaxy-s23-ultra)
@@ -28,8 +28,8 @@ A fila abaixo é a fonte da ordem de execução. Cada linha exige evidência vin
 | P2-05 | PvE / ART | Primeiro ataque do Kouryshuu | Em validação | Grande | Conferir fonte editável e permissão de ensaio. Preservar a vitrine aprovada. | Articular cabeça, asas e cauda. Mostrar preparação, contato e retorno ao repouso sem alterar o instante de resolução do golpe. | [Diagnóstico](#p2-05a--diagnóstico-do-kouryshuu) |
 | P2-06 | LAB-PVE / WAVE | Ondas, resultados e recompensas | Em validação | Médio | Laboratórios 01–06 existentes. Usar dados de teste até definir recompensas finais. | Conferir transições, contadores, 12 ações aceitas no encontro de pontuação, resultado, recibo sem duplicação e retorno ao Terminal. | [Automação](#p2-06a--laboratórios) |
 | P2-07 | SEQ / PAR | Equipes e frentes | Em validação | Grande | Conferir a troca de equipe e os pulsos das três frentes no Monotrilho. | Identificar equipe ativa, troca, frente escolhida, PV global, efeito local ou global e resultado. Preservar os contadores. | [SEQ](#p2-07b--equipes-sequenciais) · [PAR](#p2-07c--três-frentes) |
-| P2-08 | ART / AUT-13 | Movimentos compartilhados e personagens | Em curso | Grande | Mapear esqueletos compatíveis e preservar ajustes na reimportação. | Ensaiar corrida em outro rig, verificar pés, pulsos, roupa, apoio, retorno e enquadramento. Registrar exceções por personagem. | — |
-| P2-09 | HUB / VIS | Cidade, materiais e iluminação | Planejado | Muito grande | Seguir as seis frentes do Hub com os recursos existentes. Manter Terminal 2D. | Comparar arquitetura, profundidade, materiais, cor, vida urbana e sinalização em Foco e Panorama, de dia e à noite. Medir fluidez por perfil. | — |
+| P2-08 | ART / AUT-13 | Movimentos compartilhados e personagens | Em validação | Grande | Mapear esqueletos compatíveis e preservar ajustes na reimportação. | Ensaiar corrida em outro rig, verificar pés, pulsos, roupa, apoio, retorno e enquadramento. Registrar exceções por personagem. | [Marcha no jogo](#p2-08o--marcha-no-jogo) |
+| P2-09 | HUB / VIS | Cidade, materiais e iluminação | Em curso | Muito grande | Seguir as seis frentes do Hub com os recursos existentes. Manter Terminal 2D. | Comparar arquitetura, profundidade, materiais, cor, vida urbana e sinalização em Foco e Panorama, de dia e à noite. Medir fluidez por perfil. | [Prévia do Hub](#p2-09a--identidade-das-alas) |
 | P2-10 | HUB / ENG | Exploração e câmeras | Planejado | Muito grande | HUB-MOB-01 e HUB-PC-01 a 03. Panorama inicial elevado e mirante móvel ficam para o futuro. | Testar aproximação suave por toque, exploração com Felipe no PC, vistas manuais, minimapa, seleção e retorno sem perder o destino. | — |
 | P2-11 | EXP / CIC | A Bola Perdida, cenas 03–10 | Planejado | Por cena | O jogador define roteiro, nós, artes e recompensas por cena. Publicação de teste não fecha conteúdo autoral. | Conferir diálogo, entrada por toque, batalha quando prevista, conclusão, desbloqueio e retomada após reabrir sem regredir 1-1 e 1-2. | — |
 | P2-12 | FUN / ENG | Editores de fases, personagens e chefes | Planejado | Grande | Aproveitar o ciclo local de edição já testado. Definir o catálogo a ampliar. | Editar, validar, salvar, reabrir e testar equipe e fase. Separar rascunho local da configuração comum da vitrine. | — |
@@ -320,11 +320,37 @@ As amostras mostram avanço alternado dos braços e pernas, elevação da barra 
 
 ## P2-08N · Manga e dedos do Jackky
 
+29/12/2026 · Laboratório isolado lab-20261229-143208 na UE 5.9. Mesma fonte da 5.8. A compilação do material exigiu renderização fora de tela em vez de NullRHI. Importação e releitura de 7 clipes, 168 poses e 161 pontos intermediários sem reprovação técnica. Marcha gerou 165 capturas em três vistas e duas de diagnóstico. Comparação com lab-20261228-144821 (UE 5.8), oito pixels claros na manga em ambas. Nos 165 pares de 640 × 640, a maior diferença absoluta média RGB por quadro foi 0,0052 em 255, ignorando pixels com soma RGB combinada inferior a 30. Isso mede a estabilidade entre versões, sem avaliar a naturalidade do movimento. A captura completa no mesmo laboratório produziu 504 imagens de 168 poses. Em dez emendas, incluindo os ciclos, de 0 a 19 das 76.800 amostras por emenda variaram mais de 0,1 em brilho (grade de 4 pixels nas três vistas). É uma triagem de saltos, sem medir naturalidade anatômica. A validação contínua passa para o jogo na etapa O.
+
 28/12/2026 · Somente teste interno. Mesmas fontes da M. [Postura](../../scripts/README.md#postura-e-casaco-do-jackky) redistribui os pesos perto da dobra direita, ajusta a rotação do braço em repouso e flexiona gradualmente os quatro dedos de cada mão na corrida e em menor grau ao andar. Polegares preservados. O primeiro ensaio reprovou a compressão do cotovelo (0,392 abaixo de 0,40). O ajuste de rotação elevou o indicador a 0,426 em repouso.
 
 - Na região amostrada, o pico de sinais de inversão caiu de 23 para 6 faces em repouso e de 21 para 5 na corrida em relação à M. Restam sinais locais para inspeção. As 168 poses passaram nos controles e os 161 pontos intermediários não acusaram contatos nos pares monitorados. Clipes reconstruídos e reabertos na Unreal.
 - A comparação sem iluminação mostrou cor contínua. A dobra refletia a luz. No laboratório, o material reduz o reflexo nos tons escuros usando o canal vermelho da textura. Essa aproximação pode atingir outros detalhes escuros. Na janela fixa de 22 × 21 pixels em repouso, a contagem de pixels com todos os canais acima de 110 caiu de 97 para 72 com a geometria e para 8 com o material.
 - [Marcha e comparação](../../scripts/README.md#pranchas-da-marcha-do-jackky) produziram 165 capturas de movimento e duas de diagnóstico. A visualização contínua dos pulsos, dedos, tecido e emendas aguarda aceite. Preservar a versão anterior e os dois gestos. Atlas, arena e pacotes sem alteração.
+
+## P2-08O · Marcha no jogo
+
+29/12/2026 · A pedido do responsável, o aceite visual passa a ocorrer depois da integração interna. O laboratório N continua separado. A [prévia no Editor](../../scripts/README.md#jackky-na-prévia-do-editor) usa dez derivados locais em JackkyP208, com registro privado por versão. A variante Marcha alterna corrida e caminhada a cada toque concluído, com saída, ciclo, parada e repouso. O giro continua livre. A variante Smart mantém os dois gestos.
+
+No treino clássico o mesmo modelo usa o início da transferência de peso, com retorno ao ponto da formação dentro do tempo do golpe. A câmera, a seleção e as regras permanecem as mesmas. Movimento reduzido mantém a postura de repouso. O ensaio bruto de transferência entre esqueletos continua como referência de diagnóstico. [Validação visual](VALIDACOES-P1-P2.md) em aberto, sem liberação de distribuição ou pacote novo.
+
+**Verificação local no Editor 5.9** · Compilação concluída. AtlasJackky registrou repouso → saída → corrida → parada → repouso → saída → caminhada → parada → repouso. A outra sessão abriu o Smart original com a Marcha desativada. A comparação com a referência P2-08F encontrou 106 originais preservados e somente dez adições. Em Windows, seis formações padrão em paisagem e 15 enquadramentos do treinamento clássico por tamanho (450 × 800 e 1024 × 576) passaram na verificação. O Clássico carregou os sete clipes e as seis formas do casaco. A ação capturada não exercitou o avanço do próprio Jackky. Validar esse trecho manualmente. Sem teste em dispositivo Android nesta etapa.
+
+## P2-09A · Identidade das alas
+
+29/12/2026 · Início da P2-09 por decisão do responsável. A P2-08 segue em validação interna. A transferência Gib V2 → Jovem Lobo permanece em laboratório como pendência separada, sem trocar a corrida do Atlas.
+
+Primeira passagem pelas três alas no Editor Windows. Usar a [comparação do Hub](../../scripts/README.md#comparação-do-hub) para conferir o leque de ferro e vidro na estação, o relevo e os estandartes da Biblioteca, os arcos do viaduto e a sinalização da Arena. A cidade ganhou planos laterais e recortes de telhados. O piso estende a pedra do kit, a luz de preenchimento e o brilho do pós-processamento foram ajustados. O trem mantém o trajeto original. Os estandartes acompanham o vento da praça e param com Movimento Reduzido. Sem geração externa, alterações no mapa salvo, troca de destino ou mudança da câmera de jogo. História continua no Terminal 2D.
+
+**Evidência local de 29/12, UE 5.9 Windows** · Módulo do Editor `02844AFD3035` (prefixo SHA-256). Oito pares de imagens com hashes conferidos em `build/qa-p2/hub09/Depois-20261229-200359-502/comparar.html`, referência `Antes-20261229-193328-861`. Foco em 450 × 800 e Panorama em 1024 × 576, dia e noite. No detalhe 2, o p95 dos intervalos reais variou de 23,976 a 28,667 ms. Para a praça diurna, níveis 0, 1 e 2 registraram 23,582, 25,816 e 24,057 ms respectivamente. Uma sessão por caso, 129 amostras por vista, sem inferir desempenho móvel ou ganho relativo. A noite com tempestade, sem placas, à altura de ombro e em Movimento Reduzido foi conferida em `Depois-20261229-200744-337/Panorama-4-2.png`. A leitura da lateral do Pub à noite e a oclusão do quiosque no ângulo de ombro ainda merecem revisão. A posição do Jovem Lobo é a do Hub atual.
+
+Ainda em aberto nas [seis frentes](../../entregas/07-cenarios3d-personagens-animacoes/Cenarios/2026-12-13_evolucao-visual-hub-3d.md) · conferir leitura sem placas e à altura do ombro, materiais com desgaste, reflexo da fonte e do piso sob chuva, gradação à distância, iluminação de tempestade, rotinas dos NPCs, acesso real a Eventos e apresentação por plataforma. Medir transições e fluidez nos aparelhos. A simulação no Editor não dá aceite móvel. Exploração e troca manual de câmera pertencem à P2-10.
+
+## P2-09B · Profundidade da cidade e lateral do Pub
+
+29/12/2026 · No Editor Windows, o Hub usa névoa por distância a partir de 20,5 m, com corte a 76 m e desligamento na restauração da cena. A torre atrás da Arena recebeu janelas nas duas faces, e os prédios laterais ganharam recortes e nervuras. A luminária existente agora alcança as três janelas e os degraus do Pub nos perfis que a ativam.
+
+Módulo do Editor `E8D924B0CFC6` (prefixo SHA-256). Comparação local de `Depois-20261229-200359-502` com `build/qa-p2/hub09/Depois-20261229-203632-696/comparar.html`. Oito vistas diurnas e noturnas com tempo limpo, detalhe 2, 129 amostras por vista. Medianas de 7,793 a 10,897 ms e P95 de 15,847 a 20,915 ms. A lateral iluminada aparece na ala direita e no Panorama. A entrada sob o toldo ainda está escura à noite. Conferir exposição em cada câmera, chuva, saída do Hub e perfis móveis. P2-09 segue em andamento, sem aceite do usuário ou pacote novo.
 
 ## Evidências e limites
 

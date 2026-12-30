@@ -2,6 +2,8 @@
 
 **15/12/2026 · Controle integrado ao [gerador](../../scripts/builds/README.md).** [Governança](GOVERNANCA-IA.md) · [Política](../projeto/POLITICA-VERSIONAMENTO.md) · [Central](../../scripts/README.md)
 
+**29/12/2026 · P2-08O · Somente teste interno.** A [Marcha do Jackky](../projeto/PRIORIDADE-2.md#p2-08o--marcha-no-jogo) acrescenta dez versões privadas em JackkyP208 (malha, esqueleto, material e sete sequências). Cada derivado tem registro por arquivo e SHA-256. A Central contou 319 entradas, quatro em revisão e 39 experimentais aguardando decisão. As dez adições ficam fora do empacotamento. A conferência contra a referência de 106 originais encontrou somente os dez acréscimos. O aceite de movimento e a decisão de destino seguem pendentes.
+
 **29/12/2026 · Triagem das cinco entradas da migração.** O registro privado contém uma ficha em TesteInterno e quatro em Revisar, com versões e pareceres conferidos por SHA-256. A Central apresenta motivos resumidos, sem publicar o conteúdo privado. Resultado de 309 entradas, quatro pendências e 29 experimentais internos aguardando decisão.
 
 - Casca e folhas. O arquivo Blender da árvore confere com a ficha de autoria. Os dois materiais conferem individualmente com cee2a4f e contêm PlazaWind. O responsável confirmou que apenas orientou e observou, sem edição manual dos materiais. Falta identificar o processo técnico e o uso de IA em cada um.

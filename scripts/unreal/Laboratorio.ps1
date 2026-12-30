@@ -27,7 +27,7 @@ try {
     foreach($step in 'importar','conferir'){
         if($step -eq 'conferir'){Set-Content "$dir/conferir.flag" -Value 'Somente leitura'}
         $log="$dir/$step.log"
-        $argsLine='"{0}/JackkyLab.uproject" -run=pythonscript -EnablePlugins=EditorScriptingUtilities,SkeletalMeshModelingTools -script="{1}/laboratorio.py" -abslog="{0}/{2}.log" -nullrhi -unattended -nop4 -nosplash -nosound' -f $dir,($PSScriptRoot.Replace('\','/')),$step
+        $argsLine='"{0}/JackkyLab.uproject" -run=pythonscript -EnablePlugins=EditorScriptingUtilities,SkeletalMeshModelingTools -script="{1}/laboratorio.py" -abslog="{0}/{2}.log" -AllowCommandletRendering -RenderOffscreen -culture=en -unattended -nop4 -nosplash -nosound' -f $dir,($PSScriptRoot.Replace('\','/')),$step
         $p=Start-Process $editor -ArgumentList $argsLine -WindowStyle Hidden -Wait -PassThru
         if($p.ExitCode -or !(Select-String -Path $log -Pattern "LAB_OK $step" -Quiet)){
             Select-String -Path $log -Pattern 'LogPython: Error' | Select-Object -Last 5

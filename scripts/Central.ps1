@@ -1,7 +1,7 @@
 #requires -Version 7.3
 [CmdletBinding()]
 param(
-    [ValidateSet('Ajuda','Impacto','Obsidian','Diagnostico','Catalogo','Personagens','Movimento','Transferir','Repouso','Postura','Clipes','Laboratorio','Marcha','Reimportacao','Paineis','Evidencias','Caminhos','Prevencao','Autoria','Midia','Visual','Entradas','Distribuicao','Backup','Geracoes','Avisos','Comparar','Auditar')][string]$Acao='Ajuda',
+    [ValidateSet('Ajuda','Impacto','Obsidian','Diagnostico','Catalogo','Personagens','Movimento','Transferir','Repouso','Postura','Clipes','Laboratorio','Marcha','AtlasJackky','Reimportacao','Paineis','Evidencias','Caminhos','Prevencao','Autoria','Midia','Visual','Entradas','Distribuicao','Backup','Geracoes','Avisos','Comparar','Auditar')][string]$Acao='Ajuda',
     [ValidatePattern('^[\p{L}\d._ -]+$')][string]$Filtro,
     [ValidatePattern('^REG-IA-02-\d{8}-\d{6}-\d{3}$')][string]$Inventario,
     [ValidatePattern('^[0-9][a-z0-9._-]+$')][string]$Versao,
@@ -58,6 +58,7 @@ switch($Acao){
         'LOBO | PowerShell 7.3+ | scripts/README.md'
         'Catalogo [-Filtro palavra]  Lista arquivos sem executá-los.'
         'Reimportacao               -Gravar antes ou -Referencia ID depois. Aceita -Candidato pasta.'
+        'AtlasJackky                Verifica a marcha e o Smart original na prévia local do Editor.'
         'Marcha                     -Lab lab-AAAAMMDD-HHMMSS. Captura a prévia da Unreal.'
         'Laboratorio                Importa e confere Jackky em projeto isolado da Unreal.'
         'Clipes                     Converte e reconstrói a prévia do Jackky sem importar.'
@@ -90,6 +91,12 @@ switch($Acao){
             if($Candidato){$opcoes+=@('--candidato',(Resolve-Path -LiteralPath $Candidato).Path)}
         }else{throw 'Use -Gravar ou -Referencia ID.'}
         & $python -B -X utf8 "$PSScriptRoot/unreal/reimportacao.py" @opcoes
+        exit $LASTEXITCODE
+    }
+    'AtlasJackky' {
+        & pwsh -NoProfile -File "$PSScriptRoot/unreal/Conferir-Jackky.ps1"
+        if($LASTEXITCODE){exit $LASTEXITCODE}
+        & pwsh -NoProfile -File "$PSScriptRoot/unreal/Conferir-Jackky.ps1" -Original
         exit $LASTEXITCODE
     }
     'Marcha' {

@@ -460,6 +460,41 @@ void FProbePlazaWeather::AddLeafSource(FVector Foot)
     LeafSources.Add(Foot);
 }
 
+void FProbePlazaWeather::BindLibraryBanners(UInstancedStaticMeshComponent& Fabric, const FTransform& Facade)
+{
+    Banners = &Fabric;
+    BannerFrame = Facade;
+    UpdateBanners(true);
+}
+
+void FProbePlazaWeather::UpdateBanners(bool bReducedMotion)
+{
+    auto* Fabric = Banners.Get();
+    if (!Fabric) { return; }
+    // Connected strips hang from fixed poles. Use the rain/leaf gust and the same update budget.
+    constexpr int32 Segments = 6;
+    const double Strength = bReducedMotion ? 0.0 : FMath::Min(1.0, Wind.Size() / 135.0);
+    const FVector Air = FVector(Wind.X, Wind.Y, 0).GetSafeNormal();
+    const bool bCreate = Fabric->GetInstanceCount() == 0;
+    int32 Index = 0;
+    for (const double Side : {-1., 1.})
+    {
+        FVector Top = BannerFrame.TransformPosition({0, Side * 225, 0});
+        for (int32 Part = 0; Part < Segments; ++Part)
+        {
+            const double T = (Part + 1.) / Segments;
+            const double Wave = FMath::Sin(Time * 3.0 - T * 3.5 + Side * 0.45);
+            const FVector Down = (FVector::DownVector + Air * (T * Strength * (0.55 + 0.38 * Wave))).GetSafeNormal();
+            const FQuat Rotation = FQuat::FindBetweenNormals(FVector::DownVector, Down) * BannerFrame.GetRotation();
+            const FTransform Pose(Rotation, Top + Down * 15., FVector(0.035, Part == Segments-1 ? 0.54 : 0.68, 0.308));
+            if (bCreate) { Fabric->AddInstance(Pose); }
+            else { Fabric->UpdateInstanceTransform(Index, Pose, false, Index == 2 * Segments - 1, true); }
+            Top += Down * 30.;
+            ++Index;
+        }
+    }
+}
+
 void FProbePlazaWeather::ApplyTreeWind(FLinearColor Motion)
 {
     for (const auto& Material : TreeMaterials)
@@ -516,6 +551,7 @@ void FProbePlazaWeather::Update(float DeltaSeconds, float Rain, bool bReducedMot
     GeometryElapsed = FMath::Fmod(GeometryElapsed, RenderInterval);
     LastRain = Rain;
     LastQuality = Quality;
+    if (!bReducedMotion || !LastReducedMotion) { UpdateBanners(bReducedMotion); }
     LastReducedMotion = bReducedMotion;
     UpdateRain(Rain, Quality, bReducedMotion);
     UpdateLeaves(Quality, bReducedMotion);

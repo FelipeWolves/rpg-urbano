@@ -861,6 +861,7 @@ bool AProbeArenaHUD::ShowHubNavigation(const Rect& first,const Rect& last,bool p
 void AProbeArenaHUD::DrawHub(){
     if(Canvas->SizeX<1 || Canvas->SizeY<1){return;}
 #if WITH_EDITOR
+    static const bool cityTour=FParse::Param(FCommandLine::Get(),TEXT("HubTour"));
     static const bool captureAreaApplied=[this]{
         FString area;
         if(FParse::Value(FCommandLine::Get(),TEXT("HubCaptureArea="),area)){
@@ -873,6 +874,7 @@ void AProbeArenaHUD::DrawHub(){
         if(FParse::Value(FCommandLine::Get(),TEXT("HubCaptureWeather="),weather)){
             HubWeatherPreview=FMath::Clamp(weather,0,2);
         }
+        if(cityTour){HubTimePreview=2;}
         return true;
     }();
 #endif
@@ -1409,7 +1411,37 @@ void AProbeArenaHUD::DrawHub(){
     static int32 captureFrames=0;
     if(capture && preview3D && Flow.screen()==UiScreen::Hub){
         ++captureFrames;
-        if(captureFrames==90){FScreenshotRequest::RequestScreenshot(capturePath,true,false);}
+        // For the optional tour, reuse one world per viewport and exercise the real slide.
+        const int32 shot=cityTour?(captureFrames-1)/190:0;
+        const int32 frame=captureFrames-190*shot;
+        const int32 wing=focused3D?shot%3:0;
+        const bool night=shot>=(focused3D?3:1);
+        const TCHAR* name=focused3D?(wing==0?TEXT("Center"):wing==1?TEXT("Left"):TEXT("Right")):TEXT("Panorama");
+        // The simulation advances at a fixed rate for matching shots. Measure real elapsed time instead.
+        static double previous=0;
+        static TArray<double> samples;
+        const double wall=FPlatformTime::Seconds();
+        if(frame==1){samples.Reset();}
+        if(frame>45 && frame<=180 && (frame<90 || frame>95)){
+            samples.Add((wall-previous)*1000.0);
+        }
+        previous=wall;
+        if(frame==180 && !samples.IsEmpty()){
+            samples.Sort();
+            UE_LOG(LogTemp,Display,TEXT("LOBO_HUB_FRAMES n=%d median_ms=%.3f p95_ms=%.3f reduced=%d"),
+                samples.Num(),samples[samples.Num()/2],samples[FMath::CeilToInt(samples.Num()*0.95)-1],HubReducedMotion?1:0);
+        }
+        if(cityTour){
+            if(frame==90){
+                const FString file=FString::Printf(TEXT("%s/%s-%d-%d.png"),*capturePath,name,night?4:2,HubWeatherPreview);
+                FScreenshotRequest::RequestScreenshot(file,true,false);
+            }
+            if(frame==190){
+                HubArea=wing==0?HubArea::Left:wing==1?HubArea::Right:HubArea::Center;
+                if(!focused3D){HubArea=HubArea::Center;}
+                if(shot+1>=(focused3D?3:1)){HubTimePreview=4;}
+            }
+        }else if(captureFrames==90){FScreenshotRequest::RequestScreenshot(capturePath,true,false);}
         if(laterCapture && captureFrames==240){FScreenshotRequest::RequestScreenshot(laterCapturePath,true,false);}
     }
 #endif

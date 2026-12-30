@@ -1,6 +1,6 @@
 # Hub 3D · Evolução visual em seis frentes
 
-**Atualização de 15/12/2026 · HUB / VIS / ART / AMB · Planejado**
+**Atualização de 29/12/2026 · HUB / VIS / ART / AMB · Em curso**
 
 O objetivo é dar à praça profundidade urbana, movimento natural e destinos fáceis de identificar. O panorama diurno do LOBO orienta a composição e a identidade. Dislyte é referência de acabamento e integração da interface.
 
@@ -8,7 +8,7 @@ O objetivo é dar à praça profundidade urbana, movimento natural e destinos f�
 
 A base de execução é a r18. No Android, o Hub abre em retrato. Panorama pede paisagem, inclusive em Opções. Focar uma área ou entrar num destino restaura o retrato. O iOS permanece em retrato.
 
-A referência visual original veio de `0.5.56-alfa-candidata-hub-3d-animado-e-marcadores` (versionCode 17). Trabalhar sobre a revisão atual, preservando os [aceites posteriores e o kit urbano](2026-12-11_diretriz-acabamento-hub-3d.md), inclusive Panorama e horários da r18. O usuário já confirmou o Galaxy S23 Ultra como aparelho físico. O próximo ciclo ainda aguarda execução e aceite. A validação física final da r18 permanece separada da futura entrega visual.
+A referência visual original veio de `0.5.56-alfa-candidata-hub-3d-animado-e-marcadores` (versionCode 17). Trabalhar sobre a revisão atual, preservando os [aceites posteriores e o kit urbano](2026-12-11_diretriz-acabamento-hub-3d.md), inclusive Panorama e horários da r18. O usuário já confirmou o Galaxy S23 Ultra como aparelho físico. O ciclo P2-09A começou no Editor. A validação visual está aberta. A validação física final da r18 permanece separada da futura entrega visual.
 
 ## Processo para os recursos 3D
 
@@ -24,12 +24,16 @@ Registrar a mesma ala e condição de luz antes e depois em retrato focado e Pan
 
 | Frente | Trabalho e critério de conclusão | Retrato | Horizontal |
 |---|---|---|---|
-| 1 · Arquitetura e identidade | Compor um diorama urbano nas três alas com fachadas neoclássicas, estruturas industriais e fantasia contemporânea. Destacar a Biblioteca com brasão do lobo alado e estandartes roxos, o Terminal com ferro e vidro, a praça com fonte reflexiva e o viaduto com arcos de pedra. Refinar marquises, bordas e degraus. Conferir se cada marco é reconhecível com a sinalização oculta. | Pendente | Pendente |
-| 2 · Profundidade da cidade | Separar praça e elementos próximos no primeiro plano, Terminal e viaduto no plano médio e arranha-céus ao fundo. Graduar contraste, atmosfera e névoa com a distância. Manter o céu visível nas aberturas e o primeiro plano nítido. Ao cruzar as alas, a cidade deve continuar sem cortes, obstruções ou véu sobre os acessos. | Pendente | Pendente |
-| 3 · Materiais | Diferenciar pedra, vidro e ferragens por textura, rugosidade e resposta à luz. Pintar desgaste nas áreas de contato. Conferir bordas, sombras e oclusão nas bases. Comparar piso seco e molhado, água e metal sob a mesma luz para evitar brilho plástico uniforme. | Pendente | Pendente |
-| 4 · Iluminação e cor | Aplicar âmbar e ouro (#F59E0B, #FACC15) nas fachadas e áreas de sol, azul-ardósia (#0F172A, #1E293B) nas sombras, ciano e turquesa nos neons, hologramas e refletores da Arena. Ajustar exposição e bloom para preservar detalhes claros. Conferir céu, duas camadas de nuvens, lua e estrelas no ciclo diário, noite clara, chuva e tempestade. | Pendente | Pendente |
-| 5 · Vida urbana | Refinar o trem existente ao fundo e a água animada da fonte. Ligar bandeiras, folhas e partículas ao mesmo vento. Adicionar pequenas rotinas aos NPCs da praça, como caminhar, parar e observar, sem bloquear acessos. Preservar chuva, escoamento, totens e a respiração, olhar e postura do Jovem Lobo. Em Movimento Reduzido, manter poses naturais. | Pendente | Pendente |
-| 6 · Interface integrada | Identificar História e Eventos com sinalização holográfica ligada às rotas disponíveis. Prever HUD de RPG no PC e interface de celular no mobile. Ajustar ícones, títulos, espaçamento e linhas de ligação. Verificar áreas seguras, texto ampliado e marcadores em movimento, sem cortes ou sobreposições. Manter alvos de pelo menos 48 × 48 dp no celular. | Pendente | Pendente |
+| 1 · Arquitetura e identidade | Compor um diorama urbano nas três alas com fachadas neoclássicas, estruturas industriais e fantasia contemporânea. Destacar a Biblioteca com brasão do lobo alado e estandartes roxos, o Terminal com ferro e vidro, a praça com fonte reflexiva e o viaduto com arcos de pedra. Refinar marquises, bordas e degraus. Conferir se cada marco é reconhecível com a sinalização oculta. | [Prévia PC](#prévia-p2-09a) | [Prévia PC](#prévia-p2-09a) |
+| 2 · Profundidade da cidade | Separar praça e elementos próximos no primeiro plano, Terminal e viaduto no plano médio e arranha-céus ao fundo. Graduar contraste, atmosfera e névoa com a distância. Manter o céu visível nas aberturas e o primeiro plano nítido. Ao cruzar as alas, a cidade deve continuar sem cortes, obstruções ou véu sobre os acessos. | [Prévia PC](#prévia-p2-09a) | [Prévia PC](#prévia-p2-09a) |
+| 3 · Materiais | Diferenciar pedra, vidro e ferragens por textura, rugosidade e resposta à luz. Pintar desgaste nas áreas de contato. Conferir bordas, sombras e oclusão nas bases. Comparar piso seco e molhado, água e metal sob a mesma luz para evitar brilho plástico uniforme. | [Prévia PC](#prévia-p2-09a) | [Prévia PC](#prévia-p2-09a) |
+| 4 · Iluminação e cor | Aplicar âmbar e ouro (#F59E0B, #FACC15) nas fachadas e áreas de sol, azul-ardósia (#0F172A, #1E293B) nas sombras, ciano e turquesa nos neons, hologramas e refletores da Arena. Ajustar exposição e bloom para preservar detalhes claros. Conferir céu, duas camadas de nuvens, lua e estrelas no ciclo diário, noite clara, chuva e tempestade. | [Prévia PC](#prévia-p2-09a) | [Prévia PC](#prévia-p2-09a) |
+| 5 · Vida urbana | Refinar o trem existente ao fundo e a água animada da fonte. Ligar bandeiras, folhas e partículas ao mesmo vento. Adicionar pequenas rotinas aos NPCs da praça, como caminhar, parar e observar, sem bloquear acessos. Preservar chuva, escoamento, totens e a respiração, olhar e postura do Jovem Lobo. Em Movimento Reduzido, manter poses naturais. | [Prévia PC](#prévia-p2-09a) | [Prévia PC](#prévia-p2-09a) |
+| 6 · Interface integrada | Identificar História e Eventos com sinalização holográfica ligada às rotas disponíveis. Prever HUD de RPG no PC e interface de celular no mobile. Ajustar ícones, títulos, espaçamento e linhas de ligação. Verificar áreas seguras, texto ampliado e marcadores em movimento, sem cortes ou sobreposições. Manter alvos de pelo menos 48 × 48 dp no celular. | [Prévia PC](#prévia-p2-09a) | [Prévia PC](#prévia-p2-09a) |
+
+## Prévia P2-09A
+
+[Resultados e pendências por frente](../../../docs/projeto/PRIORIDADE-2.md#p2-09a--identidade-das-alas) · [Como repetir](../../../scripts/README.md#comparação-do-hub). As imagens locais documentam o primeiro passe no Editor Windows em 450 × 800 e 1024 × 576. O comparativo cobre a mesma ala e período. Os instantes do trem e do vento podem variar. As prévias ainda exigem aceite e testes nos aparelhos. Eventos, rotinas dos NPCs e acabamento das superfícies continuam na fila.
 
 ## Câmera e exploração por plataforma
 

@@ -9,7 +9,8 @@ if lab.parent!=Path(__file__).resolve().parents[2]/'build/qa-p2/pve08' or not la
 report=json.loads((lab/'retorno.json').read_bytes())
 if report['failed'] or report['sha256']!=(lab/'origem.sha256').read_text():
     raise ValueError('Rever a conferência L')
-out=lab/'marcha'
+complete = '-LoboMarchaCompleta' in u.SystemLibrary.get_command_line().split()
+out=lab/('marcha-completa' if complete else 'marcha')
 out.mkdir(exist_ok=True)
 world=u.get_editor_subsystem(u.UnrealEditorSubsystem).get_editor_world()
 actors=u.get_editor_subsystem(u.EditorActorSubsystem)
@@ -51,9 +52,10 @@ u.SystemLibrary.execute_console_command(world,'Editor.AsyncAssetCompilationFinis
 for label,c in report['clips'].items():
     seq=u.load_asset('/Game/Ensaio/AN_Jackky_'+label)
     poses=set()
-    for i in ([0] if label=='Idle' else range(9)):
+    count = c['poses'] if complete else (1 if label=='Idle' else 9)
+    for i in range(count):
         visual.set_animation_mode(u.AnimationMode.ANIMATION_BLUEPRINT)
-        visual.override_animation_data(seq,False,False,seq.get_play_length()*i/8,1.)
+        visual.override_animation_data(seq,False,False,seq.get_play_length()*i/max(1,count-1),1.)
         poses.add(tuple(round(a,1) for bone in ['hand_l','hand_r','foot_l','foot_r']
                         for a in (visual.get_socket_location(bone)-origin).to_tuple()))
         visual.set_editor_property("cast_shadow",False)

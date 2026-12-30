@@ -15,6 +15,7 @@ class FProbePlazaWeather
 public:
     void Initialize(AActor& Plaza, UStaticMesh& Cube, UStaticMesh& Cylinder, UStaticMesh& LeafMesh,
         TFunctionRef<UMaterialInterface*(FLinearColor, float)> Finish);
+    void BindLibraryBanners(UInstancedStaticMeshComponent& Fabric, const FTransform& Facade);
     void BindTrees(UInstancedStaticMeshComponent& Trees);
     void AddLeafSource(FVector Foot);
     void Update(float DeltaSeconds, float Rain, bool bReducedMotion, int32 EffectsQuality);
@@ -66,6 +67,9 @@ private:
     TArray<float> RoofInflow;
     TArray<int32> RoofOrder;
     TArray<FVector> LeafSources;
+    TWeakObjectPtr<UInstancedStaticMeshComponent> Banners;
+    FTransform BannerFrame = FTransform::Identity;
+    void UpdateBanners(bool bReducedMotion);
     FVector2D Wind{26, 11};
     FVector2D CloudOffset{0, 0};
     float Time = 0.f;

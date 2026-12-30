@@ -16,6 +16,7 @@
 #include "Engine/SceneCapture2D.h"
 #include "Engine/TextureRenderTarget2D.h"
 #include "ProbeCastModels.h"
+#include "ProbeJackkyMotion.h"
 #include "Misc/App.h"
 #include "Misc/Guid.h"
 #include <algorithm>
@@ -996,12 +997,17 @@ void AProbeArenaHUD::RefreshArenaActors()
                     const double yaw=training==&BallStoryWolf?YoungWolfYawOffset:BattleModelYawOffset+training->GalleryYaw;
                     // Gib was not visible with the imported idle in the training preview.
                     // Use the Atlas reference pose for this training alias only.
-                    auto appearance=*training;
+                    const bool march=training==&AtlasCharacters[4] && JackkyMotion::Load(JackkyClips,JackkyLoadAttempted);
+                    auto appearance=march?JackkyMotion::March:*training;
                     if(training==&AtlasCharacters[1]){appearance.Animation=TEXT("");}
                     ShowBattleModel(*sphere,appearance,classicHeight,HubReducedMotion,yaw);
                     if(auto* body=sphere->FindComponentByClass<USkeletalMeshComponent>()){
                         ClassicRestOffsets.Add(sphere->Tags[0],body->GetRelativeLocation());
                         if(training==&AtlasCharacters[4]){body->SetForcedLOD(1);}
+                        if(march){
+                            body->ComponentTags.Add(TEXT("JackkyMarch"));
+                            JackkyMotion::Pose(body,JackkyClips);
+                        }
                     }
                 }
                 continue;
@@ -2386,6 +2392,11 @@ void AProbeArenaHUD::DrawHUD()
             const double flank=FVector::DotProduct(it->GetActorLocation(),it->GetActorRightVector());
             const FVector stride=flank>150.0?FVector(0.72,0.694,0.0):FVector::ForwardVector;
             body->SetRelativeLocation(*rest+step*stride);
+            if(body->ComponentHasTag(TEXT("JackkyMarch"))){
+                // Mirror the first weight shift on recovery. Do not accelerate an entire run into 440 ms.
+                JackkyMotion::Pose(body,JackkyClips,step>0 ?
+                    JackkyMotion::FSample{JackkyMotion::Start,static_cast<float>(step/75.0*0.25)} : JackkyMotion::FSample{});
+            }
         }
     }
     TArray<FBox2D> occupied;

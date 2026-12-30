@@ -69,6 +69,9 @@ O [quadro de aceites](PRIORIDADE-1.md#fechamento-da-implementação) delimita o 
 - [ ] **HUB / AMB** — Investigar o breve engasgo na transição entre alas e os flashes brancos em deslizes normais ou rápidos perto das bordas.
 - [ ] **HUB / VIS** — [Vento nas três alas](PRIORIDADE-1.md#vento-nas-três-alas--2112) ajustado na prévia do editor. Confirmar intensidade, fluidez e Movimento Reduzido em Foco e Panorama no Android virtual e no S23 Ultra. Investigar separadamente a passagem irregular das nuvens no S23 Ultra.
 - [ ] **HUB / AMB · Acabamento posterior** — Calibrar a intensidade do vento por faixa de horário e condição do tempo, diferenciando tempo seco, chuva e tempestade.
+- [x] **BIB-HD-01 · Recebimento e triagem** — Matriz local preservada, inventário e medições do Blender registrados.
+- [ ] **BIB-HD-01 · Ensaio** — Conferir canais e materiais, comparar a cópia com a referência e medir no Windows e S23 antes da decisão por perfil. [Protocolo](PRIORIDADE-2.md#bib-hd-01--biblioteca).
+- [ ] **P2-10 · Exploração** — Validar zoom e navegação superior em controles reais. Seguir a [ordem de retomada](TAREFAS.md#ordem-de-retomada) para câmera, deslocamento e acessos.
 - [ ] **P2-09 · Hub 3D** — Conferir as três alas em Foco e Panorama, de dia e à noite, com Movimento Reduzido e durante o deslize. [Próximos ajustes](PRIORIDADE-2.md#p2-09a--identidade-das-alas).
 - [ ] **P2-08G · Transferência** — A corrida do Gib V2 no esqueleto do Jovem Lobo permanece isolada. Falta preparar e conferir um clipe comparativo na Unreal, sem substituir a corrida de referência.
 - [ ] **P2-08 · Ensaio local** — Validar corrida, caminhada, mãos, tecido e retorno no Atlas → Jackky → Marcha e o passo curto no treinamento clássico da prévia do Editor. Comparar com Smart. Rever os giros e o polegar do Jovem Lobo sem presumir inversão. Ver [validações](VALIDACOES-P1-P2.md).

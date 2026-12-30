@@ -404,6 +404,10 @@ Para a sequência completa, use `pwsh -NoProfile -File scripts/unreal/Marcha.ps1
 - Para comparar no jogo, usar Biblioteca → Atlas → Jackky → Marcha. O parâmetro `-SemMarchaJackky` restaura a visualização anterior na sessão. Sem os arquivos locais, o jogo usa o Smart anterior. JackkyP208 fica fora do Git e do empacotamento.
 - Somente para reconstruir em ambiente interno autorizado com as fontes e registros privados correspondentes, usar `pwsh -NoProfile -File scripts/unreal/Integrar-Jackky.ps1 -Lab lab-20261229-143208`. Sem `-Integrar` apenas confere o relatório e a referência dos clipes. Com a opção, cria cópia isolada, reorganiza, reabre e verifica as dependências, registra os dez derivados e instala na pasta nova. Não substitui uma instalação existente. Preservar o laboratório e as fontes.
 
+### Triagem de edifícios
+
+Execute `pwsh -NoProfile -File scripts/unreal/Edificios.ps1 -Edificio Biblioteca`. Biblioteca também reconhece a pasta curta `BIB` na ausência da pasta de nome completo. Requer uma subpasta em `entregas/07-cenarios3d-personagens-animacoes/recebidos/Edificios` com um único FBX. Use `-Blender` para indicar outra instalação. O script copia a pasta para uma rodada datada em `build/qa-p2/edificios`, confere SHA-256 e registra tamanhos e caminhos relativos longos em `fontes.csv`. Blender em segundo plano mede geometria, UVs, materiais e imagens em `resumo.json` sem salvar o modelo. A cópia permanece local e ocupa espaço. Saída 0 indica leitura concluída, 1 indica falha. Revisar campos de ausências e caminhos antes de integrar. A presença de uma imagem não garante seu vínculo correto no material. Não mede FPS, memória da GPU nem qualidade visual.
+
 ### Comparação do Hub
 
 Executar `pwsh -NoProfile -File scripts/unreal/Comparar-Hub.ps1` com o módulo do Editor Windows atualizado. Usa duas sessões fora da tela, sem alterar o perfil do jogador. Gera imagens e registro em `build/qa-p2/hub09` com hash do módulo e de cada PNG. O percurso automático alterna Panorama e Foco em sessões distintas. Em Foco passa por Centro, Esquerda e Direita. O relógio avança em passos fixos para comparação, sem simular o desempenho de um celular.

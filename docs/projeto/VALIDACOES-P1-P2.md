@@ -12,13 +12,13 @@ Escolha um assunto na tabela ou vá direto ao [Windows](#windows), ao [Android v
 | Combate | [8](#pc--combate) | [4](#pixel--combate) | [4](#s23--combate) |
 | Atlas e fichas | [4](#pc--atlas-e-fichas) | [2](#pixel--atlas-e-fichas) | [2](#s23--atlas-e-fichas) |
 | Inventário e equipamentos | [2](#pc--inventário-e-equipamentos) | [2](#pixel--inventário-e-equipamentos) | [2](#s23--inventário-e-equipamentos) |
-| Hub e Terminal | [4](#pc--hub-e-terminal) | [5](#pixel--hub-e-terminal) | [5](#s23--hub-e-terminal) |
+| Hub e Terminal | [5](#pc--hub-e-terminal) | [6](#pixel--hub-e-terminal) | [6](#s23--hub-e-terminal) |
 | Vitrine e áudio | [2](#pc--vitrine-e-áudio) | [2](#pixel--vitrine-e-áudio) | [2](#s23--vitrine-e-áudio) |
 | Pacote Windows | [1](#pc--pacote-windows) | — | — |
 | Decisão da r18 | — | — | [1](#s23--decisão-da-r18) |
-| **Total em aberto** | **21** | **15** | **16** |
+| **Total em aberto** | **22** | **16** | **17** |
 
-**52 verificações pendentes** nos três ambientes.
+**55 verificações pendentes** nos três ambientes.
 <!-- /LOBO:validacoes -->
 
 [Critérios de teste](#como-conferir-cada-ponto) · [Registrar resultado](#registro-do-retorno) · [Fila por esforço](PLANO-PRIORIDADES.md#plano-de-execução)
@@ -62,6 +62,7 @@ P2-04D e P2-04E são ensaios automatizados de laboratório. Não exigem um novo 
 
 #### PC · Hub e Terminal
 
+- [ ] **[BIB-HD-01](PRIORIDADE-2.md#bib-hd-01--biblioteca) · Após integração experimental** — Comparar prédio vigente, HD e derivados disponíveis com o mesmo trajeto. Registrar qualidade, fluidez, memória e acesso. Aceites separados no PC físico e S23 Ultra. Emulador apenas complementar.
 - [ ] **P2-10B · Praça** — Clicar ou tocar no piso perto e longe, mudar o destino durante a passada e contornar a fonte em Panorama. Verificar pés, braços, giro, parada, bancos, árvores e postes. Conferir que pinça, arrasto, placas e menus não ordenam deslocamento. Testar retorno de um destino. A escada e o piso inferior do Pub estão fora do trecho navegável.
 - [ ] **P2-10A · Zoom** — No Windows usar a roda sobre a cidade. No Android usar dois dedos. Testar os dois limites, soltar um dedo sobre placa sem abrir destino, deslizar depois, tentar zoom sobre menus, trocar ala e alternar Foco e Panorama. Verificar o retorno a 1×, Movimento Reduzido e acesso aos destinos após aproximar.
 - [ ] **P2-09A–H · Cidade** — Conferir os cinco comandos inferiores e destaque da ala em 100%, 125% e 150%, inclusive ao alternar 3D e 2D. Testar cada atalho superior antes e depois do tutorial, sem acionamento duplo ou perda de área de toque. No Foco e Panorama, conferir placas sem sobreposição aos botões, inclusive com texto ampliado. Entrar por Lab-Exp → Eventos → A Bola Perdida, voltar ao Lab e conferir Combate Clássico. Testar Terminal → História e retorno. Comparar dia e noite nas três alas e no Panorama. Observar brasão e bandeiras, ferro e vidro do Terminal, arcos, trem, Arena, piso e janelas junto à escada do Pub. Alternar seco, chuva, tempestade e secagem. Observar as poças em movimento, inclusive as bordas junto aos degraus, a leitura da porta sob o toldo e a luz das janelas laterais. Conferir se o brilho acompanha o olhar e se a água da fonte reage à chuva sem animar a escultura. Conferir se a distância separa as torres sem velar a praça, o céu ou as telas após sair do Hub. Conferir passada, giro, pausa e retorno dos dois mensageiros. Ativar Movimento Reduzido, sair e voltar. Testar toque nas placas, Entrada da História, retorno, chuva e Movimento Reduzido.
@@ -100,6 +101,7 @@ P2-04D e P2-04E são ensaios automatizados de laboratório. Não exigem um novo 
 
 #### Pixel · Hub e Terminal
 
+- [ ] **[BIB-HD-01](PRIORIDADE-2.md#bib-hd-01--biblioteca) · Após integração experimental** — Comparar prédio vigente, HD e derivados disponíveis com o mesmo trajeto. Registrar qualidade, fluidez, memória e acesso. Aceites separados no PC físico e S23 Ultra. Emulador apenas complementar.
 - [ ] **P2-10B · Praça** — Clicar ou tocar no piso perto e longe, mudar o destino durante a passada e contornar a fonte em Panorama. Verificar pés, braços, giro, parada, bancos, árvores e postes. Conferir que pinça, arrasto, placas e menus não ordenam deslocamento. Testar retorno de um destino. A escada e o piso inferior do Pub estão fora do trecho navegável.
 - [ ] **P2-10A · Zoom** — No Windows usar a roda sobre a cidade. No Android usar dois dedos. Testar os dois limites, soltar um dedo sobre placa sem abrir destino, deslizar depois, tentar zoom sobre menus, trocar ala e alternar Foco e Panorama. Verificar o retorno a 1×, Movimento Reduzido e acesso aos destinos após aproximar.
 - [ ] **P2-09A–H · Cidade** — Conferir os cinco comandos inferiores e destaque da ala em 100%, 125% e 150%, inclusive ao alternar 3D e 2D. Testar cada atalho superior antes e depois do tutorial, sem acionamento duplo ou perda de área de toque. No Foco e Panorama, conferir placas sem sobreposição aos botões, inclusive com texto ampliado. Entrar por Lab-Exp → Eventos → A Bola Perdida, voltar ao Lab e conferir Combate Clássico. Testar Terminal → História e retorno. Quando houver pacote autorizado com P2-09, conferir contraste das torres ao fundo e da lateral do Pub à noite, silhuetas, um mensageiro no perfil leve, pose parada em Movimento Reduzido, legibilidade dos degraus escuros no perfil leve, poças sem discos opacos ou cortes na escada, piso sem material padrão, fonte em Movimento Reduzido, vento, fluidez de transição e leitura das placas no perfil detectado.
@@ -141,6 +143,7 @@ P2-04D e P2-04E são ensaios automatizados de laboratório. Não exigem um novo 
 
 #### S23 · Hub e Terminal
 
+- [ ] **[BIB-HD-01](PRIORIDADE-2.md#bib-hd-01--biblioteca) · Após integração experimental** — Comparar prédio vigente, HD e derivados disponíveis com o mesmo trajeto. Registrar qualidade, fluidez, memória e acesso. Aceites separados no PC físico e S23 Ultra. Emulador apenas complementar.
 - [ ] **P2-10B · Praça** — Clicar ou tocar no piso perto e longe, mudar o destino durante a passada e contornar a fonte em Panorama. Verificar pés, braços, giro, parada, bancos, árvores e postes. Conferir que pinça, arrasto, placas e menus não ordenam deslocamento. Testar retorno de um destino. A escada e o piso inferior do Pub estão fora do trecho navegável.
 - [ ] **P2-10A · Zoom** — No Windows usar a roda sobre a cidade. No Android usar dois dedos. Testar os dois limites, soltar um dedo sobre placa sem abrir destino, deslizar depois, tentar zoom sobre menus, trocar ala e alternar Foco e Panorama. Verificar o retorno a 1×, Movimento Reduzido e acesso aos destinos após aproximar.
 - [ ] **P2-09A–H · Cidade** — Conferir os cinco comandos inferiores e destaque da ala em 100%, 125% e 150%, inclusive ao alternar 3D e 2D. Testar cada atalho superior antes e depois do tutorial, sem acionamento duplo ou perda de área de toque. No Foco e Panorama, conferir placas sem sobreposição aos botões, inclusive com texto ampliado. Entrar por Lab-Exp → Eventos → A Bola Perdida, voltar ao Lab e conferir Combate Clássico. Testar Terminal → História e retorno. Quando houver pacote autorizado com P2-09, comparar profundidade da cidade, janelas do Pub à noite, materiais secos e molhados, reflexos dos postes e da fonte, poças e escoamento perto do Pub, secagem junto à grelha e céu em Foco e Panorama. Verificar as rotas dos mensageiros junto à Biblioteca e ao Pub, toques e retorno ao Hub. Registrar flashes, cortes e tempo de quadro no perfil detectado.

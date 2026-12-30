@@ -5,6 +5,8 @@
 > [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **P2-10 · Exploração e câmeras (Em curso)**.
 <!-- /LOBO:resumo -->
 
+**BIB-HD-01** · [Triagem concluída](PRIORIDADE-2.md#bib-hd-01--biblioteca). Próxima atividade da P2-10 em cópia isolada, sem substituir a fachada vigente. [Sequência de retomada](TAREFAS.md#ordem-de-retomada).
+
 **P2-10B** · [Percurso no terraço superior](PRIORIDADE-2.md#p2-10b--percurso-na-praça) em prévia local. Dois ensaios automatizados no Editor. Conferir mouse e toque reais, iluminação noturna e movimento. Escada e piso do Pub ainda sem navegação.
 
 **P2-10A** · [Zoom do Hub 3D](PRIORIDADE-2.md#p2-10a--zoom-no-hub-3d) em curso. P2-09 em validação, com acabamento e desempenho nos aparelhos ainda em aberto.

@@ -16,6 +16,10 @@ A referência visual original veio de `0.5.56-alfa-candidata-hub-3d-animado-e-ma
 2. **Blender.** Antes da integração, limpar a topologia, ajustar escala métrica e pivô na base (Z = 0), organizar UVs sem sobreposição e preparar mapas Base, Normal e ORM por bake. Refinar silhuetas e encaixes sem deslocar âncoras, câmeras ou drenagem.
 3. **Unreal.** Integrar no EditableHub / ProbeHub3D, ajustar por perfil de GPU (`LOBO_GPU_PROFILE`) e registrar mudanças e impacto na fluidez móvel. Manter o Terminal 2D como destino.
 
+### Matriz HD e otimização por evidência
+
+A [Biblioteca BIB-HD-01](../../../docs/projeto/PRIORIDADE-2.md#bib-hd-01--biblioteca) será o primeiro ensaio extremo. Preservar a matriz original do autor e aplicar a preparação no Blender somente em derivados. Priorizar o modelo inteiro com mapas originais. A versão modular é opcional e deve conservar transformação, UVs e materiais para comparação. Separar por grupos que possam ser ocultados de forma independente, como cobertura, fachada, ornamentos e interior. Evitar fragmentar cada detalhe. Só adotar redução de textura, simplificação ou Smart Mesh após demonstrar a necessidade ou a vantagem técnica. Validar no Windows e Android físicos antes de trocar o edifício vigente.
+
 ## Sequência e evidências
 
 As seis frentes abaixo detalham o próximo ciclo visual. Usar o EditableHub, Felipe 3D e as oito peças do kit urbano como ponto de partida. Antes de detalhar as fachadas, conferir as linhas de visão das três alas com a câmera baixa atual e uma prévia da altura do ombro de Felipe. Preservar as âncoras dos destinos, os volumes de passagem, os desníveis e a drenagem.

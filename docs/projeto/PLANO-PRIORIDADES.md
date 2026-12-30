@@ -22,7 +22,7 @@ A medida de esforço é relativa. Uma frente grande pode exigir várias entregas
 - **P1** · Seis ajustes locais entregues. Conferir pacotes e aparelhos conforme o [roteiro por tópico](VALIDACOES-P1-P2.md#consulta-por-tópico).
 - **P2-01 a 03** · Validar escudos, habilidades e formações. Reabrir implementação se surgir uma falha reproduzível.
 - **P2-04** · A a C cobrem dados e equipamento, D e E são simulações e F e G tratam das fichas e do Terminal. Faltam os aceites por ambiente. Os valores experimentais ainda não estão liberados para o jogo.
-- **P2-05** · [Garra do Kouryshuu](PRIORIDADE-2.md#p2-05a--diagnóstico-do-kouryshuu) em validação no Editor. Vitrine preservada. P2-06 e P2-07 em validação. P2-08 em validação no Editor. A transferência do Gib continua isolada. P2-09 em curso nas três alas do Hub.
+- **P2-05** · [Garra do Kouryshuu](PRIORIDADE-2.md#p2-05a--diagnóstico-do-kouryshuu) em validação no Editor. Vitrine preservada. P2-06 e P2-07 em validação. P2-08 em validação no Editor. A transferência do Gib continua isolada. P2-09 em validação nas três alas. P2-10 em curso com exploração e câmera.
 
 [Ordem completa com esforço](TAREFAS.md#acompanhamento-da-p2) · [Dependências e critérios](PRIORIDADE-2.md#fila-de-execução)
 
@@ -30,7 +30,7 @@ Uma frente de implementação por vez. Acompanhar os retestes da [P1](PRIORIDADE
 
 1. P2-01 a 04 tornam proteção, habilidades, formação e equipamento visíveis.
 2. P2-05 a 08 tratam do chefe, resultados, equipes e movimentos.
-3. P2-09 e 10 concentram cenário e exploração.
+3. P2-09 e 10 concentram cenário e exploração. [BIB-HD-01](PRIORIDADE-2.md#bib-hd-01--biblioteca) com matriz HD recebida e triagem local concluída. Comparar antes de otimizar. Avaliar praça + um interior antes de ampliar bairros.
 4. P2-11 a 13 organizam história, autoria e áudio.
 
 [Quadro de tarefas](TAREFAS.md) · [Critérios por entrega](PRIORIDADE-2.md) · [Medição](PROGRESSO-GERAL.md)

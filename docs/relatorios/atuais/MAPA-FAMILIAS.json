@@ -211,7 +211,7 @@
       "entrega": "Cidade, materiais e iluminação",
       "estado": "Em validação",
       "esforco": "Muito grande",
-      "dependencia": "Seguir as seis frentes do Hub com os recursos existentes. Manter Terminal 2D.",
+      "dependencia": "Validar as seis frentes do Hub e comparar a [Biblioteca HD](#bib-hd-01--biblioteca) na etapa de integração. Manter Terminal 2D.",
       "aceite": "Comparar arquitetura, profundidade, materiais, cor, vida urbana e sinalização em Foco e Panorama, de dia e à noite. Medir fluidez por perfil.",
       "evidencia": "[Prévia do Hub](#p2-09a--identidade-das-alas)"
     },

@@ -25,6 +25,14 @@
 
 [Validações do jogador](VALIDACOES-P1-P2.md) · [Windows](VALIDACOES-P1-P2.md#windows) · [Android virtual](VALIDACOES-P1-P2.md#android-virtual--pixel-7) · [S23 Ultra](VALIDACOES-P1-P2.md#samsung-galaxy-s23-ultra)
 
+## Ordem de retomada
+
+1. **P2-10 · próxima sessão.** Executar o [experimento da Biblioteca](PRIORIDADE-2.md#bib-hd-01--biblioteca) em cópia isolada. Triagem concluída. Verificar o mapa RM, comparar com a fachada atual e registrar custos antes de decidir sobre otimização. Manter a versão atual até os aceites físicos.
+2. **P2-10 · exploração.** Zoom e percurso superior em prévia. Seguir com câmera de acompanhamento, giro e colisões, locomoção e escada, teclado, proximidade e retorno. Avaliar em seguida a praça ligada a um interior. Bairros ficam para depois.
+3. **P2-11 a 13.** História 03–10, editores e áudio, nessa ordem. Manter a transferência do Gib em laboratório até a comparação própria.
+
+Os retestes da P1 e os aceites da P2-01 a 09 continuam no [roteiro por aparelho](VALIDACOES-P1-P2.md). Registrar cada resultado na revisão testada. Reabrir correções apenas com evidência.
+
 ## Fechado no editor
 
 - [x] Lab-Exp, separação entre câmera e formação e quatro vistas.

@@ -5,6 +5,7 @@
 As datas registram o desenvolvimento. Consulte o manifesto para identificar o conteúdo de cada pacote.
 
 <!-- LOBO:entregas -->
+- **2026-12-31** · Integra vistas e minimapa do Hub e cria prévia caminhável do Terminal modular no Editor <!-- base 42ab734e3cb12f2a7c2242f84dc0f333a4cecabe -->
 - **2026-12-31** · Integra câmera, WASD e acesso aos destinos do Hub 3D e automatiza a comparação da praça HD <!-- base ca7945f192202b9b194c6b8f9294c9758ee35c1c -->
 - **2026-12-30** · Corrige a publicação do Obsidian e valida a sintaxe de scripts antes de gravar <!-- base f2b0d701f3798b69af9fb55efa03643a80796d3c -->
 - **2026-12-30** · Automatiza o histórico, a revisão das prioridades e a atualização do Obsidian após o commit <!-- base 64f2b1d119d24f110714f6d9fece14b54c6c6668 -->

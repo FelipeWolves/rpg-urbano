@@ -3,7 +3,7 @@
 <!-- LOBO:resumo -->
 > Revisão documental 31/12/2026 · Medição de 21/12/2026 · **Demo estimada em [58,02%](PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
 > [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **P2-10 · Exploração e câmeras (Em curso)**.
-> P2 · 9 em validação, 1 em curso, 3 planejadas e 0 bloqueadas. [Verificações abertas](VALIDACOES-P1-P2.md) · Windows 26, Pixel 19, S23 20. [Entregas](../../CHANGELOG.md)
+> P2 · 9 em validação, 1 em curso, 3 planejadas e 0 bloqueadas. [Verificações abertas](VALIDACOES-P1-P2.md) · Windows 28, Pixel 19, S23 20. [Entregas](../../CHANGELOG.md)
 <!-- /LOBO:resumo -->
 
 [Validações do jogador](VALIDACOES-P1-P2.md) · [Windows](VALIDACOES-P1-P2.md#windows) · [Android virtual](VALIDACOES-P1-P2.md#android-virtual--pixel-7) · [S23 Ultra](VALIDACOES-P1-P2.md#samsung-galaxy-s23-ultra)

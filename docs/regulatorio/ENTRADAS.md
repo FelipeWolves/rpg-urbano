@@ -115,6 +115,12 @@ Felipe confirmou nesta sessão a conta Tripo 3.5, referências próprias ou auto
 
 Resultado BIB-HD-01 · Importação completa e prévia diurna em Foco e Panorama confirmadas no Editor Windows. Manter para [comparação interna](../projeto/PRIORIDADE-2.md#bib-hd-01--biblioteca), sem liberação externa. A primeira importação parcial foi isolada fora de Content.
 
+### TER-MOD-01 · Somente teste interno
+
+Felipe confirmou conta Tripo, referências próprias ou autorizadas e autorização para teste interno dos nove módulos. Responsável Felipe, inspeção técnica Codex. [Versões por módulo e SHA256](ter-partes.csv) relativas a Edificios/TER_PARTES. Em 31/12/2026, triagem de escala, materiais e malhas no Blender 5.3.1. Nove importações concluídas. Manter para [estudo de encaixe](../projeto/TERMINAL-MODULAR.md) em ambiente interno. Sem aprovação de distribuição ou uso comercial.
+
+**Estudo interno TER-MOD-01.** Fachada, átrio e rodoviária derivados por transformação e recorte automatizado em [terminal_terreo.py](../../scripts/unreal/terminal_terreo.py). Verificação independente no Blender e importação no Editor por [roteiro](../../scripts/README.md#térreo-modular). Manter para testes de circulação. O trabalho automatizado não comprova acabamento manual. Fontes, prévias e assets locais em TerHD/Mod01 fora da distribuição.
+
 ### TER-HD-01 · Somente teste interno
 
 Felipe confirmou a conta Tripo, referências próprias ou autorizadas, permissão do plano e aplicação do mesmo regime interno da Biblioteca ao Terminal inteiro. [Matriz exata e mapas](ter-hd.csv) preservados em Edificios/TER. Responsável Felipe, execução técnica Codex. Inspecionar cópia no Blender e ensaiar exterior, escala, acessos e conexão dos dois transportes no Editor isolado. Sem aprovação para distribuição, uso comercial ou extensão automática às futuras peças modulares.

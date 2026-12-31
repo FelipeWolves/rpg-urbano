@@ -13,6 +13,7 @@
 #include "ProbeHubZoom.h"
 #include "ProbeHubWalk.h"
 #include "ProbeHubFollow.h"
+#include "ProbeHubViews.h"
 #include "ProbePlazaWeather.h"
 #include "ProbeBattleDraft.h"
 #include "ProbeArena.generated.h"
@@ -571,6 +572,10 @@ private:
     bool HubTerminalHD=false;
     FProbeHubWalk HubWalk;
     FProbeHubFollow HubFollow;
+    FProbeHubViews HubViews;
+#if WITH_EDITOR
+    int32 HubViewsFrame=0;
+#endif
     UPROPERTY(Transient) TObjectPtr<class UAnimSequence> HubStride;
     TArray<int32> HubStrideBones;
     int32 HubWalkPelvis=INDEX_NONE;

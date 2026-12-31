@@ -768,6 +768,11 @@ void BuildHubExteriorDetails(UWorld& world,TFunctionRef<UMaterialInterface*(FLin
                                     wash({HubStation::Front-1800,HubStation::Centre+side*3840,1700},
                                          {.98f,.69f,.43f},550000.f,4560.f);
                                 }
+                                if(HubStation::StudyEnabled()){
+                                    for(double x:{6600.,8440.,10500.,12500.,14500.,16600.,18100.}){
+                                        wash({x,1650,472},{1.f,.83f,.65f},130000.f,2150.f);
+                                    }
+                                }
                                 wash({4850,-3360,1570},{.51f,.70f,1.f},235000.f,3500.f);
                                 wash({7320,11400,2600},{.44f,.68f,1.f},390000.f,5650.f);
                             }
@@ -779,8 +784,10 @@ void BuildHubExteriorDetails(UWorld& world,TFunctionRef<UMaterialInterface*(FLin
                             box(darkPavers,-4500,(j-15)*600,0,9000,3,1);
                         }
                         if(stationHD){
-                            HubStation::Tracks(iron,limestone,brass,palePavers);
-                            UE_LOG(LogTemp,Display,TEXT("LOBO_TER_HD width=17000 mono=2500 rail=1900"));
+                            if(!HubStation::StudyEnabled()){
+                                HubStation::Tracks(iron,limestone,brass,palePavers);
+                                UE_LOG(LogTemp,Display,TEXT("LOBO_TER_HD width=17000 mono=2500 rail=1900"));
+                            }
                         }else{
                             const double mid=edge+m.Width*.5;
                             // Keep the guideway behind the library and reserve a full floor above the station.
@@ -1282,6 +1289,7 @@ void AProbeArenaHUD::CreateHubAmbientActors(TFunctionRef<UMaterialInterface*(FLi
     }
     auto* cube=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cube.Cube"));
     if(!cube){return;}
+    if(HubWalk.Modular){return;}
     HubMonorail=GetWorld()->SpawnActor<AActor>();
     if(!HubMonorail){return;}
     auto* root=NewObject<USceneComponent>(HubMonorail,TEXT("Trem"));
@@ -1435,6 +1443,44 @@ void AProbeArenaHUD::AdvanceHubWolf()
         if(tick==150){HubFollow.Set(false);}
     }
 #endif
+    double walkDt=GetWorld()->GetDeltaSeconds();
+#if WITH_EDITOR
+    static const bool testModule=FParse::Param(FCommandLine::Get(),TEXT("TerreoQA")) &&
+        FParse::Param(FCommandLine::Get(),TEXT("RenderOffscreen"));
+    if(HubWalk.Modular && testModule){
+        static int32 phase=0;
+        static FVector2D origin;
+        static double last=-1;
+        FString file;
+        const auto capture=[&](const TCHAR* suffix){
+            if(FParse::Value(FCommandLine::Get(),TEXT("HubCapture="),file)){
+                FScreenshotRequest::RequestScreenshot(FPaths::ChangeExtension(file,suffix),true,false);
+            }
+        };
+        const double x=HubWalk.Feet.X;
+        if(phase==0 && HubFollow.Blend==1.){
+            origin=HubWalk.Feet;
+            if(HubWalk.Go({17200,1650})){phase=1;}
+        }else if(phase==1 && x>=5000){capture(TEXT("porta.png"));phase=2;}
+        else if(phase==2 && x>=9260){capture(TEXT("sala.png"));phase=3;}
+        else if(phase==3 && x>=15400){capture(TEXT("saida.png"));phase=4;}
+        else if(phase==4 && HubWalk.Near({17200,1650})){
+            UE_LOG(LogTemp,Display,TEXT("LOBO_MOD bus=1 x=%.1f"),x);
+            capture(TEXT("onibus.png"));
+            if(HubWalk.Go(origin)){phase=5;}
+        }else if(phase==5 && x<16900){HubFollow.Yaw=180;phase=6;}
+        else if(phase==6 && HubWalk.Near(origin) && HubWalk.Feet.Equals(origin,.1)){
+            UE_LOG(LogTemp,Display,TEXT("LOBO_MOD returned=1"));
+            phase=7;
+        }
+        if(x>4660 && (!HubWalk.Inside(HubWalk.Feet) || FMath::Abs(HubWalk.Feet.Y-1650)>300 ||
+                      (last>4660 && FMath::Abs(last-x)>28))){
+            UE_LOG(LogTemp,Error,TEXT("LOBO_MOD invalid step"));
+        }
+        last=x;
+        walkDt=.08;
+    }
+#endif
     if(axes.IsNearlyZero() && HubWalk.Route.IsEmpty() && HubWalk.Weight==0){
 #if WITH_EDITOR
         if(keyTest && tick==140){
@@ -1445,7 +1491,7 @@ void AProbeArenaHUD::AdvanceHubWolf()
 #endif
         return;
     }
-    HubWalk.Advance(GetWorld()->GetDeltaSeconds(),axes,HubFollow.Yaw,sprint);
+    HubWalk.Advance(walkDt,axes,HubViews.Bearing(HubFollow.Yaw),sprint);
 #if WITH_EDITOR
     if(keyTest && (tick==55 || tick==103)){
         const FVector2D travel=HubWalk.Feet-previous;
@@ -1560,7 +1606,7 @@ void AProbeArenaHUD::UpdateHubAmbientActors(bool visible)
     const bool animate=visible && !HubReducedMotion;
     const double t=animate?HubAmbientElapsed:0.0;
     if(HubYoungWolf){
-        HubYoungWolf->SetVisibility(visible);
+        HubYoungWolf->SetVisibility(visible && HubViews.First<.65);
         if(visible){
             auto* mesh=Cast<USkeletalMesh>(HubYoungWolf->GetSkinnedAsset());
             const auto& pose=mesh->GetRefSkeleton().GetRefBonePose();
@@ -1710,6 +1756,8 @@ bool AProbeArenaHUD::UpdateHub3D(bool focused)
         }
         BuildHubExteriorDetails(*GetWorld(),finish,HubFountainWater,HubPlazaStone,HubPlazaWeather,HubUrbanSignal,HubUrbanLights,HubUrbanScale,HubTerminalHD);
         HubWalk.District=HubTerminalHD;
+        HubWalk.Modular=HubTerminalHD && HubStation::StudyEnabled();
+        if(HubWalk.Modular){HubFollow.Set(true);}
         if(HubTerminalHD){
             distanceFog->SetFogCutoffDistance(34000.f);
             distanceFog->SetStartDistance(3850.f);
@@ -1826,7 +1874,7 @@ bool AProbeArenaHUD::UpdateHub3D(bool focused)
     const bool validPair=pair && canZoom && inside(ax,ay) && inside(bx,by);
     float mx=0,my=0;
     int32 wheel=0;
-    if(canZoom && !first && !second && !Input.down && !Hub3DTrackingDrag &&
+    if(canZoom && !HubViews.Overview() && !first && !second && !Input.down && !Hub3DTrackingDrag &&
         PlayerOwner->GetMousePosition(mx,my) && inside(mx,my)){
         wheel=int32(PlayerOwner->WasInputKeyJustPressed(EKeys::MouseScrollUp))-
             int32(PlayerOwner->WasInputKeyJustPressed(EKeys::MouseScrollDown));
@@ -1920,11 +1968,48 @@ bool AProbeArenaHUD::UpdateHub3D(bool focused)
         HubZoom.Target=HubWalk.SavedZoom;
         HubWalk.Resume=false;
     }
+#if PLATFORM_WINDOWS
+#if WITH_EDITOR
+    static const bool viewsTest=FParse::Param(FCommandLine::Get(),TEXT("HubViewsQA")) &&
+        FParse::Param(FCommandLine::Get(),TEXT("RenderOffscreen"));
+    if(viewsTest && inHub && HubYoungWolf && HubStride){
+        ++HubViewsFrame;
+        if(HubViewsFrame==1){follow.Set(true);follow.Yaw=20.;}
+        if(HubViewsFrame==50 || HubViewsFrame==108 || HubViewsFrame==185){HubViews.Next(follow.Yaw);}
+        if(HubViewsFrame==74){HubViews.Rotate({-100,0},900,600);}
+        if(HubViewsFrame==90){
+            UE_LOG(LogTemp,Display,TEXT("LOBO_VIEWS eyes=%d"),
+                HubViews.Stable() && HubViews.Eyes() && !HubYoungWolf->IsVisible() &&
+                FMath::IsNearlyZero(HubViews.Bearing(follow.Yaw)));
+        }
+        if(HubViewsFrame==142 || HubViewsFrame==220){
+            FString file;
+            if(FParse::Value(FCommandLine::Get(),TEXT("HubCapture="),file)){
+                FScreenshotRequest::RequestScreenshot(FPaths::ChangeExtension(file,
+                    HubViewsFrame==142?TEXT("high.png"):TEXT("third.png")),true,false);
+            }
+        }
+        if(HubViewsFrame==220){
+            UE_LOG(LogTemp,Display,TEXT("LOBO_VIEWS restored=%d"),
+                HubViews.Stable() && HubViews.Mode==FProbeHubViews::EMode::Shoulder &&
+                follow.Yaw==20. && HubYoungWolf->IsVisible() && HubWalk.Speed>0 &&
+                !HubWalk.Route.IsEmpty() && HubWalk.Route[0].Equals(HubWalk.Doors()[0].At,.1));
+        }
+    }
+#endif
+    if(!follow.Enabled && !HubWalk.Resume && follow.Blend==0.){HubViews=FProbeHubViews{};}
+    if(canZoom && !consumed && !SearchActive && follow.Enabled && follow.Blend==1. &&
+       !follow.Orbit && PlayerOwner->WasInputKeyJustPressed(EKeys::V)){
+        HubViews.Next(follow.Yaw);
+        Input.tap=false;
+    }
+    HubViews.Tick(frameDt,HubReducedMotion);
+#endif
     if(!follow.Enabled){HubWalk.Destinations=false;}
     follow.Blend=HubReducedMotion?(follow.Enabled?1.:0.):FMath::FInterpConstantTo(
         follow.Blend,follow.Enabled?1.:0.,frameDt,2.8);
     const bool following=follow.Enabled || follow.Blend>0;
-    if(!canZoom || consumed || !follow.Enabled || follow.Blend<1. || Input.cancelled){
+    if(!canZoom || consumed || !follow.Enabled || follow.Blend<1. || Input.cancelled || HubViews.Overview() || !HubViews.Stable()){
         follow.CancelDrag();
     }else{
         const bool right=PlayerOwner->IsInputKeyDown(EKeys::RightMouseButton);
@@ -1942,7 +2027,8 @@ bool AProbeArenaHUD::UpdateHub3D(bool focused)
                 const FVector2D delta=pos-follow.Last;
                 if(follow.Dragged || delta.SizeSquared()>=64.){
                     follow.Dragged=true;
-                    follow.Rotate(delta,zoomZone.width,height);
+                    if(HubViews.Eyes()){HubViews.Rotate(delta,zoomZone.width,height);}
+                    else{follow.Rotate(delta,zoomZone.width,height);}
                     follow.Last=pos;
                 }
             }else{
@@ -2065,12 +2151,16 @@ bool AProbeArenaHUD::UpdateHub3D(bool focused)
         // UE maintains vertical FOV here. Keeping the portrait sensor in a wide
         // window would magnify the horizontal angle and shrink the wolf.
         const double aspect=double(Canvas->SizeX)/FMath::Max(1,Canvas->SizeY);
+        if(HubWalk.Modular && HubWalk.Feet.X>4500.){
+            nearEye.Y=FMath::Clamp(nearEye.Y,1080.,2220.);
+        }
+        HubViews.Apply(HubWalk,focused?9./16.:aspect,nearEye,nearLook);
         if(!focused){camera->SetAspectRatio(float(FMath::Lerp(9./16.,aspect,t)));}
         const double followFov=focused?57.:portraitPanorama?65.:
             FMath::RadiansToDegrees(2.*FMath::Atan(aspect*FMath::Tan(FMath::DegreesToRadians(25.))));
         const double fov=FMath::Lerp(baseFov,followFov,t);
         camera->SetFieldOfView(static_cast<float>(FMath::RadiansToDegrees(2.*FMath::Atan(
-            FMath::Tan(FMath::DegreesToRadians(fov*.5))/HubZoom.Current))));
+            FMath::Tan(FMath::DegreesToRadians(fov*.5))/FMath::Lerp(HubZoom.Current,1.,HubViews.High)))));
         // Interpolate around the target rather than flying through it after a half turn.
         const FVector from=eye-look,to=nearEye-nearLook;
         const FRotator heading=from.Rotation()+(to.Rotation()-from.Rotation()).GetNormalized()*t;
@@ -2358,7 +2448,7 @@ const rpg::presentation::HubHotspot* AProbeArenaHUD::DrawHubEntrances(
     using namespace rpg::presentation;
     const auto doors=HubWalk.Doors();
     const bool canUse=InputWindowActive && PopupLines.IsEmpty() && HubNavigationAction==INDEX_NONE &&
-        !HubZoom.Captured && !Input.cancelled;
+        !HubZoom.Captured && !Input.cancelled && !HubFollow.Dragged && HubViews.Stable();
     const auto button=[&](Rect area,const FString& label,bool hot){
         DrawRect(FLinearColor(.008f,.032f,.068f,.94f),area.x,area.y,area.width,area.height);
         DrawRect(hot?FLinearColor(1.f,.65f,.16f):FLinearColor(.05f,.7f,.82f),
@@ -2406,6 +2496,183 @@ const rpg::presentation::HubHotspot* AProbeArenaHUD::DrawHubEntrances(
     }
     bool overButton=contains(toggle,Input.x,Input.y) || contains(toggle,Input.origin_x,Input.origin_y) ||
                     contains(menu,Input.x,Input.y) || contains(menu,Input.origin_x,Input.origin_y);
+#if PLATFORM_WINDOWS
+    if(HubWalk.Modular && menu.y-menu.height-6>actions.y+actions.height){
+        const bool back=HubWalk.Feet.X>16500 || (!HubWalk.Route.IsEmpty() && HubWalk.Route[0].X>16500);
+        const Rect trip{menu.x,menu.y-menu.height-6,menu.width,menu.height};
+        // Reserve the centre for the existing Entrar button when near a door.
+        const bool near=doors.ContainsByPredicate([&](const auto& door){return HubWalk.Near(door.At);});
+        const Rect lane{trip.x,trip.y-(near && scene.width<522?menu.height+4:0.),trip.width,trip.height};
+        if(button(lane,back?TEXT("Praça frontal"):TEXT("Rodoviária"),true)){
+            const FVector2D goal=back?FVector2D(4610,1640):FVector2D(17200,1650);
+            if(HubWalk.Go(goal) && HubWalk.Feet.X>4500 && !HubViews.Overview()){
+                HubFollow.Yaw=back?180.:0.;
+                if(HubViews.Eyes()){HubViews.EyeYaw=HubFollow.Yaw;}
+            }
+            Input.tap=false;
+            return nullptr;
+        }
+        overButton|=contains(lane,Input.x,Input.y) || contains(lane,Input.origin_x,Input.origin_y);
+    }
+    const auto hit=[&](const Rect& area){
+        return contains(area,Input.x,Input.y) || contains(area,Input.origin_x,Input.origin_y);
+    };
+    const double gap=toggle.x-menu.x-menu.width-10;
+    if(gap>=toggle.height){
+        const Rect view{menu.x+menu.width+5,menu.y,FMath::Min(145.,gap),menu.height};
+        const TCHAR* next=HubViews.Eyes()?TEXT("Elevada"):HubViews.Overview()?TEXT("3ª pessoa"):TEXT("1ª pessoa");
+        if(button(view,view.width<88?FString(TEXT("V")):FString(TEXT("V · "))+next,false)){
+            HubViews.Next(HubFollow.Yaw);
+            HubFollow.CancelDrag();
+            Input.tap=false;
+            return nullptr;
+        }
+        overButton|=hit(view);
+    }
+    const double top=FMath::Max(scene.y,actions.y+actions.height)+10;
+    const double bottom=menu.y-menu.height-12;
+    const double side=FMath::Min(144.,FMath::Min(scene.width*.26,(bottom-top)*.4));
+    const Rect radar{left,top,side,side};
+    const auto active=[&](FVector2D at){return !HubWalk.Route.IsEmpty() && HubWalk.Route[0].Equals(at,.1);};
+    const FLinearColor cyan(.04f,.89f,1.f),gold(1.f,.59f,.09f);
+    if(side>=80){
+        // Local map, forward up. Distant doors stay visible on the perimeter.
+        overButton|=hit(radar);
+        DrawRect(FLinearColor(.005f,.025f,.06f,.84f),left,top,side,side);
+        const FVector2D mid(left+side*.5,top+side*.5);
+        const double radius=side*.42;
+        const double bearing=HubViews.Bearing(HubFollow.Yaw);
+        const auto orient=[&](FVector2D delta){
+            const FVector2D v=delta.GetRotated(-bearing);
+            return FVector2D(v.Y,-v.X);
+        };
+        const auto plot=[&](FVector2D pos){
+            const auto v=orient(pos-HubWalk.Feet);
+            return mid+v*(radius/FMath::Max(1520.,v.Size()));
+        };
+        const auto line=[&](FVector2D a,FVector2D b,FLinearColor color,float thickness){
+            DrawLine(a.X,a.Y,b.X,b.Y,color,thickness);
+        };
+        const FLinearColor grid(.14f,.47f,.62f,.72f);
+        for(int i=0;i<32;++i){
+            line(mid+FVector2D(0,-radius).GetRotated(i*11.25),
+                 mid+FVector2D(0,-radius).GetRotated((i+1)*11.25),grid,1);
+        }
+        const auto north=orient({1,0}),east=orient({0,1});
+        line(mid-north*radius,mid+north*radius,grid,1);
+        line(mid-east*radius,mid+east*radius,grid,1);
+        const auto n=mid+north*(radius-9);
+        DrawText(TEXT("N"),FColor::White,n.X-4,n.Y-7,HubBodyFont,.65f);
+        FVector2D prev=mid;
+        for(int32 j=HubWalk.Route.Num()-1;j>=0;--j){
+            const auto p=plot(HubWalk.Route[j]);
+            line(prev,p,gold,2);
+            prev=p;
+            if((p-mid).Size()>=radius-.1){break;}
+        }
+        for(const auto& door:doors){
+            const auto p=plot(door.At);
+            const bool hot=active(door.At) || HubWalk.Near(door.At);
+            const double size=hot?8.:5.;
+            DrawRect(hot?gold:FLinearColor::White,p.X-size*.5,p.Y-size*.5,size,size);
+        }
+        // The mesh faces local +Y at yaw zero. In first person the gaze is independent.
+        const double heading=HubViews.Eyes()?HubViews.EyeYaw:HubWalk.Yaw+90.;
+        const FVector2D nose=mid+orient(FVector2D(1,0).GetRotated(heading))*8.;
+        const auto wing=(nose-mid).GetRotated(125.);
+        line(mid+wing,nose,cyan,3);
+        line(mid+wing.GetRotated(110.),nose,cyan,3);
+        DrawRect(cyan,left,top+side-2,side,2);
+    }
+    if(HubViews.Overview() && HubViews.Stable() && bottom>top){
+        // Move only the labels when two doors project onto one another.
+        const double tileW=FMath::Min(110.,(scene.width-24)/3.);
+        const double tileH=menu.height;
+        const double xmax=scene.x+scene.width-8-tileW,ymax=bottom-tileH;
+        TArray<Rect,TInlineAllocator<16>> occupied;
+        if(side>=80){occupied.Add(radar);}
+        const auto project=[&](FVector2D at,FVector2D& pos){
+            FVector2D px;
+            if(!PlayerOwner->ProjectWorldLocationToScreen(PlazaOrigin+FVector(at,HubWalk.Height(at)+85),px)){return false;}
+            const auto point=viewport_to_canvas(px.X,px.Y,CanvasCoordinates);
+            if(!point){return false;}
+            pos=FVector2D(point->x,point->y);
+            return true;
+        };
+        FVector2D wolf;
+        if(project(HubWalk.Feet,wolf)){occupied.Add(Rect{wolf.X-14,wolf.Y-18,28,36});}
+        for(const auto& door:doors){
+            FVector2D at;
+            if(project(door.At,at)){occupied.Add(Rect{at.X-7,at.Y-7,14,14});}
+        }
+        struct FPin {Rect Area;int Index;};
+        TArray<FPin,TInlineAllocator<7>> pins;
+        if(tileW>=48 && ymax>=top){
+            for(int i=0;i<doors.Num();++i){
+                FVector2D anchor;
+                if(!project(doors[i].At,anchor) || !findLink(doors[i].Id)){continue;}
+                // Fan the close plaza labels outwards, keeping views of the doors clear.
+                const auto& id=findLink(doors[i].Id)->id;
+                const bool narrow=scene.width<scene.height;
+                FVector2D offset(0,-tileH*1.25);
+                if(id=="lab-exp"){offset={-tileW,-tileH*.6};}
+                else if(id=="plaza"){offset={-tileW,narrow?tileH:0.};}
+                else if(id=="games"){offset={narrow?-tileW*.55:0.,-tileH*2.1};}
+                else if(id=="arena-pvp"){offset=narrow?FVector2D(15,-tileH*1.25):FVector2D(tileW,-25);}
+                else if(id=="pub"){offset=narrow?FVector2D(0,tileH*1.55):FVector2D(tileW,0);}
+                const FVector2D preferred=anchor+offset;
+                double best=DBL_MAX;
+                Rect place{};
+                const double stepY=FMath::Max((ymax-top)/24.,(tileH+6)/3.);
+                const double stepX=FMath::Max((xmax-left)/32.,(tileW+6)/4.);
+                for(double y=top;y<=ymax;y+=stepY){
+                    for(double x=left;x<=xmax;x+=stepX){
+                        const double cost=FVector2D::DistSquared(preferred,FVector2D(x+tileW*.5,y+tileH*.5));
+                        if(cost>=best || occupied.ContainsByPredicate([&](const Rect& r){
+                            return x<r.x+r.width+3 && x+tileW+3>r.x && y<r.y+r.height+3 && y+tileH+3>r.y;
+                        })){continue;}
+                        place={x,y,tileW,tileH};
+                        best=cost;
+                    }
+                }
+                if(best==DBL_MAX){continue;}
+                occupied.Add(place);
+                pins.Add(FPin{place,i});
+                const auto tint=active(doors[i].At)?gold:cyan;
+                DrawLine(anchor.X,anchor.Y,place.x+tileW*.5,place.y+tileH*.5,tint,1.6f);
+                DrawRect(tint,anchor.X-3,anchor.Y-3,6,6);
+            }
+        }
+#if WITH_EDITOR
+        if(HubViewsFrame==142){
+            int32 clear=0;
+            for(const auto& pin:pins){
+                FVector2D at;
+                if(project(doors[pin.Index].At,at) && contains(scene,at.X,at.Y) && at.Y>top && at.Y<menu.y &&
+                   !contains(radar,at.X,at.Y) && !pins.ContainsByPredicate([&](const FPin& item){
+                       return contains(item.Area,at.X,at.Y);
+                   })){++clear;}
+            }
+            UE_LOG(LogTemp,Display,TEXT("LOBO_VIEWS pins=%d clear=%d"),pins.Num(),clear);
+        }
+#endif
+        for(const auto& pin:pins){
+            const auto& door=doors[pin.Index];
+            const auto* link=findLink(door.Id);
+            overButton|=hit(pin.Area);
+            bool pick=button(pin.Area,UTF8_TO_TCHAR(link->label.c_str()),active(door.At) || HubWalk.Near(door.At));
+#if WITH_EDITOR
+            if(HubViewsFrame==160 && link->id=="terminal"){pick=true;}
+#endif
+            if(pick){
+                if(FVector2D::Distance(HubWalk.Feet,door.At)<8){HubWalk.Route.Reset();}
+                else{HubWalk.Go(door.At);}
+                Input.tap=false;
+                return nullptr;
+            }
+        }
+    }
+#endif
     for(const auto& door:doors){
         if(!HubWalk.Near(door.At)){continue;}
         const auto* link=findLink(door.Id);
@@ -2442,7 +2709,7 @@ const rpg::presentation::HubHotspot* AProbeArenaHUD::DrawHubEntrances(
         }
         break;
     }
-    if(!overButton){DrawHubWalk(scene,actions);}
+    if(!HubFollow.Dragged && HubViews.Stable() && !overButton){DrawHubWalk(scene,actions);}
     return nullptr;
 }
 
@@ -2496,7 +2763,7 @@ const rpg::presentation::HubHotspot* AProbeArenaHUD::DrawHub3DScene(const rpg::p
     }
     if(HubFollow.Enabled || HubFollow.Blend>0){
         if(!offer){HubFollow.Set(false);}
-        if(HubFollow.Enabled && HubFollow.Blend==1. && !HubFollow.Dragged){
+        if(HubFollow.Enabled && HubFollow.Blend==1.){
             return DrawHubEntrances(scene,actions,toggle);
         }
         return nullptr;

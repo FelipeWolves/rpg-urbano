@@ -1,6 +1,6 @@
 # Validações do jogador · P1 e P2
 
-**Cobertura atual até a P2-10E e TER-HD-01.** A prévia do editor no Windows já permite começar. A r18 (`versionCode 18`) é anterior aos ajustes. Para testar as mudanças em EXE ou APK, aguarde um pacote interno autorizado que inclua a revisão correspondente. Registre a versão de cada teste, sem transferir o aceite entre aparelhos ou entre editor e pacote.
+**Cobertura atual até a P2-10F e o estudo TER-MOD-01.** A prévia do editor no Windows já permite começar. A r18 (`versionCode 18`) é anterior aos ajustes. Para testar as mudanças em EXE ou APK, aguarde um pacote interno autorizado que inclua a revisão correspondente. Registre a versão de cada teste, sem transferir o aceite entre aparelhos ou entre editor e pacote.
 
 **Por onde começar.** No Editor Windows, confira primeiro as duas fachadas, o zoom, a caminhada e as rotas do Terminal. No S23, a decisão da r18 é independente. No Pixel e no S23, confira o conteúdo do pacote antes de testar. As fachadas HD estão excluídas do empacotamento atual. Os testes condicionais entram no total para planejamento, sem exigir uma nova compilação agora.
 
@@ -14,13 +14,13 @@ Escolha um assunto na tabela ou vá direto ao [Windows](#windows), ao [Android v
 | Combate | [8](#pc--combate) | [4](#pixel--combate) | [4](#s23--combate) |
 | Atlas e fichas | [4](#pc--atlas-e-fichas) | [2](#pixel--atlas-e-fichas) | [2](#s23--atlas-e-fichas) |
 | Inventário e equipamentos | [2](#pc--inventário-e-equipamentos) | [2](#pixel--inventário-e-equipamentos) | [2](#s23--inventário-e-equipamentos) |
-| Hub e Terminal | [9](#pc--hub-e-terminal) | [9](#pixel--hub-e-terminal) | [9](#s23--hub-e-terminal) |
+| Hub e Terminal | [11](#pc--hub-e-terminal) | [9](#pixel--hub-e-terminal) | [9](#s23--hub-e-terminal) |
 | Vitrine e áudio | [2](#pc--vitrine-e-áudio) | [2](#pixel--vitrine-e-áudio) | [2](#s23--vitrine-e-áudio) |
 | Pacote Windows | [1](#pc--pacote-windows) | — | — |
 | Decisão da r18 | — | — | [1](#s23--decisão-da-r18) |
-| **Total em aberto** | **26** | **19** | **20** |
+| **Total em aberto** | **28** | **19** | **20** |
 
-**65 verificações pendentes** nos três ambientes.
+**67 verificações pendentes** nos três ambientes.
 <!-- /LOBO:validacoes -->
 
 [Critérios de teste](#como-conferir-cada-ponto) · [Registrar resultado](#registro-do-retorno) · [Fila por esforço](PLANO-PRIORIDADES.md#plano-de-execução)
@@ -63,6 +63,12 @@ P2-04D e P2-04E são ensaios automatizados de laboratório. Não exigem um novo 
 - [ ] **P2-04C · Equipamentos** — Conferir modo, leitura dos atributos e prévia do Selo conforme o roteiro abaixo.
 
 #### PC · Hub e Terminal
+
+**Aceite parcial do autor · 31/12/2026.** Com o mouse no Windows, aprovados Seguir Felipe, Navegar, Ir até, terceira e primeira pessoa, giro e aproximação. Os itens abaixo mantêm os casos complementares. Nenhum aceite transferido para a nova montagem ou outros aparelhos.
+
+- [ ] **TER-MOD-01 · térreo** — Executar Testar-Terminal.cmd. Em Seguir Felipe, usar Rodoviária. Observar soleira, passagem sob a cobertura, pisos, iluminação e saída de ônibus. Parar e girar a câmera perto das bordas. Usar Praça frontal, depois Entrar junto ao Terminal para verificar os bilhetes 2D. Conferir o Hub habitual separado.
+
+- [ ] **P2-10F · Vistas** — Em Foco e Panorama, alternar com V, andar com W, verificar o minimapa e a ausência do corpo na lente. Na elevada, ler os sete destinos e escolher o Terminal. Voltar ao ombro durante o percurso, conferir ângulo e rota, entrar com E e retornar. Repetir com Movimento Reduzido e conferir Navegar.
 
 - [ ] **P2-10D · Teclado** — Em Seguir Felipe, testar WASD e Shift, girar com o botão direito enquanto avança e caminhar na diagonal junto à fonte. Interromper uma rota por clique, soltar e escolher outro ponto. Verificar parada ao perder foco e ausência de deslocamento por teclado em Navegar e Opções.
 

@@ -25,18 +25,19 @@ struct FProbeHubWalk
     double Yaw=110,Speed=0,Phase=0,Weight=0,BaseZ=0;
     bool Running=false;
 
-    bool District=false, Destinations=false, Resume=false;
+    bool District=false, Destinations=false, Resume=false, Modular=false;
     double SavedZoom=1,SavedYaw=0,SavedElevation=16;
 #if WITH_EDITOR
     int32 TestStep=0;
 #endif
-    struct FFloor {double Left,Right,MinY,MaxY; bool Urban=false;};
+    struct FFloor {double Left,Right,MinY,MaxY; bool Urban=false; bool Study=false;};
     inline static constexpr FFloor Floors[]={
         {-780,752,-1430,560},                     // upper plaza
         {152,430,415,974},                        // opening in the railing
         {-312,310,820,878},                       // stair, away from the canopy
         {-710,-250,684,876},{-710,-507,696,1340}, // landing and front of Pub
         {710,4660,-550,1690,true},                // HD station forecourt
+        {4500,17250,1350,1950,true,true},          // optional central aisle only
         {1780,3960,-6980,0,true}                  // west street, between rows of lights
     };
 
@@ -50,7 +51,7 @@ struct FProbeHubWalk
     bool Inside(FVector2D p) const
     {
         for(const auto& f:Floors){
-            if((!f.Urban || District) && p.X>=f.Left && p.X<=f.Right && p.Y>=f.MinY && p.Y<=f.MaxY){return true;}
+            if((!f.Study || Modular) && (!f.Urban || District) && p.X>=f.Left && p.X<=f.Right && p.Y>=f.MinY && p.Y<=f.MaxY){return true;}
         }
         return false;
     }
@@ -64,7 +65,7 @@ struct FProbeHubWalk
         for(int pass=0;pass<UE_ARRAY_COUNT(Floors);++pass){
             const double before=covered;
             for(const auto& f:Floors){
-                if(f.Urban && !District){continue;}
+                if((f.Urban && !District) || (f.Study && !Modular)){continue;}
                 double lo=0,hi=1;
                 const auto clip=[&](double pos,double step,double start,double end){
                     if(FMath::Abs(step)<1.e-9){return pos>=start && pos<=end;}
@@ -130,6 +131,7 @@ struct FProbeHubWalk
         if(!Clear(Feet,goal)){
             const FVector2D portals[]={{287,450},{285,712},{285,846},{-285,848},{-560,751},
                 {740,60},{1370,90},{1990,-320},{3600,-6000}};
+            if(Modular){nodes.Add(FVector2D(4610,1640));}
             for(const auto& p:portals){if(Clear(p,p)){nodes.Add(p);}}
             for(const auto& box:Blocks){
                 for(int dx:{-1,1}){for(int dy:{-1,1}){

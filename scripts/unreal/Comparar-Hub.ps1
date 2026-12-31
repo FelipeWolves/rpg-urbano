@@ -1,6 +1,6 @@
 #requires -Version 7.3
 [CmdletBinding()]
-param([ValidateSet('terminal','pub','library')][string]$Entrada,[switch]$Teclado,[switch]$Seguir,[switch]$AcessoTerminal,[switch]$TerminalHD,[switch]$BlocoTerminal,[switch]$Maquete,[switch]$Compacto,[ValidateRange(10,300)][int]$Largura=250,[ValidateRange(10,300)][int]$Profundidade=110,[ValidateRange(15,300)][int]$Altura=35,
+param([ValidateSet('terminal','pub','library')][string]$Entrada,[switch]$Teclado,[switch]$Vistas,[switch]$Seguir,[switch]$AcessoTerminal,[switch]$TerminalHD,[switch]$BlocoTerminal,[switch]$Maquete,[switch]$Compacto,[ValidateRange(10,300)][int]$Largura=250,[ValidateRange(10,300)][int]$Profundidade=110,[ValidateRange(15,300)][int]$Altura=35,
     [ValidateSet('Antes','Depois')][string]$Etapa='Depois',
     [ValidateSet('Panorama','Center','Left','Right')][string[]]$Alas=@('Panorama','Center','Left','Right'),
     [ValidateSet(2,4)][int[]]$Periodos=@(2,4),
@@ -11,10 +11,13 @@ if($Entrada){
     $Entrada=$Entrada.ToLowerInvariant()
     $ExigirHD=[switch]$true
 }
+if($Vistas -and ($Entrada -or $Seguir -or $Teclado -or $TerminalHD -or $BlocoTerminal -or $Compacto -or $BibliotecaAntiga)){
+    throw 'Use Vistas na praça HD sem outro roteiro.'
+}
 if($Teclado -and $Seguir){throw 'Escolha apenas um roteiro de exploração.'}
-if(($Seguir -or $Teclado -or $Entrada) -and ($Maquete -or $Ombro -or $AcessoTerminal -or $Rotinas -or $Percurso -or $SemPlacas -or
+if(($Vistas -or $Seguir -or $Teclado -or $Entrada) -and ($Maquete -or $Ombro -or $AcessoTerminal -or $Rotinas -or $Percurso -or $SemPlacas -or
     $Etapa -ne 'Depois' -or $Alas.Count -ne 1 -or $Alas[0] -notin 'Panorama','Center' -or $Periodos.Count -ne 1)){
-    throw 'Entrada, Seguir ou Teclado requer Depois, uma vista Panorama ou Center e um período, sem outros roteiros.'
+    throw 'Entrada, Vistas, Seguir ou Teclado requer Depois, uma vista Panorama ou Center e um período, sem outros roteiros.'
 }
 if($Maquete){
     if($BibliotecaAntiga -or $Ombro -or $Percurso -or $Rotinas -or $Etapa -ne 'Depois'){throw 'A maquete exige a Biblioteca HD e as câmeras de escala sem percurso.'}
@@ -65,6 +68,7 @@ foreach($period in $Periodos){
         if($Etapa -eq 'Depois'){$view+=" -HubCaptureText=$Texto -HubCaptureZoom=$Zoom"}elseif($Texto -ne 100 -or $Zoom -ne 100){throw "Texto ampliado e zoom requerem a etapa Depois"}
         if($Entrada){$view+=" -HubDoorQA=$Entrada"}
         if($Teclado){$view+=" -HubKeysQA"}
+        if($Vistas){$view+=" -HubViewsQA"}
         if($Seguir){$view+=" -HubFollowQA"}
         if($Percurso){$view+=" -HubWalkQA"}
         if($TerminalHD){$view+=' -HubRailQA'}
@@ -79,6 +83,7 @@ foreach($period in $Periodos){
         $base="$dir/$wing-$period-$Clima"
         $line='"{0}" -game -stdout -FullStdOutLogOutput -Hub -Hub3D -SkipStartupIntro -HubCapturePeriod={1} -HubCaptureWeather={2} {3} -HubCapture="{4}.png" -UserDir="{5}" -abslog="{4}.log" -ForceRes -Windowed -RenderOffscreen -unattended -culture=en -nop4 -NoSound -nosplash -NoScreenMessages -NoLiveCoding -benchmark -fps=40 -benchmarkseconds=5 -NoVSync' -f $project,$period,$Clima,$view,$base,$dir
         $shots=@("$wing-$period")
+        if($Vistas){$line=$line.Replace('-benchmarkseconds=5','-benchmarkseconds=7')}
         if($Entrada){
             $tempo=@{pub=15;terminal=24;library=43}[$Entrada]
             $line=$line.Replace('-benchmarkseconds=5',"-benchmarkseconds=$tempo")
@@ -150,6 +155,16 @@ foreach($period in $Periodos){
                 if(!$log.Contains("LOBO_KEYS $mark")){throw "Falha no teclado da praça ($mark) em $base.log"}
             }
         }
+        if($Vistas){
+            if(!$estacao -or !$hd){throw "Vistas requer Terminal e Biblioteca HD em $base"}
+            foreach($mark in 'eyes=1','pins=7 clear=7','restored=1'){
+                if(!$log.Contains("LOBO_VIEWS $mark")){throw "Rever vistas ($mark) em $base.log"}
+            }
+            $hashes=foreach($file in "$base.png","$base.high.png","$base.third.png"){
+                (Get-FileHash -LiteralPath $file -ErrorAction Stop).Hash
+            }
+            if(($hashes | Sort-Object -Unique).Count -ne 3){throw "Vistas repetidas em $base"}
+        }
         if($Seguir){
             if(!(Test-Path -LiteralPath "$base.orbit.png")){throw "Falta a captura durante o giro em $base"}
             foreach($frame in 90,145,180){
@@ -190,7 +205,7 @@ foreach($period in $Periodos){
             $median=$g[1].Value;$p95=$g[2].Value
             if([int]$g[3].Value -ne [int]$Reduzido.IsPresent){throw "Rever movimento $base"}
         }
-        [pscustomobject]@{Maquete=$Maquete.IsPresent;TerminalHD=$estacao;Acesso=$AcessoTerminal.IsPresent;TerminalMetros=$(if($estacao){'170x75.44x41.82'}elseif($cidade){"${Largura}x${Profundidade}x$Altura"});BibliotecaHD=$hd;Entrada=$Entrada;Teclado=$Teclado.IsPresent;Seguir=$Seguir.IsPresent;Percurso=$Percurso.IsPresent;Zoom=$Zoom;Texto=$Texto;Detalhe=$Detalhe;SemPlacas=$SemPlacas.IsPresent;Ombro=$Ombro.IsPresent;MedianaMs=$median;P95Ms=$p95;Rotinas=$Rotinas.IsPresent;Posterior=$later;Modulo=$hash;Materiais=$materials;Ala=$shot.Split("-")[0];Periodo=$shot.Split("-")[1];Clima=$Clima;Reduzido=$Reduzido.IsPresent;SegundosSessao=$watch.Elapsed.TotalSeconds;Imagem=(Get-FileHash -LiteralPath $image).Hash} |Export-Csv "$dir/registro.csv" -Append
+        [pscustomobject]@{Maquete=$Maquete.IsPresent;TerminalHD=$estacao;Acesso=$AcessoTerminal.IsPresent;TerminalMetros=$(if($estacao){'170x75.44x41.82'}elseif($cidade){"${Largura}x${Profundidade}x$Altura"});BibliotecaHD=$hd;Entrada=$Entrada;Teclado=$Teclado.IsPresent;Vistas=$Vistas.IsPresent;Seguir=$Seguir.IsPresent;Percurso=$Percurso.IsPresent;Zoom=$Zoom;Texto=$Texto;Detalhe=$Detalhe;SemPlacas=$SemPlacas.IsPresent;Ombro=$Ombro.IsPresent;MedianaMs=$median;P95Ms=$p95;Rotinas=$Rotinas.IsPresent;Posterior=$later;Modulo=$hash;Materiais=$materials;Ala=$shot.Split("-")[0];Periodo=$shot.Split("-")[1];Clima=$Clima;Reduzido=$Reduzido.IsPresent;SegundosSessao=$watch.Elapsed.TotalSeconds;Imagem=(Get-FileHash -LiteralPath $image).Hash} |Export-Csv "$dir/registro.csv" -Append
         "$shot OK $median / $p95"
         }
     }

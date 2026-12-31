@@ -412,7 +412,24 @@ Para a sequência completa, use `pwsh -NoProfile -File scripts/unreal/Marcha.ps1
 
 ### Triagem de edifícios
 
+Para repetir a triagem autorizada de TER_PARTES, executar na raiz `& 'D:/Games_Steam/steamapps/common/Blender/blender.exe' -b --factory-startup --disable-autoexec --python-exit-code 1 --python scripts/unreal/terminal_partes.py`. Cada execução ocupa espaço adicional em build/qa-p2/ter. Conferir lote.json e os materiais em teste.blend. IDs restritos ao lote registrado.
+
 Execute `pwsh -NoProfile -File scripts/unreal/Edificios.ps1 -Edificio Biblioteca`. Biblioteca também reconhece a pasta curta `BIB` na ausência da pasta de nome completo. Requer uma subpasta em `entregas/07-cenarios3d-personagens-animacoes/recebidos/Edificios` com um único FBX. Use `-Blender` para indicar outra instalação. O script copia a pasta para uma rodada datada em `build/qa-p2/edificios`, confere SHA-256 e registra tamanhos e caminhos relativos longos em `fontes.csv`. Blender em segundo plano mede geometria, UVs, materiais e imagens em `resumo.json` sem salvar o modelo. A cópia permanece local e ocupa espaço. Saída 0 indica leitura concluída, 1 indica falha. Revisar campos de ausências e caminhos antes de integrar. A presença de uma imagem não garante seu vínculo correto no material. Não mede FPS, memória da GPU nem qualidade visual.
+
+### Térreo modular
+
+Somente teste interno no Editor Windows para o [lote autorizado](../docs/regulatorio/ENTRADAS.md). Fechar o Editor antes de atualizar a DLL. Para repetir desde a triagem, usar o Blender 5.3.1 com os originais locais e substituir a identificação da pasta pela recém-criada em build/qa-p2/ter. Preservar edições manuais em cópias separadas, pois a montagem escreve em terreo.
+
+```powershell
+$blender='D:/Games_Steam/steamapps/common/Blender/blender.exe'
+& $blender -b --factory-startup --disable-autoexec --python-exit-code 1 --python scripts/unreal/terminal_partes.py
+& $blender -b --factory-startup --disable-autoexec --python-exit-code 1 --python scripts/unreal/terminal_terreo.py -- 20261231-114650
+& $blender -b --factory-startup --disable-autoexec --python-exit-code 1 --python scripts/unreal/validar_terreo.py
+pwsh -NoProfile -File scripts/unreal/Importar-Biblioteca.ps1 -Terreo
+pwsh -NoProfile -File scripts/unreal/Terreo.ps1
+```
+
+Executar uma linha por vez. Interromper em erro. A importação local em TerHD/Mod01 verifica as dimensões e recusa um FBX diferente sobre um existente. O roteiro de jogo usa a DLL compilada do projeto, simula a ida e a volta com passo acelerado e registra capturas em build/qa-p2/ter/rota-*. Usar `-Foco` para a janela estreita. Para jogar manualmente, [Testar-Terminal.cmd](../Testar-Terminal.cmd) ou `-Abrir`. Os atalhos habituais mantêm o exterior integral.
 
 ### Comparação da praça original com a praça HD
 
@@ -447,6 +464,8 @@ Executar `pwsh -NoProfile -File scripts/unreal/Comparar-Hub.ps1` com o módulo d
 A partir da P2-09C, o registro inclui os SHA-256 da pedra e da fonte, nessa ordem. A P2-09D acrescenta o hash da película das poças e exige que o Editor carregue o material. Com chuva ou tempestade, a captura também exige evidência de acúmulo e escoamento nas três alas. Para conferir as quatro expressões e os parâmetros gravados nos materiais sem abrir o Editor, execute `pwsh -NoProfile -File scripts/unreal/Conferir-Praca.ps1`. Saída 0 indica correspondência textual na serialização da UE 5.9. Saída 1 exige revisão. O teste não confirma as conexões do grafo ou a aparência em cada aparelho.
 
 O [ajuste dos materiais](unreal/materiais-praca.py) é uma operação de escrita no Editor 5.9. Ele parte dos dois grafos do commit `3327f4a` e altera apenas `M_HubPedraPraca` e `M_HubFountain_Water`. Reaplicar só em cópia de trabalho após conferir o estado dos grafos. Usar o commandlet `-run=pythonscript -EnablePlugins=EditorScriptingUtilities -nullrhi` com o caminho absoluto do script em barras normais. Conferir depois no mesmo clima com a rotina de captura. O comparador interrompe se os climas divergirem.
+
+Para a P2-10F, executar `pwsh -NoProfile -File scripts/unreal/Comparar-Hub.ps1 -Vistas -Alas Panorama -Periodos 2 -ExigirHD` no Editor Windows autorizado. Repetir com `-Alas Center -Periodos 4 -Reduzido` no lugar da ala e do período anteriores. O roteiro simula a troca de vista e a escolha da placa do Terminal. Confere a ocultação do corpo, sete placas com os respectivos pontos livres, a volta ao ombro com percurso ativo e três capturas distintas. A leitura das placas e os controles físicos dependem de aceite.
 
 Para a P2-10E, usar `pwsh -NoProfile -File scripts/unreal/Comparar-Hub.ps1 -Entrada pub -Alas Panorama -Periodos 2`. Repetir com `-Entrada library` e `-Entrada terminal`. Usar apenas a praça HD no Editor autorizado, uma vista Panorama ou Center e um período. Cada teste simula as rotas nas plantas compacta e HD. Depois solicita um percurso real no Editor até a entrada escolhida, confirma a opção por automação, verifica a tela e retorna ao Hub. Salva registros e capturas locais. Saída 0 indica que os marcos passaram, 1 indica erro. Não injeta toques nem testa os destinos posteriores ao menu.
 

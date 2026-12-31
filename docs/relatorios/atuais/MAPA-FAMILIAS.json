@@ -223,7 +223,7 @@
       "esforco": "Muito grande",
       "dependencia": "[Navegação e exploração](#p2-10--controles-de-exploração), [Terminal em teste](#ter-hd-01--terminal-e-praça), HUB-MOB-01 e HUB-PC-01 a 03. Panorama inicial elevado e mirante móvel ficam para o futuro.",
       "aceite": "Testar aproximação suave por toque, exploração com Felipe no PC, vistas manuais, minimapa, seleção e retorno sem perder o destino.",
-      "evidencia": "[Zoom](#p2-10a--zoom-no-hub-3d), [percurso](#p2-10b--percurso-na-praça), [câmera](#p2-10c--câmera-de-acompanhamento) · [teclado](#p2-10d--teclado-na-praça) e [entradas](#p2-10e--entradas-da-praça)"
+      "evidencia": "[Zoom](#p2-10a--zoom-no-hub-3d), [percurso](#p2-10b--percurso-na-praça), [câmera](#p2-10c--câmera-de-acompanhamento) · [teclado](#p2-10d--teclado-na-praça) · [entradas](#p2-10e--entradas-da-praça) e [vistas](#p2-10f--vistas-e-minimapa)"
     },
     {
       "id": "P2-11",

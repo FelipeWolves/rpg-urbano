@@ -27,7 +27,38 @@ struct Line {
 constexpr Line Mono{MonoX,MonoZ,MonoDoor,-1,1020,.205};
 constexpr Line Regional{TrainX,TrainZ,TrainDoor,1,1140,.267};
 
+// Isolated editor study. Use the common Blender pivot (front apron, centreline, grade).
+inline bool StudyEnabled(){
+#if WITH_EDITOR
+    static const bool enabled=FParse::Param(FCommandLine::Get(),TEXT("TerminalModular"));
+    return enabled;
+#else
+    return false;
+#endif
+}
+
+inline bool PlaceStudy(AActor& owner){
+    const TCHAR* names[]={TEXT("fachada"),TEXT("atrio"),TEXT("onibus")};
+    UStaticMesh* pieces[3]{};
+    for(int i=0;i<3;++i){
+        const FString path=FString::Printf(TEXT("/Game/Hub/TerHD/Mod01/%s/SM_%s.SM_%s"),names[i],names[i],names[i]);
+        pieces[i]=LoadObject<UStaticMesh>(nullptr,*path,nullptr,LOAD_NoWarn);
+        if(!pieces[i] || !pieces[i]->GetMaterial(0) || pieces[i]->GetMaterial(0)->GetName()!=FString(TEXT("M_"))+names[i]+TEXT("HD")){
+            UE_LOG(LogTemp,Warning,TEXT("LOBO_MOD missing=%s"),names[i]);
+            return false;
+        }
+    }
+    for(auto* piece:pieces){
+        const auto box=piece->GetBoundingBox();
+        const FVector foot=FVector(Front,Centre,0)+FVector(-box.GetCenter().Y,box.GetCenter().X,box.Min.Z);
+        if(!scene_art::Place(owner,piece,foot,box.GetSize(),90.)){return false;}
+    }
+    UE_LOG(LogTemp,Display,TEXT("LOBO_MOD assembled=3 depth=110 exit=120"));
+    return true;
+}
+
 inline bool Place(AActor& owner){
+    if(StudyEnabled()){return PlaceStudy(owner);}
     auto* mesh=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/Hub/TerHD/SM_TerHD_Full.SM_TerHD_Full"),nullptr,LOAD_NoWarn);
     if(!mesh || !mesh->GetMaterial(0) || mesh->GetMaterial(0)->GetName()!=TEXT("M_TerHD")){return false;}
     const FVector ext=mesh->GetBoundingBox().GetSize();
@@ -130,6 +161,7 @@ inline void District(Batch* paving,Batch* dark,Batch* trim,Batch* bronze,Batch* 
         const double x=-822+111.*row;
         for(int col=-4;col<30;++col){
             if(row<20 && col>=27){continue;}
+            if(StudyEnabled() && row>=47 && col>=23){continue;}
             const double y=-1452+106.*col+(row%2)*35.;
             if(tiles && (quality>0 || (col>10 && col<19))){
                 tiles->AddInstance(FTransform(FRotator::ZeroRotator,FVector(x,y,1.25)-tileTop,tileScale));
@@ -138,10 +170,12 @@ inline void District(Batch* paving,Batch* dark,Batch* trim,Batch* bronze,Batch* 
     }
     // Forecourt, raised kerbs and transverse paving at the two street edges.
     for(double side:{-1.,1.}){
-        Box(dark,3070,side*1820,1.5,4490,85,2);
-        Box(bronze,3070,side*1820,3.5,4490,6,1);
+        const double length=StudyEnabled() && side>0?3450.:4490.;
+        Box(dark,825+length*.5,side*1820,1.5,length,85,2);
+        Box(bronze,825+length*.5,side*1820,3.5,length,6,1);
         for(int i=0;i<14;++i){
             const double x=1030+i*314.;
+            if(StudyEnabled() && side>0 && x+154>4280){break;}
             Box(trim,x,side*1910,0,308,110,14);
         }
     }
@@ -150,8 +184,39 @@ inline void District(Batch* paving,Batch* dark,Batch* trim,Batch* bronze,Batch* 
         Box(dark,x,-4580,-3,294,5400,4);
         Box(paving,x,-4580,1,284,5300,2);
     }
-    for(int step=0;step<6;++step){
+    if(!StudyEnabled()) for(int step=0;step<6;++step){
         Box(trim,Front-450+step*110,Centre+150,0,114,3250-step*40,15*(step+1));
+    }
+    if(StudyEnabled()){
+        // Continuous paving through both thresholds. Keep the rear skyline beyond the bus bays.
+        Box(paving,11000,Centre,-26,13400,1350,26);
+        Box(dark,4330,Centre,-6,92,1350,8);
+        Box(bronze,4350,Centre,2,9,1350,1);
+        for(int i=0;i<133;++i){
+            const double x=4400.+100*i;
+            Box(trim,x,Centre,-4,98,780,5);
+            for(double s:{-1.,1.}){
+                Box(bronze,x,Centre+s*390,1,99,6,1);
+                if(tiles && quality>0){
+                    for(double offset:{444.,548.}){
+                        tiles->AddInstance(FTransform(FRotator::ZeroRotator,
+                            FVector(x,Centre+s*offset,1.5)-tileTop*FVector(.92,1,1),tileScale*FVector(.92,1,1)));
+                    }
+                }else{Box(paving,x,Centre+s*496,0,99,202,1);}
+                Box(dark,x,Centre+s*643,0,99,88,32);
+                Box(bronze,x,Centre+s*600,22,98,4,3);
+                if(i%4==0){Box(glow,x,Centre+s*597,8,44,4,10);}
+            }
+        }
+        for(double x:{6450.,6960.,16200.,16600.}){
+            for(double s:{-1.,1.}){
+                Box(dark,x,Centre+s*654,0,55,55,615);
+                Box(bronze,x-28,Centre+s*645,0,4,12,577);
+                Box(glow,x,Centre+s*625,35,11,4,508);
+            }
+            Box(dark,x,Centre,575,55,1340,58);
+            Box(warm,x,Centre,573,12,1200,3);
+        }
     }
     // Three depth bands. Side streets leave both rail corridors clear.
     for(int i=0;i<8;++i){
@@ -187,7 +252,7 @@ inline void District(Batch* paving,Batch* dark,Batch* trim,Batch* bronze,Batch* 
         }
     }
     for(int i=-13;i<=13;++i){
-        const double x=15800+(i&1)*1950., y=i*1520.;
+        const double x=(StudyEnabled() && i>=-2 && i<=4?25200.:15800.)+(i&1)*1950., y=i*1520.;
         const double h=3560+((i+13)*7%13)*530.+FMath::Sin(i*1.8)*1060.;
         Box(blocks,x,y,-175,1350,1470,h+175);
         Box(dark,x,y,h,950,1040,290);

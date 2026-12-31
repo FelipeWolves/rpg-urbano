@@ -12,6 +12,7 @@
 #include "rpg/hub_style.hpp"
 #include "ProbeHubZoom.h"
 #include "ProbeHubWalk.h"
+#include "ProbeHubFollow.h"
 #include "ProbePlazaWeather.h"
 #include "ProbeBattleDraft.h"
 #include "ProbeArena.generated.h"
@@ -569,11 +570,14 @@ private:
     UPROPERTY(Transient) TObjectPtr<class AActor> HubRegionalTrain;
     bool HubTerminalHD=false;
     FProbeHubWalk HubWalk;
+    FProbeHubFollow HubFollow;
     UPROPERTY(Transient) TObjectPtr<class UAnimSequence> HubStride;
     TArray<int32> HubStrideBones;
     int32 HubWalkPelvis=INDEX_NONE;
     bool RouteHubWolf(double x,double y);
     void AdvanceHubWolf();
+    const rpg::presentation::HubHotspot* DrawHubEntrances(const rpg::presentation::Rect& scene,
+        const rpg::presentation::Rect& actions,const rpg::presentation::Rect& toggle);
     void DrawHubWalk(const rpg::presentation::Rect& scene,const rpg::presentation::Rect& actions);
     int32 HubWolfHead=INDEX_NONE;
     int32 HubWolfChest=INDEX_NONE;

@@ -1,16 +1,18 @@
 # Estado oficial do LOBO
 
 <!-- LOBO:resumo -->
-> Revisão documental 30/12/2026 · Medição de 21/12/2026 · **Demo estimada em [58,02%](PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
+> Revisão documental 31/12/2026 · Medição de 21/12/2026 · **Demo estimada em [58,02%](PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
 > [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **P2-10 · Exploração e câmeras (Em curso)**.
-> P2 · 9 em validação, 1 em curso, 3 planejadas e 0 bloqueadas. [Verificações abertas](VALIDACOES-P1-P2.md) · Windows 23, Pixel 17, S23 18. [Entregas](../../CHANGELOG.md)
+> P2 · 9 em validação, 1 em curso, 3 planejadas e 0 bloqueadas. [Verificações abertas](VALIDACOES-P1-P2.md) · Windows 26, Pixel 19, S23 20. [Entregas](../../CHANGELOG.md)
 <!-- /LOBO:resumo -->
+
+**P2-10 · 31/12/2026** · [Comparação da praça no Editor](PRIORIDADE-2.md#comparação-da-praça-no-editor) registrada nas oito vistas. [Seguir Felipe](PRIORIDADE-2.md#p2-10c--câmera-de-acompanhamento) disponível no Editor com giro e proteção contra os obstáculos mapeados na praça superior. [WASD e Shift](PRIORIDADE-2.md#p2-10d--teclado-na-praça) em prévia no Editor. [Ir até e Entrar](PRIORIDADE-2.md#p2-10e--entradas-da-praça) em prévia. Aceite de teclado e toque pendente. Preservar a comparação física na fila.
 
 **TER-HD-01** · [Exterior do Terminal](PRIORIDADE-2.md#ter-hd-01--terminal-e-praça) em teste interno no Editor com as duas linhas e acesso pelos bilhetes 2D. [Interior modular](TERMINAL-MODULAR.md) planejado, dependente das peças. Pacotes e aceites físicos sem alteração.
 
 **BIB-HD-01** · [Escala urbana no Hub jogável do Editor](PRIORIDADE-2.md#bib-hd-01--biblioteca). Fachada anterior arquivada e mantida para pacotes. Comparação por aparelho pendente. [Sequência de retomada](TAREFAS.md#ordem-de-retomada).
 
-**P2-10B** · [Percurso no terraço superior](PRIORIDADE-2.md#p2-10b--percurso-na-praça) em prévia local. Dois ensaios automatizados no Editor. Conferir mouse e toque reais, iluminação noturna e movimento. Escada e piso do Pub ainda sem navegação.
+**P2-10B** · [Percurso no terraço superior](PRIORIDADE-2.md#p2-10b--percurso-na-praça) em prévia local. Dois ensaios automatizados no Editor. Conferir mouse e toque reais, iluminação noturna e movimento. A P2-10E estende a caminhada pela escada e pelo piso inferior do Pub.
 
 **P2-10A** · [Zoom do Hub 3D](PRIORIDADE-2.md#p2-10a--zoom-no-hub-3d) em prévia no Editor. Conferir roda física e pinça nos ambientes correspondentes. P2-09 em validação, com acabamento e desempenho nos aparelhos ainda em aberto.
 

@@ -996,6 +996,16 @@ void AProbeArenaHUD::DrawHub(){
         DrawText(label,FColor::White,static_cast<float>(rect.x+8),static_cast<float>(rect.y+6),HubBodyFont,scale);
         return clicked && pointer_clicked(Input,rect);
     };
+#if WITH_EDITOR
+    if(HubWalk.TestStep==2 && (PubQaOpen || AtlasQaOpen) && Flow.screen()==UiScreen::Location){
+        static int32 interiorFrames=0;
+        if(++interiorFrames==38){
+            UE_LOG(LogTemp,Display,TEXT("LOBO_DOOR interior=%s"),PubQaOpen?TEXT("pub"):TEXT("library"));
+            if(PubQaOpen){BackFromPubQa();}else{BackFromAtlasQa();}
+            return;
+        }
+    }
+#endif
     if(GamesOpen && Flow.screen()==UiScreen::Location){HideTerminalWorldDock();DrawGames(layout.safe);return;}
     if(PubQaOpen && Flow.screen()==UiScreen::Location){HideTerminalWorldDock();
         if(PubBoardOpen || PubPreview!=INDEX_NONE){DrawPubQa(layout.safe);}
@@ -1482,6 +1492,7 @@ void AProbeArenaHUD::DrawHub(){
         return umg?HubNavigationAction==index:button(layout.navigation[index],label);
     };
     const auto focus=[&](rpg::presentation::HubArea area){
+        HubFollow.Set(false);
         HubArea=area;
         HubView=HubView::Focused;
         SavePresentationPreferences();
@@ -1494,6 +1505,7 @@ void AProbeArenaHUD::DrawHub(){
         focus(rpg::presentation::HubArea::Right);
     }
     if(navClick(3,panoramic?TEXT("Focar área"):TEXT("Panorama"))){
+        HubFollow.Set(false);
         HubView=panoramic?rpg::presentation::HubView::Focused:rpg::presentation::HubView::Panoramic;
         SavePresentationPreferences();
     }

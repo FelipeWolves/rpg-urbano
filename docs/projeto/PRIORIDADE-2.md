@@ -1,9 +1,9 @@
 # Prioridade 2 · Experiência de jogo
 
 <!-- LOBO:resumo -->
-> Revisão documental 30/12/2026 · Medição de 21/12/2026 · **Demo estimada em [58,02%](PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
+> Revisão documental 31/12/2026 · Medição de 21/12/2026 · **Demo estimada em [58,02%](PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
 > [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **P2-10 · Exploração e câmeras (Em curso)**.
-> P2 · 9 em validação, 1 em curso, 3 planejadas e 0 bloqueadas. [Verificações abertas](VALIDACOES-P1-P2.md) · Windows 23, Pixel 17, S23 18. [Entregas](../../CHANGELOG.md)
+> P2 · 9 em validação, 1 em curso, 3 planejadas e 0 bloqueadas. [Verificações abertas](VALIDACOES-P1-P2.md) · Windows 26, Pixel 19, S23 20. [Entregas](../../CHANGELOG.md)
 <!-- /LOBO:resumo -->
 
 [Validações do jogador](VALIDACOES-P1-P2.md) · [Windows](VALIDACOES-P1-P2.md#windows) · [Android virtual](VALIDACOES-P1-P2.md#android-virtual--pixel-7) · [S23 Ultra](VALIDACOES-P1-P2.md#samsung-galaxy-s23-ultra)
@@ -31,7 +31,7 @@ A fila abaixo é a fonte da ordem de execução. Cada linha exige evidência vin
 | P2-07 | SEQ / PAR | Equipes e frentes | Em validação | Grande | Conferir a troca de equipe e os pulsos das três frentes no Monotrilho. | Identificar equipe ativa, troca, frente escolhida, PV global, efeito local ou global e resultado. Preservar os contadores. | [SEQ](#p2-07b--equipes-sequenciais) · [PAR](#p2-07c--três-frentes) |
 | P2-08 | ART / AUT-13 | Movimentos compartilhados e personagens | Em validação | Grande | Mapear esqueletos compatíveis e preservar ajustes na reimportação. | Ensaiar corrida em outro rig, verificar pés, pulsos, roupa, apoio, retorno e enquadramento. Registrar exceções por personagem. | [Marcha no jogo](#p2-08o--marcha-no-jogo) |
 | P2-09 | HUB / VIS | Cidade, materiais e iluminação | Em validação | Muito grande | Validar as seis frentes do Hub e comparar a [Biblioteca HD](#bib-hd-01--biblioteca) na etapa de integração. Manter Terminal 2D. | Comparar arquitetura, profundidade, materiais, cor, vida urbana e sinalização em Foco e Panorama, de dia e à noite. Medir fluidez por perfil. | [Prévia do Hub](#p2-09a--identidade-das-alas) |
-| P2-10 | HUB / ENG | Exploração e câmeras | Em curso | Muito grande | [Navegação e exploração](#p2-10--controles-de-exploração), [Terminal em teste](#ter-hd-01--terminal-e-praça), HUB-MOB-01 e HUB-PC-01 a 03. Panorama inicial elevado e mirante móvel ficam para o futuro. | Testar aproximação suave por toque, exploração com Felipe no PC, vistas manuais, minimapa, seleção e retorno sem perder o destino. | [Zoom](#p2-10a--zoom-no-hub-3d) e [percurso](#p2-10b--percurso-na-praça) |
+| P2-10 | HUB / ENG | Exploração e câmeras | Em curso | Muito grande | [Navegação e exploração](#p2-10--controles-de-exploração), [Terminal em teste](#ter-hd-01--terminal-e-praça), HUB-MOB-01 e HUB-PC-01 a 03. Panorama inicial elevado e mirante móvel ficam para o futuro. | Testar aproximação suave por toque, exploração com Felipe no PC, vistas manuais, minimapa, seleção e retorno sem perder o destino. | [Zoom](#p2-10a--zoom-no-hub-3d), [percurso](#p2-10b--percurso-na-praça), [câmera](#p2-10c--câmera-de-acompanhamento) · [teclado](#p2-10d--teclado-na-praça) e [entradas](#p2-10e--entradas-da-praça) |
 | P2-11 | EXP / CIC | A Bola Perdida, cenas 03–10 | Planejado | Por cena | O jogador define roteiro, nós, artes e recompensas por cena. Publicação de teste não fecha conteúdo autoral. | Conferir diálogo, entrada por toque, batalha quando prevista, conclusão, desbloqueio e retomada após reabrir sem regredir 1-1 e 1-2. | — |
 | P2-12 | FUN / ENG | Editores de fases, personagens e chefes | Planejado | Grande | Aproveitar o ciclo local de edição já testado. Definir o catálogo a ampliar. | Editar, validar, salvar, reabrir e testar equipe e fase. Separar rascunho local da configuração comum da vitrine. | — |
 | P2-13 | AUD / AUT-10 / AUT-11 | Abertura e mixagem | Planejado | Médio | Aproveitar vídeos e sons locais. Conferir direitos antes da distribuição. | Verificar emendas, pulo, retorno, pausa, canais em 0/50/100%, impactos e retomada sem salto de volume nos dois formatos. | — |
@@ -433,6 +433,21 @@ Executar `& ./scripts/unreal/Comparar-Hub.ps1 -ExigirHD` para conferir a escala 
 
 **Verificação técnica de 30/12/2026.** Em `build/qa-p2/hub09`, o módulo do Editor Windows `B7DF0173DB53` passou nas oito vistas de dia e noite (`Depois-20261230-192423-770`), na entrada pelos bilhetes e retorno sob chuva noturna com Movimento Reduzido (`Depois-20261230-192606-694`) e no percurso da praça (`Depois-20261230-192648-506`). As sete placas foram projetadas no Panorama e nas alas correspondentes, com zoom padrão. Na vista diurna a posição do monotrilho passou de −72,08 para −113,53 m no eixo lateral e a do regional de +132,01 para +168,14 m entre os quadros 90 e 170, mantendo eixo de via e altura. Com redução, ambos ficaram imóveis. O p95 das oito vistas variou de 6,13 a 10,50 ms na sessão fora de tela. Esses números não estimam o desempenho no celular. [Repetir o ensaio](../../scripts/README.md#ensaio-do-terminal-hd).
 
+#### Comparação da praça no Editor
+
+31/12/2026 · Módulo Windows `48D05BBFE5D8`, RTX 3060, detalhe 2, tempo limpo, zoom e texto a 100%. Uma passagem com 129 intervalos por vista, Panorama 1024×576 e Foco 450×800. [Comparador](../../scripts/README.md#comparação-da-praça-original-com-a-praça-hd) em `build/qa-p2/hub09` com original `Depois-20261231-000632-462` e conjunto HD `Depois-20261231-000806-400`. Medianas e p95 por vista em `edificios.csv`, imagens em `edificios.html`.
+
+| p95 em ms · original → HD | Dia | Noite |
+| --- | --- | --- |
+| Panorama | 6,740 → 10,056 | 6,159 → 10,950 |
+| Biblioteca | 6,129 → 8,625 | 6,075 → 9,375 |
+| Centro | 6,210 → 6,701 | 5,979 → 9,054 |
+| Arena e Pub | 5,619 → 6,931 | 5,669 → 8,364 |
+
+A praça HD inclui o entorno e outro enquadramento. O maior acréscimo foi de 4,791 ms no Panorama noturno. No Panorama diurno a árvore cobre parte da Biblioteca. Conferir a placa sobre a fachada do Terminal e a leitura da entrada ao aproximar. As sete placas e os deslocamentos nas duas vias passaram no ensaio. Sob chuva noturna com Movimento Reduzido, os veículos permaneceram parados e a sequência placa → bilhetes 2D → Hub passou em `Depois-20261231-000927-553`.
+
+Manter as matrizes. A medição não isola o custo de um edifício. Faltam três repetições aquecidas, medição de carga fria, memória, CPU/GPU separadas, texturas residentes, aproximação, operação física e comparação por aparelho antes de escolher uma otimização.
+
 **[Fase modular futura · TER-MOD](TERMINAL-MODULAR.md)** · Esforço muito grande em seis etapas. Felipe prepara as peças com apoio de ChatGPT e Tripo. Quando chegarem, inventariar e validar cada peça antes de montar o interior, com encaixes nas duas linhas, acessos caminháveis, colisão, câmera e pontos de interação que acionem os mesmos destinos do menu 2D. Decidir com o autor se será continuidade direta da praça ou ambiente separado. Preservar saída e retomada sem duplicar progresso. PC e celulares com desempenho comprovado poderão abrir o espaço 3D. Aparelhos limitados, perfil desconhecido, falta de recursos ou falha de carregamento devem ter o Terminal 2D acessível. Melhorar sua interface independentemente do 3D. Verificar tempo de quadro, memória, carregamento, aquecimento e navegação em Windows, emulador e S23 antes de definir o corte. O exterior inteiro não habilita um interior jogável.
 
 ### Maquete de escala · Somente teste interno
@@ -476,9 +491,46 @@ Editor Windows 5.9 · módulo `0272D6F4360A`. A [rotina de captura](../../script
 
 30/12/2026 · Clique ou toque no piso após a prioridade das placas. O Jovem Lobo do Hub aceita novo destino, desacelera na chegada e volta à pose de repouso. Círculo ciano no destino. A rota usa o menor caminho no [grafo de visibilidade da praça](../../experiments/unreal/RpgEngineProbe/Source/RpgEngineProbe/ProbeHubWalk.h) com margens de passagem. As posições estão em centímetros no espaço local do mapa. Revisar os limites ao mover o mobiliário. A lente e as regras de toque da P2-10A continuam independentes.
 
-Escopo inicial no terraço superior. Obstáculos fixos aproximados. Escada, desnível e patamar do Pub, desvio dinâmico dos mensageiros, acompanhamento de câmera, interação por proximidade, WASD e comando duplo ficam para as etapas seguintes. As placas mantêm a navegação direta. O clipe do Jovem Lobo é reaproveitado com cadência e mistura ajustadas conforme a velocidade. A passada lenta ainda usa o ciclo de corrida. Uso interno, sem alteração da aprovação para distribuição.
+Escopo inicial no terraço superior. Obstáculos fixos aproximados. O percurso foi ampliado na P2-10E. Desvio dinâmico dos mensageiros e comando duplo ainda pendentes. As placas mantêm a navegação direta. O clipe do Jovem Lobo é reaproveitado com cadência e mistura ajustadas conforme a velocidade. A passada lenta ainda usa o ciclo de corrida. Uso interno, sem alteração da aprovação para distribuição.
 
 Editor 5.9 Windows · módulo `C6B1389D864D`. [Ensaio de percurso](../../scripts/README.md#comparação-do-hub) em `build/qa-p2/hub09` no Panorama diurno (`Depois-20261230-094225-660`) e Centro noturno com Movimento Reduzido (`Depois-20261230-094302-771`). Passaram desvio simulado da fonte, segmentos livres, rejeição de pontos inválidos, troca de destino e projeção de tela. A posição do modelo acompanhou o trajeto. Nos dois casos, 50 ossos fora do repouso no quadro 90 e nenhum além da respiração e cabeça no 170. A primeira medição falhou por comparar o ponto anterior ao arredondamento do pixel com a chegada. A rotina agora mede separadamente a reprojeção (até 1,01 px por eixo) e a chegada ao ponto efetivamente escolhido (até 0,1 cm por eixo). A captura noturna ainda mostra o modelo muito claro. Conferir iluminação, giro, passada, toques físicos, zoom e obstáculos nas alas. Sem aceite móvel.
+
+## P2-10C · Câmera de acompanhamento
+
+Na praça 3D, **Seguir Felipe** alterna da navegação pelas alas para uma câmera que acompanha o personagem com direção livre. As placas saem da tela para liberar o piso. Usar **Ir até** na exploração ou **Navegar** para voltar às placas. O acompanhamento não altera a posição do personagem nem grava uma preferência no save.
+
+Arrastar com botão direito ou um dedo gira e inclina. Clique esquerdo ou toque escolhe o destino. Roda ou pinça controla a lente. Movimento Reduzido dispensa a interpolação. A [câmera](../../experiments/unreal/RpgEngineProbe/Source/RpgEngineProbe/ProbeHubFollow.h) usa os volumes da praça superior, encurta a distância e eleva o ponto de vista quando necessário. Novas peças e áreas transitáveis precisam dos próprios limites. A P2-10E acrescenta escada e entradas.
+
+**Ensaio de 31/12/2026 · Editor Windows 5.9** · A primeira captura revelou a lente de retrato aplicada ao Panorama. A correção usa o aspecto da janela ao seguir em paisagem. No módulo `14D61583AD37`, em `build/qa-p2/hub09`, passaram Panorama diurno com zoom 1,35× (`Depois-20261231-002448-553`) e Centro em retrato à noite com Movimento Reduzido (`Depois-20261231-002529-018`). O [ensaio](../../scripts/README.md#comparação-do-hub) verifica deslocamento, projeção vertical, giro de 90° junto à fonte, encurtamento e volta à câmera da praça. A altura de referência no Panorama passou de 43,8% para 50,6% durante o giro. Conferir o horizonte vazio atrás do Pub à noite, iluminação do personagem e outros ângulos. Sem validação física de entrada ou de dispositivos.
+
+## P2-10D · Teclado na praça
+
+Em **Seguir Felipe** no Windows, W avança na direção horizontal da câmera, S recua e A/D deslocam para os lados. Shift acelera. A diagonal mantém a velocidade de uma direção. Uma direção manual cancela a rota por clique. Ao soltar, Felipe para e aceita um novo destino. O passo respeita os limites do terraço e permite deslizar junto ao mobiliário. A animação acompanha a distância percorrida.
+
+O teclado assume a caminhada manual, inclusive ao interromper uma rota da P2-10E.
+
+Antes da P2-10E, o limite frontal da praça caminhável era 7,52 m no eixo X local. O Terminal começa em 52,50 m. A diferença de 44,98 m nesse eixo não é uma distância de rota. A Biblioteca fica além dos limites frontal e lateral. As placas são referências visuais, não pontos de chegada.
+
+**Editor Windows · 31/12/2026** · Módulo `D8FE02DEA9B4`, registros em `build/qa-p2/hub09`. O [roteiro de teclado](../../scripts/README.md#comparação-do-hub) simulou os eixos após a leitura das teclas. Passaram Panorama de dia (`Depois-20261231-003403-158`) e Centro à noite com Movimento Reduzido (`Depois-20261231-003442-158`). Conferidos giro de 90°, interrupção da rota, passada, parada do modelo e verificações isoladas de corrida, diagonal, borda e fonte. Regressão do percurso por destino no Panorama aprovada (`Depois-20261231-003516-910`). Teclado físico, perda de foco e sensação de controle aguardam aceite.
+
+## P2-10E · Entradas da praça
+
+Em **Seguir Felipe**, usar **Ir até** para escolher um dos sete destinos ou caminhar livremente. Ao parar perto da entrada, confirmar **Entrar** por clique, toque ou tecla E. Não há embarque automático. Alterar o destino ou usar WASD cancela o percurso anterior. As placas em **Navegar** preservam os atalhos. Ambos usam as mesmas telas. O retorno na sessão mantém o ponto de chegada e recupera a direção e o zoom de exploração.
+
+A passagem para o Pub fica entre a árvore e o poste. O banco e um trecho do guarda-corpo mudaram de posição. Os pés seguem uma rampa contínua nos seis degraus até o patamar 1,50 m abaixo. Sem ajuste individual de cada pé aos degraus. Na praça HD do Editor, a circulação alcança o acesso do Terminal e a via lateral da Biblioteca. Na planta compacta, usar os pontos próximos aos edifícios antigos. A geometria de circulação e os volumes de obstáculo são aproximações. Ainda conferir as junções, o enquadramento e os limites visuais no chão.
+
+A chegada abre as opções já existentes, inclusive os bilhetes 2D. O [interior modular do Terminal](TERMINAL-MODULAR.md) depende das peças. A Praça mantém o aviso existente. Não há gravação de posição entre sessões.
+
+**31/12/2026 · Editor Windows 5.9** · Módulo `F21132FCD61F`. O [ensaio de entradas](../../scripts/README.md#comparação-do-hub) percorreu 42 pares direcionais por planta, 84 no total, com limites de deslocamento e desnível. Sessões fora da tela em `build/qa-p2/hub09` no exterior HD, com seleção e confirmação simuladas.
+
+| Destino | Evidência | Resultado |
+| --- | --- | --- |
+| Pub | `Depois-20261231-004613-710` | Chegada a −150 cm, interior e retorno |
+| Terminal | `Depois-20261231-004719-294` | Foco noturno, Movimento Reduzido, bilhetes 2D e retorno |
+| Biblioteca | `Depois-20261231-004758-342` | Interior e retorno |
+| Clique no piso | `Depois-20261231-004846-951` | Reprojeção, desvio, troca de destino e parada |
+
+Os três retornos verificaram coordenada, yaw, inclinação e zoom alvo na sessão. A simulação chama o percurso e a confirmação sem pressionar os botões físicos. Conferir as demais telas e os controles reais na [lista de validações](VALIDACOES-P1-P2.md). A câmera ficou quase vertical junto ao quiosque no percurso do Pub. Revisar antes do aceite visual. Sem pacote novo ou validação física.
 
 ## Evidências e limites
 

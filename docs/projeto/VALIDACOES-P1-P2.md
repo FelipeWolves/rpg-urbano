@@ -1,6 +1,6 @@
 # Validações do jogador · P1 e P2
 
-**Cobertura atual até a P2-10B e TER-HD-01.** A prévia do editor no Windows já permite começar. A r18 (`versionCode 18`) é anterior aos ajustes. Para testar as mudanças em EXE ou APK, aguarde um pacote interno autorizado que inclua a revisão correspondente. Registre a versão de cada teste, sem transferir o aceite entre aparelhos ou entre editor e pacote.
+**Cobertura atual até a P2-10E e TER-HD-01.** A prévia do editor no Windows já permite começar. A r18 (`versionCode 18`) é anterior aos ajustes. Para testar as mudanças em EXE ou APK, aguarde um pacote interno autorizado que inclua a revisão correspondente. Registre a versão de cada teste, sem transferir o aceite entre aparelhos ou entre editor e pacote.
 
 **Por onde começar.** No Editor Windows, confira primeiro as duas fachadas, o zoom, a caminhada e as rotas do Terminal. No S23, a decisão da r18 é independente. No Pixel e no S23, confira o conteúdo do pacote antes de testar. As fachadas HD estão excluídas do empacotamento atual. Os testes condicionais entram no total para planejamento, sem exigir uma nova compilação agora.
 
@@ -14,13 +14,13 @@ Escolha um assunto na tabela ou vá direto ao [Windows](#windows), ao [Android v
 | Combate | [8](#pc--combate) | [4](#pixel--combate) | [4](#s23--combate) |
 | Atlas e fichas | [4](#pc--atlas-e-fichas) | [2](#pixel--atlas-e-fichas) | [2](#s23--atlas-e-fichas) |
 | Inventário e equipamentos | [2](#pc--inventário-e-equipamentos) | [2](#pixel--inventário-e-equipamentos) | [2](#s23--inventário-e-equipamentos) |
-| Hub e Terminal | [6](#pc--hub-e-terminal) | [7](#pixel--hub-e-terminal) | [7](#s23--hub-e-terminal) |
+| Hub e Terminal | [9](#pc--hub-e-terminal) | [9](#pixel--hub-e-terminal) | [9](#s23--hub-e-terminal) |
 | Vitrine e áudio | [2](#pc--vitrine-e-áudio) | [2](#pixel--vitrine-e-áudio) | [2](#s23--vitrine-e-áudio) |
 | Pacote Windows | [1](#pc--pacote-windows) | — | — |
 | Decisão da r18 | — | — | [1](#s23--decisão-da-r18) |
-| **Total em aberto** | **23** | **17** | **18** |
+| **Total em aberto** | **26** | **19** | **20** |
 
-**58 verificações pendentes** nos três ambientes.
+**65 verificações pendentes** nos três ambientes.
 <!-- /LOBO:validacoes -->
 
 [Critérios de teste](#como-conferir-cada-ponto) · [Registrar resultado](#registro-do-retorno) · [Fila por esforço](PLANO-PRIORIDADES.md#plano-de-execução)
@@ -64,10 +64,14 @@ P2-04D e P2-04E são ensaios automatizados de laboratório. Não exigem um novo 
 
 #### PC · Hub e Terminal
 
+- [ ] **P2-10D · Teclado** — Em Seguir Felipe, testar WASD e Shift, girar com o botão direito enquanto avança e caminhar na diagonal junto à fonte. Interromper uma rota por clique, soltar e escolher outro ponto. Verificar parada ao perder foco e ausência de deslocamento por teclado em Navegar e Opções.
+
 - [ ] **[TER-HD-01](#ter-hd-01--exterior-do-terminal) · Editor Windows** — Conferir as sete placas, inclusive Arena e Pub na direita, fachadas de dia e à noite, continuidade do piso e iluminação sob chuva. Acompanhar ida e volta dos dois veículos, com o monotrilho sobre a viga à esquerda e as rodas do regional sobre a via à direita. Repetir com Movimento Reduzido.
 
 - [ ] **[BIB-HD-01](PRIORIDADE-2.md#bib-hd-01--biblioteca) · Editor Windows** — Comparar prédio vigente, HD e derivados disponíveis com o mesmo trajeto. Registrar qualidade, fluidez, memória e acesso. Aceites separados no PC físico e S23 Ultra. Emulador apenas complementar.
-- [ ] **P2-10B · Praça** — Clicar ou tocar no piso perto e longe, mudar o destino durante a passada e contornar a fonte em Panorama. Verificar pés, braços, giro, parada, bancos, árvores e postes. Conferir que pinça, arrasto, placas e menus não ordenam deslocamento. Testar retorno de um destino. A escada e o piso inferior do Pub estão fora do trecho navegável.
+- [ ] **P2-10C · Seguir Felipe** — No Foco e Panorama, alternar entre seguir e navegar. Girar com botão direito no Windows ou um dedo no celular. Tocar no piso para caminhar e testar zoom sem iniciar outra caminhada. Circular a fonte e o quiosque, observar se a câmera atravessa objetos, corta o corpo ou treme. Repetir com Movimento Reduzido. Voltar às placas sem perder a posição.
+- [ ] **P2-10B · Praça** — Clicar ou tocar no piso perto e longe, mudar o destino durante a passada e contornar a fonte em Panorama. Verificar pés, braços, giro, parada, bancos, árvores e postes. Conferir que pinça, arrasto, placas e menus não ordenam deslocamento. Testar retorno de um destino. Para a escada e o piso inferior, seguir a P2-10E.
+- [ ] **P2-10E · Destinos** — Seguir Felipe → Ir até → Pub. Testar descida e subida, pés nos degraus, passagem pelo guarda-corpo e ângulo da câmera junto ao quiosque. Confirmar Entrar por clique ou toque, voltar e comparar posição, giro e zoom. Repetir para Terminal, Biblioteca, Arena, Games, Lab-Exp e Praça de acordo com os modelos do ambiente. Redirecionar no meio do caminho e conferir se nada abre sozinho. No PC testar também E.
 - [ ] **P2-10A · Zoom** — No Windows usar a roda sobre a cidade. No Android usar dois dedos. Testar os dois limites, soltar um dedo sobre placa sem abrir destino, deslizar depois, tentar zoom sobre menus, trocar ala e alternar Foco e Panorama. Verificar o retorno a 1×, Movimento Reduzido e acesso aos destinos após aproximar.
 - [ ] **P2-09A–H · Cidade** — Conferir os cinco comandos inferiores e destaque da ala em 100%, 125% e 150%, inclusive ao alternar 3D e 2D. Testar cada atalho superior antes e depois do tutorial, sem acionamento duplo ou perda de área de toque. No Foco e Panorama, conferir placas sem sobreposição aos botões, inclusive com texto ampliado. Entrar por Lab-Exp → Eventos → A Bola Perdida, voltar ao Lab e conferir Combate Clássico. Testar Terminal → História e retorno. Comparar dia e noite nas três alas e no Panorama. Observar brasão e bandeiras, ferro e vidro do Terminal, arcos, trem, Arena, piso e janelas junto à escada do Pub. Alternar seco, chuva, tempestade e secagem. Observar as poças em movimento, inclusive as bordas junto aos degraus, a leitura da porta sob o toldo e a luz das janelas laterais. Conferir se o brilho acompanha o olhar e se a água da fonte reage à chuva sem animar a escultura. Conferir se a distância separa as torres sem velar a praça, o céu ou as telas após sair do Hub. Conferir passada, giro, pausa e retorno dos dois mensageiros. Ativar Movimento Reduzido, sair e voltar. Testar toque nas placas, Entrada da História, retorno, chuva e Movimento Reduzido.
 
@@ -108,7 +112,9 @@ P2-04D e P2-04E são ensaios automatizados de laboratório. Não exigem um novo 
 - [ ] **TER-HD-01 · Condicional** — Somente em teste interno autorizado com os dois exteriores. Medir fluidez, carregamento e memória nas transições. Conferir leitura das placas e circulação dos trens. Registrar o perfil de detalhe.
 
 - [ ] **[BIB-HD-01](PRIORIDADE-2.md#bib-hd-01--biblioteca) · Somente com HD autorizada e incluída no teste** — Comparar prédio vigente, HD e derivados disponíveis com o mesmo trajeto. Registrar qualidade, fluidez, memória e acesso. Aceites separados no PC físico e S23 Ultra. Emulador apenas complementar.
-- [ ] **P2-10B · Praça** — Clicar ou tocar no piso perto e longe, mudar o destino durante a passada e contornar a fonte em Panorama. Verificar pés, braços, giro, parada, bancos, árvores e postes. Conferir que pinça, arrasto, placas e menus não ordenam deslocamento. Testar retorno de um destino. A escada e o piso inferior do Pub estão fora do trecho navegável.
+- [ ] **P2-10C · Seguir Felipe** — No Foco e Panorama, alternar entre seguir e navegar. Girar com botão direito no Windows ou um dedo no celular. Tocar no piso para caminhar e testar zoom sem iniciar outra caminhada. Circular a fonte e o quiosque, observar se a câmera atravessa objetos, corta o corpo ou treme. Repetir com Movimento Reduzido. Voltar às placas sem perder a posição.
+- [ ] **P2-10B · Praça** — Clicar ou tocar no piso perto e longe, mudar o destino durante a passada e contornar a fonte em Panorama. Verificar pés, braços, giro, parada, bancos, árvores e postes. Conferir que pinça, arrasto, placas e menus não ordenam deslocamento. Testar retorno de um destino. Para a escada e o piso inferior, seguir a P2-10E.
+- [ ] **P2-10E · Destinos** — Seguir Felipe → Ir até → Pub. Testar descida e subida, pés nos degraus, passagem pelo guarda-corpo e ângulo da câmera junto ao quiosque. Confirmar Entrar por clique ou toque, voltar e comparar posição, giro e zoom. Repetir para Terminal, Biblioteca, Arena, Games, Lab-Exp e Praça de acordo com os modelos do ambiente. Redirecionar no meio do caminho e conferir se nada abre sozinho. No PC testar também E.
 - [ ] **P2-10A · Zoom** — No Windows usar a roda sobre a cidade. No Android usar dois dedos. Testar os dois limites, soltar um dedo sobre placa sem abrir destino, deslizar depois, tentar zoom sobre menus, trocar ala e alternar Foco e Panorama. Verificar o retorno a 1×, Movimento Reduzido e acesso aos destinos após aproximar.
 - [ ] **P2-09A–H · Cidade** — Conferir os cinco comandos inferiores e destaque da ala em 100%, 125% e 150%, inclusive ao alternar 3D e 2D. Testar cada atalho superior antes e depois do tutorial, sem acionamento duplo ou perda de área de toque. No Foco e Panorama, conferir placas sem sobreposição aos botões, inclusive com texto ampliado. Entrar por Lab-Exp → Eventos → A Bola Perdida, voltar ao Lab e conferir Combate Clássico. Testar Terminal → História e retorno. Quando houver pacote autorizado com P2-09, conferir contraste das torres ao fundo e da lateral do Pub à noite, silhuetas, um mensageiro no perfil leve, pose parada em Movimento Reduzido, legibilidade dos degraus escuros no perfil leve, poças sem discos opacos ou cortes na escada, piso sem material padrão, fonte em Movimento Reduzido, vento, fluidez de transição e leitura das placas no perfil detectado.
 
@@ -152,7 +158,9 @@ P2-04D e P2-04E são ensaios automatizados de laboratório. Não exigem um novo 
 - [ ] **TER-HD-01 · Condicional** — Somente em teste interno autorizado com os dois exteriores. Comparar as duas linhas e as sete placas em Foco e Panorama. Observar calor, memória e estabilidade após alternar alas e clima.
 
 - [ ] **[BIB-HD-01](PRIORIDADE-2.md#bib-hd-01--biblioteca) · Somente com HD autorizada e incluída no teste** — Comparar prédio vigente, HD e derivados disponíveis com o mesmo trajeto. Registrar qualidade, fluidez, memória e acesso. Aceites separados no PC físico e S23 Ultra. Emulador apenas complementar.
-- [ ] **P2-10B · Praça** — Clicar ou tocar no piso perto e longe, mudar o destino durante a passada e contornar a fonte em Panorama. Verificar pés, braços, giro, parada, bancos, árvores e postes. Conferir que pinça, arrasto, placas e menus não ordenam deslocamento. Testar retorno de um destino. A escada e o piso inferior do Pub estão fora do trecho navegável.
+- [ ] **P2-10C · Seguir Felipe** — No Foco e Panorama, alternar entre seguir e navegar. Girar com botão direito no Windows ou um dedo no celular. Tocar no piso para caminhar e testar zoom sem iniciar outra caminhada. Circular a fonte e o quiosque, observar se a câmera atravessa objetos, corta o corpo ou treme. Repetir com Movimento Reduzido. Voltar às placas sem perder a posição.
+- [ ] **P2-10B · Praça** — Clicar ou tocar no piso perto e longe, mudar o destino durante a passada e contornar a fonte em Panorama. Verificar pés, braços, giro, parada, bancos, árvores e postes. Conferir que pinça, arrasto, placas e menus não ordenam deslocamento. Testar retorno de um destino. Para a escada e o piso inferior, seguir a P2-10E.
+- [ ] **P2-10E · Destinos** — Seguir Felipe → Ir até → Pub. Testar descida e subida, pés nos degraus, passagem pelo guarda-corpo e ângulo da câmera junto ao quiosque. Confirmar Entrar por clique ou toque, voltar e comparar posição, giro e zoom. Repetir para Terminal, Biblioteca, Arena, Games, Lab-Exp e Praça de acordo com os modelos do ambiente. Redirecionar no meio do caminho e conferir se nada abre sozinho. No PC testar também E.
 - [ ] **P2-10A · Zoom** — No Windows usar a roda sobre a cidade. No Android usar dois dedos. Testar os dois limites, soltar um dedo sobre placa sem abrir destino, deslizar depois, tentar zoom sobre menus, trocar ala e alternar Foco e Panorama. Verificar o retorno a 1×, Movimento Reduzido e acesso aos destinos após aproximar.
 - [ ] **P2-09A–H · Cidade** — Conferir os cinco comandos inferiores e destaque da ala em 100%, 125% e 150%, inclusive ao alternar 3D e 2D. Testar cada atalho superior antes e depois do tutorial, sem acionamento duplo ou perda de área de toque. No Foco e Panorama, conferir placas sem sobreposição aos botões, inclusive com texto ampliado. Entrar por Lab-Exp → Eventos → A Bola Perdida, voltar ao Lab e conferir Combate Clássico. Testar Terminal → História e retorno. Quando houver pacote autorizado com P2-09, comparar profundidade da cidade, janelas do Pub à noite, materiais secos e molhados, reflexos dos postes e da fonte, poças e escoamento perto do Pub, secagem junto à grelha e céu em Foco e Panorama. Verificar as rotas dos mensageiros junto à Biblioteca e ao Pub, toques e retorno ao Hub. Registrar flashes, cortes e tempo de quadro no perfil detectado.
 
@@ -211,6 +219,9 @@ Não marcar caixas de outros ambientes com base nessa comparação.
 Use a [Central de impacto](../../scripts/README.md#impacto-incremental) para capturar uma referência no momento do ensaio. Confirme a versão carregada e guarde o ID com o resultado. Consulte o último registro de cada caso com `pwsh -NoProfile -File scripts/Central.ps1 Impacto -Historico -Ambiente Editor`. Se o histórico estiver vazio, os aceites anteriores continuam nos registros originais. Não vincule retroativamente uma execução a uma captura posterior.
 
 ### TER-HD-01 · Exterior do Terminal
+
+- [x] [Comparação original × HD no Editor](PRIORIDADE-2.md#comparação-da-praça-no-editor) em 31/12, oito pares e retorno dos bilhetes sob chuva com Movimento Reduzido.
+- [ ] No Panorama verificar se a árvore prejudica a identificação da Biblioteca. No Centro conferir se a placa do Terminal deixa a entrada clara. Repetir aproximando a câmera. Avaliar especialmente a fluidez à noite.
 
 - [x] Automação no Editor Windows · [Módulo e evidências](PRIORIDADE-2.md#ter-hd-01--terminal-e-praça) das oito vistas, placas, eixos dos dois veículos, chuva com movimento reduzido, bilhetes 2D, retorno e percurso de Felipe. A automação seleciona o destino a partir da placa interativa. O clique físico e cada destino permanecem para o jogador.
 

@@ -1,7 +1,7 @@
 # Tarefas do LOBO
 
 <!-- LOBO:resumo -->
-> Revisão documental 30/12/2026 · Medição de 21/12/2026 · **Demo estimada em [58,02%](PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
+> Revisão documental 31/12/2026 · Medição de 21/12/2026 · **Demo estimada em [58,02%](PROGRESSO-GERAL.md)** · r18 candidata à Alfa.
 > [P1](PRIORIDADE-1.md) com 6/6 ajustes locais entregues e retestes pendentes. [P2](PRIORIDADE-2.md) com 0/13 concluídas. **P2-10 · Exploração e câmeras (Em curso)**.
 
 ## Acompanhamento da P2
@@ -27,8 +27,8 @@
 
 ## Ordem de retomada
 
-1. **P2-10 · próxima sessão.** Comparar [Biblioteca HD](PRIORIDADE-2.md#bib-hd-01--biblioteca) e [exterior do Terminal](PRIORIDADE-2.md#ter-hd-01--terminal-e-praça) com a referência. Medir custos, conferir veículos, bilhetes e retorno antes de decidir a otimização. Manter a versão dos pacotes até os aceites físicos e autorização.
-2. **P2-10 · exploração.** Zoom e percurso superior em prévia. Seguir com câmera de acompanhamento, giro e colisões, locomoção e escada, teclado, proximidade e retorno. Quando as peças chegarem, seguir o [plano do Terminal modular](TERMINAL-MODULAR.md), começando pela travessia da praça até a saída traseira sob a faixa ferroviária. Bairros ficam para depois.
+1. **P2-10 · comparação inicial realizada.** [Praça original e HD no Editor](PRIORIDADE-2.md#comparação-da-praça-no-editor), veículos, bilhetes e retorno conferidos por automação. Manter medições repetidas e aceites físicos na fila antes de escolher a otimização. Pacotes dependem de autorização.
+2. **P2-10 · exploração.** Zoom, percurso superior e [câmera de acompanhamento](PRIORIDADE-2.md#p2-10c--câmera-de-acompanhamento) em prévia. [WASD e Shift](PRIORIDADE-2.md#p2-10d--teclado-na-praça) em teste local. [Escada do Pub e entradas por proximidade](PRIORIDADE-2.md#p2-10e--entradas-da-praça) em prévia. Conferir o ângulo alto da câmera perto do quiosque, os acessos e o retorno com controles físicos. Na sequência, vistas manuais e minimapa. Rever horizonte atrás do Pub ao girar. Quando as peças chegarem, seguir o [plano do Terminal modular](TERMINAL-MODULAR.md), começando pela travessia da praça até a saída traseira sob a faixa ferroviária. Bairros ficam para depois.
 3. **P2-11 a 13.** História 03–10, editores e áudio, nessa ordem. Manter a transferência do Gib em laboratório até a comparação própria.
 
 Os retestes da P1 e os aceites da P2-01 a 09 continuam no [roteiro por aparelho](VALIDACOES-P1-P2.md). Registrar cada resultado na revisão testada. Reabrir correções apenas com evidência.
